@@ -1,0 +1,1 @@
+SD124-PM pass: docs-only (6 md files, CRLF per .gitattributes), no code/payload/version/frozen edits; 29 majors verified (12 adopted + Perf + 16 unconsumed), test_toc_paths/git-dependency claims verified against kit; gate re-run: retail+forever 1216 passed/0 failed/1 skipped (1217), luacheck 0/0 in 87 files, largest Lua 1259 lines
