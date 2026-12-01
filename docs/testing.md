@@ -18,7 +18,7 @@ KA0S_KIT_CLIENT=forever lua tests/run.lua   # the same under the kit's forever p
 gets mistaken for a clean checkout. `.luacheckrc` excludes `libs/` and `tests/_kit/` (both are
 vendored from the LibKa0s repo, which lints them as source), `_dev/`, and the frozen bundles
 under `docs/`. **The rest of `tests/` is in scope** — the suites, the mock and `run.lua` are this
-addon's code and are linted as such, which is why the figure below was 86 files as measured on 2026-11-06, not the 26 it
+addon's code and are linted as such, which is why the figure below was 87 files as measured on 2026-12-02, not the 26 it
 was before the test tree came in. Before quoting 0/0, confirm what was actually opened:
 
 ```sh
@@ -196,6 +196,17 @@ undeclared kit suite too, which is the point of having one.
 `docs/automated-tests/RESULTS.md`, generated on every run, where a newly crossed file arrives with a
 blank `Disposition` cell — so the local gate was deleted rather than kept beside the kit's, which
 under the (basename, directory) suite key would have been a collision.
+
+## The TOC comment-path gate
+
+`tests/_kit/test_toc_paths.lua` arrived with kit revision 68 (LibKa0s v1.124.0, `toc-file-§5`) and is
+declared in `tests/run.lua` as `{ name = "test_toc_paths", dir = "tests/_kit/" }`. Every `core\`,
+`modules\` or `settings\` path that a comment line of `PanelMaster.toc` names has to resolve to a file
+git tracks, or to a folder one sits in, so a comment left naming a renamed or deleted file goes red. The
+v1.124.0 re-vendor found one: the DebugLogSetup comment still named the retired `modules/DebugLog.lua`,
+and it was reworded in the same commit. The gate reads the tree through `git ls-files` and fails rather
+than passes when git is unreachable (`DEPENDENCIES.md`). Its second case plants a stale path and a live
+one to prove the check can fail.
 
 ## The `options-ui-§16` gate
 
