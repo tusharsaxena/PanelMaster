@@ -18,9 +18,10 @@
   the tag's `CREDITS.txt`, and removed the 362 Callout sound files, because no `LibKa0s sounds:` line is present. No
   provenance split was needed.
 - README credits: unchanged, because Open Iconic is still the only set that ships. Dead stub mirrors: none.
-- Adopted, declined and skipped: **none in this commit.** Milestone M2 of the run adds `02_CANDIDATES.md`,
-  `03_DECISIONS.md` and `04_EXECUTION_PLAN.md` to this bundle. The run's owner rulings decline `W.SnapNearest` with no
-  issue filed, and `Core.PixelSize` is a skip.
+- Adopted: **none.** M2 (`RV124-PM: Record the v1.124.0 candidates and decisions`) added `02_CANDIDATES.md`,
+  `03_DECISIONS.md` and `04_EXECUTION_PLAN.md`. `W.SnapNearest` (`panelsnap`) is declined by the owner ruling of
+  2026-12-01 (not chosen), and `Core.PixelSize` (`pixelsize`) is skipped because there is nothing bespoke to retire.
+  No issue is filed. M2 made no code change and owes no smoke check.
 - Gate:
   - `ka0s-bounded luacheck .`: 0 warnings / 0 errors in 87 files.
   - `ka0s-bounded lua tests/run.lua`: 1216 passed, 0 failed, 1 skipped (1217) under the retail and
