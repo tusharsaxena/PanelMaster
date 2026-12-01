@@ -199,7 +199,7 @@ under the (basename, directory) suite key would have been a collision.
 
 ## The TOC comment-path gate
 
-`tests/_kit/test_toc_paths.lua` arrived with kit revision 68 (LibKa0s v1.124.0, `toc-file-§5`) and is
+`tests/_kit/test_toc_paths.lua` arrived with kit revision 68 (LibKa0s v1.123.0, vendored here with v1.124.0, `toc-file-§5`) and is
 declared in `tests/run.lua` as `{ name = "test_toc_paths", dir = "tests/_kit/" }`. Every `core\`,
 `modules\` or `settings\` path that a comment line of `PanelMaster.toc` names has to resolve to a file
 git tracks, or to a folder one sits in, so a comment left naming a renamed or deleted file goes red. The
