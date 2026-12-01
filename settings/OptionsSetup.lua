@@ -133,6 +133,14 @@ if not lib then
     PositionBlock = function() return {}, noop end,
     -- LabelFont (OptionsWidgets minor 43, LibKa0s v1.85.0): no library, no label to set a font on.
     LabelFont = noop,
+    -- The icon chooser row and its shared browser lease (OptionsIconChooser minor 1, Options
+    -- minor 39, LibKa0s v1.123.0). Inert for the reason ChoiceGrid is: no page here builds one, so
+    -- the chooser draws nothing, the lease answers nil (no browser to lend), stand-down and
+    -- stand-up have nothing to take down or bring back, and the stood-down query answers false.
+    -- Present for the parity case.
+    IconChooser = noop, IconChooserLease = function() return nil end,
+    IconChooserStandDown = noop, IconChooserStandUp = noop,
+    IconChooserIsStoodDown = function() return false end,
     -- NO `__`-PREFIXED LIBRARY INTERNALS BELOW, and their absence is a decision rather than an
     -- oversight. Twelve of them used to sit here -- __pages, __panels, __panelFor, the six chrome
     -- band primitives, __tabArtHeight and __resetTabArtHeight -- and the only reason recorded for
