@@ -1,0 +1,1 @@
+RV1241-PM pass: libs/LibKa0s + tests/_kit byte-identical to LibKa0s v1.124.1 archive (only declared icon prune + no-sounds-line callout prune differ); provenance v1.124.1, icons line intact; no tests touched; eol crlf; gate green: retail 1216 passed/0 failed/1 skipped, forever 1216/0/1, luacheck 0/0 in 87 files
