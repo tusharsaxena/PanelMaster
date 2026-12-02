@@ -43,7 +43,7 @@ addon serves Retail and WoW Forever, so the suite runs under both kit profiles, 
 never bump the version without an explicit instruction.
 
 This addon vendors **[LibKa0s](https://github.com/tusharsaxena/LibKa0s)** — the Ka0s shared library
-— into `libs/LibKa0s/`, and its test kit into `tests/_kit/`. Twelve of the twenty-nine majors in the vendored v1.124.0 payload are adopted
+— into `libs/LibKa0s/`, and its test kit into `tests/_kit/`. Twelve of the twenty-nine majors in the vendored v1.124.1 payload are adopted
 (`Core`, `Env`, `Media`, `DebugLog`, `Slash`, `Options`, `Launcher`, `Lifecycle`, `Schema`, `Skin`,
 `Bus` for its `Catalog` alone, and `Compat` for its `IsSecret` guard alone); `Perf` is declined, and `Widgets`, `Pool`, `Item`, `Glow`,
 `Sim`, `Toast`, `Charts`, `IconBrowser`, `Role`, `Callout`, `WaypointArrow`, `Tooltip`, `TooltipBlock`, `Feed`, `ForeverDB` and `Verdict` are vendored but not consumed. **The look is the skin's** (`skinning`,
@@ -58,7 +58,7 @@ order they pin, and this repo's GitHub issues and the `docs/revendor/` bundles f
 (the v1.124.0 re-vendor adopted nothing: `W.SnapNearest` was not chosen and `Core.PixelSize` was
 skipped, `docs/revendor/2026-12-01-v1.124.0/03_DECISIONS.md`).
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.124.0 (MIT).
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.124.1 (MIT).
 LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, eye, info, move, reset, settings, volume-high.
 
 The first of those two lines is the **provenance line**, and it is an input rather than a note:
