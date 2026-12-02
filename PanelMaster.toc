@@ -74,7 +74,7 @@ core\SkinSetup.lua
 core\BusSetup.lua
 # The LibKa0s-DebugLog seam. After Constants (C.FONT_MONO) and after CoreSetup
 # (NS.LIBKA0S_MISSING). Everything else it touches is reached through a closure, so the console no
-# longer has to sit down in modules/ the way modules/DebugLog.lua did.
+# longer has to sit down among the modules the way the old hand-built one did.
 core\DebugLogSetup.lua
 # The LibKa0s-Lifecycle-1.0 seam: the stand-down latch (slash-commands-§7). After DebugLogSetup for
 # NS.Debug, which NS.StandDown and NS.StandUp both trace through; everything else it touches --

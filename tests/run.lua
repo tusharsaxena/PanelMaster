@@ -140,6 +140,9 @@ local SUITES = {
   { name = "test_skin_values", dir = "tests/_kit/" },
   { name = "test_skin_switch", dir = "tests/_kit/" },
   { name = "test_client_globals", dir = "tests/_kit/" },
+  -- Kit revision 68's TOC comment-path gate (toc-file-§5): every core\, modules\ or settings\
+  -- path a comment line of PanelMaster.toc names must resolve to a tracked file or folder.
+  { name = "test_toc_paths", dir = "tests/_kit/" },
 }
 
 -- Published so tests/test_harness.lua can state the inventory gate as a NAMED case over the
