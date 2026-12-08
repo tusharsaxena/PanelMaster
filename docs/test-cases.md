@@ -1002,10 +1002,12 @@ Total.
 - Skin picker preview: in combat the close still locks what the picker unlocked
 - Skin picker preview: a list the close did not use is dropped, not replayed by a later eye
 
-### test_skin_notice.lua (2)
+### test_skin_notice.lua (4)
 
 - Skin notice: a combat retry is canceled by the stand-down and never raises the picker
 - Skin notice: a profile switch between two disabled profiles takes only the record-only arm
+- Skin notice: a combat retry asks again once combat ends, and claims the notice then
+- Skin notice: the retry is the library's O.SkinNoticeArm, on this addon's AceTimer
 
 ### test_skin_verb.lua (6)
 
@@ -1433,7 +1435,7 @@ Total.
 | test_skin_literals.lua | 9 |
 | test_skin_unlock.lua | 5 |
 | test_skin_picker.lua | 30 |
-| test_skin_notice.lua | 2 |
+| test_skin_notice.lua | 4 |
 | test_skin_verb.lua | 6 |
 | test_skin_settings.lua | 7 |
 | test_glyphs.lua | 1 |
@@ -1463,4 +1465,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1221** |
+| **Total** | **1223** |

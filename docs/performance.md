@@ -155,7 +155,7 @@ canceled.
 |---|---|---|---|
 | `settings/OptionsSetup.lua`, the options descriptor's `scheduleTimer` | 50 ms, **one-shot** | the color picker's and live slider's drag throttle | no — the settings pages are combat-locked |
 | `core/SkinSetup.lua`, `NS.ArmSkinPicker` | 2 s, **one-shot**, once per session | the first-run skin picker's login start; canceled by the stand-down (`NS.HideSkinPicker`) | no — it re-checks and holds for `PLAYER_REGEN_ENABLED` in combat |
-| `core/SkinSetup.lua`, `NS.MaybeShowSkinNotice` | 5 s, **one-shot**, re-armed only while a notice ask meets combat | the one-time skin notice's combat retry: one `InCombatLockdown` read per fire; canceled by the stand-down (`NS.HideSkinPicker`) | **yes**, one cheap re-ask every 5 s, only in a fight that begins with the notice still due (once per account per notice version) |
+| `core/SkinSetup.lua`, `NS.MaybeShowSkinNotice` (the `schedule` it hands `O.SkinNoticeArm`) | 5 s, **one-shot**, re-armed only while a notice ask meets combat | the one-time skin notice's combat retry, armed by the library's `O.SkinNoticeArm` (LibKa0s v1.129.0) on this addon's AceTimer: one `InCombatLockdown` read per fire; canceled by the stand-down (`NS.HideSkinPicker` -> `NS.CancelSkinNoticeRetry`) | **yes**, one cheap re-ask every 5 s, only in a fight that begins with the notice still due (once per account per notice version) |
 
 No `ScheduleRepeatingTimer` anywhere: none of the three is a repeating ticker. The notice retry is
 the nearest to one, and it is not the re-check trigger's "repeating ticker": it does no per-panel

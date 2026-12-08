@@ -120,3 +120,50 @@ test("Skin notice: a profile switch between two disabled profiles takes only the
     assertEqual(NS.db.global.skinNotice, nil, "an unclaimed notice records nothing on a stood-down addon")
   end)
 end)
+
+test("Skin notice: a combat retry asks again once combat ends, and claims the notice then", function()
+  -- Characterization, written before LIB-PCS-25's adoption moved the retry into the library
+  -- (O.SkinNoticeArm): in combat nothing is claimed and one retry is armed; the retry that fires
+  -- after combat claims the notice and raises the picker once.
+  mocks.__fireTimers()
+  noticeDue(function(pickerCalls)
+    mocks.__inCombat = true
+    local _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat")
+    local _, again = NS.MaybeShowSkinNotice()
+    assertEqual(again, "combat")
+    assertEqual(#mocks.__timers(), 1, "a second ask in combat armed a second retry")
+    mocks.__inCombat = false
+    mocks.__fireTimers()
+    assertEqual(#pickerCalls, 1, "the retry after combat did not raise the picker once")
+    assertTrue(NS.db.global.skinNotice ~= nil, "the retry after combat did not claim the notice")
+    assertEqual(#mocks.__timers(), 0, "a retry stayed armed after the notice was claimed")
+  end)
+end)
+
+test("Skin notice: the retry is the library's O.SkinNoticeArm, on this addon's AceTimer", function()
+  -- red under: the hand-rolled NOTICE_RETRY block in core/SkinSetup.lua (LIB-PCS-25), which armed
+  -- its own AceTimer and never called O.SkinNoticeArm.
+  assertTrue(type(O.SkinNoticeArm) == "function", "the vendored Options has no SkinNoticeArm")
+  local src = assert(io.open("core/SkinSetup.lua", "rb")):read("*a")
+  assertTrue(not src:find("NOTICE_RETRY", 1, true), "core/SkinSetup.lua still carries NOTICE_RETRY")
+  assertTrue(src:find("O.SkinNoticeArm(", 1, true) ~= nil, "core/SkinSetup.lua does not arm O.SkinNoticeArm")
+  mocks.__fireTimers()
+  noticeDue(function()
+    local scheduled = 0
+    local realSchedule = NS.addon.ScheduleTimer
+    NS.addon.ScheduleTimer = function(self, fn, delay)
+      scheduled = scheduled + 1
+      return realSchedule(self, fn, delay)
+    end
+    local ok, err = pcall(function()
+      mocks.__inCombat = true
+      local _, why = NS.MaybeShowSkinNotice()
+      assertEqual(why, "combat")
+      assertEqual(scheduled, 1, "the retry is not on the addon's AceTimer")
+    end)
+    NS.addon.ScheduleTimer = realSchedule
+    NS.CancelSkinNoticeRetry()
+    if not ok then error(err, 0) end
+  end)
+end)
