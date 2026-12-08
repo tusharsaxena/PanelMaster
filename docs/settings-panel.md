@@ -12,7 +12,7 @@ three subcategories:
   strip to be a strip of.
 - **General** — the schema rows, in a two-column grid under a four-tab strip, the last tab the
   library's **Skin** tab.
-- **Panels** — create, edit and delete the panels themselves; the editor sits under a six-tab
+- **Panels** — create, edit and delete the panels themselves; the editor sits under a five-tab
   strip whose **General** first tab carries everything that acts on the panel as a whole, with the
   picker and the create box on the one row of band **above** it.
 - **Profiles** — AceDBOptions' own options table, rendered by AceConfigDialog into a container
