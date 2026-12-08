@@ -20,7 +20,7 @@ end
 
 -- ── The Panels subcategory's body ───────────────────────────────────────────────
 -- The chrome band's two controls — the panel picker and the create box, one row — and one panel's
--- appearance editor under a six-tab strip. The six page-wide acts live on the editor's own General
+-- appearance editor under a five-tab strip. The six page-wide acts live on the editor's own General
 -- tab, which is first (options-ui-§14, standard v2.40.0). This is the structural page: its content depends on how many panels exist, so it lives
 -- behind `rebuilders` and is repainted only when the SET of panels changes (options-ui-§11) or when
 -- a tab is clicked, never on every OnShow.
@@ -31,7 +31,7 @@ end
 -- header, the scroll frame, the tooltip, the schema renderer, the landing page and registration, and
 -- drives this file through E:WireBus / E:BuildPage / E:Rebuild.
 --
--- What is ON each of the editor's six tabs lives one file further out, in
+-- What is ON each of the editor's five tabs lives one file further out, in
 -- settings/PanelEditorTabs.lua (layout-§1, PanelMaster#47): the tab names, the editor's vertical
 -- rhythm and buildPanelEditor. This file keeps the page -- the selection, the mutation actions, the
 -- control kit the tabs are drawn with, the strip, the chrome band, the rebuilder and the bus -- and

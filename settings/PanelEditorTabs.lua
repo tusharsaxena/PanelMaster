@@ -1,6 +1,6 @@
 local _, NS = ...
 
--- settings/PanelEditorTabs.lua — the Panels editor's six tabs and buildPanelEditor, which draws the active one.
+-- settings/PanelEditorTabs.lua — the Panels editor's five tabs and buildPanelEditor, which draws the active one.
 
 NS.PanelEditor = NS.PanelEditor or {}
 local E = NS.PanelEditor
@@ -25,7 +25,7 @@ end
 local ELLIPSIS = "\226\128\166"
 
 -- ── The Panels page's editor tabs ───────────────────────────────────────────────
--- What is ON each of the editor's six tabs, for one panel: the tab names and their strip order,
+-- What is ON each of the editor's five tabs, for one panel: the tab names and their strip order,
 -- the editor's vertical rhythm, and buildPanelEditor, which draws the active tab's controls.
 --
 -- Peeled out of settings/PanelEditor.lua (layout-§1, PanelMaster#47), which keeps the page: the
@@ -60,7 +60,7 @@ local function bindHelpers()
 end
 
 -- ── The editor's tabs (options-ui-§13) ──────────────────────────────────────────
--- `General`, then the five subjects one panel's APPEARANCE is edited under, in strip order. This
+-- `General`, then the four subjects one panel's APPEARANCE is edited under, in strip order. This
 -- page's content is BESPOKE -- a panel is a registry record, not a set of schema rows with paths --
 -- so H.RenderTabbedSchema has nothing here to partition and the strip is drawn directly with
 -- H.TabStrip, exactly as the reference implementation draws its own two bespoke pages.
@@ -70,11 +70,14 @@ end
 -- three is a tab that draws an empty editor.
 --
 -- "Background and border" is one tab: the fill and the edge are two halves of one question, and a
--- two-control tab is not a subject. "Opacity and fade" is what its three controls are; the old
--- name, "Visibility", promised the where/when rules of a visibility engine this addon lacks.
+-- two-control tab is not a subject. The panel's opacity and its mouseover fade are not a tab at all:
+-- they answer "is this panel shown, and how strongly?", the question Enable this panel answers, so
+-- they sit under a *Visibility* subsection on `General` (options-ui-§21, *Shared family names*;
+-- docs/settings-rework/2026-12-09 folded the old "Opacity and fade" tab into it).
 --
 -- `General` holds the acts on the panel WHOLE: the name box, copy-from, Enable this panel, Unlock
--- this panel, Reset panel and Delete panel. It is FIRST, and that is what makes it legal. options-ui-§14 (v2.40.0) bounds the chrome
+-- this panel, Reset panel and Delete panel, with the Visibility block between the toggles and the
+-- acts. It is FIRST, and that is what makes it legal. options-ui-§14 (v2.40.0) bounds the chrome
 -- band at one row -- the picker and the create box -- and lets a page's other page-wide acts sit
 -- on the tab the page OPENS on, where nothing is hidden behind a click. The tab was deleted in
 -- v2.38.0 under the older wording of §14 and is back because six acts stacked into the band made
@@ -84,7 +87,6 @@ local TAB_POSITION = "Size and position"
 local TAB_SURFACE  = "Background and border"
 local TAB_ACCENT   = "Accent bar"
 local TAB_ARTWORK  = "Artwork"
-local TAB_FADE     = "Opacity and fade"
 
 -- A word a tooltip body picks out (cause L5): the skin's gtip.emphasis with the Scope cleared, the
 -- yellow it was typed as while the settings panel is ignored. Text is read at the build, and the
@@ -93,10 +95,10 @@ local function emphasis(text)
   return (NS.SkinPanelEscape("gtip.emphasis") or "") .. text .. "|r"
 end
 
--- Strip order: the panel whole (the tab the page opens on), where it sits, the three appearance
--- tabs read together, then the one you set once.
+-- Strip order: the panel whole and whether it is shown (the tab the page opens on), where it sits,
+-- the two surface tabs read together, then the artwork drawn into it.
 local EDITOR_TABS = {
-  TAB_GENERAL, TAB_POSITION, TAB_SURFACE, TAB_ACCENT, TAB_ARTWORK, TAB_FADE,
+  TAB_GENERAL, TAB_POSITION, TAB_SURFACE, TAB_ACCENT, TAB_ARTWORK,
 }
 
 -- Published for the partition case in tests/test_schema.lua, which is the only reader outside this
@@ -114,9 +116,14 @@ for _, name in ipairs(EDITOR_TABS) do IS_EDITOR_TAB[name] = true end
 -- two distinct sizes so the spacing itself communicates structure: a big gap means "new part of
 -- the page", a small one "still the same thought".
 --
--- The middle size came back, and with it a heading. The editor's five SUBJECTS are tabs and are
--- announced by the strip -- that has not changed -- but a tab that covers more than one subject has
--- to say where one stops and the next starts (options-ui-§7), and four of the six do.
+-- The middle size came back, and with it a heading. The editor's four appearance SUBJECTS are tabs
+-- and are announced by the strip -- that has not changed -- but a tab that covers more than one
+-- subject has to say where one stops and the next starts (options-ui-§7), and all five do.
+--
+-- EDITOR_HEADING_GAP is also the gap above General's unheaded acts line. The acts take no heading
+-- (options-ui-§7, *No heading over an act*), so the space is the one thing that keeps Reset panel and
+-- Delete panel from reading as members of the Visibility block above them, and a row gap there would
+-- say "still the same thought".
 local EDITOR_ROW_GAP     = 6    -- between rows within one subsection
 local EDITOR_HEADING_GAP = 10   -- above a subsection heading; below it the heading's own art reads
                                 -- as the separation, so nothing is added there
@@ -308,17 +315,28 @@ local function buildPanelEditor(ctx, parent, rec)
   -- from the top of this function.
   local sections = {}
 
-  -- What the panel IS, and what can be done to it whole. Six controls that were three rows of
-  -- chrome above the strip until v2.40.0 of the standard let them come here.
+  -- What the panel IS, whether it is shown, and what can be done to it whole. The six identity
+  -- controls and acts were three rows of chrome above the strip until v2.40.0 of the standard let
+  -- them come here; the three Visibility controls were a tab of their own until
+  -- docs/settings-rework/2026-12-09.
   --
-  -- Three rows of TWO rather than one row of four: the acts were quarter-width in the band, which
-  -- put two checkboxes and two buttons on one line at a size that made none of them scannable --
-  -- reported from the game as "hard to parse", and it was. A pair per row is the same shape every
-  -- other row on this page uses.
+  -- Rows of TWO rather than one row of four: the acts were quarter-width in the band, which put two
+  -- checkboxes and two buttons on one line at a size that made none of them scannable -- reported
+  -- from the game as "hard to parse", and it was. A pair per row is the same shape every other row on
+  -- this page uses.
   --
-  -- No refreshers and no re-pointing: unlike the band, this tab is rebuilt on every selection
-  -- change, so each control is created against the current record and reads it directly.
+  -- TWO SUBJECTS, TWO HEADINGS (options-ui-§7). The identity block is not a single leading master
+  -- switch, so once Visibility arrives it cannot sit unheaded either. It is *Panel*, the band
+  -- picker's own noun, which does not restate the tab's *General*. Both through editorHeading: the
+  -- library's O.Section draws into the page scroll, not into this releasable container (an upstream
+  -- gap, filed for PanelMaster in Ka0sAddonsCommonTasks docs/2026-12-09-ADDON_POLISH).
+  --
+  -- No re-pointing: unlike the band, this tab is rebuilt on every selection change, so each control
+  -- is created against the current record and reads it directly. The controls a write elsewhere can
+  -- change (Enable this panel, Unlock this panel and the Visibility block) also register refreshers.
   sections[TAB_GENERAL] = function()
+    editorHeading(group, "Panel")
+
     local identityRow = editorRow(group)
 
     -- Renaming changes the selector entry and every label the panel appears under, so it is
@@ -415,6 +433,43 @@ local function buildPanelEditor(ctx, parent, rec)
       .. "frame is unticked \226\128\148 every panel is already unlocked.")
     toggleRow:AddChild(unlocked)
 
+    editorSpacer(group, EDITOR_HEADING_GAP)
+    editorHeading(group, "Visibility")
+
+    -- THE TWO SLIDERS PAIR, and the switch goes under them. They are the same question asked
+    -- twice — how visible is this panel, and how visible while the cursor is elsewhere — both on
+    -- the same 0..1 scale, and a reader setting one is choosing it AGAINST the other. Side by side
+    -- is where that comparison can be made.
+    --
+    -- It was the other arrangement: Panel opacity alone, then Faded opacity paired with the
+    -- checkbox. That split the two numbers across lines and gave the checkbox a slider to look
+    -- like a companion to — a checkbox beside a slider reads as governing THAT slider, and this
+    -- one governs whether the second number is consulted at all. On its own line it governs the
+    -- line above it, which is what it does.
+    --
+    -- "Panel opacity", not "Background opacity". It is the FRAME's alpha, so it fades the border,
+    -- the accent bars and the artwork as well as the fill, and it multiplies with the alpha already
+    -- carried by each color. It is also the value the mouseover fade rises to — which is why it
+    -- cannot simply be folded into the background color's alpha, however much the two look alike.
+    -- Master opacity on the General page multiplies it in turn, and its tooltip says so
+    -- (options-ui-§21, *Rows a Master row multiplies*).
+    local opacityRow = editorRow(group)
+    numberField(opacityRow, "Panel opacity", "alpha", 0, 1, 0.05,
+      "How visible the whole panel is: background, border, accent bars and artwork together. "
+      .. "Multiplies with the opacity set in each color. This is also the opacity a mouseover panel "
+      .. "fades up to. Multiplied by Master opacity on the General page > Master controls.")
+    -- Same tab as its parent, so the dependent tail carries no location (options-ui-§21).
+    numberField(opacityRow, "Faded opacity", "mouseoverAlpha", 0, 1, 0.05,
+      "How visible the panel is while the cursor is elsewhere. 0 hides it completely. "
+      .. "Needs Fade unless hovered.")
+
+    editorSpacer(group, EDITOR_ROW_GAP)
+    local mouseoverRow = editorRow(group)
+    boolField(mouseoverRow, "Fade unless hovered", "mouseover",
+      "Keep the panel faded until the cursor is over it. The panel still never takes your clicks.")
+
+    -- The acts close the tab, unheaded, after a subsection-sized gap (see EDITOR_HEADING_GAP).
+    editorSpacer(group, EDITOR_HEADING_GAP)
     local actionRow = editorRow(group)
 
     -- The acts name their object (options-ui-§21: *Reset <noun>*, *Delete <noun>*), and both end
@@ -456,7 +511,8 @@ local function buildPanelEditor(ctx, parent, rec)
       .. "magnifies all of it together, the way the game's own UI scale does.\n\nWidth and Height "
       .. "keep reading the numbers you typed; what changes is how big those turn out on screen. The "
       .. "panel is anchored in its own scaled units, so a scaled panel also moves relative to its "
-      .. "anchor \226\128\148 nudge the offsets afterwards if it matters.", 1.0)
+      .. "anchor \226\128\148 nudge the offsets afterwards if it matters.\n\nMultiplied by Master "
+      .. "scale on the General page > Master controls.", 1.0)
 
     editorSpacer(group, EDITOR_HEADING_GAP)
     editorHeading(group, "Position")
@@ -503,8 +559,8 @@ local function buildPanelEditor(ctx, parent, rec)
 
     editorSpacer(group, EDITOR_ROW_GAP)
     local bgColorRow = editorRow(group)
-    -- The fill's own opacity lives in this color's alpha. Panel opacity (on the Opacity and fade
-    -- tab) is a separate, panel-wide multiplier — see the note there.
+    -- The fill's own opacity lives in this color's alpha. Panel opacity (General tab, under
+    -- Visibility) is a separate, panel-wide multiplier — see the note there.
     --
     -- The swatch and its companion and nothing else. A background is NOT a bar group
     -- (options-ui-§16), so no opacity row is invented for it here: the alpha above and the
@@ -566,7 +622,7 @@ local function buildPanelEditor(ctx, parent, rec)
     -- this addon's own thickness and offset AFTER the mandated four rather than among them.
     --
     -- `Bar opacity` is a stored field of its own (`accentAlpha`), not a re-labeling of something
-    -- that was already here. The panel-wide opacity on the Opacity and fade tab fades the whole
+    -- that was already here. The panel-wide opacity on the General tab fades the whole
     -- frame — background, border and bars together — so it could not be this row without the
     -- mandated control meaning something different on this page from every other page in the
     -- collection. It multiplies the bar color's own alpha; modules/Canvas.lua does the composition.
@@ -700,7 +756,7 @@ local function buildPanelEditor(ctx, parent, rec)
       end
     end)
     attachTooltip(fitBtn, "Fit to artwork",
-      "Overwrites this panel's Width and Height (Size and position tab) with the artwork's "
+      "Overwrites this panel's Width and Height (Panels > Size and position) with the artwork's "
       .. emphasis("exact pixel size") .. ".\n\nA bundled piece is "
       .. "1024x1024 and gives a square panel that big; a three-section Sunn bar is 1536x256 and gives "
       .. "a long thin one. A composed bar uses the size of the WHOLE bar, not one section.\n\nOnly "
@@ -812,43 +868,6 @@ local function buildPanelEditor(ctx, parent, rec)
       .. "blue only drags every hue toward blue and muddies it, but draining it to grayscale first "
       .. "means the tint comes back as a clean blue.")
 
-    editorSpacer(group, EDITOR_ROW_GAP)
-  end
-
-  -- Last, because it is the tab you set once: the panel's own opacity and the mouseover fade.
-  sections[TAB_FADE] = function()
-    -- THE TWO SLIDERS PAIR, and the switch goes under them. They are the same question asked
-    -- twice — how visible is this panel, and how visible while the cursor is elsewhere — both on
-    -- the same 0..1 scale, and a reader setting one is choosing it AGAINST the other. Side by side
-    -- is where that comparison can be made.
-    --
-    -- It was the other arrangement: Panel opacity alone, then Faded opacity paired with the
-    -- checkbox. That split the two numbers across lines and gave the checkbox a slider to look
-    -- like a companion to — a checkbox beside a slider reads as governing THAT slider, and this
-    -- one governs whether the second number is consulted at all. On its own line it governs the
-    -- line above it, which is what it does.
-    --
-    -- "Panel opacity", not "Background opacity". It is the FRAME's alpha, so it fades the border,
-    -- the accent bars and the artwork as well as the fill, and it multiplies with the alpha already
-    -- carried by each color. It is also
-    -- the value the mouseover fade rises to — which is why it cannot simply be folded into the
-    -- background color's alpha, however much the two look alike.
-    local opacityRow = editorRow(group)
-    numberField(opacityRow, "Panel opacity", "alpha", 0, 1, 0.05,
-      "How visible the whole panel is: background, border, accent bars and artwork together. "
-      .. "Multiplies with the opacity set in each color. This is also the opacity a mouseover panel "
-      .. "fades up to.")
-    numberField(opacityRow, "Faded opacity", "mouseoverAlpha", 0, 1, 0.05,
-      "How visible the panel is while the cursor is elsewhere. 0 hides it completely. "
-      .. "Only used when 'Fade unless hovered' is ticked.")
-
-    editorSpacer(group, EDITOR_ROW_GAP)
-    local mouseoverRow = editorRow(group)
-    boolField(mouseoverRow, "Fade unless hovered", "mouseover",
-      "Keep the panel faded until the cursor is over it. The panel still never takes your clicks.")
-
-    -- Delete panel and Reset panel are not repeated here: they are acts on the panel whole and live
-    -- on the General tab the page opens on (options-ui-§14).
     editorSpacer(group, EDITOR_ROW_GAP)
   end
 

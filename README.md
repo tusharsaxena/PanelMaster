@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1642836)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1224%2F1224_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1226%2F1226_passing-green)
 
 Supports Retail and WoW Forever. Panel Master draws plain backdrop panels behind your UI, so separate frames read as deliberate
 groups.
@@ -51,9 +51,10 @@ Setting up a panel takes four steps, in this order.
    each one where it belongs. Dragging snaps to a four-pixel grid, which keeps a row of panels
    level. The General page > Moving panels is where you make the grid finer or turn snapping off.
    To move just one panel, tick **Unlock this panel** on its General tab instead. Type `/pm lock` when you're done.
-- Style it. The Panels page shows one panel at a time, under six tabs. Size and position takes
-   exact numbers, the frame strata and the frame level, while Background and border, Accent bar, and Opacity and
-   fade cover the look. Any of the colors can follow your class color. Small changes are quicker
+- Style it. The Panels page shows one panel at a time, under five tabs. Size and position takes
+   exact numbers, the frame strata and the frame level, while Background and border and Accent bar
+   cover the look. The panel's opacity, and a fade that keeps it dim until you hover it, sit on its
+   General tab under Visibility. Any of the colors can follow your class color. Small changes are quicker
    from chat: `/pm panel ChatBG width 420`.
 - Add artwork, if you want it. The Artwork tab puts a picture inside the panel: one of the bundled
    pieces, a Sunn art pack you already have, or a texture of your own. **Fit to artwork** overwrites

@@ -1314,13 +1314,15 @@ Total.
 - Settings guard: every stored profile path keeps its default, type and range
 - Settings guard: every panel record field keeps its template default
 
-### test_settings_layout.lua (8)
+### test_settings_layout.lua (10)
 
 - Layout: the Panels page's tabs draw their designed lines and headings
+- Layout: the Panels strip is five tabs, General first and no Opacity and fade
+- Layout: General's acts line sits a subsection gap below the Visibility block
 - Layout: the band's create box is labeled New panel and says where new panels start
 - Layout: the General tab's reworded labels and tooltips
 - Layout: the copy tooltip's exclusions are exactly what Registry.CopyFrom skips
-- Layout: the Size and position, Accent bar, Artwork and fade tooltips
+- Layout: the Size and position, Accent bar, Artwork and Visibility tooltips
 - Layout: Moving panels pairs each switch with what it governs
 - Layout: each New panels default says where panels are made
 - Layout: Recover panels leads the Master controls tab's buttons, above the resets
@@ -1453,7 +1455,7 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_options_groups.lua | 16 |
 | test_settings_guard.lua | 2 |
-| test_settings_layout.lua | 8 |
+| test_settings_layout.lua | 10 |
 | test_register.lua | 1 |
 | test_docs.lua | 1 |
 | test_lintconfig.lua | 4 |
@@ -1466,4 +1468,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1224** |
+| **Total** | **1226** |

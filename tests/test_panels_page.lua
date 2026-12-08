@@ -73,9 +73,10 @@ test("Panels page: only the active tab's controls are built", function()
   assertTrue(surface["Background texture"], "the merged tab lost the background")
   assertTrue(surface["Border style"], "the merged tab lost the border")
 
-  local fade = labelsOfTab(ctx, "Opacity and fade")
-  assertTrue(fade["Panel opacity"], "the Opacity and fade tab did not build Panel opacity")
-  assertTrue(fade["Fade unless hovered"], "the Opacity and fade tab lost the mouseover switch")
+  -- The Visibility block rides on General (options-ui-§21); the Opacity and fade tab is gone.
+  local general = labelsOfTab(ctx, "General")
+  assertTrue(general["Panel opacity"], "the General tab did not build Panel opacity")
+  assertTrue(general["Fade unless hovered"], "the General tab lost the mouseover switch")
 
   NS.Registry:DeleteAll()
   E.__setSelectedID(nil)
@@ -238,7 +239,7 @@ test("Panels page: the create box is labeled for the act, not for its contents",
   NS.Registry:DeleteAll()
 end)
 
--- The Opacity and fade tab's LAYOUT, not just its contents. The two sliders are
+-- The Visibility block's LAYOUT on General, not just its contents. The two sliders are
 -- the same question asked twice -- how visible, and how visible while the cursor
 -- is elsewhere -- both 0..1, and they belong side by side where a reader can
 -- compare them. The switch that decides whether the second one applies at all
@@ -258,7 +259,7 @@ test("Panels page: the two opacity sliders share a row, and the switch is below"
 
   local created = T.mocks.LibStub("AceGUI-3.0", true).__created
   local from = #created + 1
-  ctx.activeTab = "Opacity and fade"
+  ctx.activeTab = "General"
   E:Rebuild(ctx)
 
   --- The row (a SimpleGroup) that holds a widget with this label, or nil.

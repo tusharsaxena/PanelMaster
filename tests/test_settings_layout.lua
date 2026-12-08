@@ -135,9 +135,15 @@ local NEW_PANELS_NOTE = "New panels start at the size, layer and opacity set on 
 test("Layout: the Panels page's tabs draw their designed lines and headings", function()
   withPanels(function(ctx)
     local DESIGN = {
+      -- Two subjects, two headings (options-ui-§7); the acts last and unheaded. The Visibility block
+      -- is the old Opacity and fade tab (docs/settings-rework/2026-12-09, options-ui-§21).
       { "General", {
+        "# Panel",
         "Panel name | Copy settings from panel",
         "Enable this panel | Unlock this panel",
+        "# Visibility",
+        "Panel opacity | Faded opacity",
+        "Fade unless hovered",
         "[Reset panel" .. ELLIPSIS .. "] | [Delete panel" .. ELLIPSIS .. "]",
       } },
       { "Size and position", {
@@ -188,10 +194,6 @@ test("Layout: the Panels page's tabs draw their designed lines and headings", fu
         "Artwork color | Use class color",
         "Desaturate",
       } },
-      { "Opacity and fade", {
-        "Panel opacity | Faded opacity",
-        "Fade unless hovered",
-      } },
     }
     assertEqual(#E.TABS, #DESIGN, "the editor has a different number of tabs than designed")
     for i, entry in ipairs(DESIGN) do
@@ -199,6 +201,53 @@ test("Layout: the Panels page's tabs draw their designed lines and headings", fu
       local lines = renderTab(ctx, entry[1])
       assertLines(entry[1], lines, entry[2])
     end
+  end)
+end)
+
+-- red under: putting the Opacity and fade tab back, or moving General off the front of the strip.
+test("Layout: the Panels strip is five tabs, General first and no Opacity and fade", function()
+  local want = { "General", "Size and position", "Background and border", "Accent bar", "Artwork" }
+  assertEqual(#E.TABS, #want, "the Panels strip has " .. #E.TABS .. " tabs: "
+    .. table.concat(E.TABS, ", "))
+  for i, name in ipairs(want) do
+    assertEqual(E.TABS[i], name, ("Panels strip tab %d"):format(i))
+  end
+end)
+
+-- The General tab's editor body, as its children in order (spacers included).
+local function generalBody(ctx)
+  local list = created()
+  local from = #list + 1
+  ctx.activeTab = "General"
+  E:Rebuild(ctx)
+  local body
+  for i = from, #list do
+    if isEditorBody(list[i]) then body = list[i] end
+  end
+  return assert(body, "the General tab drew no editor body").children
+end
+
+-- The acts carry no heading (options-ui-§7, *No heading over an act*), so the gap above them is
+-- what keeps Reset panel and Delete panel from reading as members of Visibility.
+--
+-- red under: spacing the acts line with EDITOR_ROW_GAP, or with no spacer at all.
+test("Layout: General's acts line sits a subsection gap below the Visibility block", function()
+  withPanels(function(ctx)
+    local kids = generalBody(ctx)
+    local headingGap, actsGap
+    for i, c in ipairs(kids) do
+      local prev = kids[i - 1]
+      local isSpacer = prev and prev.type == "SimpleGroup" and prev.layout == nil
+      if c.type == "Heading" and c.text == "Visibility" and isSpacer then headingGap = prev.height end
+      if isFlowRow(c) and lineOf(c):find("[Reset panel", 1, true) == 1 then
+        actsGap = isSpacer and prev.height or 0
+      end
+    end
+    assertTrue(type(headingGap) == "number" and headingGap > 0,
+      "no spacer above the Visibility heading to measure against")
+    assertTrue(type(actsGap) == "number" and actsGap >= headingGap,
+      ("the acts line is %s px below Visibility, less than the %d px between subsections")
+        :format(tostring(actsGap), headingGap))
   end)
 end)
 
@@ -269,12 +318,16 @@ test("Layout: the copy tooltip's exclusions are exactly what Registry.CopyFrom s
   R:DeleteAll()
 end)
 
-test("Layout: the Size and position, Accent bar, Artwork and fade tooltips", function()
+test("Layout: the Size and position, Accent bar, Artwork and Visibility tooltips", function()
   withPanels(function(ctx)
     local _, size = renderTab(ctx, "Size and position")
     local _, strataTip = tooltipOf(assert(find(size, "Frame strata")))
     assertEqual(strataTip, NS.Helpers.StrataTooltip(C.STRATA),
       "the editor's Frame strata row does not carry the library's one strata tooltip")
+    -- options-ui-§21, *Rows a Master row multiplies*.
+    local _, scale = tooltipOf(assert(find(size, "Panel scale")))
+    assertTrue(endsWith(scale, "Multiplied by Master scale on the General page > Master controls."),
+      "the Panel scale tooltip does not name Master scale: " .. tostring(scale))
 
     local _, accent = renderTab(ctx, "Accent bar")
     local _, enable = tooltipOf(assert(find(accent, "Enable accent bar")))
@@ -285,16 +338,22 @@ test("Layout: the Size and position, Accent bar, Artwork and fade tooltips", fun
 
     local _, art = renderTab(ctx, "Artwork")
     local _, fit = tooltipOf(assert(find(art, "[Fit to artwork]")))
-    assertTrue(startsWith(fit, "Overwrites this panel's Width and Height (Size and position tab) "
-      .. "with "), "the Fit to artwork tooltip does not say what it overwrites: " .. tostring(fit))
+    -- options-ui-§21, *Location strings*: the page > tab path, not "(Size and position tab)".
+    assertTrue(startsWith(fit, "Overwrites this panel's Width and Height (Panels > Size and "
+      .. "position) with "), "the Fit to artwork tooltip does not say what it overwrites: "
+      .. tostring(fit))
 
-    local _, fade = renderTab(ctx, "Opacity and fade")
-    local _, opacity = tooltipOf(assert(find(fade, "Panel opacity")))
+    local _, general = renderTab(ctx, "General")
+    local _, opacity = tooltipOf(assert(find(general, "Panel opacity")))
     assertTrue(startsWith(opacity, "How visible the whole panel is: background, border, accent "
       .. "bars and artwork together."), "the Panel opacity tooltip understates its reach")
-    local _, faded = tooltipOf(assert(find(fade, "Faded opacity")))
-    assertTrue(faded:find("'Fade unless hovered'", 1, true) ~= nil,
-      "the Faded opacity tooltip still quotes the old switch label")
+    assertTrue(endsWith(opacity, "This is also the opacity a mouseover panel fades up to. "
+      .. "Multiplied by Master opacity on the General page > Master controls."),
+      "the Panel opacity tooltip does not end on Master opacity: " .. tostring(opacity))
+    -- options-ui-§21, *Dependent rows*: same tab as its parent, so no location tail.
+    local _, faded = tooltipOf(assert(find(general, "Faded opacity")))
+    assertTrue(endsWith(faded, " Needs Fade unless hovered."),
+      "the Faded opacity tooltip does not end on its parent in the 'Needs' form: " .. tostring(faded))
   end)
 end)
 

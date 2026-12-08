@@ -82,8 +82,7 @@ local function renderEditor(tab)
   return ctx, out
 end
 
-local TABS = { "General", "Size and position", "Background and border", "Accent bar", "Artwork",
-               "Opacity and fade" }
+local TABS = { "General", "Size and position", "Background and border", "Accent bar", "Artwork" }
 
 -- ── the editor ──────────────────────────────────────────────────────────────────────────────────
 
@@ -115,7 +114,7 @@ test("skin settings: with the panel ignored (the default) the editor is left sto
 end))
 
 test("skin settings: a release hands every painted editor widget back stock", onSkin("obsidian", false, function()
-  local _, ws = renderEditor("Opacity and fade")
+  local _, ws = renderEditor("General")
   for _, w in ipairs(ws) do
     assertEqual(ownerOf(w), OWNER, "owned before the release")
     if not w.__released then AceGUI:Release(w) end

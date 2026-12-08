@@ -353,8 +353,8 @@ client and is run when one is available, not per release.
   color is crisp regardless of UI scale. Result: pass (owner-marked 2026-10-10)
 - **LOOK-23. Another class.** Log in on a character of a different class → its class-colored panels
   show that class's color. Result: pass (owner-marked 2026-10-10)
-- **LOOK-24. Mouseover fade.** On **Opacity and fade**, tick **Show on mouseover only** with **Faded
-  opacity** `0`. Move the cursor away → the panel disappears. Move over where it was → it appears at
+- **LOOK-24. Mouseover fade.** On **General**, under **Visibility**, tick **Fade unless hovered** with
+  **Faded opacity** `0`. Move the cursor away → the panel disappears. Move over where it was → it appears at
   its normal opacity within about a tenth of a second, without stutter. Result: pass (owner-marked 2026-10-10)
 - **LOOK-25. Faded in, still click-through.** With the cursor over the faded-in panel, click
   something behind it → the click lands on the frame underneath. Result: pass (owner-marked 2026-10-10)
@@ -544,8 +544,8 @@ and at least one art pack; skip those without it.
 - **PANEL-9. Defaults button tooltips.** Hover **Defaults** on **General** → *Reset this profile to
   the addon's defaults. Your panels go with it.* On **Panels** → *Delete every panel. This cannot be
   undone.* Result: pass (owner-marked 2026-10-10)
-- **PANEL-10. The Panels page band.** Click **Panels** → a six-tab strip (**General | Size and
-  position | Background and border | Accent bar | Artwork | Opacity and fade**) with **General**
+- **PANEL-10. The Panels page band.** Click **Panels** → a five-tab strip (**General | Size and
+  position | Background and border | Accent bar | Artwork**) with **General**
   active, and above it, in the page's chrome band, a **single row**: the **Panel** picker on the left
   and **New panel** on the right, separated from the strip by a hairline rule. Neither is a tab or
   in the scroll area, they stay put on every tab, and no second box is drawn around them. **Fail:** a
@@ -563,21 +563,21 @@ and at least one art pack; skip those without it.
   and the six acts on the **General** tab are absent. **Fail:** a band that shrinks or loses its row,
   or a page without its strip. Result: pass (owner-marked 2026-10-10)
 - **PANEL-14. Editor layout.** The picker carries its label and sits beside the create box, with no
-  heading naming the selected panel. On **General**, the three rows keep to their own lines, each
+  heading naming the selected panel. On **General**, the rows keep to their own lines, each
   control is half width, and **Delete panel…**'s right border clears the page edge. No boxed border
   around the editor, and no two unrelated controls share a line. Subsection headings (the landing
   page's divider-flanked style): **Size / Position / Layer** on *Size and position*, **Background /
   Border** on *Background and border*, **Edges / Fill / Border** on *Accent bar* (with **Enable accent
   bar** above the first, unheaded), **Image / Layout / Orientation / Color and blending** on
-  *Artwork*. On **Opacity and fade**, **Panel opacity** and **Faded opacity** share the first row and
-  **Fade unless hovered** sits alone on the next. Compare against KickCD's Icons page. Result: pass (owner, 2026-10-24)
+  *Artwork*. Under **General**'s **Visibility** heading, **Panel opacity** and **Faded opacity** share
+  the first row and **Fade unless hovered** sits alone on the next. Compare against KickCD's Icons page. Result: pass (owner, 2026-10-24)
 - **PANEL-15. An open dropdown closes when the page scrolls.** Open any dropdown (the panel picker,
   Anchor, Frame strata, a texture picker, or **General**'s **Default frame strata**) and, without
   closing it, scroll the page with the mouse wheel, then with the scrollbar drag → the list closes
   both times and never floats over or outside the window. Reopen it → one click opens it. Result: pass (owner-marked 2026-10-10)
-- **PANEL-16. The General tab's acts.** **Panels** opens on **General**, whose three rows of two are
+- **PANEL-16. The General tab's acts.** **Panels** opens on **General**, whose rows of two include
   **Panel name** and **Copy settings from panel**, **Enable this panel** and **Unlock this panel**,
-  **Reset panel…** and **Delete panel…**. Walk the other five tabs → none of the six follows you. Back
+  and, last, **Reset panel…** and **Delete panel…**. Walk the other four tabs → none of the six follows you. Back
   on **General**, with a panel picked: tick and untick **Enable this panel** (the panel goes and
   returns), tick **Unlock this panel** (only that panel grows a handle), press **Reset panel…**, then
   **Delete panel…**, answering **Yes** to each confirm → each acts on the panel the picker shows, and
@@ -626,9 +626,9 @@ and at least one art pack; skip those without it.
   Drag the second panel's **Frame level** above 7 → it moves in front of the first live, as you
   release, and back below 7 → behind again. `/pm panel <second> level 150` → the slider reads
   **100**. Result: pass (owner, 2026-10-24)
-- **PANEL-28. Every editor control still repaints live.** Select a panel and visit each of the six
-  editor tabs (**General**, **Position and size**, **Background and border**, **Accent bar**,
-  **Artwork**, **Opacity and fade**). Change every control once: each slider on release, each
+- **PANEL-28. Every editor control still repaints live.** Select a panel and visit each of the five
+  editor tabs (**General**, **Size and position**, **Background and border**, **Accent bar**,
+  **Artwork**). Change every control once: each slider on release, each
   dropdown, each checkbox, each color swatch → the panel changes on screen at once, and the control
   reads back what you set when you leave the tab and come back. No Lua error. Result: pass (owner, 2026-10-02)
 - **PANEL-29. A drag persists.** Unlock, drag a panel into the top-left corner (the frame re-anchors to
@@ -684,11 +684,14 @@ and at least one art pack; skip those without it.
   `/reload` → every value is as you left it, and `/pm list` shows the same paths and values as
   before the pass (no setting lost, no key moved, no default changed). Click **Recover panels** with a
   panel dragged half off-screen → it comes back, and a panel on screen does not move. Result: pass (owner, 2026-10-24)
-- **PANEL-37. The Panels page after item 020 (SM-PM-LY).** `/pm config` → **Panels**, with two
-  panels. The band reads **Panel | New panel**; hover **New panel** → the tooltip ends *"New panels
-  start at the size, layer and opacity set on the General page > New panels."* Walk the six tabs
-  and compare, line by line: **General** — *Panel name | Copy settings from panel*, *Enable this
-  panel | Unlock this panel*, *Reset panel… | Delete panel…*; **Size and position** — **Size**:
+- **PANEL-37. The Panels page after item 020 (SM-PM-LY) and the 2026-12-09 settings rework.**
+  `/pm config` → **Panels**, with two panels. The band reads **Panel | New panel**; hover **New
+  panel** → the tooltip ends *"New panels start at the size, layer and opacity set on the General
+  page > New panels."* The strip is five tabs, with no *Opacity and fade*. Walk them and compare,
+  line by line: **General** — **Panel**: *Panel name | Copy settings from panel*, *Enable this
+  panel | Unlock this panel*; **Visibility**: *Panel opacity | Faded opacity*, *Fade unless
+  hovered*; then, with no heading and a clear gap above it so it does not read as part of
+  Visibility, *Reset panel… | Delete panel…*; **Size and position** — **Size**:
   *Width | Height*, *Panel scale* (full width); **Position**: *Screen anchor point* (alone), *X offset
   | Y offset*; **Layer**: *Frame strata | Frame level*; **Background and border** — unchanged;
   **Accent bar** — *Enable accent bar* (unheaded), **Edges**: the four edge ticks, **Fill**: *Bar
@@ -696,15 +699,16 @@ and at least one art pack; skip those without it.
   bar's border block; **Artwork** — **Image**: *Artwork*, *Custom texture path | Fit to artwork*;
   **Layout**: *Fill | Artwork scale*, *Artwork position | Draw layer*, *Artwork X offset | Artwork Y
   offset*; **Orientation**: *Rotation*, *Flip horizontal | Flip vertical*; **Color and blending**:
-  *Artwork opacity | Blend mode*, *Artwork color | Use class color*, *Desaturate*; **Opacity and
-  fade** — *Panel opacity | Faded opacity*, *Fade unless hovered*. Hover these → **Copy settings from
-  panel** lists what is copied (everything but the name and the position); **Reset panel…** ends on
+  *Artwork opacity | Blend mode*, *Artwork color | Use class color*, *Desaturate*. Hover these →
+  **Copy settings from panel** lists what is copied (everything but the name and the position); **Reset panel…** ends on
   the General page > New panels pointer; **Enable accent bar** ends *"Everything below on this tab
   applies only while this is ticked."*; **Bar thickness** says *UI units*; **Fit to artwork** opens
-  *"Overwrites this panel's Width and Height (Size and position tab) with …"*; **Panel opacity**
-  opens *"How visible the whole panel is: background, border, accent bars and artwork together."*;
-  **Faded opacity** quotes *'Fade unless hovered'*. Change one control on each tab, `/reload` → every
-  change is still there, and every other value is what it was before the pass. Result: pass (owner, 2026-10-24)
+  *"Overwrites this panel's Width and Height (Panels > Size and position) with …"*; **Panel scale**
+  ends *"Multiplied by Master scale on the General page > Master controls."*; **Panel opacity** opens
+  *"How visible the whole panel is: background, border, accent bars and artwork together."* and ends
+  *"Multiplied by Master opacity on the General page > Master controls."*; **Faded opacity** ends
+  *"Needs Fade unless hovered."* Change one control on each tab, `/reload` → every change is still
+  there, and every other value is what it was before the pass. Result:
 
 ## PROFILE
 
