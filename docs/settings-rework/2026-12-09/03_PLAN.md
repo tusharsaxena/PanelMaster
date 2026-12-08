@@ -87,5 +87,5 @@ The `O.Section` parent gap (02_PROPOSAL §6) is filed in Ka0sAddonsCommonTasks
 | 6 | Tests: layout table, tab strip, render cases, strip-order pin | done | 27cd9d4 |
 | 7 | Docs: settings-panel, module-map, smoke rows, README, header comments | done | 27cd9d4 |
 | 8 | Gate: luacheck 0/0, harness green under both kit profiles, line cap, case inventory and badge | done | 27cd9d4 |
-| 9 | S1 to S3 (own commit): notes, `lockIsPreview`, `resetPositionTooltip`, editor `tooltips`, `O.ResetAllTooltip()`, no `logoSize`; PANEL-9 re-worded and PANEL-38 added, both owing a sign-off | done | (S1-S3 commit) |
-| 10 | Finish: report | pending | |
+| 9 | S1 to S3 (own commit): notes, `lockIsPreview`, `resetPositionTooltip`, editor `tooltips`, `O.ResetAllTooltip()`, no `logoSize`; PANEL-9 re-worded and PANEL-38 added, both owing a sign-off | done | 5d60383 |
+| 10 | Finish: report; smoke owed: PANEL-9, PANEL-37, PANEL-38; upstream: the `O.Section` parent gap (already filed) | done | (ledger commit) |
