@@ -1,4 +1,7 @@
 local _, NS = ...
+
+-- settings/PanelSchema.lua — the per-panel fields as `panel.<field>` schema rows, and the profile view.
+
 NS.PanelSchema = NS.PanelSchema or {}
 local PS = NS.PanelSchema
 local S = NS.Schema

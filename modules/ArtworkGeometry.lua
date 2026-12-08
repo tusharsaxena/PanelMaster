@@ -1,4 +1,7 @@
 local _, NS = ...
+
+-- modules/ArtworkGeometry.lua — the pure record-to-geometry half of NS.Artwork.
+
 NS.Artwork = NS.Artwork or {}
 local Artwork = NS.Artwork
 local C = NS.Constants
