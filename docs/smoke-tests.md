@@ -131,7 +131,7 @@ client and is run when one is available, not per release.
 - **SLASH-8. `/pm panels` is a report.** With at least two panels, the debug console closed and
   logging off (`Debug: OFF`), type `/pm panels` → chat shows exactly one line, `[PM] panels: N lines
   written to the debug console. Use Copy to share it.`, and the console opens. Its last lines are a
-  `/pm panels` header, then `Panels (N)` and one row per panel (name, size, anchor), all under
+  `/pm panels` header, then `Panels (N)` and one row per panel (name, `(id N)`, size, anchor), all under
   `[Report]`; a disabled panel is listed in gray. Logging is still `Debug: OFF`. Press Copy → the
   pasted text has no `|cff` color codes. Result:
 - **SLASH-9. `/pm panel <name>` is a report.** Close the console, then `/pm panel <one of your

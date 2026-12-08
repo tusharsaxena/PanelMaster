@@ -176,7 +176,9 @@ end
 -- a rename can give a panel a name with spaces ("/pm rename bg Chat Backdrop"). Renaming a panel
 -- whose existing name has spaces goes through the settings panel instead — a two-name command line
 -- has no unambiguous split for that case, and inventing one (quotes, a separator token) would be a
--- syntax the user has to learn for a job the UI already does well.
+-- syntax the user has to learn for a job the UI already does well. The old name may also be the
+-- panel's id, which `/pm panels` prints (R:Rename resolves through R:Resolve), so such a panel is
+-- still reachable from the CLI (PM-064).
 function Sl:CliRename(arg)
   local old, new = tostring(arg or ""):match("^(%S+)%s+(.+)$")
   if not old then print("Usage: /pm rename <old> <new>"); return end
@@ -199,8 +201,10 @@ function Sl:BuildPanelLines()
     -- it: an unsanitized nil is drawn, so it must not list as disabled.
     local name = rec.enabled ~= false and ("|cffffff00%s|r"):format(rec.name)
       or ("|cff808080%s|r"):format(rec.name)
-    lines[#lines + 1] = ("  %s |cffffffff%dx%d @ %s %d,%d|r"):format(
-      name, rec.width, rec.height, rec.point, rec.x, rec.y)
+    -- The id is printed because the CLI resolves one (R:Resolve): it is the only command-line
+    -- handle on a panel whose name has spaces or shares its first word with another (PM-064).
+    lines[#lines + 1] = ("  %s |cff808080(id %d)|r |cffffffff%dx%d @ %s %d,%d|r"):format(
+      name, rec.id, rec.width, rec.height, rec.point, rec.x, rec.y)
   end
   return lines
 end
@@ -279,7 +283,8 @@ end
 -- `/pm panel deleteall`           → the confirm-gated wipe, unless a panel is named that
 --
 -- The name is the first word, so a panel whose name has spaces is addressed from the settings UI
--- rather than here — the same trade-off `rename` makes, and for the same reason.
+-- rather than here — the same trade-off `rename` makes, and for the same reason — or by the id
+-- `/pm panels` prints beside it, which R:Resolve accepts (PM-064).
 function Sl:CliPanel(arg)
   local rest = tostring(arg or "")
   local key, tail = rest:match("^(%S+)%s*(.-)$")

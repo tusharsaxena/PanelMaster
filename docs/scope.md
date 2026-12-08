@@ -47,7 +47,9 @@ Each of these is a decision that would still hold tomorrow, not a gap waiting to
 - **Panel names with spaces are awkward at the CLI.** `/pm rename` and `/pm panel` take the name as
   the first word, so a panel called "Chat BG" can be created and renamed *to*, but not addressed by
   its full name from the command line. Inventing a quoting syntax for a job the settings UI already
-  does well was judged the worse trade.
+  does well was judged the worse trade. The id is the CLI's way round it: `/pm panels` prints
+  `(id N)` beside each name, and `/pm panel` and `/pm rename` accept the id wherever they take a
+  name (`R:Resolve`; a panel literally named that number still wins).
 - **A renamed panel's frame name no longer matches its name.** The frame name is stamped at create
   and is identity from then on, so a rename cannot break an anchor — but it also cannot be worked
   out from the panel's current name. The name box's tooltip shows it. This is the deliberate half of
