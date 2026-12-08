@@ -1290,7 +1290,7 @@ Total.
 - layoutcap self-test: a census that states nothing is told apart from one that states none
 - layoutcap self-test: the exempt set takes folders as well as paths
 
-### test_options_groups.lua (16)
+### test_options_groups.lua (17)
 
 - optionsgroups: the Panels editor types out no canonical block
 - optionsgroups: the three blocks are composed through the record-backed arm (#48)
@@ -1299,6 +1299,7 @@ Total.
 - optionsgroups: the Background and border blocks follow a write made elsewhere (#48)
 - optionsgroups: the Accent bar tab draws its canonical blocks control by control (#48)
 - optionsgroups: the Accent bar blocks follow a write made elsewhere (#48)
+- optionsgroups: the editor's tune tables carry no tooltip, only structure
 - optionsgroups: every composed block opts out of the skin's companions (owner U-23)
 - optionsgroups: the Background and border tab draws no Use the skin's row (owner U-23)
 - optionsgroups: the Accent bar tab draws no Use the skin's row (owner U-23)
@@ -1314,7 +1315,7 @@ Total.
 - Settings guard: every stored profile path keeps its default, type and range
 - Settings guard: every panel record field keeps its template default
 
-### test_settings_layout.lua (10)
+### test_settings_layout.lua (13)
 
 - Layout: the Panels page's tabs draw their designed lines and headings
 - Layout: the Panels strip is five tabs, General first and no Opacity and fade
@@ -1325,6 +1326,9 @@ Total.
 - Layout: the Size and position, Accent bar, Artwork and Visibility tooltips
 - Layout: Moving panels pairs each switch with what it governs
 - Layout: each New panels default says where panels are made
+- Layout: Master controls carries the composer's words, this addon's only as notes
+- Layout: Lock frame shows the exact options-ui-§15 lockIsPreview tooltip
+- Layout: Reset position names the panels, and the header Defaults says what Reset all says
 - Layout: Recover panels leads the Master controls tab's buttons, above the resets
 
 ### test_register.lua (1)
@@ -1453,9 +1457,9 @@ Total.
 | test_prose.lua | 15 |
 | test_vendor_sync.lua | 3 |
 | test_layout_cap.lua | 13 |
-| test_options_groups.lua | 16 |
+| test_options_groups.lua | 17 |
 | test_settings_guard.lua | 2 |
-| test_settings_layout.lua | 10 |
+| test_settings_layout.lua | 13 |
 | test_register.lua | 1 |
 | test_docs.lua | 1 |
 | test_lintconfig.lua | 4 |
@@ -1468,4 +1472,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1226** |
+| **Total** | **1230** |

@@ -22,7 +22,7 @@ client and is run when one is available, not per release.
 | LOOK-1 to 29 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade |
 | ACCENT-1 to 14 | Accent bar | The BenikUI-style strip: edges, size, color, texture, its border, opacity |
 | ART-1 to 30 | Artwork | The bundled catalog, fills, layers, color, custom paths, Sunn Viewport Art packs |
-| PANEL-1 to 37 | Settings panel | General tabs, Master controls, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages |
+| PANEL-1 to 38 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages |
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
 | STATE-1 to 7 | Enable and disable | The master switch, live and refused verbs while disabled, the total stand-down |
 | COMBAT-1 to 8 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it |
@@ -541,9 +541,10 @@ and at least one art pack; skip those without it.
   discarded — your other profiles are not affected."* **No** → nothing changes. **Yes** → every setting
   is back to shipped **and the panels are gone**, and chat says `this profile reset to defaults` (not
   `All settings reset to defaults`, and not *"your panels are untouched"*). Result: pass (owner-marked 2026-10-10)
-- **PANEL-9. Defaults button tooltips.** Hover **Defaults** on **General** → *Reset this profile to
-  the addon's defaults. Your panels go with it.* On **Panels** → *Delete every panel. This cannot be
-  undone.* Result: pass (owner-marked 2026-10-10)
+- **PANEL-9. Defaults button tooltips.** Hover **Defaults** on **General** → exactly the tooltip
+  **Reset all settings** on Master controls shows, *Reset the current profile to its defaults — the
+  same thing Profiles -> Reset Profile does. Your other profiles are not affected.* On **Panels** →
+  *Delete every panel. This cannot be undone.* Result:
 - **PANEL-10. The Panels page band.** Click **Panels** → a five-tab strip (**General | Size and
   position | Background and border | Accent bar | Artwork**) with **General**
   active, and above it, in the page's chrome band, a **single row**: the **Panel** picker on the left
@@ -709,6 +710,15 @@ and at least one art pack; skip those without it.
   *"Multiplied by Master opacity on the General page > Master controls."*; **Faded opacity** ends
   *"Needs Fade unless hovered."* Change one control on each tab, `/reload` → every change is still
   there, and every other value is what it was before the pass. Result:
+- **PANEL-38. Master controls words (settings rework 2026-12-09, S1).** On **General › Master
+  controls**, hover each row. **Lock frame** opens *"Stop the frame being dragged. While it is
+  unlocked the display shows placeholder content, so it can be seen and placed; this is the addon's
+  test mode."* and ends on the session-only and combat note. **Enable Ka0s Panel Master** opens *"Turn
+  the addon off without unloading it."* and then says it stands the addon down. **Master scale** and
+  **Master opacity** each end by saying they multiply each panel's own value. **General visibility**
+  and **Debug console** show the library's sentence alone. **Reset position** reads *"Move every
+  panel back to the middle of the screen."* On **Panels › Background and border** and **Accent bar**,
+  every border and bar control's tooltip reads as before. Result:
 
 ## PROFILE
 

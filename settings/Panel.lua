@@ -56,7 +56,8 @@ local ADDON_TAGLINE =
 -- container moves with the header and divider the library draws at the same inset.
 local SECTION_HEADING_H = O.SECTION_HEADING_H
 local BUTTON_PAIR_REL   = O.BUTTON_PAIR_REL
-local LOGO_SIZE         = 300  -- landing-page logo display size, this page's own
+-- No LOGO_SIZE: the landing page's 300 is the library's own default, lib.LAYOUT.LANDING_LOGO, and a
+-- host SHOULD omit `logoSize` rather than restate it (options-ui-§5).
 
 -- `mainCategoryID` is gone: the library owns the category handle and `O.OpenOptionsPanel` is the
 -- only thing that needs it. `registered` stays, because P:Open explains an absent Settings API in
@@ -260,7 +261,6 @@ P.__ui = {
 local function buildMainContent(ctx)
   O.BuildLandingPage(ctx, {
     logo     = C.LOGO_PATH,
-    logoSize = LOGO_SIZE,
     notes    = ADDON_TAGLINE,
     sections = { {
       heading = "Slash Commands",
@@ -360,7 +360,9 @@ function P:Register()
     local ctx = O.CreatePanel(nil, "General", {
       pageKey = "general",
       defaultsButton = true,
-      defaultsTooltip = "Reset this profile to the addon's defaults. Your panels go with it.",
+      -- The library's words for the global reset, the very text Reset all settings carries; the host
+      -- writes none of its own around it (options-ui-§12). No key-binding tail: no Bindings.xml.
+      defaultsTooltip = O.ResetAllTooltip(),
     })
     -- This addon's own per-page state, added onto the ctx the library hands back: the open-dropdown
     -- registry (see the top of this file), and the two flags the Panels page's editor drives.

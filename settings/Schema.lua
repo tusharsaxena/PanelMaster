@@ -637,6 +637,11 @@ NS.SchemaLib, NS.SchemaRuntime = SchemaLib, R
 -- Reported rather than silent when the path does not match, because the failure it catches is the
 -- one nothing else can see: a composer that renamed a leaf leaves the row on the page, drawn,
 -- reading and writing nowhere.
+--
+-- WIRING ONLY, NEVER WORDS. A host MUST NOT write the label or tooltip of a row MasterControls
+-- emits (options-ui-§15, anti-pattern #106), so no `fields` table below carries `label` or
+-- `tooltip`; this addon's words reach the block through the composer's `notes`,
+-- `resetPositionTooltip` and `lockIsPreview` instead, and tests/test_settings_layout.lua holds that.
 local function wire(rows, path, fields)
   for _, row in ipairs(rows) do
     if row.path == path then
@@ -717,7 +722,26 @@ function S:InstallMaster(H)
                   debugConsole = false },
     -- No `testModePath`, on purpose (options-ui-§15, standard v2.49.0): unlocking already shows
     -- every panel with its outline and name, so the unlocked view IS this addon's test mode and
-    -- Lock frame is its switch. A second switch would only duplicate it.
+    -- Lock frame is its switch. A second switch would only duplicate it. `lockIsPreview` says so to
+    -- the composer, which gives Lock frame the library's one tooltip for that case.
+    lockIsPreview = true,
+    -- THIS ADDON'S WORDS, the only ways a host extends the composed ones (options-ui-§15). Each note
+    -- is one sentence appended after the canonical tooltip, and only where the canonical text leaves
+    -- out or misstates what this addon does: the stand-down behind Enable, the per-panel values the
+    -- two Master rows multiply, and Lock frame being session state that combat also puts away
+    -- (modules/Unlock.lua's U:LockForCombat). General visibility and Debug console take none:
+    -- their canonical words already describe this addon.
+    notes = {
+      enabled = "Off stands the addon down: every panel is hidden and its events, messages and "
+        .. "mouseover ticker stop, but no panel is deleted and the slash commands keep working.",
+      scale   = "It multiplies each panel's own Panel scale.",
+      alpha   = "It multiplies each panel's own Panel opacity.",
+      locked  = "Session-only, so a reload locks every panel again; combat locks them for the fight "
+        .. "and unlocks them when it ends.",
+    },
+    -- The canonical "Move the frame back to where it started." misdescribes this act, which puts
+    -- every panel in the middle of the screen (NS.Registry:ResetPositions).
+    resetPositionTooltip = "Move every panel back to the middle of the screen.",
     onResetPosition = function()
       local n = NS.Registry:ResetPositions()
       print(("moved %d %s back to the middle of the screen."):format(n, n == 1 and "panel" or "panels"))
@@ -742,9 +766,6 @@ function S:InstallMaster(H)
   if #rows == 0 then return false end
 
   wire(rows, S.ENABLED_PATH, {
-    tooltip = "Master switch. Turning this off stands the addon down: every panel is hidden, every "
-      .. "event and message it watches is unregistered and the mouseover ticker stops. No panel is "
-      .. "deleted, and the slash commands and this page keep working.",
     -- THE LATCH, not a repaint (slash-commands-§7). This row is the one stored path the *Enable Ka0s
     -- Panel Master* checkbox, `/pm enable` and `/pm disable` all write, so this onChange is where
     -- all three arrive -- and what they arrive at is a stand-down or a stand-up, not a hide.
@@ -763,27 +784,21 @@ function S:InstallMaster(H)
     onChange = function() NS.RefreshEnabled() end,
   })
   wire(rows, "settings.visibility", {
-    tooltip = "When your panels are drawn at all. Combat is the game's own in-combat state, so "
-      .. "\"Only out of combat\" hides every panel the moment a fight starts.",
     onChange = function() announce("visibility") end,
   })
   wire(rows, "settings.scale", {
     fmt = "%.2f",
-    tooltip = "Scales every panel at once, on top of each panel's own scale. The stored size of a "
-      .. "panel is unchanged \226\128\148 what moves is how big it turns out on screen.",
     onChange = function() announce("scale") end,
   })
   wire(rows, "settings.alpha", {
     fmt = "%.2f",
-    tooltip = "Fades every panel at once, on top of each panel's own opacity and the opacity in "
-      .. "each of its colors.",
     onChange = function() announce("alpha") end,
   })
   -- Lock frame is SESSION-ONLY here, and its path moves out of the block's own prefix for exactly
   -- the reason the composer moves the debug console's: session state does not live under
   -- `settings.`. Unlocking is an editing mode, not a preference — a player who unlocks, drags a
   -- panel and reloads must come back to a locked UI, which is what this addon has always done and
-  -- what its own tooltip promises.
+  -- what notes.locked promises.
   --
   -- The SENSE is un-inverted, which is the change: the row says LOCKED where NS.State says
   -- UNLOCKED, so both halves of the seam negate. There is no stored value to migrate — the old
@@ -791,13 +806,10 @@ function S:InstallMaster(H)
   -- read — and tests/test_schema.lua pins the negation in both directions.
   wire(rows, "settings.locked", {
     path = "state.locked", sessionOnly = true,
-    tooltip = "Stop your panels being dragged. Unticking gives every panel a drag handle and a "
-      .. "name label so it can be moved. Session-only \226\128\148 always locked again after a reload.",
     get = function() return not NS.State.unlocked end,
     set = function(v) if NS.Unlock then NS.Unlock:SetUnlocked(not v) end end,
   })
   wire(rows, "state.debugConsole", {
-    tooltip = "Show or hide the on-screen debug console. Session-only \226\128\148 resets on reload.",
     get = function() return NS.DebugLog ~= nil and NS.DebugLog:IsShown() end,
     set = function(v)
       if not NS.DebugLog then return end

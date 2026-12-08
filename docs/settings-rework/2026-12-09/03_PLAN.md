@@ -79,13 +79,13 @@ The `O.Section` parent gap (02_PROPOSAL §6) is filed in Ka0sAddonsCommonTasks
 
 | # | Step | Status | Commit |
 |---|---|---|---|
-| 1 | Branch and plan (this file) | done | (layout commit) |
-| 2 | Rows: fold *Opacity and fade* into General under *Visibility*, *Panel* heading, acts spacer, remove `TAB_FADE` | done | (layout commit) |
+| 1 | Branch and plan (this file) | done | 27cd9d4 |
+| 2 | Rows: fold *Opacity and fade* into General under *Visibility*, *Panel* heading, acts spacer, remove `TAB_FADE` | done | 27cd9d4 |
 | 3 | Hooks: none engaged (bespoke editor, no `afterGroup` move) | n/a | |
 | 4 | Duplicates: none | n/a | |
-| 5 | Words: the four tooltip changes | done | (layout commit) |
-| 6 | Tests: layout table, tab strip, render cases, strip-order pin | done | (layout commit) |
-| 7 | Docs: settings-panel, module-map, smoke rows, README, header comments | done | (layout commit) |
-| 8 | Gate: luacheck 0/0, harness green under both kit profiles, line cap, case inventory and badge | done | (layout commit) |
-| 9 | S1 to S3 (own commit) | pending | |
+| 5 | Words: the four tooltip changes | done | 27cd9d4 |
+| 6 | Tests: layout table, tab strip, render cases, strip-order pin | done | 27cd9d4 |
+| 7 | Docs: settings-panel, module-map, smoke rows, README, header comments | done | 27cd9d4 |
+| 8 | Gate: luacheck 0/0, harness green under both kit profiles, line cap, case inventory and badge | done | 27cd9d4 |
+| 9 | S1 to S3 (own commit): notes, `lockIsPreview`, `resetPositionTooltip`, editor `tooltips`, `O.ResetAllTooltip()`, no `logoSize`; PANEL-9 re-worded and PANEL-38 added, both owing a sign-off | done | (S1-S3 commit) |
 | 10 | Finish: report | pending | |

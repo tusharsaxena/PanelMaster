@@ -36,15 +36,15 @@ game's own Settings ▸ AddOns list.
 
 | Tab | Setting | What it does |
 |---|---|---|
-| Master controls | Enable Ka0s Panel Master | Master switch. Off **stands the addon down** (`slash-commands-§7`): every panel hidden, every event and message unregistered, the mouseover ticker stopped. No panel is deleted, and the slash commands and this page keep working. |
+| Master controls | Enable Ka0s Panel Master | Master switch. Off **stands the addon down** (`slash-commands-§7`): every panel hidden, every event and message unregistered, the mouseover ticker stopped. No panel is deleted, and the slash commands and this page keep working. The tooltip is the library's sentence plus a one-sentence note saying so. |
 | Master controls | General visibility | When your panels are drawn at all: always, only in combat, only out of combat, or never. |
-| Master controls | Master scale | Magnifies every panel at once, on top of each panel's own scale. |
-| Master controls | Master opacity | Fades every panel at once, on top of each panel's own opacity. |
-| Master controls | Lock frame | Ticked (the default) means locked. Unticking gives every panel a drag handle and a name label. Locked again when you reload, and by **Reset all settings** (or **Profiles → Reset Profile**, the same act). |
+| Master controls | Master scale | Magnifies every panel at once. It multiplies each panel's own **Panel scale**, and its tooltip's note says so. |
+| Master controls | Master opacity | Fades every panel at once. It multiplies each panel's own **Panel opacity**, and its tooltip's note says so. |
+| Master controls | Lock frame | Ticked (the default) means locked. Unticking gives every panel a drag handle and a name label, which is this addon's test mode, so the tooltip is the library's `lockIsPreview` sentence (`options-ui-§15`). Its note adds that it is session-only, so a reload locks every panel again, and that combat locks them for the fight and unlocks them when it ends. **Reset all settings** (or **Profiles → Reset Profile**, the same act) locks them too. |
 | Master controls | Debug console | Show the debug window. Resets when you reload, and **Reset all settings** (or **Profiles → Reset Profile**) closes it. |
 | Master controls | Minimap button | Show this addon's button on the minimap. Unlike the two rows above it, this one is **remembered** — a button you hide stays hidden across a reload, across a profile switch, and across **both** resets on this page — the **Defaults** button in the header and **Reset all settings** below. Where the button sits is a per-installation display preference, like the angle you dragged it to, and no reset touches either (`launcher-§3`). Untick it and the button goes at once, and it comes back at the angle you left it. The button itself is drawn by `LibKa0s-Launcher-1.0` (`launcher-§2`, standard v2.67.0): **left-click opens this settings page**, in either state; **right-click opens the options menu**, whose entries here are **Enabled** (the *Enable Ka0s Panel Master* row above, through `/pm enable` / `disable`'s handler) and **Locked** (the *Lock frame* row, through `/pm lock` / `unlock`'s handler) — no *Test mode* (unlocking is the preview) and no *Show window* (no primary window) — then **Open settings** and **Open skin selector** (the picker `/pm skin` shows). While the addon is disabled, **Locked** and **Open skin selector** are grayed with the note *enable the addon first*. Hovering shows the status tooltip (`launcher-§1`), disabled included: `Ka0s Panel Master  v<version>`, **Enabled** and **Locked** (Yes/No, green/red), `Left-click: Open settings` and `Right-click: Options menu`. |
 | Master controls | Recover panels | A button under the tab rather than a setting, on its own row above the two resets: brings any panel whose anchor has ended up beyond a screen edge back into view. Unlike **Reset position** below it, panels that are on screen stay where they are. The same thing `/pm recover` does. |
-| Master controls | Reset position | A button under the tab rather than a setting: puts every panel back in the middle of the screen. Sizes, colors and artwork are left alone. |
+| Master controls | Reset position | A button under the tab rather than a setting: puts every panel back in the middle of the screen. Sizes, colors and artwork are left alone. Its tooltip is the composer's `resetPositionTooltip`: *"Move every panel back to the middle of the screen."* |
 | Master controls | Reset all settings | The other button: resets this profile to the addon's defaults — settings **and** panels. It asks first. The same thing `/pm resetall`, the header **Defaults** button and **Profiles → Reset Profile** do, and its tooltip says so: *"Reset the current profile to its defaults — the same thing Profiles -> Reset Profile does. Your other profiles are not affected."* |
 | Moving panels | Show names while unlocked | Print each panel's name across it while unlocked. Beside it on the same line, because both set how an unlocked panel looks. |
 | Moving panels | Unlock outline thickness | How thick the gold outline around an unlocked panel is, in UI units. Raise it if you are hunting for a small panel on a busy screen. |
@@ -249,7 +249,15 @@ directions in `tests/test_schema.lua`.
 its gold outline and name, so the unlocked view *is* this addon's test mode. `options-ui-§15`
 (standard v2.49.0) exempts an addon like that from a second switch: *Lock frame* is the switch, and
 `/pm unlock` / `/pm lock` are its verbs. `settings/Schema.lua` therefore hands the composer no
-`testModePath`. The three sample panels older builds put up went with it; a profile saved
+`testModePath`, and passes `lockIsPreview = true` instead, so *Lock frame* carries the library's one
+tooltip for that case.
+
+**The words on this tab are the composer's** (`options-ui-§15`, anti-pattern #106). `wire()` binds
+each composed row's get, set and onChange and writes no label or tooltip. This addon's own words
+reach the tab only as `notes` (one sentence after the canonical tooltip, on *Enable*, *Master scale*,
+*Master opacity* and *Lock frame*, where the canonical text leaves out what this addon does) and
+`resetPositionTooltip`. *General visibility* and *Debug console* take the canonical words alone.
+`tests/test_settings_layout.lua` holds all three. The three sample panels older builds put up went with it; a profile saved
 mid-preview is still cleaned at load (`NS:SweepPreviewPanels`).
 
 **Reset all settings** is `options-ui-§12`'s global reset, verbatim and confirm-gated, and it is the
@@ -345,9 +353,12 @@ with `O.RenderField` into the editor's own rows and never enter `NS.Schema.Schem
 reaching these fields through `/pm panel <name> set`.
 
 Composed rows are plain tables, and the page retunes them before drawing so a player sees what the
-typed-out blocks showed: this page's own tooltips, the media lists from `NS.Compat.MediaList` (with
-this addon's `None` and `Solid`, in that order), the Constants ranges (a border here reaches 32 px, not
-the composer's 16), and **Bar opacity** as a 0–1 ratio rather than a percentage. Two things follow the
+typed-out blocks showed: the media lists from `NS.Compat.MediaList` (with this addon's `None` and
+`Solid`, in that order), the Constants ranges (a border here reaches 32 px, not the composer's 16), and
+**Bar opacity** as a 0–1 ratio rather than a percentage. The retune is **structural only**
+(`values`, `min`, `max`, `isPercent`); this page's tooltips reach each block through the composer's
+`tooltips`, keyed by canonical leaf (`options-ui-§16`), and a case in `tests/test_options_groups.lua`
+holds that no tune table carries a `tooltip`. Two things follow the
 library rather than the old code, because no row field can express them. A composed swatch keeps its
 label while its companion is ticked instead of gaining a gray `(opacity)` suffix; its tooltip already
 says the alpha still applies, in `O.CLASS_COLOR_NOTE`'s words. And a live color drag commits through
@@ -675,8 +686,10 @@ that page), behind `KA0S_PANELMASTER_DELETEALL`. Blizzard's own un-gated footer 
 the same closure on each page through `O.CreatePanel`'s `OnDefault`, so the footer and the header
 button are one implementation and the confirmation cannot be reached round.
 
-**The General page's Defaults tooltip now reads *"Reset this profile to the addon's defaults. Your
-panels go with it."*, and the comment above `ctx.panel.defaultsOnClick` (`settings/Panel.lua`,
-`P:Register`) says the same.** Both used to promise *"Your panels are untouched"*, which predated
-`options-ui-§12` turning `resetall` into a profile reset; `900b085` corrected them together, so the
-tooltip and the contract agree again.
+**The General page's Defaults tooltip is the library's `O.ResetAllTooltip()`**, the very text
+*Reset all settings* carries (`options-ui-§12`): *"Reset the current profile to its defaults — the
+same thing Profiles -> Reset Profile does. Your other profiles are not affected."* The host writes no
+words of its own around it, and there is no key-binding tail, because there are no bindings. It read
+*"Reset this profile to the addon's defaults. Your panels go with it."* until
+`docs/settings-rework/2026-12-09/`; the comment above `ctx.panel.defaultsOnClick`
+(`settings/Panel.lua`, `P:Register`) still says the panels go with the reset, which is the contract.

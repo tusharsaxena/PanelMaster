@@ -410,6 +410,66 @@ local function generalTab(tab)
   return out
 end
 
+-- THE COMPOSED WORDS ARE THE LIBRARY'S (options-ui-§15, anti-pattern #106; docs/settings-rework/
+-- 2026-12-09, S1). This addon reaches them only through `notes`, `resetPositionTooltip` and
+-- `lockIsPreview`: each row's tooltip opens on the composer's canonical sentence, and a note, where
+-- there is one, is one sentence after it.
+--
+-- red under: a `tooltip` key back in any wire() call in settings/Schema.lua, or dropping
+-- `lockIsPreview = true` from the MasterControls spec.
+local LOCK_PREVIEW_TIP = "Stop the frame being dragged. While it is unlocked the display shows "
+  .. "placeholder content, so it can be seen and placed; this is the addon's test mode."
+
+test("Layout: Master controls carries the composer's words, this addon's only as notes", function()
+  local CANONICAL = {
+    ["settings.enabled"]    = "Turn the addon off without unloading it.",
+    ["settings.visibility"] = "When this addon's display is shown at all.",
+    ["settings.scale"]      = "Scales the whole addon's display.",
+    ["settings.alpha"]      = "Opacity of the whole addon's display.",
+    ["state.locked"]        = LOCK_PREVIEW_TIP,
+    ["state.debugConsole"]  = "Show this session's developer log window.",
+  }
+  local NOTED = { ["settings.enabled"] = true, ["settings.scale"] = true, ["settings.alpha"] = true,
+                  ["state.locked"] = true }
+  for path, canonical in pairs(CANONICAL) do
+    local row = NS.Schema:FindRow(path)
+    assertTrue(row ~= nil, "no composed row at " .. path)
+    if NOTED[path] then
+      assertTrue(startsWith(row.tooltip, canonical .. " "),
+        path .. " does not open on the composer's words: " .. tostring(row.tooltip))
+      local note = row.tooltip:sub(#canonical + 2)
+      assertTrue(note:find("%.%s") == nil and note:sub(-1) == ".",
+        path .. "'s note is not one sentence: " .. note)
+    else
+      assertEqual(row.tooltip, canonical, path .. " carries words of this addon's own")
+    end
+  end
+end)
+
+test("Layout: Lock frame shows the exact options-ui-§15 lockIsPreview tooltip", function()
+  local row = NS.Schema:FindRow("state.locked")
+  assertTrue(startsWith(row.tooltip, LOCK_PREVIEW_TIP),
+    "Lock frame does not carry the library's lockIsPreview sentence: " .. tostring(row.tooltip))
+  assertTrue(endsWith(row.tooltip, "Session-only, so a reload locks every panel again; combat locks "
+    .. "them for the fight and unlocks them when it ends."), "Lock frame lost its session-only note")
+end)
+
+test("Layout: Reset position names the panels, and the header Defaults says what Reset all says",
+  function()
+    local reset
+    for _, w in ipairs(generalTab("Master controls")) do
+      if w.type == "Button" and w.text == "Reset position" then reset = w end
+    end
+    assertTrue(reset ~= nil, "the Master controls tab drew no Reset position button")
+    local _, body = tooltipOf(reset)
+    assertEqual(body, "Move every panel back to the middle of the screen.")
+    -- options-ui-§12: the global reset's header Defaults carries O.ResetAllTooltip(), nothing else.
+    local tip = NS.Panel.general.panel.defaultsTooltip
+    assertTrue(type(tip) == "string" and tip ~= "", "the General page's Defaults has no tooltip")
+    assertEqual(tip, NS.Helpers.ResetAllTooltip(),
+      "the General page's Defaults tooltip is not the library's Reset all settings text")
+  end)
+
 test("Layout: Recover panels leads the Master controls tab's buttons, above the resets", function()
   local order, recover = {}, nil
   for _, w in ipairs(generalTab("Master controls")) do

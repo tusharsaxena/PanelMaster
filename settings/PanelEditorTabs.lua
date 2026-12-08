@@ -261,10 +261,16 @@ local function buildPanelEditor(ctx, parent, rec)
     end,
   }
 
-  -- Composed rows are plain tables, retuned so a player sees what the typed-out blocks showed: this
-  -- page's tooltips, NS.Compat.MediaList's media in its own order (ordered-array `values`), the
-  -- Constants ranges (a border reaches C.MAX_BORDER, 32, not 16), and Bar opacity as a 0-1 ratio.
-  local SWATCH_TIP = "Sets the color and its opacity. " .. (O.CLASS_COLOR_NOTE or "")
+  -- Composed rows are plain tables, retuned so a player sees what the typed-out blocks showed:
+  -- NS.Compat.MediaList's media in its own order (ordered-array `values`), the Constants ranges (a
+  -- border reaches C.MAX_BORDER, 32, not 16), and Bar opacity as a 0-1 ratio. STRUCTURE ONLY: a tune
+  -- table carries `values`, `min`, `max` and `isPercent` and never a word. This page's tooltips go to
+  -- the composer as `tooltips`, keyed by canonical leaf (options-ui-§16, OptionsCompose minor 10),
+  -- and tests/test_options_groups.lua holds that no tune table carries a `tooltip`.
+  --
+  -- The swatch's words stop before the class-color sentence: the composer appends CLASS_COLOR_NOTE
+  -- to a color row's override itself, so the player still reads both.
+  local SWATCH_TIP = "Sets the color and its opacity."
   local function companionTip(what)
     return "Use your class color for " .. what .. ". The opacity from the color picker still "
       .. "applies \226\128\148 a class color at low opacity looks just as washed out as any other."
@@ -282,15 +288,21 @@ local function buildPanelEditor(ctx, parent, rec)
     end
     return rows
   end
-  -- Both border blocks share everything but their fields and the two tooltips naming the outline.
-  local function borderTune(f, styleTip, sizeTip)
+  -- Both border blocks share everything but their fields: the media list and the range here, and
+  -- the four tooltips (two of them naming the outline) through borderTips.
+  local function borderTune(f)
     return {
-      [f.style] = { values = mediaValues("border"), tooltip = styleTip },
-      [f.size]  = { min = C.MIN_BORDER, max = C.MAX_BORDER, tooltip = sizeTip },
-      [f.color] = { tooltip = SWATCH_TIP },
-      [f.flag]  = { tooltip = companionTip("border color") },
+      [f.style] = { values = mediaValues("border") },
+      [f.size]  = { min = C.MIN_BORDER, max = C.MAX_BORDER },
     }
   end
+  local function borderTips(styleTip, sizeTip)
+    return { borderStyle = styleTip, borderSize = sizeTip, borderColor = SWATCH_TIP,
+             useClassColorBorder = companionTip("border color") }
+  end
+  -- Published for tests/test_options_groups.lua: the editor's tune tables, as built, so the case can
+  -- hold that none carries a word (APPROVAL amendment 4 of docs/settings-rework/2026-12-09).
+  E.__tunes = {}
   local function borderKeys(f)
     return { borderStyle = f.style, borderSize = f.size, borderColor = f.color,
              useClassColorBorder = f.flag }
@@ -574,18 +586,21 @@ local function buildPanelEditor(ctx, parent, rec)
     -- order, and this addon's own offset AFTER all four, never interleaved (options-ui-§16).
     local border = { style = "borderTexture", size = "borderSize", color = "borderColor",
                      flag = "borderClassColor" }
+    local tune = borderTune(border)
+    E.__tunes.border = tune
     renderBlock(retune(O.BorderGroup({
       bind = bind,
       fromSkin = false,   -- a panel's look is the player's content (A8; owner U-23, 2026-11-20)
       keys = borderKeys(border),
+      tooltips = borderTips(
+        "The edge style drawn around the panel. 'Solid' is a plain outline; 'None' removes it.",
+        "Border thickness. 0 removes the border entirely."),
       classColor = { source = C.COLOR_CLASS_SOURCE.borderColor },
       extra = { { field = "borderOffset", type = "number", label = "Border offset",
                   min = C.MIN_BORDER_OFFSET, max = C.MAX_BORDER_OFFSET, step = 1,
                   tooltip = "How far the border sits from the panel's edge. Positive pushes it "
                     .. "outward, negative pulls it inward." } },
-    }), borderTune(border,
-      "The edge style drawn around the panel. 'Solid' is a plain outline; 'None' removes it.",
-      "Border thickness. 0 removes the border entirely.")))
+    }), tune))
   end
 
   -- The BenikUI-style strip along a panel's edges: whether there is one and along which edges
@@ -626,11 +641,25 @@ local function buildPanelEditor(ctx, parent, rec)
     -- frame — background, border and bars together — so it could not be this row without the
     -- mandated control meaning something different on this page from every other page in the
     -- collection. It multiplies the bar color's own alpha; modules/Canvas.lua does the composition.
+    local barTune = {
+      accentTexture = { values = mediaValues("statusbar") },
+      accentAlpha   = { isPercent = false },
+    }
+    E.__tunes.bar = barTune
     renderBlock(retune(O.BarGroup({
       bind = bind,
       fromSkin = false,   -- a panel's look is the player's content (A8; owner U-23, 2026-11-20)
       keys = { barTexture = "accentTexture", barAlpha = "accentAlpha", barColor = "accentColor",
                useClassColorBar = "accentClassColor" },
+      tooltips = {
+        barTexture       = "The texture the accent bar is drawn with, from your LibSharedMedia "
+          .. "status-bar textures. 'Solid' is a flat color.",
+        barAlpha         = "How solid the accent bar's fill is. Multiplies with the opacity in the "
+          .. "bar color below and with the panel's own opacity, so a faded panel fades its bars with "
+          .. "it.",
+        barColor         = SWATCH_TIP,
+        useClassColorBar = companionTip("bar color"),
+      },
       classColor = { source = C.COLOR_CLASS_SOURCE.accentColor },
       extra = {
         { field = "accentThickness", type = "number", label = "Bar thickness",
@@ -642,17 +671,7 @@ local function buildPanelEditor(ctx, parent, rec)
             .. "panel, which is the look this is modeled on; 0 sits flush; negative overlaps the "
             .. "panel." },
       },
-    }), {
-      accentTexture    = { values = mediaValues("statusbar"),
-                           tooltip = "The texture the accent bar is drawn with, from your "
-                             .. "LibSharedMedia status-bar textures. 'Solid' is a flat color." },
-      accentAlpha      = { isPercent = false,
-                           tooltip = "How solid the accent bar's fill is. Multiplies with the "
-                             .. "opacity in the bar color below and with the panel's own opacity, "
-                             .. "so a faded panel fades its bars with it." },
-      accentColor      = { tooltip = SWATCH_TIP },
-      accentClassColor = { tooltip = companionTip("bar color") },
-    }))
+    }), barTune))
 
     editorSpacer(group, EDITOR_HEADING_GAP)
     editorHeading(group, "Border")
@@ -661,18 +680,21 @@ local function buildPanelEditor(ctx, parent, rec)
     -- the panel's, and the two read alike — the only difference is what they outline.
     local barBorder = { style = "accentBorderTexture", size = "accentBorderSize",
                         color = "accentBorderColor", flag = "accentBorderClassColor" }
+    local barBorderTune = borderTune(barBorder)
+    E.__tunes.barBorder = barBorderTune
     renderBlock(retune(O.BorderGroup({
       bind = bind,
       fromSkin = false,   -- a panel's look is the player's content (A8; owner U-23, 2026-11-20)
       keys = borderKeys(barBorder),
+      tooltips = borderTips(
+        "The edge style drawn around the accent bar. 'None' removes it, as does a thickness of 0.",
+        "Thickness of the accent bar's own border. 0 removes it entirely."),
       classColor = { source = C.COLOR_CLASS_SOURCE.accentBorderColor },
       extra = { { field = "accentBorderOffset", type = "number", label = "Border offset",
                   min = C.MIN_BORDER_OFFSET, max = C.MAX_BORDER_OFFSET, step = 1,
                   tooltip = "How far the bar's border sits from the bar. Positive pushes it "
                     .. "outward, negative inward." } },
-    }), borderTune(barBorder,
-      "The edge style drawn around the accent bar. 'None' removes it, as does a thickness of 0.",
-      "Thickness of the accent bar's own border. 0 removes it entirely.")))
+    }), barBorderTune))
   end
 
   -- Artwork is drawn INTO the panel the three tabs before it describe, which is why it sits
