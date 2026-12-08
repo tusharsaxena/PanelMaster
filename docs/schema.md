@@ -88,8 +88,17 @@ owed when the path was renamed: the stored key never moved.
 
 That it **survives a reset** is a separate property of the setting rather than a consequence of that
 scope (`launcher-§3`, amended at standard v2.54.0): it must survive *Reset all settings* **and** a
-page-scoped **Defaults** button. Neither reaches it here — `docs/ARCHITECTURE.md` → *The launcher*
-has the per-reset finding and `defaults/Global.lua` carries the same note beside the declaration.
+page-scoped **Defaults** button. Neither reaches it here, for two different reasons (`defaults/Global.lua` carries the same note
+beside the declaration):
+
+| Reset | Reaches `global.minimap.shown` (stored at `db.global.minimap.hide`)? | Why |
+|---|---|---|
+| *Reset all settings* — `/pm resetall`, the header **Defaults** button, the composed *Reset all settings* button | no | All three funnel into `Sl:DoResetAll`, which is `db:ResetProfile()` on the active profile. This addon **has** a profile and keeps everything the player configures in it, so the store AceDB replaces is `db.profile`; `db.global` is a different table. |
+| The General page's **Defaults** button, and the Blizzard footer control that forwards to it | no | It is **not** the library's row walk here. `settings/Panel.lua` rebinds `ctx.panel.defaultsOnClick` to `P:RestoreDefaults`, which is the same profile reset, and `O.CreatePanel`'s `OnDefault` forwards to that same closure. `O.RestoreDefaults` *would* reach the row — `rowsForPage("general")` answers the whole schema and the composed row is spliced at its head — but nothing in this addon calls it. |
+
+No exemption is owed and none is invented. `tests/test_launcher.lua` drives **both** controls for
+real against a hidden button and asserts it is still hidden, so dropping the `defaultsOnClick`
+rebinding turns the suite red instead of quietly un-hiding buttons.
 
 #### The panel record
 
