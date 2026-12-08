@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1642836)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1230%2F1230_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1231%2F1231_passing-green)
 
 Supports Retail and WoW Forever. Panel Master draws plain backdrop panels behind your UI, so separate frames read as deliberate
 groups.
@@ -39,7 +39,8 @@ If you have used kgPanels, or the panels built into ElvUI, this will feel famili
 A fresh install draws nothing, because you have no panels yet. Once you make some, they stay
 locked: they ignore the mouse, and clicks go straight through to whatever is on top. `/pm unlock`
 makes them draggable and `/pm lock` locks them again. There is no separate test mode, since
-unlocking already outlines and names every panel you have.
+unlocking already outlines and names every panel you have. Unlock before you have any panels and
+chat says so, with the command that makes one.
 
 Setting up a panel takes four steps, in this order.
 

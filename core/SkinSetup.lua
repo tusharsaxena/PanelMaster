@@ -316,7 +316,13 @@ local function previewEnter(why)
   end
   local found = {}
   for id in pairs(NS.State.unlockedPanels) do found[#found + 1] = id end
-  writeLocked(false)
+  -- The picker opening itself ("picker") unlocks quietly; the eye is the player's own ask, so an
+  -- empty profile's "No panels yet" line reaches chat from it (modules/Unlock.lua, U:Quietly).
+  if why ~= "eye" and NS.Unlock and NS.Unlock.Quietly then
+    NS.Unlock:Quietly(function() writeLocked(false) end)
+  else
+    writeLocked(false)
+  end
   if previewUnlocked() then NS.State.previewPanels = found end
 end
 

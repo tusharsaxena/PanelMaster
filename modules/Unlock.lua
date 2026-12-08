@@ -22,6 +22,9 @@ local pendingPanels = {}
 -- StaticPopupDialogs). A count, not a flag, because two can be up at once; see U:PopupShown.
 local popupsUp = 0
 
+-- How many U:Quietly calls are running; SetUnlocked's empty-profile line holds while it is above 0.
+local quiet = 0
+
 -- The per-panel lock line's arguments, built only once NS.DebugBuild is past the gate. A plain
 -- function taking (id, on) rather than a closure over them: a closure would be created on every
 -- per-panel lock change whether or not logging is on, which is the scan this defers.
@@ -418,6 +421,16 @@ function U:SetUnlocked(on)
   -- they had dismissed.
   local dropped = on and 0 or dropAllUnlocks()
   if NS.Canvas then NS.Canvas:RenderAll() end
+  -- Unlocking is this addon's preview (preview-mode's unlock exception), and on a profile with no
+  -- panels it draws nothing at all, which reads as a broken switch. Said here, in the one handler, so
+  -- the verbs, the Lock frame row, the launcher and the picker's eye all get it; only on an APPLIED
+  -- global unlock (a held one printed its own line above, and a stood-down addon draws nothing), and
+  -- never inside U:Quietly (the picker opening itself). The words are `/pm panels`' for the same
+  -- state (NS.Slash.NO_PANELS_LINE; TS-1 of docs/test-sim/2026-12-09/).
+  if on and quiet == 0 and not addonDown() and NS.Slash and NS.Slash.NO_PANELS_LINE
+    and NS.Registry and #NS.Registry:All() == 0 then
+    print(NS.Slash.NO_PANELS_LINE)
+  end
   if dropped > 0 then
     -- A hold that ends in a lock is never flushed, so its line has to say where it went.
     NS.Debug("Unlock", "panels locked, %d held unlock(s) dropped", dropped)
@@ -430,6 +443,19 @@ end
 
 function U:Toggle()
   return U:SetUnlocked(not NS.State.unlocked)
+end
+
+-- Run `fn` with SetUnlocked's empty-profile line held back, and answer what `fn` answers. For an
+-- unlock the player did not ask for: the skin picker opening at login or after a profile event
+-- unlocks as its preview (core/SkinSetup.lua's previewEnter), and that has no business putting a
+-- line in chat, as it has none putting the verb's echo there. A counter, so a nested call cannot
+-- end the hold early; pcall, so an error in `fn` cannot leave the line held for the session.
+function U:Quietly(fn)
+  quiet = quiet + 1
+  local ok, result = pcall(fn)
+  quiet = quiet - 1
+  if not ok then error(result, 0) end
+  return result
 end
 
 -- Discard every combat-deferred PER-PANEL unlock without replaying it. Called by

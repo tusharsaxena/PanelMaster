@@ -18,7 +18,7 @@ client and is run when one is available, not per release.
 |---|---|---|
 | INSTALL-1 to 9 | Install and load | First login, version, standalone, raw string keys, the old test-mode sweep, the `[Init]` version, a clean load with the LibKa0s v1.75.0 majors |
 | SLASH-1 to 10 | Slash commands | Bare `/pm`, help and the landing list, unknown verbs, `set` clamps and refusals, `/pm list`, the `/pm panels` and `/pm panel <name>` reports in the debug console |
-| FRAME-1 to 33 | Panels | Create, drag, lock, click-through, snapping, default sizes, master scale, recovery, frame names, rename, copy, reset, delete, layering (unlock outline, popups over high panels, above-all art) |
+| FRAME-1 to 34 | Panels | Create, drag, lock, click-through, snapping, default sizes, master scale, recovery, frame names, rename, copy, reset, delete, layering (unlock outline, popups over high panels, above-all art) |
 | LOOK-1 to 29 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade |
 | ACCENT-1 to 14 | Accent bar | The BenikUI-style strip: edges, size, color, texture, its border, opacity |
 | ART-1 to 30 | Artwork | The bundled catalog, fills, layers, color, custom paths, Sunn Viewport Art packs |
@@ -269,6 +269,15 @@ client and is run when one is available, not per release.
   its border where they overlap, on every `/reload` and after a profile switch and back. Then
   `/pm unlock` → the gold outline draws over the bar's black border. **Fail:** the bar shows through
   the art, or the bar's border cuts across the outline. Result: pass (owner, 2026-10-24)
+- **FRAME-34. Unlocking with no panels says how to make one.** On a new profile with no panels
+  (`/pm profile` to a fresh name, and close the skin picker if it opens), `/pm unlock` → the
+  `state.locked = false` echo and one more line, `No panels yet — make one with /pm new <name>`, in
+  the same words as `/pm panels`. `/pm lock`, then tick and untick **Lock frame** on the General
+  page and the launcher's **Locked** entry → the line again on each unlock, never on a lock. Open
+  the skin picker from the launcher → no line as it opens; press its eye twice → the line once, on
+  the unlock. `/pm new Test`, `/pm unlock` → no such line. Retail and WoW Forever. **Fail:** an
+  empty unlock prints nothing beyond the echo, or the line prints on a lock, while a panel exists,
+  or as the picker opens. Result:
 
 ## LOOK
 
@@ -1578,3 +1587,6 @@ LibKa0s v1.112.0): DIAG-31, new, with an empty `Result:` line.
 Owed by the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, PM-063 and
 PM-057): COMBAT-8 and SKIN-47, new, each with an empty `Result:` line. Owed by its re-vendor of
 LibKa0s v1.129.0 (RV-PanelMaster, `O.SkinNoticeArm`): SKIN-48, new, with an empty `Result:` line.
+
+Owed by the test and sim mode re-look (`docs/test-sim/2026-12-09/`, TS-1 to TS-4): FRAME-34, new,
+with an empty `Result:` line.

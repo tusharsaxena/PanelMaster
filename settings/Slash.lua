@@ -187,12 +187,18 @@ function Sl:CliRename(arg)
   print(("renamed '%s' to '%s'"):format(tostring(result), NS.Util.CleanName(new)))
 end
 
+-- The empty state's chat line: a profile with no panels yet, and the way to make one. ONE string for
+-- the two places a player meets that state from chat -- `/pm panels` (Sl:BuildPanelLines below) and
+-- an unlock with nothing to draw (modules/Unlock.lua's U:SetUnlocked) -- so the two read alike
+-- (TS-1 of docs/test-sim/2026-12-09/). Here, in a slash file, because it is a chat line.
+Sl.NO_PANELS_LINE = "|cff33ff99No panels yet|r \226\128\148 make one with |cffffff00/pm new <name>|r"
+
 -- Build the `/pm panels` lines as a pure array, mirroring BuildListLines so the panel listing is
 -- unit-testable and color-consistent with the settings listing (slash-commands-§5).
 function Sl:BuildPanelLines()
   local records = NS.Registry:All()
   if #records == 0 then
-    return { "|cff33ff99No panels yet|r \226\128\148 make one with |cffffff00/pm new <name>|r" }
+    return { Sl.NO_PANELS_LINE }
   end
   local lines = { ("|cff33ff99Panels|r (%d)"):format(#records) }
   for _, rec in ipairs(records) do

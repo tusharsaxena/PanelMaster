@@ -290,7 +290,8 @@ list's ASCII-only sort, and manual `/pm recover`. All in **[scope.md](scope.md)*
 
 Every `.md` under `docs/` appears in exactly one table below (`documentation-§3`). Frozen and
 generated directories are named once each and never enumerated per run: `docs/audits/`,
-`docs/reviews/`, `docs/automated-tests/`, `docs/revendor/`, `docs/superpowers/`.
+`docs/reviews/`, `docs/automated-tests/`, `docs/revendor/`, `docs/superpowers/`, and
+`docs/test-sim/` (the repo's own frozen test and sim mode re-looks, one dated bundle per run).
 
 ### Required (documentation-§3, Tier 1)
 

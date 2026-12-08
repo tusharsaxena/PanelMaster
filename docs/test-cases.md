@@ -231,7 +231,7 @@ Total.
 - Canvas: leaving and entering combat both reach the renderer
 - Canvas: an Only-in-combat panel appears at the combat-start event, not a repaint later
 
-### test_unlock.lua (26)
+### test_unlock.lua (27)
 
 - Unlock.SnapPosition: snapping off just rounds
 - Unlock.SnapPosition: snaps to the configured grid
@@ -259,6 +259,7 @@ Total.
 - Unlock: an unlock made before a pull is locked at combat entry and replayed at its exit
 - Unlock: a per-panel unlock made before a pull is locked at combat entry and replayed at its exit
 - Unlock: a lock made in combat drops the held pre-pull unlock
+- Unlock: unlocking with no panels says how to make one
 
 ### test_layers.lua (21)
 
@@ -1422,7 +1423,7 @@ Total.
 | test_registry.lua | 54 |
 | test_panel_schema.lua | 21 |
 | test_canvas.lua | 37 |
-| test_unlock.lua | 26 |
+| test_unlock.lua | 27 |
 | test_layers.lua | 21 |
 | test_media.lua | 84 |
 | test_accent.lua | 65 |
@@ -1472,4 +1473,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1230** |
+| **Total** | **1231** |
