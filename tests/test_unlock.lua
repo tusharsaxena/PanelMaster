@@ -404,3 +404,39 @@ test("Unlock: unlocking with no panels says how to make one", function()
     "an unlock with a panel printed the empty line")
   fresh()
 end)
+
+-- ── General visibility and the names under the unlock (TS-2 and TS-3, docs/test-sim/2026-12-09/) ──
+
+test("Unlock: a panel General visibility hides is shown while unlocked and hidden again on lock", function()
+  -- red under: f:Show() dropped from U:Decorate (an unlock cannot show a panel visibility hides),
+  -- or the lock's render leaving the frame shown (StripOverlay or BuildSpec's `shown` ignored).
+  fresh()
+  local rec = R:New("Unseen")
+  NS.Schema:Set("settings.visibility", "never")
+  assertFalse(Canvas:FrameFor(rec.id):IsShown(), "General visibility Never did not hide the panel")
+  U:SetUnlocked(true)
+  assertTrue(Canvas:FrameFor(rec.id):IsShown(), "the unlock did not show a panel visibility hides")
+  U:SetUnlocked(false)
+  assertFalse(Canvas:FrameFor(rec.id):IsShown(), "the lock left the hidden panel on screen")
+  NS.Schema:Set("settings.visibility", "always")
+  fresh()
+end)
+
+test("Unlock: Show names off hides the overlay label, on shows the panel's name", function()
+  -- red under: `showLabels` ignored in U:Decorate (modules/Unlock.lua), which would keep the name
+  -- up with the setting off; tests/test_canvas.lua only counts the repaint.
+  fresh()
+  local rec = R:New("Named")
+  U:SetUnlocked(true)
+  local label = Canvas:FrameFor(rec.id).overlay.label
+  assertTrue(label:IsShown(), "the unlocked panel's name is not shown")
+  assertEqual(label:GetText(), "Named", "the overlay label is not the panel's name")
+  NS.Schema:Set("settings.showLabels", false)
+  assertFalse(label:IsShown(), "Show names off left the name shown")
+  assertEqual(label:GetText(), "", "Show names off left the name's text")
+  NS.Schema:Set("settings.showLabels", true)
+  assertTrue(label:IsShown(), "Show names on did not bring the name back")
+  assertEqual(label:GetText(), "Named", "Show names on did not put the name back")
+  U:SetUnlocked(false)
+  fresh()
+end)

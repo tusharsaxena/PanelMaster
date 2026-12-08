@@ -18,7 +18,7 @@ client and is run when one is available, not per release.
 |---|---|---|
 | INSTALL-1 to 9 | Install and load | First login, version, standalone, raw string keys, the old test-mode sweep, the `[Init]` version, a clean load with the LibKa0s v1.75.0 majors |
 | SLASH-1 to 10 | Slash commands | Bare `/pm`, help and the landing list, unknown verbs, `set` clamps and refusals, `/pm list`, the `/pm panels` and `/pm panel <name>` reports in the debug console |
-| FRAME-1 to 34 | Panels | Create, drag, lock, click-through, snapping, default sizes, master scale, recovery, frame names, rename, copy, reset, delete, layering (unlock outline, popups over high panels, above-all art) |
+| FRAME-1 to 37 | Panels | Create, drag, lock, click-through, snapping, default sizes, master scale, recovery, frame names, rename, copy, reset, delete, layering (unlock outline, popups over high panels, above-all art) |
 | LOOK-1 to 29 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade |
 | ACCENT-1 to 14 | Accent bar | The BenikUI-style strip: edges, size, color, texture, its border, opacity |
 | ART-1 to 30 | Artwork | The bundled catalog, fills, layers, color, custom paths, Sunn Viewport Art packs |
@@ -278,6 +278,21 @@ client and is run when one is available, not per release.
   the unlock. `/pm new Test`, `/pm unlock` → no such line. Retail and WoW Forever. **Fail:** an
   empty unlock prints nothing beyond the echo, or the line prints on a lock, while a panel exists,
   or as the picker opens. Result:
+- **FRAME-35. Unlocking shows panels General visibility hides.** With two or more panels,
+  `/pm set settings.visibility never` → every panel goes. `/pm unlock` → every panel shows, each with
+  its outline and name, and each drags. `/pm lock` → all of them go again. `/pm set
+  settings.visibility always` → they return. Retail and WoW Forever. **Fail:** a panel stays hidden
+  while unlocked, or stays on screen after the lock. Result:
+- **FRAME-36. Show names while unlocked.** `/pm unlock`, then untick **Show names while unlocked**
+  (General page, *Moving panels*) → the outlines stay and every name goes. Tick it → every name
+  returns, on the right panel. `/pm lock`. Retail and WoW Forever. **Fail:** a name stays up with the
+  box unticked, or a name does not come back. Result:
+- **FRAME-37. A long or non-ASCII name on a small panel's overlay.** `/pm new
+  AbcdefghijklmnopqrstuvwxyzAbcd` (30 letters) and `/pm new Übersicht`, set both to 8 x 8 (**Size and
+  position**, or `/pm panel <name> width 8` and `height 8`), `/pm unlock` → each name is readable and
+  centered on its panel; spilling past a small outline is expected. The `Ü` draws as itself. Retail
+  and WoW Forever. **Fail:** a name is cut off, off-center or unreadable, or shows `?` or mojibake.
+  Result:
 
 ## LOOK
 
@@ -1588,5 +1603,5 @@ Owed by the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_
 PM-057): COMBAT-8 and SKIN-47, new, each with an empty `Result:` line. Owed by its re-vendor of
 LibKa0s v1.129.0 (RV-PanelMaster, `O.SkinNoticeArm`): SKIN-48, new, with an empty `Result:` line.
 
-Owed by the test and sim mode re-look (`docs/test-sim/2026-12-09/`, TS-1 to TS-4): FRAME-34, new,
-with an empty `Result:` line.
+Owed by the test and sim mode re-look (`docs/test-sim/2026-12-09/`, TS-1 to TS-4): FRAME-34 to
+FRAME-37, new, each with an empty `Result:` line.

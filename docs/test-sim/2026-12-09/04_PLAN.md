@@ -63,7 +63,7 @@ None. All five rows are taken; nothing was dropped.
 | Fix | Status | Commit |
 |---|---|---|
 | TS-1 | done | `TS: TS-1, an unlock with no panels says how to make one` |
-| TS-2 | pending | |
-| TS-3 | pending | |
-| TS-4 | pending | |
+| TS-2 | done | `TS: TS-2 to TS-4, the unlock over hidden panels, names and long names` |
+| TS-3 | done | `TS: TS-2 to TS-4, the unlock over hidden panels, names and long names` |
+| TS-4 | done | `TS: TS-2 to TS-4, the unlock over hidden panels, names and long names` |
 | TS-5 | pending | |
