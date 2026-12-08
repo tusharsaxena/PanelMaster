@@ -86,20 +86,21 @@ you are overriding the distribution's package manager. Prefer pipx.
 
 ```sh
 lua tests/run.lua                                    # the headless suite — must be green
+KA0S_KIT_CLIENT=forever lua tests/run.lua            # the same suite under the Forever kit profile (clients-§6)
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .  # must be 0 errors, 0 warnings
 bash tests/_kit/run-automated-tests.sh --suite complexity  # sighted lizard report (release only)
 ```
 
-The first two are the commit gate. The third is a **release** step, not a commit gate
+The first three are the commit gate. The fourth is a **release** step, not a commit gate
 (`performance-§10`). What each one means, what it does and does not cover, and the vendor and
-artwork gates that neither can see, are all in [`docs/testing.md`](docs/testing.md).
+artwork gates that none of them can see, are all in [`docs/testing.md`](docs/testing.md).
 
 ---
 
 ## Release and assets
 
 **None of this is needed to build, run or test the addon.** You can fix a bug, write a test, run
-both gates and ship a change with nothing from this section installed. It exists only to
+the commit gate and ship a change with nothing from this section installed. It exists only to
 **regenerate committed assets** — the artwork catalog, the contact-sheet poster and the Sunn
 manifest — and `.pkgmeta:18` excludes `tools` from the packaged addon entirely, so none of it
 reaches a player.
