@@ -47,7 +47,17 @@ tests/run.lua` the same.
   by applying that mutation locally and reverting it.
 - **TS-4 is a smoke row only.** The harness has no font metrics.
 - **TS-5 rewrites three cases in place** on `Kit.secret` / `Kit.installSecretValue`; the case count
-  does not move for it.
+  does not move for it. `tests/run.lua` passes `Kit` on `PM_TEST` so a suite can reach the simulator.
+- **TS-5 found that the old cases could not fail, and the kit's simulator alone cannot either.**
+  Removing the `NS.Compat.IsSecret` guard from `U.PanelStrata` left all three green, under the old
+  stand-in and under a bare `Kit.secret`: both are tables, so the `type(live) == "string"` test after
+  the guard stopped them before the rank table was ever indexed. In the client `type` of a secret
+  string answers `"string"` (the kit header lists `type(s)` among what Lua 5.1 cannot trap). The
+  rewrite has the addon's environment answer `type` as the client does for the body
+  (`clientType`, installed on the mock table the loader resolves first), so the guard's removal now
+  turns "a secret live read never reaches the rank table" red on both kit profiles. The other two
+  read the stored strata and never reach the guard; they pin that path. A kit helper for this is
+  recorded as a library gap in the run's gaps file.
 - **The case count moves by three** (TS-1, TS-2, TS-3), so `docs/test-cases.md` and the README badge
   are regenerated.
 - **The standard gap stays open.** What an addon with no placeholder data owes for its empty state
@@ -66,4 +76,4 @@ None. All five rows are taken; nothing was dropped.
 | TS-2 | done | `TS: TS-2 to TS-4, the unlock over hidden panels, names and long names` |
 | TS-3 | done | `TS: TS-2 to TS-4, the unlock over hidden panels, names and long names` |
 | TS-4 | done | `TS: TS-2 to TS-4, the unlock over hidden panels, names and long names` |
-| TS-5 | pending | |
+| TS-5 | done | `TS: TS-5, the Forever secret strata cases on the kit simulator` |
