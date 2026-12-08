@@ -1,0 +1,1 @@
+M6 review r1: pass; luacheck 0/0 in 88 files; tests/run.lua 1224 passed, 0 failed, 1 skipped (1225) retail and KA0S_KIT_CLIENT=forever; payload and kit byte-identical to v1.129.0 minus declared icon/sound prune
