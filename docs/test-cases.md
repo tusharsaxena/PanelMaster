@@ -1290,7 +1290,7 @@ Total.
 - layoutcap self-test: a census that states nothing is told apart from one that states none
 - layoutcap self-test: the exempt set takes folders as well as paths
 
-### test_options_groups.lua (15)
+### test_options_groups.lua (16)
 
 - optionsgroups: the Panels editor types out no canonical block
 - optionsgroups: the three blocks are composed through the record-backed arm (#48)
@@ -1307,6 +1307,7 @@ Total.
 - optionsgroups: every panel media field has a preview picker
 - optionsgroups: a media row the library draws is tracked, so a scroll closes its list
 - optionsgroups: the addon loads no second media widget library
+- optionsgroups: the hand-drawn media picker is the library's public CreateMediaPicker
 
 ### test_settings_guard.lua (2)
 
@@ -1450,7 +1451,7 @@ Total.
 | test_prose.lua | 15 |
 | test_vendor_sync.lua | 3 |
 | test_layout_cap.lua | 13 |
-| test_options_groups.lua | 15 |
+| test_options_groups.lua | 16 |
 | test_settings_guard.lua | 2 |
 | test_settings_layout.lua | 8 |
 | test_register.lua | 1 |
@@ -1465,4 +1466,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1223** |
+| **Total** | **1224** |

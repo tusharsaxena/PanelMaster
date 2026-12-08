@@ -571,10 +571,11 @@ test("optionsgroups: the descriptor passes getLSM, so LSMValues and the font pre
 end)
 
 test("optionsgroups: every panel media field has a preview picker", function()
-  local mediaWidgetType = NS.Panel.__ui.mediaWidgetType
+  local createMediaPicker = NS.Panel.__ui.createMediaPicker
   withMediaWidgets(function()
     for field, kind in pairs(NS.Constants.PANEL_FIELD_MEDIA) do
-      assertEqual(mediaWidgetType(kind), "Ka0sMedia_" .. kind:sub(1, 1):upper() .. kind:sub(2), field)
+      local w = createMediaPicker(kind)
+      assertEqual(w and w.type, "Ka0sMedia_" .. kind:sub(1, 1):upper() .. kind:sub(2), field)
     end
   end)
 end)
@@ -600,4 +601,30 @@ test("optionsgroups: the addon loads no second media widget library", function()
     "the pickers read LibSharedMedia, and the TOC no longer loads it")
   assertTrue(io.open("libs/AceGUI-3.0-SharedMediaWidgets/widget.xml", "rb") == nil,
     "the widget library is still vendored")
+end)
+
+test("optionsgroups: the hand-drawn media picker is the library's public CreateMediaPicker", function()
+  -- red under: NS.MediaWidgetType in settings/OptionsSetup.lua, which read the library's private
+  -- lib.__MediaWidgetType and built the type itself; LibKa0s v1.129.0 (OptionsMedia minor 5) publishes
+  -- lib.CreateMediaPicker(kind) for a host that draws the picker outside a settings row.
+  local lib = T.mocks.LibStub("LibKa0s-Options-1.0")
+  assertTrue(type(lib.CreateMediaPicker) == "function", "the vendored Options has no CreateMediaPicker")
+  assertEqual(NS.MediaWidgetType, nil, "NS.MediaWidgetType still reads lib.__MediaWidgetType")
+  withMediaWidgets(function()
+    NS.Registry:DeleteAll()
+    local rec = NS.Registry:New("Picked")
+    local real, kinds = lib.CreateMediaPicker, {}
+    lib.CreateMediaPicker = function(kind, ...)
+      kinds[#kinds + 1] = kind
+      return real(kind, ...)
+    end
+    local ok, err = pcall(function()
+      local _, controls = renderTab(rec, "Background and border")
+      assertEqual(table.concat(kinds, ","), "background", "the Background texture row did not ask the library")
+      assertEqual(controls[1].type, "Ka0sMedia_Background", "the Background texture row is the wrong widget")
+    end)
+    lib.CreateMediaPicker = real
+    NS.Registry:DeleteAll()
+    if not ok then error(err, 0) end
+  end)
 end)

@@ -247,7 +247,7 @@ P.__ui = {
   forgetDropdowns = forgetDropdowns,   -- host: same
   safeRun         = safeRun,           -- host: the library pcalls its own closures, not the
                                        --       editor's rebuilders
-  mediaWidgetType = NS.MediaWidgetType, -- library: the per-panel media pickers are PanelEditor's, drawn
+  createMediaPicker = NS.CreateMediaPicker, -- library: the per-panel media pickers are PanelEditor's, drawn
                                        --       from NS.Registry rather than from a schema row
 }
 
