@@ -21,11 +21,20 @@ that has already been assigned a profile keeps it. This governs where *new* char
 PanelMasterDB
   global.schemaVersion    -- the build's DB shape; migrations run once per SV file
   global.minimap          -- LibDBIcon's OWN table: `hide`, plus the `minimapPos` it writes itself
+  global.skinNotice       -- account-wide one-time skin notice: the LibKa0s SKIN_NOTICE_VERSION last recorded
   profile.panels          -- array of panel records, creation order
   profile.nextID          -- monotonic id source; ids are never reused
   profile.settings        -- the schema-backed settings
   profile.skin            -- the skin this addon wears on this profile (skinning-§2)
 ```
+
+`global.skinNotice` is a number with no declared default (`defaults/Global.lua` does not name it, so
+an account that has never recorded the notice reads nil). Its storage key is `db.global.skinNotice`,
+its owner `core/SkinSetup.lua`, and it is written only through that file's `noticeStore.set`, which
+LibKa0s's `O.SkinNotice` calls on both its arms: the claim (this addon shows the picker and records
+the version) and the record-only arm (another addon claimed it this session, or this one is stood
+down and a seen record silences it). Account-wide on purpose, so a profile switch never shows the
+notice twice; no schema row addresses it.
 
 `profile.settings` gained three keys in the settings-revamp pass, all of them the stored half of the
 Master controls tab (`options-ui-§15`) and all of them shipping at the identity so no existing

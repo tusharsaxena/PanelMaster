@@ -69,6 +69,10 @@ local _, NS = ...
 -- what architecture-§5 asks of a path a schema row addresses -- the *Minimap button* row addresses
 -- exactly this key, inverted. `minimapPos` is deliberately absent: it is LibDBIcon's to write and
 -- it has no row, so a declared default would only be this addon guessing an angle.
+--
+-- `skinNotice` lives in this scope too and is deliberately NOT declared: it is the one-time skin
+-- notice's account-wide record (the LibKa0s SKIN_NOTICE_VERSION last recorded), written only by
+-- core/SkinSetup.lua's noticeStore.set and read as nil until then (docs/schema.md).
 NS.defaults = NS.defaults or {}
 NS.defaults.global = {
   schemaVersion = 0,
