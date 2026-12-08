@@ -2,12 +2,12 @@
 
 What `/pm disable` and the master switch tear down, what survives, and why (`slash-commands-§7`).
 Split out of [ARCHITECTURE.md](ARCHITECTURE.md) ▸ *The disabled state is total*, which keeps the
-summary; the events named here are listed there under *Event Subscriptions*.
+summary.
 
 **Disabled means the addon is not running.** Not hidden, not quiet, not skipping a repaint. Until
 this was adopted, *disabled* here was a **draw gate**: `settings.enabled ~= false` was one rung of
 `Canvas.BuildSpec`'s show ladder and one condition on the slash verbs, and nothing else changed —
-every bus subscription stayed registered, all three game events above stayed registered, and the
+every bus subscription stayed registered, all three game events (`PLAYER_ENTERING_WORLD`, `PLAYER_REGEN_ENABLED`, `PLAYER_REGEN_DISABLED`) stayed registered, and the
 shared 10Hz mouseover `OnUpdate` kept ticking over panels nobody could see. The addon had stopped
 *reacting*; it had not stopped *watching*, and it went on paying the dispatch for both.
 
@@ -18,7 +18,7 @@ instance — plus `NS.StandDown`, `NS.StandUp`, `NS.IsAddonEnabled` and `NS.Refr
 stood up only when the last is released, so **releasing one hold cannot resurrect an addon the other
 still holds down**. `disabled` is taken from `settings.enabled`; `perf` is the hold
 `LibKa0s-Perf-1.0`'s suspended arm takes — nothing takes it here today, because this addon declines
-`Perf` (the ratified `performance-§1` row below), and the latch is still the right shape because a
+`Perf` (the ratified `performance-§1` row in [ARCHITECTURE.md](ARCHITECTURE.md) ▸ *Documented deviations*), and the latch is still the right shape because a
 second teardown path beside the first is the anti-pattern (#85), not an implementation detail.
 
 | Stands down | How |
@@ -31,7 +31,7 @@ second teardown path beside the first is the anti-pattern (#85), not an implemen
 | Survives, because it is SETUP | Why |
 |---|---|
 | The chat command, the dispatcher and `NS.COMMANDS` | Without them `/pm enable` does not exist and the switch goes one way. |
-| The settings-category registration and the panel body | Including the `PLAYER_LOGIN` bootstrap above, which is that registration's deferred half and reads nothing about panels, and the Panels page's own two bus subscriptions (`NS.PanelEditor.__evPanels`), which keep an **open** page in step with the store and are addon messages the client never dispatches. |
+| The settings-category registration and the panel body | Including the `PLAYER_LOGIN` bootstrap ([ARCHITECTURE.md](ARCHITECTURE.md) ▸ *Event Subscriptions*), which is that registration's deferred half and reads nothing about panels, and the Panels page's own two bus subscriptions (`NS.PanelEditor.__evPanels`), which keep an **open** page in step with the store and are addon messages the client never dispatches. |
 | The AceDB handle, `NS.Schema:Set`, and AceDB's three profile callbacks | A profile switch can flip `settings.enabled` with no checkbox and no verb touched, so the addon must be able to re-evaluate the latch there (`core/Database.lua` calls `NS.RefreshEnabled` before anything repaints a panel; only the skin picker's hide and the new profile's skin run ahead of it, because the settings pages a stood-down addon still shows wear the skin). |
 | The launcher's registration | The button stays on the minimap and the broker row stays in the display. Left-click still opens the settings panel (`launcher-§2`: the panel is setup). The right-click menu's *Enabled* entry stays live; *Locked* is grayed and reads `Locked (enable the addon first)`, and a grayed entry writes nothing. The hover tooltip still shows, reading **Enabled: No**. |
 
