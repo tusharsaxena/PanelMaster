@@ -224,7 +224,10 @@ Two things are gated, in the two different shapes the standard defines:
   it would be the one case where the gate made things worse. An explicit lock also clears a queued
   unlock, or the queue would undo the user's own decision the moment combat ended. Per-panel unlocks
   queue and replay the same way, and a panel deleted mid-combat is dropped from the queue rather
-  than resurrecting an unlock entry for a record that has gone. Nothing bypasses the gate. **A
+  than resurrecting an unlock entry for a record that has gone. Nothing bypasses the gate. **An
+  unlock already up when the pull starts is put away** (`Unlock:LockForCombat()` from
+  `PLAYER_REGEN_DISABLED`, a gray notice): each global or per-panel unlock moves onto the same queue
+  and is replayed at the combat exit, and a lock in combat drops it like any held request. **A
   stand-down drops the queue** (`NS.StandDown` calls `Unlock:DropPending("stood down")`):
   `PLAYER_REGEN_ENABLED` goes down with the rest, so a held request could only fire at some later
   combat exit after a re-enable. While the addon is down the gate stands aside and an unlock applies
@@ -242,5 +245,5 @@ Two things are gated, in the two different shapes the standard defines:
 |---|---|---|
 | `PLAYER_ENTERING_WORLD` | `Canvas:RenderAll()`, then `NS.ArmSkinPicker()` | Panels are drawn here, not at `OnEnable`: every panel is anchored to `UIParent`, and `UIParent`'s final size and the frame anchors are settled by this event, not that early. (Off-screen recovery is on demand only, `/pm recover`.) The first-run skin picker's login start is armed here, once per session, two seconds in (`core/SkinSetup.lua`). |
 | `PLAYER_REGEN_ENABLED` | `Unlock:ResumePending()`, then `Canvas:RenderForCombat(false)` | Replays a combat-deferred unlock, and repaints for the general-visibility rule. |
-| `PLAYER_REGEN_DISABLED` | `Canvas:RenderForCombat(true)` | The entering-combat half of the same rule. |
+| `PLAYER_REGEN_DISABLED` | `Unlock:LockForCombat()`, then `Canvas:RenderForCombat(true)` | Puts away an unlock made before the pull, held for the combat exit; then the entering-combat half of the same rule. |
 | `PLAYER_LOGIN` | `Panel:Register()` | A second **eager** attempt at settings-category registration, for the load order where `Settings`/AceGUI were not there yet in `OnInitialize`. `Register` is idempotent, so it is a no-op on a normal login. Not a deferral to first `/pm config` (anti-pattern #22). Subscribed from `OnInitialize`, not `OnEnable`: AceAddon runs `OnEnable` from inside its own `PLAYER_LOGIN` handler, and subscribing mid-dispatch misses that firing — the only one a non-LoD addon gets. |

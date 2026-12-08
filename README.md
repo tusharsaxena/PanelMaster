@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1642836)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1218%2F1218_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1221%2F1221_passing-green)
 
 Supports Retail and WoW Forever. Panel Master draws plain backdrop panels behind your UI, so separate frames read as deliberate
 groups.
@@ -256,6 +256,7 @@ conversion guide, including how to pick good sources, is in
 | I made a panel and cannot see it | There are three usual causes. It might be behind something opaque: run `/pm unlock`, which outlines and names every panel regardless. It might be switched off, so check `/pm panels`, which lists every panel in the debug console, a disabled one in gray. Or the whole addon is off, in which case `/pm panels` tells you so and names `/pm enable`. |
 | A panel has ended up off the edge of the screen | `/pm recover` brings every stray panel back into view. It never runs by itself, so a panel you deliberately parked half off-screen stays exactly where you put it. |
 | I unlocked panels but nothing became draggable | You were in combat, so the unlock was queued rather than applied, and you will have seen a gray notice saying so. It happens by itself the moment you leave combat. |
+| My unlocked panels locked when I pulled | That is deliberate: draggable frames mid-fight get in the way, so an unlock that is up when combat starts is put away (a gray notice says so) and comes back by itself the moment you leave combat. A `/pm lock` during the fight cancels that. |
 | `/pm config` says it cannot open during combat | That is Blizzard's restriction, not a bug: the game will not let the settings window be switched to while you are fighting. Run it again once you are out. |
 | The settings page is covered with "Settings are locked during combat." | Nothing is wrong. Settings cannot be changed while you are in combat, and the page comes back, live and up to date, the moment combat ends. |
 | I picked a texture and the panel went plain | That texture came from another addon which is no longer loaded. Panel Master keeps your choice and falls back to a flat fill until the addon is back, so you lose nothing. Pick another texture if you would rather not wait. |

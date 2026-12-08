@@ -464,6 +464,36 @@ function U:DropPending(reason)
   return n
 end
 
+-- Put away every unlock that is up when combat starts, and hold it for the combat exit. Called
+-- from PLAYER_REGEN_DISABLED (core/PanelMaster.lua), BEFORE lockdown begins. The combat gate above
+-- only defers an unlock REQUESTED in combat; an unlock made before the pull would otherwise stay
+-- draggable and mouse-enabled for the whole fight, which is the hazard the gate exists for. Each
+-- applied unlock moves onto the same queue a combat-time request uses, so ResumePending replays it
+-- at PLAYER_REGEN_ENABLED and a lock made in combat drops it as it drops any held request. Does
+-- nothing on a stood-down addon, which has no PLAYER_REGEN_ENABLED to replay from. Returns how many
+-- unlocks were held (the global one counts as one).
+function U:LockForCombat()
+  if addonDown() then return 0 end
+  local held = 0
+  if NS.State.unlocked then
+    NS.State.unlocked = false
+    pendingUnlock = true
+    held = held + 1
+  end
+  for id in pairs(NS.State.unlockedPanels) do
+    NS.State.unlockedPanels[id] = nil
+    pendingPanels[id] = true
+    held = held + 1
+  end
+  if held == 0 then return 0 end
+  if NS.Canvas then NS.Canvas:RenderAll() end
+  print("|cff808080panels locked for combat \226\128\148 they unlock again when you leave combat|r")
+  -- The hold half of debug-logging-§8's deferred work; ResumePending logs the flush.
+  NS.Debug("Unlock", "combat started: %d unlock(s) locked and held", held)
+  if NS.PanelEditor and NS.PanelEditor.RefreshUnlock then NS.PanelEditor:RefreshUnlock() end
+  return held
+end
+
 -- Replay every combat-deferred unlock. Called from PLAYER_REGEN_ENABLED (core/PanelMaster.lua).
 function U:ResumePending()
   local resumed = false

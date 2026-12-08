@@ -25,7 +25,7 @@ client and is run when one is available, not per release.
 | PANEL-1 to 37 | Settings panel | General tabs, Master controls, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages |
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
 | STATE-1 to 7 | Enable and disable | The master switch, live and refused verbs while disabled, the total stand-down |
-| COMBAT-1 to 7 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility |
+| COMBAT-1 to 8 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it |
 | DIAG-1 to 31 | Debug console and diagnostics | Console chrome, log lines, copy and clear, the diagnostics report, resizing the console and its copy window, the copy window's close-only title bar, the Diagnostics link, the report turning logging on, the library's own refusal, edge and at-enable lines |
 | LAUNCH-1 to 12 | Launcher | Minimap button, its menu and tooltip, the account-wide button state, broker rows |
 | DEGRADED-1 to 14 | Library-absent install | What still works and what explains itself without `libs/LibKa0s` |
@@ -825,6 +825,12 @@ and at least one art pack; skip those without it.
 - **COMBAT-7. A stand-down drops the queue.** On a target dummy, untick **Lock frame** (the gray
   "unlock queued" notice), then `/pm disable`, `/pm enable`, and leave combat → the panels stay
   **locked**. Repeat without disabling → they unlock on leaving combat, as COMBAT-2. Result: pass (owner-marked 2026-10-10)
+- **COMBAT-8. An unlock made before the pull is put away for it.** Out of combat, `/pm unlock`, then
+  pull a training dummy → the outlines and names go at once, a gray "panels locked for combat" notice
+  prints, and no panel can be dragged or hovered for the whole fight. Leave combat → the panels unlock
+  by themselves and print "panels unlocked". Repeat with one panel unlocked on its own (**Unlock this
+  panel** on the **Panels** page) → the same, for that panel alone. Repeat and `/pm lock` mid-fight →
+  they stay **locked** after combat (PM-063). Result:
 
 ## DIAG
 

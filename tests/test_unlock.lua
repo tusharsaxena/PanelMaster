@@ -297,3 +297,60 @@ test("Unlock.PendingSnapshot: reports the combat queue as a copy, and reading it
   assertFalse(U:PendingSnapshot().unlock)
   assertEqual(#U:PendingSnapshot().panels, 0)
 end)
+
+-- ── An unlock made before a pull (PM-063) ──────────────────────────────────────────────────────
+-- The overlay is combat-gated because draggable frames mid-pull are a UX hazard, so an unlock that
+-- is already up when combat starts is put away at PLAYER_REGEN_DISABLED and held, and the combat
+-- exit replays it through the same queue a combat-time unlock request uses.
+
+test("Unlock: an unlock made before a pull is locked at combat entry and replayed at its exit", function()
+  -- red under: an addon:OnRegenDisabled (core/PanelMaster.lua) that only repaints, leaving the
+  -- unlock draggable and mouse-enabled for the whole fight.
+  fresh()
+  local rec = R:New("PrePull")
+  U:SetUnlocked(true)
+  assertTrue(Canvas:FrameFor(rec.id):IsMouseEnabled(), "the unlocked panel takes the mouse")
+  T.mocks.__inCombat = true
+  NS.addon:OnRegenDisabled()
+  assertFalse(NS.State.unlocked, "the unlock stayed up into the pull")
+  assertFalse(Canvas:FrameFor(rec.id):IsMouseEnabled(), "a panel took the mouse in combat")
+  assertTrue(U.__hasPending(), "the unlock was not held for the combat exit")
+  T.mocks.__inCombat = false
+  NS.addon:OnRegenEnabled()
+  assertTrue(NS.State.unlocked, "the combat exit did not put the unlock back")
+  assertTrue(Canvas:FrameFor(rec.id):IsMouseEnabled(), "the restored panel does not take the mouse")
+  assertFalse(U.__hasPending(), "the held unlock was not flushed")
+  fresh()
+end)
+
+test("Unlock: a per-panel unlock made before a pull is locked at combat entry and replayed at its exit", function()
+  -- red under: the same OnRegenDisabled, which left NS.State.unlockedPanels alone.
+  fresh()
+  local rec = R:New("PrePullOne")
+  U:SetPanelUnlocked(rec.id, true)
+  assertTrue(Canvas:FrameFor(rec.id):IsMouseEnabled(), "the unlocked panel takes the mouse")
+  T.mocks.__inCombat = true
+  NS.addon:OnRegenDisabled()
+  assertFalse(U:IsPanelUnlocked(rec.id), "the panel's unlock stayed up into the pull")
+  assertFalse(Canvas:FrameFor(rec.id):IsMouseEnabled(), "the panel took the mouse in combat")
+  assertTrue(U.__hasPending(rec.id), "the panel's unlock was not held for the combat exit")
+  T.mocks.__inCombat = false
+  NS.addon:OnRegenEnabled()
+  assertTrue(U:IsPanelUnlocked(rec.id), "the combat exit did not put the panel's unlock back")
+  assertTrue(Canvas:FrameFor(rec.id):IsMouseEnabled(), "the restored panel does not take the mouse")
+  fresh()
+end)
+
+test("Unlock: a lock made in combat drops the held pre-pull unlock", function()
+  -- The player's own lock wins over the replay, as it does over a combat-time unlock request.
+  fresh()
+  R:New("PrePullLocked")
+  U:SetUnlocked(true)
+  T.mocks.__inCombat = true
+  NS.addon:OnRegenDisabled()
+  U:SetUnlocked(false)
+  T.mocks.__inCombat = false
+  NS.addon:OnRegenEnabled()
+  assertFalse(NS.State.unlocked, "the combat exit undid the player's lock")
+  fresh()
+end)
