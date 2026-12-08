@@ -1,7 +1,8 @@
 # Module map
 
 Every non-vendored file, what it publishes, what it is responsible for, and the load order the TOC
-pins. Vendored libraries under `libs/` are consumed, never maintained here.
+pins. Vendored libraries under `libs/` are consumed, never maintained here; the LibKa0s surfaces this
+addon declined are under *Declined adoptions*, at the end.
 
 Load order is fixed by the TOC (`layout`); `core/Compat.lua` is first, `settings/` last.
 
@@ -205,3 +206,29 @@ pinned faces) are vendored inputs, not tools.
 | `tools/artwork/update_catalog.py` | The generated catalog in `modules/Artwork.lua`, from the tree under `media/artwork/` (`--check` writes nothing and fails on drift). |
 | `tools/artwork/make_poster.py` | `media/poster/artwork-poster.png` and its `.txt` provenance record, from the same scan as the catalog. |
 | `tools/sunn/build_manifest.py` | The generated block in `modules/SunnArtPacks.lua`, from an installed AddOns directory's Sunn packs. |
+
+## Declined adoptions
+
+Every LibKa0s major or member this addon chose not to adopt, in one place for review. Adopting one is
+optional unless a section of the standard makes it a requirement (`library-stack-§7`), so none of these
+is a deviation except the `Perf` row, which is ratified in `docs/ARCHITECTURE.md` ▸ *Documented
+deviations*. **A re-vendor that declines a candidate appends a row here** instead of filing an issue
+(owner direction, 2026-12-08); the bundle under `docs/revendor/` keeps the reasoning, and this table
+points at it.
+
+| Major or member | Decision | Date | Reason | Source |
+|---|---|---|---|---|
+| `LibKa0s-Perf-1.0` (the harness) | Declined, **ratified** | 2026-08-25 | Bounded cost: one shared 10Hz `OnUpdate` and nothing else on a combat path; `docs/performance.md` carries the sweep. A deviation from `performance-§1`, not a `performance-§12` exemption. | [#31](https://github.com/tusharsaxena/PanelMaster/issues/31), [#44](https://github.com/tusharsaxena/PanelMaster/issues/44) |
+| Core window chrome re-export (`SKIN`, `ApplySkin`, `MakeCloseButton`) | Declined | 2026-08-06 | The only standalone window is the debug console, which the DebugLog major draws; `MakeCloseButton` is wrapped in `core/CoreSetup.lua` for its `addonName` argument instead. | [#27](https://github.com/tusharsaxena/PanelMaster/issues/27) |
+| DebugLog `ConsoleCheckbox()` | Declined | 2026-08-06 | Its tooltip cannot say what ours does: the row is a session-only schema row that resets on reload, which the library cannot know. | [#28](https://github.com/tusharsaxena/PanelMaster/issues/28) |
+| Slash `LIST_GROUP_ORDER` port | Declined | 2026-08-06 | Deleted rather than ported: it restated the declaration order, and `LibKa0s-Slash-1.0` groups in declaration order already. | [#29](https://github.com/tusharsaxena/PanelMaster/issues/29) |
+| Options `RestoreAllDefaults`, `InlineButtonPair`, `LSMValues`, color codecs | Declined | 2026-08-06 | Each for its own reason; for one, the global reset must also reach the session-only rows (unlock, preview, the console) through each row's own `set`, which the library's walk does not. | [#30](https://github.com/tusharsaxena/PanelMaster/issues/30) |
+| `LibKa0s-Widgets-1.0` | Declined | 2026-08-24 | No control in this addon wants it. | [#43](https://github.com/tusharsaxena/PanelMaster/issues/43) |
+| `LibKa0s-Item-1.0` | Declined | 2026-08-25 | A backdrop-panel addon has no item domain. | [#45](https://github.com/tusharsaxena/PanelMaster/issues/45) |
+| `LibKa0s-Pool-1.0` | Declined | 2026-08-25 | The pool is keyed by frame name and releases per object. | [#46](https://github.com/tusharsaxena/PanelMaster/issues/46) |
+| `LibKa0s-Compat-1.0` beyond `IsSecret` | Declined | 2026-09-23 | No member this addon's `core/Compat.lua` could hand over. | [#53](https://github.com/tusharsaxena/PanelMaster/issues/53) |
+| `LibKa0s-Bus-1.0` beyond `Catalog` (`Bus:New`, tracked targets) | Not adopted | 2026-09-24 | `Catalog` was adopted; `NS.NewBusTarget` stays the receiver factory. | [#52](https://github.com/tusharsaxena/PanelMaster/issues/52) |
+| Settings nav rail (one page per instance) | Declined | 2026-09-26 | Owner, 2026-09-26: not needed for PanelMaster. | [#55](https://github.com/tusharsaxena/PanelMaster/issues/55) |
+| `W.SnapNearest` / `W.SnapRect` | Declined (owner did not choose it) | 2026-12-01 | A new drag behavior no issue asks for; it would be the first `LibKa0s-Widgets-1.0` lookup, reopening #43. | `docs/revendor/2026-12-01-v1.124.0/03_DECISIONS.md` |
+| `Core.PixelSize` | Skipped | 2026-12-01 | No private `__PixelSize` read to retire; the outline is a player-set thickness in UI units. | `docs/revendor/2026-12-01-v1.124.0/03_DECISIONS.md` |
+| `Glow`, `Sim`, `Toast`, `Charts`, `IconBrowser`, `Role`, `Callout`, `WaypointArrow`, `Tooltip`, `TooltipBlock`, `Feed`, `ForeverDB`, `Verdict` | Vendored, not consumed | 2026-12-08 | No domain here. `Tooltip` is owed only at adoption, and the addon sets no tooltip anchor of its own. | `CLAUDE.md` (the adopted-majors paragraph) |

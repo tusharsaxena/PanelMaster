@@ -420,7 +420,7 @@ generated directories are named once each and never enumerated per run: `docs/au
 | Doc | Covers |
 |---|---|
 | `scope.md` | What the addon draws, and what it deliberately refuses to become |
-| `module-map.md` | Every non-vendored file, what it publishes, and the load order the seams pin |
+| `module-map.md` | Every non-vendored file, what it publishes, and the load order the seams pin; the declined LibKa0s adoptions |
 | `schema.md` | The two SavedVariables scopes, the panel record, the skin keys, artwork fields, sanitizing, the schema runtime and its stub |
 | `settings-panel.md` | The four canvas pages and the two AceGUI widget workarounds |
 | `data-flow.md` | Record → spec → frame, the frame ladder and pool, the leftover-sample sweep, combat, events |

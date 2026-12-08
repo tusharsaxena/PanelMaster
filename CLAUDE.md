@@ -54,9 +54,9 @@ client's) comes from `NS.Skin`, never a literal
 or upgrade restyles them. **Never edit anything
 under `libs/` or `tests/_kit/`**: a library problem is fixed in `../LibKa0s` and re-vendored back, because the next
 re-vendor silently reverts a local edit. See `docs/module-map.md` for the seam files and the load
-order they pin, and this repo's GitHub issues and the `docs/revendor/` bundles for every adoption decision
-(the v1.124.0 re-vendor adopted nothing: `W.SnapNearest` was not chosen and `Core.PixelSize` was
-skipped, `docs/revendor/2026-12-01-v1.124.0/03_DECISIONS.md`).
+order they pin, and its `## Declined adoptions` table for every adoption this addon declined, with
+the date, the reason and the issue or `docs/revendor/` bundle that holds the reasoning. A re-vendor
+that declines a candidate appends a row there; it files no issue.
 
 Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.124.1 (MIT).
 LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, eye, info, move, reset, settings, volume-high.
