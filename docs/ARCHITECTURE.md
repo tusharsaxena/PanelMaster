@@ -438,6 +438,9 @@ generated directories are named once each and never enumerated per run: `docs/au
 | `forever-quirks.md` | Present | The addon ships on WoW Forever (Clients `Retail · Forever`): the vendored Forever quirks catalog (forever-quirks-§1). The addon's own section is empty |
 | `compat-layer.md` | Present | 9 shims in `core/Compat.lua` by the `documentation-§3` count, eight of them PanelMaster's own (threshold is 3) |
 | `perf-analysis/README.md` | Not applicable | `LibKa0s-Perf` is declined on structural grounds ([`LIBKA0S-31`](https://github.com/tusharsaxena/PanelMaster/issues/31)); see `## Documented deviations` and `performance.md` |
+| `known-limitations.md` | Not applicable | `## Known Limitations` is 7 lines as of 2026-12-08 (it spills at roughly 60); the seven limitations themselves live in `scope.md` |
+| `taint.md` | Not applicable | `## Taint Notes` is 7 lines as of 2026-12-08 (it spills at roughly 60) |
+| `forever-probes.md` | Not applicable | Clients includes Forever, but the addon carries no unanswered WoW Forever probe as of 2026-12-08: no probe sheet and no `probe` verb, and the own section of `forever-quirks.md` holds none |
 
 ### Verification and record
 
