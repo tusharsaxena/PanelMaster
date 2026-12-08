@@ -562,8 +562,10 @@ swatch is the color I picked but the panel is unchanged". Both color pickers the
 
 Every per-panel media picker is the previewing `Ka0sMedia_*` type for its kind (`options-ui-§23`), the
 only media picker in the collection (the owner's ruling of 2026-11-01). `makeMediaDropdown` asks the
-library for it, through `NS.MediaWidgetType(kind)` (`settings/OptionsSetup.lua`, over the library's `lib.__MediaWidgetType`), each time it builds one, because the asking is
-what registers the type. The answer is nil only for a registry with no stock `Dropdown` to build on,
+library for it, through `NS.CreateMediaPicker(kind)` (`settings/OptionsSetup.lua`, over the library's public
+`lib.CreateMediaPicker`, OptionsMedia minor 5, LibKa0s v1.129.0), each time it builds one, because the asking is
+what registers the type; the page then paints it with `NS.SkinPaintAce` as it does every widget it acquires. The
+answer is nil only for a registry with no stock `Dropdown` to build on,
 which is the headless harness, and the page then draws that stock `Dropdown`. A picker is the stock
 widget under a type name of its own, so it sets its value before firing `OnValueChanged` and a pick
 shows in the closed row with no help from the callback. Its pull-out wears the skin, because the

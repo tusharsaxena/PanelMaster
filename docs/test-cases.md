@@ -231,7 +231,7 @@ Total.
 - Canvas: leaving and entering combat both reach the renderer
 - Canvas: an Only-in-combat panel appears at the combat-start event, not a repaint later
 
-### test_unlock.lua (23)
+### test_unlock.lua (26)
 
 - Unlock.SnapPosition: snapping off just rounds
 - Unlock.SnapPosition: snaps to the configured grid
@@ -256,6 +256,9 @@ Total.
 - Unlock: the outline thickness comes from the setting, and ships at the old literal
 - Unlock: a hand-edited outline thickness is clamped, not drawn
 - Unlock.PendingSnapshot: reports the combat queue as a copy, and reading it changes nothing
+- Unlock: an unlock made before a pull is locked at combat entry and replayed at its exit
+- Unlock: a per-panel unlock made before a pull is locked at combat entry and replayed at its exit
+- Unlock: a lock made in combat drops the held pre-pull unlock
 
 ### test_layers.lua (21)
 
@@ -999,6 +1002,13 @@ Total.
 - Skin picker preview: in combat the close still locks what the picker unlocked
 - Skin picker preview: a list the close did not use is dropped, not replayed by a later eye
 
+### test_skin_notice.lua (4)
+
+- Skin notice: a combat retry is canceled by the stand-down and never raises the picker
+- Skin notice: a profile switch between two disabled profiles takes only the record-only arm
+- Skin notice: a combat retry asks again once combat ends, and claims the notice then
+- Skin notice: the retry is the library's O.SkinNoticeArm, on this addon's AceTimer
+
 ### test_skin_verb.lua (6)
 
 - Skin verb: the row sits right after config, with the library's help words
@@ -1280,7 +1290,7 @@ Total.
 - layoutcap self-test: a census that states nothing is told apart from one that states none
 - layoutcap self-test: the exempt set takes folders as well as paths
 
-### test_options_groups.lua (15)
+### test_options_groups.lua (16)
 
 - optionsgroups: the Panels editor types out no canonical block
 - optionsgroups: the three blocks are composed through the record-backed arm (#48)
@@ -1297,6 +1307,7 @@ Total.
 - optionsgroups: every panel media field has a preview picker
 - optionsgroups: a media row the library draws is tracked, so a scroll closes its list
 - optionsgroups: the addon loads no second media widget library
+- optionsgroups: the hand-drawn media picker is the library's public CreateMediaPicker
 
 ### test_settings_guard.lua (2)
 
@@ -1405,7 +1416,7 @@ Total.
 | test_registry.lua | 54 |
 | test_panel_schema.lua | 21 |
 | test_canvas.lua | 37 |
-| test_unlock.lua | 23 |
+| test_unlock.lua | 26 |
 | test_layers.lua | 21 |
 | test_media.lua | 84 |
 | test_accent.lua | 65 |
@@ -1425,6 +1436,7 @@ Total.
 | test_skin_literals.lua | 9 |
 | test_skin_unlock.lua | 5 |
 | test_skin_picker.lua | 30 |
+| test_skin_notice.lua | 4 |
 | test_skin_verb.lua | 6 |
 | test_skin_settings.lua | 7 |
 | test_glyphs.lua | 1 |
@@ -1439,7 +1451,7 @@ Total.
 | test_prose.lua | 15 |
 | test_vendor_sync.lua | 3 |
 | test_layout_cap.lua | 13 |
-| test_options_groups.lua | 15 |
+| test_options_groups.lua | 16 |
 | test_settings_guard.lua | 2 |
 | test_settings_layout.lua | 8 |
 | test_register.lua | 1 |
@@ -1454,4 +1466,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1216** |
+| **Total** | **1224** |

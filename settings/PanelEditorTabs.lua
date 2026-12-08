@@ -1,4 +1,7 @@
 local _, NS = ...
+
+-- settings/PanelEditorTabs.lua — the Panels editor's six tabs and buildPanelEditor, which draws the active one.
+
 NS.PanelEditor = NS.PanelEditor or {}
 local E = NS.PanelEditor
 local C = NS.Constants

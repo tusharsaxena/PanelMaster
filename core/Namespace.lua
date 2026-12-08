@@ -6,9 +6,11 @@ NS.name = addonName
 -- the TOC's ## Version and degrades to this when the metadata API is unavailable (headlessly, say).
 NS.version = "1.3.0"
 
--- The persisted-DB shape this build writes. ONE source for both the shipped default
--- (defaults/Global.lua) and the migration runner's target (NS:RunMigrations), so the two cannot
--- drift and a fresh install can never ship a value the runner immediately migrates off.
+-- The persisted-DB shape this build writes: the migration runner's target (NS:RunMigrations) and
+-- the stamp it writes into the SavedVariables file once its steps have run. It is deliberately NOT
+-- the shipped default: defaults/Global.lua declares `schemaVersion = 0`, the runner's floor, so an
+-- unstamped account opens the runner's gate (that file records the bug a current-version default
+-- caused).
 -- v2 stamped the derived frame name onto every panel record, making it identity rather than
 -- something recomputed from the panel's name on every read (see NS:RunMigrations). v3 moves a stored
 -- Ka0s Friz Quadrata TT, which LibKa0s v1.85.0 deleted, to Ka0s Ubuntu (R3-FRIZ).

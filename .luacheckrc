@@ -49,28 +49,31 @@ globals = {
   "StaticPopupDialogs",
 }
 
--- Everything below is scoped to tests/ and is deliberately NOT in the top-level tables above. A name
--- granted at the top level is granted to core/, modules/ and settings/ as much as to a suite, and a
--- shipped file reaching for the test harness -- or writing a foreign addon's globals -- is exactly
--- what this gate exists to refuse.
+-- Everything below is scoped to tests/ and is deliberately NOT in the top-level tables above. A
+-- name granted at the top level is granted to core/, modules/ and settings/ as much as to a suite,
+-- and a shipped file reaching for the test harness -- or writing a foreign addon's globals -- is
+-- exactly what this gate exists to refuse.
 --
--- Every name is spelled as a field of _G, because that is how the suites write them and because "_G"
--- is a read_global above: without these declarations luacheck reports each write as W122, setting a
--- read-only field. `globals` rather than `read_globals` for the same reason -- these are writes.
+-- Every name is spelled as a field of _G, because that is how the suites write them and because
+-- "_G" is a read_global above: without these declarations luacheck reports each write as W122,
+-- setting a read-only field. `globals` rather than `read_globals` for the same reason -- these are
+-- writes.
 files["tests/"] = {
   globals = {
-    -- The harness's exposed table, written at tests/run.lua:87 and read back by every suite file.
+    -- The harness's exposed table, written by tests/run.lua's `Kit.expose` call and read back by
+    -- every suite file.
     "_G.PM_TEST",
     -- SunnArt's own globals, and those of the art packs and the player's saved customizations.
     -- They belong to a foreign addon that may or may not be installed, which is why modules/
-    -- SunnArt.lua reads all five through `rawget(_G, "...")` (:116-181) and why they are absent
+    -- SunnArt.lua reads all five through `rawget(_G, "...")` and why they are absent
     -- from read_globals above: a string key is not a global reference and never was one. A suite
     -- that plants one is standing SunnArt up so the reader has something to read.
     "_G.SunnArt", "_G.SunnArtPack",
     "_G.SunnCustomTheme", "_G.SunnCustomPanels", "_G.SunnCustomOverlap",
     -- The client's default font face. It is read-only above because core/Constants.lua only ever
-    -- READS it; tests/wow_mock.lua:326 is the one writer, planting the client's own value into the
-    -- real global table because a sandboxed chunk's _G never reaches the mock's __index.
+    -- READS it; tests/wow_mock.lua's STANDARD_TEXT_FONT plant is the one writer, planting the
+    -- client's own value into the real global table because a sandboxed chunk's _G never reaches
+    -- the mock's __index.
     "_G.STANDARD_TEXT_FONT",
   },
 }
@@ -84,7 +87,7 @@ files["tests/"] = {
 -- an unused argument under any other name -- in these ten files or in the other forty-six -- still
 -- reports, and so does an unused `self` in any file with no stanza. Measured rather than assumed:
 -- a no-op `function NS.Util:DeadProbe()` appended to core/Util.lua -- a file with no stanza --
--- reports `core/Util.lua:264:17: (W212) unused argument 'self'` under this config and reported
+-- reports `(W212) unused argument 'self'` at the appended line under this config and reported
 -- nothing at all under the blanket. A dead argument under a NEW name was already caught by the
 -- old entries, which were `<code>/<variable>` themselves; the file scope is what changed.
 --
@@ -99,52 +102,54 @@ files["tests/"] = {
 -- read -- is dead code, and `M4c-06` deleted nineteen of those rather than listing them here.
 
 -- The four database entry points publish onto `NS` itself and are reached by the name every other
--- file already holds: `NS:InitDB()` (core/PanelMaster.lua:33), and `NS:RunMigrations()`,
--- `NS:SweepPreviewPanels()`, `NS:RegisterProfileCallbacks()` from InitDB's own body (:20-:22) and
--- from the profile callback at :114. The receiver and the file's `NS` upvalue are the same table,
--- so the bodies read the upvalue; the colon is what the call sites are written with.
+-- file already holds: `NS:InitDB()` (addon:OnInitialize in core/PanelMaster.lua), and
+-- `NS:RunMigrations()`, `NS:SweepPreviewPanels()`, `NS:RegisterProfileCallbacks()` from InitDB's
+-- own body and from the profile-change callback NS:RegisterProfileCallbacks installs. The receiver
+-- and the file's `NS` upvalue are the same table, so the bodies read the upvalue; the colon is what
+-- the call sites are written with.
 files["core/Database.lua"] = {
   ignore = { "212/self" },
 }
 
--- The degradation arm. Fifteen stubs stand in for the
--- LibKa0s-DebugLog-1.0 instance when the library is absent, and their member set is not this
--- addon's to choose: tests/test_surface_parity compares it against the live instance as a SET,
--- and every caller -- `NS.DebugLog:IsShown()` on settings/Schema.lua's console row,
--- `NS.DebugLog:Show()` from the slash verb -- reaches whichever arm loaded through the same colon
--- call. A stub that answers nothing still has to accept the receiver the live method accepts.
--- The diagnostics report's three members join them on this arm, because the live instance
--- publishes the same three: `D:RunDiagnostics` (:75), `D:BuildDiagnostics` (:81) and
--- `D:DebugVerb` (:86). The first two are called by colon on a table they do not need to read.
+-- The degradation arm. Fifteen stubs stand in for the LibKa0s-DebugLog-1.0 instance when the
+-- library is absent, and their member set is not this addon's to choose: tests/test_surface_parity
+-- compares it against the live instance as a SET, and every caller -- `NS.DebugLog:IsShown()` on
+-- settings/Schema.lua's console row, `NS.DebugLog:Show()` from the slash verb -- reaches whichever
+-- arm loaded through the same colon call. A stub that answers nothing still has to accept the
+-- receiver the live method accepts. The diagnostics report's three members join them on this arm,
+-- because the live instance publishes the same three: `D:RunDiagnostics`, `D:BuildDiagnostics` and
+-- `D:DebugVerb`. The first two are called by colon on a table they do not need to read.
 files["core/DebugLogSetup.lua"] = {
   ignore = { "212/self" },
 }
 
 -- The launcher's degradation arm, for the same reason and in the same shape. Five stubs stand in
 -- for the LibKa0s-Launcher-1.0 instance when the library is absent, and their member set is not
--- this addon's to choose: `Register` (core/PanelMaster.lua:44), `SetShown` (the *Minimap button*
--- row's set in settings/Schema.lua) and the three the live instance publishes beside them all
--- reach whichever arm loaded through the same colon call. Only `L:IsShown` reads anything, and it
--- reads the DB rather than its receiver, which is what makes it the right answer on a host where
--- LibDBIcon never loaded.
+-- this addon's to choose: `Register` (addon:OnInitialize in core/PanelMaster.lua), `SetShown` (the
+-- *Minimap button* row's set in settings/Schema.lua) and the three the live instance publishes
+-- beside them all reach whichever arm loaded through the same colon call. Only `L:IsShown` reads
+-- anything, and it reads the DB rather than its receiver, which is what makes it the right answer
+-- on a host where LibDBIcon never loaded.
 files["core/LauncherSetup.lua"] = {
   ignore = { "212/self" },
 }
 
 -- AceEvent-3.0 invokes a handler registered by NAME as `self[handler](self, event, ...)`, so the
--- three handlers registered by name from core/LifecycleSetup.lua:75-:77 (NS.StandUp) receive the
--- addon object they are already defined on. The one colon method in this file that DOES read
--- `self` -- OnInitialize, which hands it to `NS.SafeRegisterEvent` (:71) -- is why the entry is
--- `212/self` and not a file-wide switch: it proves the code is checked here, not waived.
+-- three handlers registered by name from core/LifecycleSetup.lua's STAND_UP_EVENTS (NS.StandUp)
+-- receive the addon object they are already defined on. The one colon method in this file that DOES
+-- read `self` -- OnInitialize, which hands it to `NS.SafeRegisterEvent` for PLAYER_LOGIN -- is why
+-- the entry is `212/self` and not a file-wide switch: it proves the code is checked here, not
+-- waived.
 files["core/PanelMaster.lua"] = {
   ignore = { "212/self" },
 }
 
--- The renderer, reached through probes in core/PanelMaster.lua (:116 RenderAll, :129 and :141
--- RenderForCombat) and in core/LifecycleSetup.lua's stand-up/stand-down (:153 Enable, :106
--- Disable) because Canvas is the one module whose absence the boot path is written to survive.
--- The frame map and the pool are this file's own upvalues, not fields of the published table,
--- so no body has a use for the receiver.
+-- The renderer, reached through probes in core/PanelMaster.lua (RenderAll from addon:OnEnterWorld,
+-- RenderForCombat from addon:OnRegenEnabled and addon:OnRegenDisabled) and in
+-- core/LifecycleSetup.lua's stand-up/stand-down (Enable in NS.StandUp, Disable in NS.StandDown)
+-- because Canvas is the one module whose absence the boot path is written to survive. The frame map
+-- and the pool are this file's own upvalues, not fields of the published table, so no body has a
+-- use for the receiver.
 files["modules/Canvas.lua"] = {
   ignore = { "212/self" },
 }
@@ -152,40 +157,44 @@ files["modules/Canvas.lua"] = {
 -- The panel registry's one writer (architecture-§5, named in docs/ARCHITECTURE.md -> Settings
 -- Schema), and the most-called table in the addon. Records live in `NS.db.profile`, which every
 -- method reaches through the file's `NS` upvalue, so the receiver is spare in all nineteen; the
--- colon is what the call sites and the probe at core/Database.lua:115 are written with.
+-- colon is what the call sites and the probe in core/Database.lua's profile-change callback
+-- (ReloadProfile) are written with.
 files["modules/Registry.lua"] = {
   ignore = { "212/self" },
 }
 
--- The unlock overlay, probed from three files rather than one -- core/PanelMaster.lua:136
--- (ResumePending, the deferred combat replay), modules/Canvas.lua:766 and :845-847 (StripOverlay and
--- Decorate, on every frame release and every render) and modules/Registry.lua:635 (ForgetPending).
+-- The unlock overlay, probed from three files rather than one -- core/PanelMaster.lua's
+-- addon:OnRegenEnabled and addon:OnRegenDisabled (ResumePending, the deferred combat replay, and
+-- LockForCombat), modules/Canvas.lua (StripOverlay and Decorate, on every frame release and every
+-- render) and modules/Registry.lua's dropSessionIDs (ForgetPending).
 -- Overlay state is a file-scope table here, which is why no body reads the receiver.
 files["modules/Unlock.lua"] = {
   ignore = { "212/self" },
 }
 
 -- The settings page. `Register` and `Refresh` are both probed rather than called outright --
--- core/PanelMaster.lua:47 and :72 for the first, core/DebugLogSetup.lua:164 for the second -- so
--- that a missing options library costs the page and nothing else.
+-- addon:OnInitialize and its PLAYER_LOGIN retry in core/PanelMaster.lua for the first, the
+-- console's onVisibilityChanged in core/DebugLogSetup.lua and core/Database.lua's profile-change
+-- callback for the second -- so that a missing options library costs the page and nothing else.
 files["settings/Panel.lua"] = {
   ignore = { "212/self" },
 }
 
--- The Panels page's four published verbs. Three are called from settings/Panel.lua (:438 WireBus,
--- :463 BuildPage, :465 Rebuild) with the page context as the argument, and ForgetSelection is
--- probed from modules/Registry.lua:638 so a delete can clear the editor's selection without
+-- The Panels page's four published verbs. Three are called from settings/Panel.lua (WireBus,
+-- BuildPage, Rebuild) with the page context as the argument, and ForgetSelection is probed from
+-- modules/Registry.lua's dropSessionIDs so a profile reload drops the editor's selection without
 -- depending on the editor having loaded. The selection itself is this file's upvalue.
 files["settings/PanelEditor.lua"] = {
   ignore = { "212/self" },
 }
 
--- The schema seam's kept names. `NS.Schema:Set`, `:Get`, `:SetMany`, `:FindRow`, `:Default`, `:ReadPath`,
--- `:Register`, `:SnapshotPersisted` and `:CountChangedSince` are colon methods because every caller
--- in this addon reaches them by colon -- core/LifecycleSetup.lua's switch read, core/LauncherSetup.lua's
--- lock accessor, core/PanelMaster.lua:38's `Register` probe and the suite -- while each body delegates
--- to the LibKa0s-Schema-1.0 instance, whose members are dot-called and take no receiver. The
--- receiver is the addon's own convention around the instance.
+-- The schema seam's kept names. `NS.Schema:Set`, `:Get`, `:SetMany`, `:FindRow`, `:Default`,
+-- `:ReadPath`, `:Register`, `:SnapshotPersisted` and `:CountChangedSince` are colon methods because
+-- every caller in this addon reaches them by colon -- core/LifecycleSetup.lua's switch read,
+-- core/LauncherSetup.lua's lock accessor, addon:OnInitialize's `Register` probe in
+-- core/PanelMaster.lua and the suite -- while each body delegates to the LibKa0s-Schema-1.0
+-- instance, whose members are dot-called and take no receiver. The receiver is the addon's own
+-- convention around the instance.
 files["settings/Schema.lua"] = {
   ignore = { "212/self" },
 }
@@ -194,8 +203,8 @@ files["settings/Schema.lua"] = {
 -- DebugLog stubs -- except that here BOTH arms are this addon's, because `NS.Slash` republishes the
 -- LibKa0s-Slash dispatcher's verbs beside host-owned ones rather than being the dispatcher. Twenty
 -- seven methods across the two arms, every one reached by colon: `NS.Slash:Register()` behind the
--- probe at core/PanelMaster.lua:39, `NS.Slash:ConfirmResetAll()` behind the one at
--- settings/Panel.lua:309, and the verbs themselves through the COMMANDS table.
+-- probe in addon:OnInitialize, `NS.Slash:ConfirmResetAll()` behind the one in
+-- settings/Panel.lua's P:RestoreDefaults, and the verbs themselves through the COMMANDS table.
 files["settings/Slash.lua"] = {
   ignore = { "212/self" },
 }

@@ -25,14 +25,14 @@ client and is run when one is available, not per release.
 | PANEL-1 to 37 | Settings panel | General tabs, Master controls, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages |
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
 | STATE-1 to 7 | Enable and disable | The master switch, live and refused verbs while disabled, the total stand-down |
-| COMBAT-1 to 7 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility |
+| COMBAT-1 to 8 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it |
 | DIAG-1 to 31 | Debug console and diagnostics | Console chrome, log lines, copy and clear, the diagnostics report, resizing the console and its copy window, the copy window's close-only title bar, the Diagnostics link, the report turning logging on, the library's own refusal, edge and at-enable lines |
 | LAUNCH-1 to 12 | Launcher | Minimap button, its menu and tooltip, the account-wide button state, broker rows |
 | DEGRADED-1 to 14 | Library-absent install | What still works and what explains itself without `libs/LibKa0s` |
 | LOC-1 to 5 | Non-English client | Panel names with non-ASCII letters: slugs, case folding, sort, round trip |
 | NUM-1 to 3 | Non-finite numbers | `nan`, `inf` and `1e999` refused by the panel CLI; one `/pm recover` repairs a stored one |
 | FOREVER-1 to 12 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, creating, moving and resizing panels, colors, artwork, strata locked and unlocked (the strata guard), profiles across a full restart, the default skin per client, the launcher, diagnostics, enable and disable |
-| SKIN-1 to 46 | Skins | The skinning rollout's checks: Ka0s Default as before (no HUD reset here), the Skin tab, each skin live on the settings pages, the Scope, the panels left the player's, the unlock overlay, fonts and the overrides, the console, EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker, tooltips, popups and chat; then LibKa0s v1.82.0's: the Font outline, no font settings of the addon's own, `/pm skin`, the new faces, equal widths across skins, and the overrides reset on a skin change; the picker's rows, and a clean load after the dead-export removal; then a clean load on LibKa0s v1.84.0, and the one media picker; then a clean load on LibKa0s v1.85.0, tooltip emphasis, editor headings and the delete profile confirmation; a stored pick of the deleted Friz; then LibKa0s v1.108.0: no skin companion in the panel editor, and the panels kept through a skin switch |
+| SKIN-1 to 48 | Skins | The skinning rollout's checks: Ka0s Default as before (no HUD reset here), the Skin tab, each skin live on the settings pages, the Scope, the panels left the player's, the unlock overlay, fonts and the overrides, the console, EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker, tooltips, popups and chat; then LibKa0s v1.82.0's: the Font outline, no font settings of the addon's own, `/pm skin`, the new faces, equal widths across skins, and the overrides reset on a skin change; the picker's rows, and a clean load after the dead-export removal; then a clean load on LibKa0s v1.84.0, and the one media picker; then a clean load on LibKa0s v1.85.0, tooltip emphasis, editor headings and the delete profile confirmation; a stored pick of the deleted Friz; then LibKa0s v1.108.0: no skin companion in the panel editor, and the panels kept through a skin switch; then the one-time skin notice, account-wide, and its combat retry on LibKa0s v1.129.0 |
 
 ## Before you start
 
@@ -131,7 +131,7 @@ client and is run when one is available, not per release.
 - **SLASH-8. `/pm panels` is a report.** With at least two panels, the debug console closed and
   logging off (`Debug: OFF`), type `/pm panels` → chat shows exactly one line, `[PM] panels: N lines
   written to the debug console. Use Copy to share it.`, and the console opens. Its last lines are a
-  `/pm panels` header, then `Panels (N)` and one row per panel (name, size, anchor), all under
+  `/pm panels` header, then `Panels (N)` and one row per panel (name, `(id N)`, size, anchor), all under
   `[Report]`; a disabled panel is listed in gray. Logging is still `Debug: OFF`. Press Copy → the
   pasted text has no `|cff` color codes. Result:
 - **SLASH-9. `/pm panel <name>` is a report.** Close the console, then `/pm panel <one of your
@@ -825,6 +825,12 @@ and at least one art pack; skip those without it.
 - **COMBAT-7. A stand-down drops the queue.** On a target dummy, untick **Lock frame** (the gray
   "unlock queued" notice), then `/pm disable`, `/pm enable`, and leave combat → the panels stay
   **locked**. Repeat without disabling → they unlock on leaving combat, as COMBAT-2. Result: pass (owner-marked 2026-10-10)
+- **COMBAT-8. An unlock made before the pull is put away for it.** Out of combat, `/pm unlock`, then
+  pull a training dummy → the outlines and names go at once, a gray "panels locked for combat" notice
+  prints, and no panel can be dragged or hovered for the whole fight. Leave combat → the panels unlock
+  by themselves and print "panels unlocked". Repeat with one panel unlocked on its own (**Unlock this
+  panel** on the **Panels** page) → the same, for that panel alone. Repeat and `/pm lock` mid-fight →
+  they stay **locked** after combat (PM-063). Result:
 
 ## DIAG
 
@@ -1442,6 +1448,21 @@ above: a fresh client start, a few styled panels, the Skin tab at `/pm config` �
   top bar as **Smoke45**, not the skin's colors. `/pm lock`, then `/pm delete Smoke45` and
   `/pm delete Smoke46`. Fail: any panel's look moving with the skin, a new panel born in the skin's
   colors, or the outline or label not following. Result: passed (owner, 2026-11-24)
+- **SKIN-47. The one-time skin notice is account-wide and lands once (PM-057).** With the game
+  closed, delete `skinNotice` from the `global` table of `PanelMasterDB` in this account's
+  SavedVariables (and the same key of every other Ka0s addon, so none has seen it), then log in → the
+  skin picker shows once, from whichever Ka0s addon claims the notice first; close it.
+  `/dump PanelMasterDB.global.skinNotice` → `1`. `/reload`, then switch profiles on the Profiles page
+  → the notice does not show again. Fail: the picker showing again after the reload or the switch,
+  or the key still nil after the close. Result:
+- **SKIN-48. The skin notice waits out combat, and a disable stops it (RV-PanelMaster, LibKa0s
+  v1.129.0 `O.SkinNoticeArm`).** Delete `skinNotice` as SKIN-47 does, then log in and start a fight
+  with a training dummy before the picker shows (within two seconds of the load screen) → no picker
+  in combat. Leave combat → within about five seconds the skin picker shows once; close it. Repeat
+  with the key deleted again, and in the fight type `/pm disable` → leave combat and wait ten
+  seconds: no picker, and `/dump PanelMasterDB.global.skinNotice` → still `nil`. `/pm enable`.
+  Fail: the picker in combat, no picker after the first fight, or a picker or a recorded key after
+  the disable. Result:
 
 ## WoW Forever
 
@@ -1539,3 +1560,7 @@ of `Ka0sPendingSmoke-2026-11-23.csv`), recorded on the owner's word on each `Res
 
 Owed by the feedback batch (FB-PM-01, Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/`,
 LibKa0s v1.112.0): DIAG-31, new, with an empty `Result:` line.
+
+Owed by the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, PM-063 and
+PM-057): COMBAT-8 and SKIN-47, new, each with an empty `Result:` line. Owed by its re-vendor of
+LibKa0s v1.129.0 (RV-PanelMaster, `O.SkinNoticeArm`): SKIN-48, new, with an empty `Result:` line.

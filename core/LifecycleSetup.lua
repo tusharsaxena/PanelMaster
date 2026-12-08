@@ -109,8 +109,9 @@ function NS.StandDown()
   -- would fire at the next combat exit after a re-enable, in a fight nobody asked about.
   if NS.Unlock and NS.Unlock.DropPending then NS.Unlock:DropPending("stood down") end
   -- The first-run skin picker goes down unseen (core/SkinSetup.lua): a shown one is dismissed with
-  -- its pending preview put back, a queued one leaves the queue, and an unfired login start or a
-  -- combat-held one is dropped, so nothing of it outlives the stand-down.
+  -- its pending preview put back, a queued one leaves the queue, and an unfired login start, a
+  -- combat-held one or the one-time notice's combat retry is dropped, so nothing of it outlives
+  -- the stand-down.
   if NS.HideSkinPicker then NS.HideSkinPicker() end
   if NS.addon and NS.addon.UnregisterEvent then
     NS.addon:UnregisterEvent("PLAYER_ENTERING_WORLD")

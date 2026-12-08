@@ -128,6 +128,11 @@ if not lib then
     -- show, and the reason "absent", on which NS.RunSkinVerb prints the library-absent line.
     SkinVerb = function() return nil, "absent" end,
     SkinNotice = function() return nil, "unavailable" end,
+    -- SkinNoticeArm (Options minor 40, LibKa0s v1.129.0): a handle whose Ask answers what
+    -- SkinNotice above answers and whose Cancel has no timer to cancel.
+    SkinNoticeArm = function()
+      return { Ask = function() return nil, "unavailable" end, Cancel = noop }
+    end,
     -- PositionBlock (OptionsCompose minor 15, LibKa0s v1.84.0): no rows and an inert hook, the
     -- same two returns the live member gives, because nothing here draws a Position block.
     PositionBlock = function() return {}, noop end,
@@ -168,7 +173,7 @@ if not lib then
     AceGUI = nil,
   }
   function NS.SetBuildMain() end
-  function NS.MediaWidgetType() return "Dropdown" end
+  function NS.CreateMediaPicker() return nil end
   -- Called on BOTH arms, because the Master controls block is composed rather than declared
   -- (settings/Schema.lua) and this is the first moment NS.Helpers exists. Here it answers false
   -- and the schema keeps the rows it declared itself, which is the measured degradation the stub
@@ -177,13 +182,13 @@ if not lib then
   return
 end
 
--- The picker a LibSharedMedia kind is drawn with, for the rows this addon builds itself. Asked at
--- call time because the asking is what registers the type. It answers nil only for a registry with
--- no stock Dropdown to build on, and the library's own rule then is the stock Dropdown, which is
--- what the headless suite draws.
-function NS.MediaWidgetType(kind)
-  local ask = lib.__MediaWidgetType
-  return ask and ask(kind) or "Dropdown"
+-- The picker a LibSharedMedia kind is drawn with, for the rows this addon builds itself: the
+-- library's public maker (OptionsMedia minor 5, LibKa0s v1.129.0), asked at call time because the
+-- asking is what registers the type. It answers nil only for a registry with no stock Dropdown to
+-- build on, and the caller then draws the stock Dropdown, which is what the headless suite draws.
+function NS.CreateMediaPicker(kind)
+  local make = lib.CreateMediaPicker
+  return type(make) == "function" and make(kind) or nil
 end
 
 NS.Helpers = lib:New({

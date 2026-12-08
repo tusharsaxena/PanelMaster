@@ -142,17 +142,25 @@ The sweep reads this addon's own code. The vendored `libs/LibKa0s/OptionsSkinPic
 | `core/LifecycleSetup.lua` (handler `addon:OnEnterWorld`, `core/PanelMaster.lua`) | `PLAYER_ENTERING_WORLD` | `NS.Canvas:RenderAll()` | login and each zone change; not a combat path |
 | `core/LifecycleSetup.lua` (handler `addon:OnRegenEnabled`, `core/PanelMaster.lua`) | `PLAYER_REGEN_ENABLED` | `NS.Unlock:ResumePending()`, then `NS.Canvas:RenderForCombat(false)` | fires on **leaving** combat, by definition |
 | `core/SkinSetup.lua`, `NS.MaybeShowSkinPicker` | `PLAYER_REGEN_ENABLED` | the first-run skin picker's combat hold: one-shot, on a private target, made only while a start waits out combat | fires on **leaving** combat, by definition |
-| `core/LifecycleSetup.lua` (handler `addon:OnRegenDisabled`, `core/PanelMaster.lua`) | `PLAYER_REGEN_DISABLED` | `NS.Canvas:RenderForCombat(true)` — one table read, and a `RenderAll` only when `settings.visibility` is `inCombat` or `outOfCombat` | fires on **entering** combat; it is the pull itself, not work during the fight |
+| `core/LifecycleSetup.lua` (handler `addon:OnRegenDisabled`, `core/PanelMaster.lua`) | `PLAYER_REGEN_DISABLED` | `NS.Unlock:LockForCombat()` — returns at once unless an unlock is up, else a `RenderAll` that puts it away — then `NS.Canvas:RenderForCombat(true)` — one table read, and a `RenderAll` only when `settings.visibility` is `inCombat` or `outOfCombat` | fires on **entering** combat; it is the pull itself, not work during the fight |
 
 ### `C_Timer` — 0 hits
 
-None. The one scheduling seam is the options descriptor's `scheduleTimer` in `settings/OptionsSetup.lua`,
-which forwards to the addon's AceTimer embed for the color picker's and live slider's 50 ms drag
-throttle, a **one-shot** delay — not a repeating ticker.
+None. Every delay goes through the addon's AceTimer embed, so each one has a handle that can be
+canceled.
 
-### `ScheduleRepeatingTimer` — 0 hits
+### `ScheduleTimer` / `ScheduleRepeatingTimer` — 3 hits, 0 repeating
 
-None.
+| Site | Delay | Work | Runs in combat? |
+|---|---|---|---|
+| `settings/OptionsSetup.lua`, the options descriptor's `scheduleTimer` | 50 ms, **one-shot** | the color picker's and live slider's drag throttle | no — the settings pages are combat-locked |
+| `core/SkinSetup.lua`, `NS.ArmSkinPicker` | 2 s, **one-shot**, once per session | the first-run skin picker's login start; canceled by the stand-down (`NS.HideSkinPicker`) | no — it re-checks and holds for `PLAYER_REGEN_ENABLED` in combat |
+| `core/SkinSetup.lua`, `NS.MaybeShowSkinNotice` (the `schedule` it hands `O.SkinNoticeArm`) | 5 s, **one-shot**, re-armed only while a notice ask meets combat | the one-time skin notice's combat retry, armed by the library's `O.SkinNoticeArm` (LibKa0s v1.129.0) on this addon's AceTimer: one `InCombatLockdown` read per fire; canceled by the stand-down (`NS.HideSkinPicker` -> `NS.CancelSkinNoticeRetry`) | **yes**, one cheap re-ask every 5 s, only in a fight that begins with the notice still due (once per account per notice version) |
+
+No `ScheduleRepeatingTimer` anywhere: none of the three is a repeating ticker. The notice retry is
+the nearest to one, and it is not the re-check trigger's "repeating ticker": it does no per-panel
+work, and it ends for good once the notice is shown or recorded, which happens on the first ask out
+of combat.
 
 ## What re-opens this page
 

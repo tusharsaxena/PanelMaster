@@ -53,11 +53,11 @@ secret, and the template's strata (`LOW`) as the last answer. The guard costs no
 
 Two SavedVariables scopes: `defaults/Profile.lua` (the panel registry, `nextID`, the settings block;
 profile-scoped) and `defaults/Global.lua` (`schemaVersion = 0` and LibDBIcon's `minimap` table).
-`settings/Schema.lua` holds **23 rows in 4 tabs** — `Master controls` (7, composed), `Moving panels` (4),
+`settings/Schema.lua` holds **23 rows in 4 tabs** (as measured 2026-12-08) — `Master controls` (7, composed), `Moving panels` (4),
 `New panels` (4) and the Skin tab's eight `skin.*` rows (all `skipRender`, drawn by the library's
-`O.AppearanceTab`; [§ Skins](#skins)) — on a `LibKa0s-Schema-1.0` runtime behind this addon's own seam names, and is the
+`O.AppearanceTab`; [skins.md](skins.md)) — on a `LibKa0s-Schema-1.0` runtime behind this addon's own seam names, and is the
 sole sender of `SettingsChanged`. The same runtime also holds the **50 per-panel `panel.<field>`
-rows** that `settings/PanelSchema.lua` generates (below); they are hidden from every profile
+rows** (as measured 2026-12-08: one per `C.PANEL_FIELD_ORDER` field except `name`) that `settings/PanelSchema.lua` generates (below); they are hidden from every profile
 surface. `global.minimap.shown` is the one `db.global` row, and it inverts.
 
 **The panel registry (`architecture-§5`).** The panel set is the addon's one structural registry:
@@ -203,32 +203,18 @@ construction rather than by two implementations agreeing. The name is the **fold
 | The stored default | `defaults/Global.lua` | `minimap = { hide = false }`, **declared** rather than seeded, which is what materializes the table (`architecture-§5`). `minimapPos` is LibDBIcon's to write and has no row. |
 | The libraries | `libs/LibDataBroker-1.1`, `libs/LibDBIcon-1.0` | Vendored and listed in the TOC's `# Libraries` block. Both are resolved with `LibStub(..., true)` at Register time, so a client missing either degrades by name and raises nothing. |
 
-**The scope is global on purpose.** A minimap button belongs to the installation: a profile switch
-must not move a player's buttons. This addon owes **no migration**: it has never stored a minimap
-table anywhere, so nothing has to be carried out of `db.profile`.
-
-**Surviving a reset is a property of the setting, not a consequence of that scope** (`launcher-§3`,
-amended at standard v2.54.0). Whether the button is shown is a per-installation display preference,
-in the same class as the position LibDBIcon keeps in the same table, so it must survive **both**
-`options-ui-§12`'s *Reset all settings* **and** a page-scoped **Defaults** button. Read against this
-code, neither reaches it, and the two reasons are different:
-
-| Reset | Reaches `global.minimap.shown` (stored at `db.global.minimap.hide`)? | Why |
-|---|---|---|
-| *Reset all settings* — `/pm resetall`, the header **Defaults** button, the composed *Reset all settings* button | no | All three funnel into `Sl:DoResetAll`, which is `db:ResetProfile()` on the active profile. This addon **has** a profile and keeps everything the player configures in it, so the store AceDB replaces is `db.profile`; `db.global` is a different table. |
-| The General page's **Defaults** button, and the Blizzard footer control that forwards to it | no | It is **not** the library's row walk here. `settings/Panel.lua` rebinds `ctx.panel.defaultsOnClick` to `P:RestoreDefaults`, which is the same profile reset, and `O.CreatePanel`'s `OnDefault` forwards to that same closure. `O.RestoreDefaults` *would* reach the row — `rowsForPage("general")` answers the whole schema and the composed row is spliced at its head — but nothing in this addon calls it. |
-
-No exemption is owed and none is invented. `tests/test_launcher.lua` drives **both** controls for
-real against a hidden button and asserts it is still hidden, so dropping the `defaultsOnClick`
-rebinding turns the suite red instead of quietly un-hiding buttons.
+**The scope is global on purpose**: a minimap button belongs to the installation, and no migration
+is owed because no minimap table was ever stored in `db.profile`. Whether it is shown survives both
+*Reset all settings* and the General page's **Defaults** (`launcher-§3`); the per-reset finding, and
+the `tests/test_launcher.lua` cases that hold it, are in [schema.md](schema.md).
 
 ## Event Subscriptions
 
 | Event | Handler | Why |
 |---|---|---|
 | `PLAYER_ENTERING_WORLD` | `Canvas:RenderAll()`, then `NS.ArmSkinPicker()` | Panels are drawn here, not at `OnEnable`: every panel is anchored to `UIParent`, and `UIParent`'s final size and the frame anchors are settled by this event, not that early. (Off-screen recovery is on demand only, `/pm recover`.) The first-run skin picker's login start is armed here, once per session, two seconds in (`core/SkinSetup.lua`). |
-| `PLAYER_REGEN_ENABLED` | `Unlock:ResumePending()`, then `Canvas:RenderForCombat(false)` | Replays a combat-deferred unlock, and repaints if `settings.visibility` is one of the two modes that depend on the combat state. |
-| `PLAYER_REGEN_DISABLED` | `Canvas:RenderForCombat(true)` | The other half of the general-visibility rule (`options-ui-§15`). Panels are non-secure, so showing or hiding one at the start of a pull needs no gate. |
+| `PLAYER_REGEN_ENABLED` | `Unlock:ResumePending()`, then `Canvas:RenderForCombat(false)` | Replays a combat-deferred unlock (one requested in combat, or one put away at the pull), and repaints if `settings.visibility` is one of the two modes that depend on the combat state. |
+| `PLAYER_REGEN_DISABLED` | `Unlock:LockForCombat()`, then `Canvas:RenderForCombat(true)` | Puts away an unlock made before the pull, onto the queue `PLAYER_REGEN_ENABLED` replays, so no panel is draggable in combat. Then the other half of the general-visibility rule (`options-ui-§15`). Panels are non-secure, so showing or hiding one at the start of a pull needs no gate. |
 | `PLAYER_LOGIN` | `Panel:Register()` | A second **eager** attempt at settings-category registration. Subscribed from `OnInitialize`, not `OnEnable`: AceAddon runs `OnEnable` from inside its own `PLAYER_LOGIN` handler, and subscribing mid-dispatch misses that firing. |
 
 The render pipeline these drive, and the combat gating around unlock and the options panel, are in
@@ -245,134 +231,25 @@ the `/pm diagnostics` report ([debug.md](debug.md)). `NS.StandDown` keeps its ba
 
 ## The disabled state is total (`slash-commands-§7`)
 
-**Disabled means the addon is not running.** Not hidden, not quiet, not skipping a repaint. Until
-this was adopted, *disabled* here was a **draw gate**: `settings.enabled ~= false` was one rung of
-`Canvas.BuildSpec`'s show ladder and one condition on the slash verbs, and nothing else changed —
-every bus subscription stayed registered, all three game events above stayed registered, and the
-shared 10Hz mouseover `OnUpdate` kept ticking over panels nobody could see. The addon had stopped
-*reacting*; it had not stopped *watching*, and it went on paying the dispatch for both.
-
-**Owner: `core/LifecycleSetup.lua`**, which publishes `NS.Lifecycle` — one `LibKa0s-Lifecycle-1.0`
-instance — plus `NS.StandDown`, `NS.StandUp`, `NS.IsAddonEnabled` and `NS.RefreshEnabled`.
-
-**Two named holds on one latch.** The addon is stood down whenever at least one hold is taken and
-stood up only when the last is released, so **releasing one hold cannot resurrect an addon the other
-still holds down**. `disabled` is taken from `settings.enabled`; `perf` is the hold
-`LibKa0s-Perf-1.0`'s suspended arm takes — nothing takes it here today, because this addon declines
-`Perf` (the ratified `performance-§1` row below), and the latch is still the right shape because a
-second teardown path beside the first is the anti-pattern (#85), not an implementation detail.
-
-| Stands down | How |
-|---|---|
-| The renderer's three bus subscriptions | `Canvas:Disable()` — actually unregistered, and the target dropped. Not gated: a handler that early-returns still pays the dispatch. |
-| `PLAYER_ENTERING_WORLD`, `PLAYER_REGEN_ENABLED`, `PLAYER_REGEN_DISABLED` | `NS.StandDown` unregisters each by name; `NS.StandUp` re-registers them. |
-| The shared 10Hz mouseover `OnUpdate` | Through the show ladder: `Canvas:Render` passes `spec.shown and spec.mouseover`, so the tracked set empties and `SetMouseoverTracked` takes the script off the driver frame. |
-| Every panel frame | **At the source** — one rung in `Canvas:Render` reading `NS.Lifecycle:IsDown()`. Never an imperative sweep of `Hide()`: a hidden frame comes back on the next combat transition or settings change. |
-
-| Survives, because it is SETUP | Why |
-|---|---|
-| The chat command, the dispatcher and `NS.COMMANDS` | Without them `/pm enable` does not exist and the switch goes one way. |
-| The settings-category registration and the panel body | Including the `PLAYER_LOGIN` bootstrap above, which is that registration's deferred half and reads nothing about panels, and the Panels page's own two bus subscriptions (`NS.PanelEditor.__evPanels`), which keep an **open** page in step with the store and are addon messages the client never dispatches. |
-| The AceDB handle, `NS.Schema:Set`, and AceDB's three profile callbacks | A profile switch can flip `settings.enabled` with no checkbox and no verb touched, so the addon must be able to re-evaluate the latch there (`core/Database.lua` calls `NS.RefreshEnabled` before anything repaints a panel; only the skin picker's hide and the new profile's skin run ahead of it, because the settings pages a stood-down addon still shows wear the skin). |
-| The launcher's registration | The button stays on the minimap and the broker row stays in the display. Left-click still opens the settings panel (`launcher-§2`: the panel is setup). The right-click menu's *Enabled* entry stays live; *Locked* is grayed and reads `Locked (enable the addon first)`, and a grayed entry writes nothing. The hover tooltip still shows, reading **Enabled: No**. |
-
-**Those three survivors are the whole list, and `tests/test_disabled.lua` asserts it by name** — a
-fourth registration reddens the suite rather than joining the exemption quietly.
-
-**No secure work, so no pending completion.** `slash-commands-§7` lets a disabled addon keep one
-`PLAYER_REGEN_ENABLED` so that secure-attribute and state-driver work refused under lockdown can
-finish. This addon has none to hold: every panel is a plain non-secure `CreateFrame("Frame")`, it
-calls no `SetAttribute`, registers no state or attribute driver and installs no secure hook. The
-stand-down therefore completes in the same turn as the write, every time. The unlock module's
-combat queue is a UX deferral, not secure work: the stand-down drops it
-(`NS.Unlock:DropPending`), and while the addon is down an unlock applies at once instead of queueing.
-
-**Restoration is from current state, never from a snapshot** (`performance-§6`): `NS.StandUp`
-re-registers and repaints from the registry and the settings *as they are now*, so a panel created
-or a setting changed while the addon was off comes back correct.
-
-`tests/test_disabled.lua` is the conformance suite the standard MUSTs, asserting on the
-**registration set** rather than on any handler's return value.
+**Disabled means the addon is not running**, not hidden. `core/LifecycleSetup.lua` publishes
+`NS.Lifecycle` (one `LibKa0s-Lifecycle-1.0` instance, two named holds, `disabled` and `perf`, on one
+latch) plus `NS.StandDown`, `NS.StandUp`, `NS.IsAddonEnabled` and `NS.RefreshEnabled`. The stand-down
+drops the renderer's bus subscriptions, the three game events above, the mouseover `OnUpdate` and
+every panel frame at the source; the chat command, the settings registration, the AceDB handle with
+its profile callbacks and the launcher survive, because they are setup. There is no secure work, so
+nothing is held for a pending completion, and restoration is from current state. The tables, the
+reasons and the survivor list `tests/test_disabled.lua` asserts by name are in
+**[lifecycle.md](lifecycle.md)**.
 
 ## Skins
 
-PanelMaster wears the collection's skins (skinning-§3) since the skinning rollout (Ka0sAddonsCommonTasks
-`docs/2026-10-29-SKINNING_ROLLOUT/`, items PM-RV to PM-05; Loot History's pattern, cut to what this
-addon draws).
-
-- **The seam.** `core/SkinSetup.lua` registers the owner `"PanelMaster"` at file load and publishes
-  `NS.Skin`, the read and write seams `NS.SkinChoice` / `NS.WriteSkinChoice` (both through
-  `NS.Schema`) and the apply helpers ([module-map.md](module-map.md)). The choice is seven
-  per-profile keys under `profile.skin` ([schema.md](schema.md)): `source`, `skin`, the Scope's
-  `ignorePanel` (**on** for a new profile, the collection's default) and `ignoreFonts`, the
-  overrides `font` and `texture`, and `pickerSeen`. `NS.ApplySkinChoice` runs right after
-  `NS:InitDB` and first on every profile event, so a switch, copy or reset re-applies the choice.
-- **The Skin tab.** The library's `O.AppearanceTab`, the General page's **last** tab (there is no
-  Keybindings tab here), keyed `Appearance` so it takes the `skin.*` rows' group
-  ([settings-panel.md](settings-panel.md)).
-- **What follows the skin.** The library's own surfaces for this owner: the landing, General and
-  Profiles chrome, the AceGUI widgets acquired through the Options proxy, the debug console and its
-  copy window. This addon's own: the unlock overlay (outline `list.dropLine`, label `S.Text`
-  `accent`, repainted on `OnLooksChanged`), the Panels picker's *(disabled)* marker
-  (`text.disabled`), and the AceGUI widgets the Panels editor and AceConfigDialog acquire past the
-  proxy (`NS.SkinPaintAce` / `NS.SkinPaintAceTree`; the kept band repainted in place). The settings
-  pages are painted only while **Ignore settings panel** is off. Ka0s Default is a skin like any
-  other: the unignored tab strip and its content box wear the Ka0s look under it, and the game's look
-  is the WoW Default skin. The debug console and its copy window are windows, not the settings panel: they wear
-  the skin whatever **Ignore settings panel** says, and **Ignore fonts** reaches their title-bar
-  words. This addon has no settings-page `S.Text` string and no owned Widgets control, so it passes
-  no `panel` flag; the *(disabled)* marker is its one token read on a settings page, and
-  `NS.SkinPanelEscape` gates it on `Skin:GetIgnore(owner)`.
-- **What does not.** The panels themselves — fill, border, accent bars, accent border, artwork and
-  class colors — are the player's content (decision D1): no `fromSkin` companions and **no one-time
-  HUD style reset**, so no skin and no upgrade restyles a saved layout. New panels start from the
-  template, not the skin (D2), and the template's look is the player's content too (the owner's
-  U-23, 2026-11-20). From LibKa0s v1.108.0 the composers add a *Use the skin's ...* companion to
-  every block unless the host opts out (ruling R-2), so the Panels editor's three composed blocks
-  (the panel's border, the accent bar's fill and its border) pass `fromSkin = false` and draw the
-  rows they drew before (`tests/test_options_groups.lua` holds it). StaticPopups, GameTooltip's frame, `ColorPickerFrame` and the
-  minimap button stay stock (skinning-§7), though the lines the library writes on the button's
-  tooltip follow the skin (LibKa0s v1.85.0); chat lines keep their colors (X7); the console keeps
-  its monospace face. The editor tooltips' inline emphasis reads `gtip.emphasis` through
-  `NS.SkinPanelEscape`, so it stays yellow while the settings panel is ignored.
-- **The first-run skin picker.** `NS.MaybeShowSkinPicker` shows the library's `O.SkinPicker` while
-  the profile's `skin.pickerSeen` is false and the latch is up: once per session two seconds after
-  the first `PLAYER_ENTERING_WORLD`, and after every profile event; in combat it waits for
-  `PLAYER_REGEN_ENABLED`. It is titled *Choose a skin*, with this addon's label (`NS.BRAND`, from
-  `RegisterOwner`) on its own line above the dropdown (the library's `frame.ownerLabel`). Its eye is the **unlock
-  mode** (`spec.preview`, LibKa0s OptionsSkinPicker 11, R6-PV of Ka0sAddonsCommonTasks
-  `docs/2026-11-03-SMOKE_ROUND6/`, which overturned the no-eye ruling X6): the addon has no window
-  and no test mode, and the unlock overlay is the chrome that wears the skin. A picker shown with the
-  panels locked unlocks them; the eye locks and unlocks (lit while unlocked); every close (Apply,
-  *Apply to all*, the gear, the close control, Escape, `NS.HideSkinPicker`) puts back the lock it
-  opened on, and panels already unlocked are left alone. Every move is
-  `NS.Schema:Set("state.locked", v)`, the row `/pm lock`, `/pm unlock` and the launcher write
-  through, so the *Lock frame* checkbox, the launcher and the verbs agree. In combat the preview
-  refuses the unlock rather than let the unlock gate queue it for the combat exit (which would land
-  after the picker closed); a lock is never refused. Panels unlocked on their own are unlocked again
-  when the preview locks. Unlock is session state, so a `/reload` with the picker up comes back
-  locked. `CLAUDE.md` declares the `settings` and `eye` icons. Only the player's close marks it seen; the stand-down and a
-  profile event take it down unseen. `/pm skin` shows the same picker on demand (`NS.RunSkinVerb`,
-  `O.SkinVerb`), whatever `skin.pickerSeen` says, and so does the launcher menu's **Open skin selector**.
-- **The font outline.** `skin.outline` (LibKa0s v1.82.0, ruling D-06): **All text**,
-  **HUD text only** (the default since LibKa0s v1.83.0, D-10; a stored mode stays) or **Off**, the Skin tab's *Font outline*, stored through the same write seam
-  as the font and texture overrides (`media.outline`) and applied with `Skin:SetOutline` beside
-  them at load and on every profile event. It reaches the skinned text this addon draws (the
-  unlock overlay's label, the settings pages while not ignored, the console's chrome), never the
-  console's monospace face. This addon has **no font settings of its own**: no element stores a
-  face, size, color or flags, because the panels draw no text, so the font-setting minimum set
-  (D-07) and the HUD size scale (D-09) have nothing to apply to here.
-- **EllesmereUI.** The library's provider (`skin.source = "eui"`); `EllesmereUI` is in the TOC's
-  `OptionalDeps`. PanelMaster has no bridge of its own.
-- **The gates.** The kit's `tests/_kit/test_skin_values.lua` (kit revision 50, anti-pattern #107)
-  fails on a typed color or texture outside its categories and the rows in `tests/run.lua`, each
-  naming a cause; from kit revision 58 it also reads tables of numbers, so the new-panel template's
-  colors carry rows of their own (cause A8, the owner's U-23). Its `tests/_kit/test_skin_switch.lua`
-  fails a surface `tests/skin_surfaces.lua` declares that does not change under a probe skin, and
-  from revision 58 each setter family (texture, color, font, shadow) has to move on its own. No
-  declared surface draws a texture or holds a StatusBar, so none takes `expect`, `hold` or `clear`;
-  the file installs a LibSharedMedia fake for each surface, so the unlock label's and the create
-  box's faces are compared too.
+PanelMaster wears the collection's skins (`skinning-§3`) through `core/SkinSetup.lua`, which registers
+the owner `"PanelMaster"` and publishes `NS.Skin` and the read, write and apply seams. The choice is
+per-profile under `profile.skin`, set on the General page's **Skin** tab (the library's
+`O.AppearanceTab`). The unlock overlay, the Panels picker's *(disabled)* marker, the acquired AceGUI
+widgets and the debug console follow the skin; **the panels themselves never do**, because they are
+the player's content. The seam, what follows and what does not, the first-run skin picker, the font
+outline, EllesmereUI and the gates are in **[skins.md](skins.md)**.
 
 ## Frame layering
 
@@ -420,7 +297,7 @@ generated directories are named once each and never enumerated per run: `docs/au
 | Doc | Covers |
 |---|---|
 | `scope.md` | What the addon draws, and what it deliberately refuses to become |
-| `module-map.md` | Every non-vendored file, what it publishes, and the load order the seams pin |
+| `module-map.md` | Every non-vendored file, what it publishes, and the load order the seams pin; the declined LibKa0s adoptions |
 | `schema.md` | The two SavedVariables scopes, the panel record, the skin keys, artwork fields, sanitizing, the schema runtime and its stub |
 | `settings-panel.md` | The four canvas pages and the two AceGUI widget workarounds |
 | `data-flow.md` | Record → spec → frame, the frame ladder and pool, the leftover-sample sweep, combat, events |
@@ -430,14 +307,17 @@ generated directories are named once each and never enumerated per run: `docs/au
 
 | Doc | Status | Trigger |
 |---|---|---|
-| `slash-dispatch.md` | Present | 22 verbs in `NS.COMMANDS` (threshold is 8) |
+| `slash-dispatch.md` | Present | 22 verbs in `NS.COMMANDS` as measured 2026-12-08 (threshold is 8) |
 | `profiles.md` | Present | AceDB profiles are user-visible — the Profiles settings page |
 | `debug.md` | Present | The diagnostics report's sections (`modules/Diagnostics.lua`) `NS.DebugBuild`, `NS.DebugOnce` and the tag-by-tag Coverage map are the addon's own, beyond the library console |
 | `message-bus.md` | Not applicable | Three messages; threshold is more than ten. The table lives in `ARCHITECTURE.md` → `## Message Bus` |
-| `midnight-quirks.md` | Present | Required in every addon from v2.102.0: the vendored client-quirks catalog. The addon's own section is empty — no client-version workaround of its own; the one fixup this addon ever carried was for a vendored **widget**, not a client behavior, and that widget is gone: the library's `Ka0sMedia_*` pickers replaced it |
+| `midnight-quirks.md` | Present | Clients includes Retail (Retail · Forever, documentation-§3 since v2.117.0): the vendored client-quirks catalog (client-quirks-§1). The addon's own section is empty — no client-version workaround of its own; the one fixup this addon ever carried was for a vendored **widget**, not a client behavior, and that widget is gone: the library's `Ka0sMedia_*` pickers replaced it |
 | `forever-quirks.md` | Present | The addon ships on WoW Forever (Clients `Retail · Forever`): the vendored Forever quirks catalog (forever-quirks-§1). The addon's own section is empty |
-| `compat-layer.md` | Present | 9 shims in `core/Compat.lua` by the `documentation-§3` count, eight of them PanelMaster's own (threshold is 3) |
+| `compat-layer.md` | Present | 9 shims in `core/Compat.lua` as measured 2026-12-08, by the `documentation-§3` count, eight of them PanelMaster's own (threshold is 3) |
 | `perf-analysis/README.md` | Not applicable | `LibKa0s-Perf` is declined on structural grounds ([`LIBKA0S-31`](https://github.com/tusharsaxena/PanelMaster/issues/31)); see `## Documented deviations` and `performance.md` |
+| `known-limitations.md` | Not applicable | `## Known Limitations` is 7 lines as of 2026-12-08 (it spills at roughly 60); the seven limitations themselves live in `scope.md` |
+| `taint.md` | Not applicable | `## Taint Notes` is 7 lines as of 2026-12-08 (it spills at roughly 60) |
+| `forever-probes.md` | Not applicable | Clients includes Forever, but the addon carries no unanswered WoW Forever probe as of 2026-12-08: no probe sheet and no `probe` verb, and the own section of `forever-quirks.md` holds none |
 
 ### Verification and record
 
@@ -458,6 +338,8 @@ generated directories are named once each and never enumerated per run: `docs/au
 | `artwork-spec.md` | Authoring artwork for the addon: folder tree, naming, the cleaner, source-image choice |
 | `localization.md` | The `NS.L` seam, the key-is-the-string rule, and the 1.0.0 unwrapped position |
 | `media.md` | What ships under `media/`, and why each asset is there |
+| `skins.md` | How the addon wears the collection's skins: the seam, what follows and what does not, the first-run picker, the font outline, the gates |
+| `lifecycle.md` | The disabled state: what the stand-down tears down, what survives as setup, and restoration from current state |
 
 ## Documented deviations
 
@@ -472,29 +354,17 @@ now mandated or permitted outright — is **retired**, not kept for the history.
 | Rule | What differs | Why | Decided | Re-check trigger |
 |---|---|---|---|---|
 | `performance-§1` (the wiring MUST) | No `core/PerfSetup.lua`, no `PanelMasterPerfDB`, no `perf` verb, no `tests/perf.lua`. The `perf` verb stays **reserved** so it can never mean anything else here. | **Ratified as a deviation from `§1`, NOT as a `§12` exemption — `§12` does not apply and is not claimed.** The addon's one in-combat path is a single shared 10Hz `OnUpdate` (`modules/Canvas.lua`, `mouseoverTick`) whose whole body is, per mouseover-tracked panel, one `NS.Compat.MouseIsOver` and one `SetAlpha`. The cost is bounded by a number the player sets: panels with *Fade unless hovered* (the `mouseover` field) ticked, which defaults to `false` (`C.PANEL_TEMPLATE` in `core/Constants.lua`). With none ticked the driver is never created; with the set emptied afterwards the frame survives but its script does not — `SetMouseoverTracked` clears the `OnUpdate` on the untrack that empties the set, and `ensureMouseoverDriver` re-installs it when the set refills, so the dormant cost is no per-frame callback at all. There is no per-record work, no allocation, no scan that grows with saved data, and nothing whose cost a raid can change. Wiring the full harness — a setup file, a second SavedVariables global, a slash verb, a `suspend`/`resume` contract and an offline scenario — to bracket two API calls at 10Hz is a cost the measurement could not repay. Owner's decision, 2026-08-25, over [#31](https://github.com/tusharsaxena/PanelMaster/issues/31) and [#44](https://github.com/tusharsaxena/PanelMaster/issues/44). | 2026-08-25 | Any of: a second `OnUpdate` or repeating ticker; `updateMouseover` growing work that is not O(tracked panels) of two API calls; a panel count that stops being player-bounded; or `performance-§12` gaining a bounded-cost clause upstream, at which point the exemption becomes claimable and this row is replaced by one that cites it. |
-| `events-frames-taint-§8` (the pre-formatting **SHOULD**) | Roughly 25 chat and slash lines build their text with `("…"):format(…)` or `..` before handing it to `NS.Print` — `settings/Slash.lua`, `settings/PanelEditor.lua`, `settings/PanelEditorTabs.lua`, `settings/Schema.lua` — rather than the preferred `print("count", n)` varargs form. | **The MUST does not engage here, and this was re-graded, not waived.** §8 scopes the MUST NOT to call sites whose arguments are, or derive from, a return of a named combat-protected API. This addon reads **none** of them: a whole-repo sweep of `core/ modules/ settings/ defaults/ locales/` for the trigger set (`UnitGetTotalAbsorbs`, `UnitGetTotalHealAbsorbs`, `UnitGetIncomingHeals`, `UnitHealth`, `UnitHealthMax`, `UnitThreatSituation`, `UnitDetailedThreatSituation`, the aura amount/`points` fields, `UNIT_AURA`) returns nothing, and the only unit and AddOns APIs it calls at all are `UnitAffectingCombat` (`core/Compat.lua`) and the `C_AddOns` readers `GetAddOnMetadata`, `GetNumAddOns` and `GetAddOnInfo` (the class color resolves through the library's `ResolveColor`). Every one of these lines formats values the addon owns — a panel name, a stored geometry field, a count it computed, a literal — so none can be handed a secret and the residue is the SHOULD, graded Info. Neither of §8's two unrelaxed points is touched: no site calls the global `print()` (every file takes `local print = NS.Print`), and the seam's guarantee is unconditional — `core/CoreSetup.lua` publishes the library's `IsConcatSafe` / `SafeToString` and builds the printer from `lib:New`, so every argument is stringified through the `table.concat` probe whatever a call site hands it. Converting the sites is therefore a readability change with no reachable behavior, and is declined at `1.0.0`. | 2026-08-05 | The first chat or debug line whose arguments include, or derive from, a return of any API in §8's trigger set — that site converts as a MUST, and an audit files it as one. Re-check also when §8's trigger list grows upstream. |
+| `events-frames-taint-§8` (the pre-formatting **SHOULD**) | Roughly 25 chat and slash lines build their text with `("…"):format(…)` or `..` before handing it to `NS.Print` — `settings/Slash.lua`, `settings/PanelEditor.lua`, `settings/PanelEditorTabs.lua`, `settings/Schema.lua` — rather than the preferred `print("count", n)` varargs form. | **The MUST does not engage here, and this was re-graded, not waived.** §8 scopes the MUST NOT to call sites whose arguments are, or derive from, a return of a named combat-protected API. This addon reads **none** of them: a whole-repo sweep of `core/ modules/ settings/ defaults/ locales/` for the trigger set (`UnitGetTotalAbsorbs`, `UnitGetTotalHealAbsorbs`, `UnitGetIncomingHeals`, `UnitHealth`, `UnitHealthMax`, `UnitThreatSituation`, `UnitDetailedThreatSituation`, the aura amount/`points` fields, `UNIT_AURA`) returns nothing, and the only unit and AddOns APIs it calls at all are `UnitAffectingCombat` (`core/Compat.lua`) and the `C_AddOns` readers `GetAddOnMetadata`, `GetNumAddOns` and `GetAddOnInfo` (the class color resolves through the library's `ResolveColor`). Every one of these lines formats values the addon owns — a panel name, a stored geometry field, a count it computed, a literal — so none can be handed a secret and the residue is the SHOULD, graded Info. Neither of §8's two unrelaxed points is touched: no site calls the global `print()` (every file takes `local print = NS.Print`), and the seam's guarantee is unconditional — `core/CoreSetup.lua` publishes the library's `IsConcatSafe` / `SafeToString` and builds the printer from `lib:New`, so every argument is stringified through the `table.concat` probe whatever a call site hands it. Converting the sites is therefore a readability change with no reachable behavior, and is declined at `1.0.0`. | 2026-08-05 | The first chat or debug line whose arguments include, or derive from, a return of any API in §8's trigger set — that site converts as a MUST, and an audit files it as one. Re-check also when §8's trigger list grows upstream. And the first non-English locale file added to `locales/` (the change that retires the `localization-§1` row below): it routes these sites through `L[...]`, formatted once at the call site (`L["…"]:format(…)`), which §8 as of standard v2.127.0 rules compliant for addon-owned arguments because its SHOULD NOT covers only non-localized text, so that change retires this row. |
 | `frame-layering-§1` (player-chosen strata: `BACKGROUND` to `HIGH` only) | A panel's **Frame strata** and **Default frame strata** offer all eight strata, `DIALOG` to `TOOLTIP` included, and a panel's level is the player's too. | PanelMaster is the standard's own example of a **player-layered backdrop**, whose purpose is letting the player compose strata and level, and `§1` lets such an addon offer every strata as a row here. A high-strata backdrop is a legitimate choice (`core/Constants.lua`'s `C.STRATA` comment); both rows' tooltip is the library's `O.StrataTooltip(C.STRATA)`, which says what `DIALOG` and above cover. What `§1` asks in return is met: the four confirmation popups stay answerable while panels are unlocked (`NS.Unlock:PopupShown` / `PopupHidden`, `tests/test_layers.lua`). The debug console and the Settings window are not covered by that hand-off; `/pm lock` is their escape. Decided in the 2026-10-24 frame-strata run (`Ka0sAddonsCommonTasks/docs/2026-10-24-KEYBINDS_LAYOUT_STRATA/`, PanelMaster analysis). | 2026-10-24 | The standard dropping or narrowing the player-layered backdrop variant, or this addon's value set changing (which is a migration). |
 | `localization-§1` | Two user-facing strings route through `NS.L`: the collection's library-absent line (`"%s is unavailable: the LibKa0s library did not load."`, `slash-commands-§1`), printed by `Sl:LibraryAbsentLine` and by the degraded DebugLog stub's `RunDiagnostics` (`core/DebugLogSetup.lua`), and the `profile` verb's `NS.COMMANDS` description. (The launcher tooltip's two left-click hints went with Launcher minor 4, whose hints are the library's.) Everything else — every label, tooltip, other slash line and message — is still hardcoded English. | `1.0.0` ships **English-only** — the second of the two terminal compliant states `localization-§3` names, not an open routing gap. Both MUSTs are met unconditionally: the `NS.L` seam is exported with the key-returning metatable fallback (`locales/enUS.lua`, the `NS.L` metatable) and `enUS.lua` ships, so a later pass wraps strings without touching call sites. Reasoned in `locales/enUS.lua`'s header comment. Panel **names** are user data and must never route through `NS.L`; neither must the stored `point` / `strata` tokens (`localization-§4`). | 2026-08-05 | The first non-English locale file added to `locales/` — that change routes the strings and retires this row |
 
-**Retired rows** (one entry each; the reasoning is in the cited issue or bundle):
+**Retired rows** (date and evidence; the reasoning is in the cited issue or bundle):
 
-- `architecture-§5` (the fields on a panel) — retired 2026-10-01: its trigger is met. `S.ResolveRoot`
-  maps the panel id to the record, `NS.Schema:Set` / `:Get` forward the id, and every per-panel field
-  write goes through `SchemaRuntime.Set` / `SetMany` as a `panel.<field>` row, which reverses the
-  2026-09-24 keep on the owner's "fix now"
-  ([#54](https://github.com/tusharsaxena/PanelMaster/issues/54), over
-  [#49](https://github.com/tusharsaxena/PanelMaster/issues/49)).
-
-- `options-ui-§16` ×3 (border, bar and bar-border blocks) — retired 2026-09-12: the composer's
-  record-backed `bind` arm shipped, so the blocks compose now
-  ([#48](https://github.com/tusharsaxena/PanelMaster/issues/48); `docs/revendor/2026-09-12-v1.31.0/`;
-  pinned by `tests/test_options_groups.lua`).
-- `documentation-§4` (no root `TODO.md`) — retired 2026-09-08: `1.0.0` shipped and the addon
-  satisfies the rule outright. PM-029 (`docs/audits/2026-09-07/`, closed in `docs/audits/2026-09-08/`).
-- `options-ui-§1` (Master controls absent on a library-less load) — retired 2026-09-08: the rule now
-  says the composed no-copy shape needs no row. Same `M5-02` pass as PM-029 (`docs/audits/2026-09-08/`).
-- `line-endings-§5` (extension-less binary mark) — retired 2026-09-08: the mark moved to the
-  `§5` appendix block below the canonical body. Same `M5-02` pass as PM-029 (`docs/audits/2026-09-08/`).
+- `architecture-§5` (the fields on a panel): 2026-10-01, [#54](https://github.com/tusharsaxena/PanelMaster/issues/54) over [#49](https://github.com/tusharsaxena/PanelMaster/issues/49).
+- `options-ui-§16` ×3 (border, bar and bar-border blocks): 2026-09-12, [#48](https://github.com/tusharsaxena/PanelMaster/issues/48), `docs/revendor/2026-09-12-v1.31.0/`.
+- `documentation-§4` (no root `TODO.md`): 2026-09-08, PM-029 (`docs/audits/2026-09-07/`, closed in `docs/audits/2026-09-08/`).
+- `options-ui-§1` (Master controls absent on a library-less load): 2026-09-08, `M5-02` (`docs/audits/2026-09-08/`).
+- `line-endings-§5` (extension-less binary mark): 2026-09-08, `M5-02` (`docs/audits/2026-09-08/`).
 
 ### Files over the 1500-line cap
 

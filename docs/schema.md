@@ -21,11 +21,20 @@ that has already been assigned a profile keeps it. This governs where *new* char
 PanelMasterDB
   global.schemaVersion    -- the build's DB shape; migrations run once per SV file
   global.minimap          -- LibDBIcon's OWN table: `hide`, plus the `minimapPos` it writes itself
+  global.skinNotice       -- account-wide one-time skin notice: the LibKa0s SKIN_NOTICE_VERSION last recorded
   profile.panels          -- array of panel records, creation order
   profile.nextID          -- monotonic id source; ids are never reused
   profile.settings        -- the schema-backed settings
   profile.skin            -- the skin this addon wears on this profile (skinning-§2)
 ```
+
+`global.skinNotice` is a number with no declared default (`defaults/Global.lua` does not name it, so
+an account that has never recorded the notice reads nil). Its storage key is `db.global.skinNotice`,
+its owner `core/SkinSetup.lua`, and it is written only through that file's `noticeStore.set`, which
+LibKa0s's `O.SkinNotice` calls on both its arms: the claim (this addon shows the picker and records
+the version) and the record-only arm (another addon claimed it this session, or this one is stood
+down and a seen record silences it). Account-wide on purpose, so a profile switch never shows the
+notice twice; no schema row addresses it.
 
 `profile.settings` gained three keys in the settings-revamp pass, all of them the stored half of the
 Master controls tab (`options-ui-§15`) and all of them shipping at the identity so no existing
@@ -79,8 +88,17 @@ owed when the path was renamed: the stored key never moved.
 
 That it **survives a reset** is a separate property of the setting rather than a consequence of that
 scope (`launcher-§3`, amended at standard v2.54.0): it must survive *Reset all settings* **and** a
-page-scoped **Defaults** button. Neither reaches it here — `docs/ARCHITECTURE.md` → *The launcher*
-has the per-reset finding and `defaults/Global.lua` carries the same note beside the declaration.
+page-scoped **Defaults** button. Neither reaches it here, for two different reasons (`defaults/Global.lua` carries the same note
+beside the declaration):
+
+| Reset | Reaches `global.minimap.shown` (stored at `db.global.minimap.hide`)? | Why |
+|---|---|---|
+| *Reset all settings* — `/pm resetall`, the header **Defaults** button, the composed *Reset all settings* button | no | All three funnel into `Sl:DoResetAll`, which is `db:ResetProfile()` on the active profile. This addon **has** a profile and keeps everything the player configures in it, so the store AceDB replaces is `db.profile`; `db.global` is a different table. |
+| The General page's **Defaults** button, and the Blizzard footer control that forwards to it | no | It is **not** the library's row walk here. `settings/Panel.lua` rebinds `ctx.panel.defaultsOnClick` to `P:RestoreDefaults`, which is the same profile reset, and `O.CreatePanel`'s `OnDefault` forwards to that same closure. `O.RestoreDefaults` *would* reach the row — `rowsForPage("general")` answers the whole schema and the composed row is spliced at its head — but nothing in this addon calls it. |
+
+No exemption is owed and none is invented. `tests/test_launcher.lua` drives **both** controls for
+real against a hidden button and asserts it is still hidden, so dropping the `defaultsOnClick`
+rebinding turns the suite red instead of quietly un-hiding buttons.
 
 #### The panel record
 
@@ -259,7 +277,7 @@ is no longer dragged inward and at `s = 2` a genuinely lost one is no longer lef
 ## The schema runtime
 
 `settings/Schema.lua` holds one row per setting and is the sole sender of `SettingsChanged`. It
-carries **23 rows in 4 groups**, and since the tabbed-panel pass a `group` is a **tab**
+carries **23 rows in 4 groups** (as measured 2026-12-08), and since the tabbed-panel pass a `group` is a **tab**
 (`options-ui-§13`): `H.RenderTabbedSchema` partitions the rows by `group` in declaration order, so
 the array's order is the strip a player sees on the General page — `Master controls` (7),
 `Moving panels` (4), `New panels` (4), `Appearance` (8). The eight `Appearance` rows are the
@@ -328,7 +346,7 @@ errors as well as unresolved paths. The profile reset's row count stays host-sid
 
 **Every per-panel field is a schema row, addressed by the panel id**
 ([#54](https://github.com/tusharsaxena/PanelMaster/issues/54)). `settings/PanelSchema.lua` generates
-one row per `C.PANEL_FIELD_ORDER` field except `name` (50 rows) from the field tables in
+one row per `C.PANEL_FIELD_ORDER` field except `name` (50 rows as measured 2026-12-08) from the field tables in
 `core/Constants.lua`, so a new field gets its row with no edit there:
 
 - **Path and default.** `panel.<field>`, defaulting to `C.PANEL_TEMPLATE[field]`. `S:Register`

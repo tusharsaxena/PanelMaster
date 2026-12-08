@@ -522,10 +522,14 @@ end)
 
 test("Slash.BuildPanelLines: one row per panel, plus a header", function()
   fresh()
-  R:New("A"); R:New("B")
+  local a = R:New("A"); local b = R:New("B")
   local lines = Sl:BuildPanelLines()
   assertEqual(#lines, 3)
   assertTrue(lines[1]:find("(2)", 1, true) ~= nil)
+  -- PM-064: each row carries its id, the CLI's handle on a panel whose name has spaces or shares
+  -- a first word with another (R:Resolve accepts an id).
+  assertTrue(lines[2]:find(("(id %d)"):format(a.id), 1, true) ~= nil, "row 1 printed no id")
+  assertTrue(lines[3]:find(("(id %d)"):format(b.id), 1, true) ~= nil, "row 2 printed no id")
 end)
 
 test("Slash.BuildPanelLines: a disabled panel is dimmed, not hidden", function()

@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1642836)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1216%2F1216_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1224%2F1224_passing-green)
 
 Supports Retail and WoW Forever. Panel Master draws plain backdrop panels behind your UI, so separate frames read as deliberate
 groups.
@@ -256,13 +256,14 @@ conversion guide, including how to pick good sources, is in
 | I made a panel and cannot see it | There are three usual causes. It might be behind something opaque: run `/pm unlock`, which outlines and names every panel regardless. It might be switched off, so check `/pm panels`, which lists every panel in the debug console, a disabled one in gray. Or the whole addon is off, in which case `/pm panels` tells you so and names `/pm enable`. |
 | A panel has ended up off the edge of the screen | `/pm recover` brings every stray panel back into view. It never runs by itself, so a panel you deliberately parked half off-screen stays exactly where you put it. |
 | I unlocked panels but nothing became draggable | You were in combat, so the unlock was queued rather than applied, and you will have seen a gray notice saying so. It happens by itself the moment you leave combat. |
+| My unlocked panels locked when I pulled | That is deliberate: draggable frames mid-fight get in the way, so an unlock that is up when combat starts is put away (a gray notice says so) and comes back by itself the moment you leave combat. A `/pm lock` during the fight cancels that. |
 | `/pm config` says it cannot open during combat | That is Blizzard's restriction, not a bug: the game will not let the settings window be switched to while you are fighting. Run it again once you are out. |
 | The settings page is covered with "Settings are locked during combat." | Nothing is wrong. Settings cannot be changed while you are in combat, and the page comes back, live and up to date, the moment combat ends. |
 | I picked a texture and the panel went plain | That texture came from another addon which is no longer loaded. Panel Master keeps your choice and falls back to a flat fill until the addon is back, so you lose nothing. Pick another texture if you would rather not wait. |
 | I picked artwork and nothing appeared | If it was your own file, the path is the likely cause. WoW loads a `.tga` or `.blp` only from inside an addon folder, addressed the way the game addresses it, and a path it cannot resolve draws nothing and raises no error. A typo looks exactly like having picked **None**. Check that the file is a power of two on both sides too, because one that is not may fail to load outright. If it is a bundled piece and *still* nothing shows, check the **Draw layer**. **Behind background** puts the art under the panel's own fill, which hides it unless that fill is transparent. |
 | The addon will not let me create a panel with a name | Two panels cannot share a frame name, and the frame name ignores punctuation and spacing, so "Chat BG" and "Chat-BG" want the same one. Pick something that differs by more than punctuation. It can also happen with a name that looks free. A panel *created* as "Alpha" and later renamed still holds `PanelMaster_Panel_Alpha`, and the message names whichever panel is holding it. Only creating a panel is refused for this reason, never renaming one. |
 | I renamed a panel and want to know its frame name | Renaming does not change it, so anything anchored to the panel still works. The frame name still reflects the name the panel was *created* with, though, so you can no longer work it out. Hover the **Panel name** box in the settings window and it shows you. |
-| I cannot address a panel whose name has spaces | `/pm panel` and `/pm rename` read only the first word as the name. Use the Panels page in the settings window for those, or give the panel a one-word name. |
+| I cannot address a panel whose name has spaces | `/pm panel` and `/pm rename` read only the first word as the name. Use the panel's id instead: `/pm panels` prints it beside each name, so `/pm panel 3 alpha 0.5` reaches the panel with id 3. The Panels page in the settings window works too, or give the panel a one-word name. |
 | I dragged a panel and it jumped somewhere slightly different | Snap-to-grid is on. Turn it off (`/pm set settings.snapToGrid false`) or make the grid finer (`/pm set settings.gridSize 1`). |
 | Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |
 
@@ -298,7 +299,6 @@ the sizes the client wants and redistributed under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), the same license as the originals.
 
 The debug console's copy, clear and close marks, the skin picker's settings gear and eye, and the small
-marks LibKa0s draws beside skinned controls are from
-[Open Iconic](https://github.com/iconic/open-iconic) by Waybury, MIT-licensed. Only the icons the
-addon draws are shipped. The icons are bundled inside the LibKa0s payload, with their license text
-beside them.
+marks beside skinned controls are from [Open Iconic](https://github.com/iconic/open-iconic) by
+Waybury, MIT-licensed. Only the icons the addon draws are shipped, with their license text beside
+them.

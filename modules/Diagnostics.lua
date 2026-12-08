@@ -1,4 +1,7 @@
 local _, NS = ...
+
+-- modules/Diagnostics.lua — the diagnostics report's sections, in report order (debug-logging-§14).
+
 NS.Diagnostics = NS.Diagnostics or {}
 local Dx = NS.Diagnostics
 local C = NS.Constants

@@ -43,10 +43,10 @@ addon serves Retail and WoW Forever, so the suite runs under both kit profiles, 
 never bump the version without an explicit instruction.
 
 This addon vendors **[LibKa0s](https://github.com/tusharsaxena/LibKa0s)** — the Ka0s shared library
-— into `libs/LibKa0s/`, and its test kit into `tests/_kit/`. Twelve of the twenty-nine majors in the vendored v1.124.1 payload are adopted
+— into `libs/LibKa0s/`, and its test kit into `tests/_kit/`. Twelve of the thirty-one majors in the vendored v1.129.0 payload are adopted
 (`Core`, `Env`, `Media`, `DebugLog`, `Slash`, `Options`, `Launcher`, `Lifecycle`, `Schema`, `Skin`,
 `Bus` for its `Catalog` alone, and `Compat` for its `IsSecret` guard alone); `Perf` is declined, and `Widgets`, `Pool`, `Item`, `Glow`,
-`Sim`, `Toast`, `Charts`, `IconBrowser`, `Role`, `Callout`, `WaypointArrow`, `Tooltip`, `TooltipBlock`, `Feed`, `ForeverDB` and `Verdict` are vendored but not consumed. **The look is the skin's** (`skinning`,
+`Sim`, `Toast`, `Charts`, `IconBrowser`, `Role`, `Callout`, `WaypointArrow`, `Tooltip`, `TooltipBlock`, `Feed`, `ForeverDB`, `Verdict`, `Recipes` and `Export` are vendored but not consumed. **The look is the skin's** (`skinning`,
 `docs/ARCHITECTURE.md` → *Skins*): every color, face and texture on a surface of this addon's own
 (the unlock overlay, the console, and the settings pages unless the Scope leaves them the
 client's) comes from `NS.Skin`, never a literal
@@ -54,11 +54,11 @@ client's) comes from `NS.Skin`, never a literal
 or upgrade restyles them. **Never edit anything
 under `libs/` or `tests/_kit/`**: a library problem is fixed in `../LibKa0s` and re-vendored back, because the next
 re-vendor silently reverts a local edit. See `docs/module-map.md` for the seam files and the load
-order they pin, and this repo's GitHub issues and the `docs/revendor/` bundles for every adoption decision
-(the v1.124.0 re-vendor adopted nothing: `W.SnapNearest` was not chosen and `Core.PixelSize` was
-skipped, `docs/revendor/2026-12-01-v1.124.0/03_DECISIONS.md`).
+order they pin, and its `## Declined adoptions` table for every adoption this addon declined, with
+the date, the reason and the issue or `docs/revendor/` bundle that holds the reasoning. A re-vendor
+that declines a candidate appends a row there; it files no issue.
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.124.1 (MIT).
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.129.0 (MIT).
 LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, eye, info, move, reset, settings, volume-high.
 
 The first of those two lines is the **provenance line**, and it is an input rather than a note:

@@ -47,7 +47,7 @@ end
 -- settings/Panel.lua — the page has to be able to reach the editor by the time it registers, so the
 -- editor cannot depend on the page existing yet at load time.
 local attachTooltip, ensureScroll
-local trackDropdown, forgetDropdowns, safeRun, mediaWidgetType
+local trackDropdown, forgetDropdowns, safeRun, createMediaPicker
 local SECTION_HEADING_H
 
 -- The editor tabs' half, published by settings/PanelEditorTabs.lua as E.__editorTabs and bound here
@@ -69,7 +69,7 @@ local function bindHelpers()
   if not ui then return end
   attachTooltip,  ensureScroll                    = ui.attachTooltip, ui.ensureScroll
   trackDropdown,  forgetDropdowns, safeRun        = ui.trackDropdown, ui.forgetDropdowns, ui.safeRun
-  mediaWidgetType                                 = ui.mediaWidgetType
+  createMediaPicker                               = ui.createMediaPicker
   SECTION_HEADING_H                               = ui.SECTION_HEADING_H
 end
 
@@ -312,7 +312,8 @@ end
 -- (options-ui-§23). Every C.PANEL_FIELD_MEDIA kind has one.
 local function makeMediaDropdown(ctx, row, rec, field, label, tooltip)
   local mediaType = C.PANEL_FIELD_MEDIA[field]
-  local dd = acquire(mediaWidgetType(mediaType))
+  local dd = createMediaPicker(mediaType)
+  if dd then NS.SkinPaintAce(dd) else dd = acquire("Dropdown") end
   trackDropdown(ctx, dd)
   dd:SetLabel(label)
   dd:SetRelativeWidth(0.5)
