@@ -128,6 +128,11 @@ if not lib then
     -- show, and the reason "absent", on which NS.RunSkinVerb prints the library-absent line.
     SkinVerb = function() return nil, "absent" end,
     SkinNotice = function() return nil, "unavailable" end,
+    -- SkinNoticeArm (Options minor 40, LibKa0s v1.129.0): a handle whose Ask answers what
+    -- SkinNotice above answers and whose Cancel has no timer to cancel.
+    SkinNoticeArm = function()
+      return { Ask = function() return nil, "unavailable" end, Cancel = noop }
+    end,
     -- PositionBlock (OptionsCompose minor 15, LibKa0s v1.84.0): no rows and an inert hook, the
     -- same two returns the live member gives, because nothing here draws a Position block.
     PositionBlock = function() return {}, noop end,
