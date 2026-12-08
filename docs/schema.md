@@ -268,7 +268,7 @@ is no longer dragged inward and at `s = 2` a genuinely lost one is no longer lef
 ## The schema runtime
 
 `settings/Schema.lua` holds one row per setting and is the sole sender of `SettingsChanged`. It
-carries **23 rows in 4 groups**, and since the tabbed-panel pass a `group` is a **tab**
+carries **23 rows in 4 groups** (as measured 2026-12-08), and since the tabbed-panel pass a `group` is a **tab**
 (`options-ui-§13`): `H.RenderTabbedSchema` partitions the rows by `group` in declaration order, so
 the array's order is the strip a player sees on the General page — `Master controls` (7),
 `Moving panels` (4), `New panels` (4), `Appearance` (8). The eight `Appearance` rows are the
@@ -337,7 +337,7 @@ errors as well as unresolved paths. The profile reset's row count stays host-sid
 
 **Every per-panel field is a schema row, addressed by the panel id**
 ([#54](https://github.com/tusharsaxena/PanelMaster/issues/54)). `settings/PanelSchema.lua` generates
-one row per `C.PANEL_FIELD_ORDER` field except `name` (50 rows) from the field tables in
+one row per `C.PANEL_FIELD_ORDER` field except `name` (50 rows as measured 2026-12-08) from the field tables in
 `core/Constants.lua`, so a new field gets its row with no edit there:
 
 - **Path and default.** `panel.<field>`, defaulting to `C.PANEL_TEMPLATE[field]`. `S:Register`

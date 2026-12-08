@@ -53,11 +53,11 @@ secret, and the template's strata (`LOW`) as the last answer. The guard costs no
 
 Two SavedVariables scopes: `defaults/Profile.lua` (the panel registry, `nextID`, the settings block;
 profile-scoped) and `defaults/Global.lua` (`schemaVersion = 0` and LibDBIcon's `minimap` table).
-`settings/Schema.lua` holds **23 rows in 4 tabs** — `Master controls` (7, composed), `Moving panels` (4),
+`settings/Schema.lua` holds **23 rows in 4 tabs** (as measured 2026-12-08) — `Master controls` (7, composed), `Moving panels` (4),
 `New panels` (4) and the Skin tab's eight `skin.*` rows (all `skipRender`, drawn by the library's
 `O.AppearanceTab`; [§ Skins](#skins)) — on a `LibKa0s-Schema-1.0` runtime behind this addon's own seam names, and is the
 sole sender of `SettingsChanged`. The same runtime also holds the **50 per-panel `panel.<field>`
-rows** that `settings/PanelSchema.lua` generates (below); they are hidden from every profile
+rows** (as measured 2026-12-08: one per `C.PANEL_FIELD_ORDER` field except `name`) that `settings/PanelSchema.lua` generates (below); they are hidden from every profile
 surface. `global.minimap.shown` is the one `db.global` row, and it inverts.
 
 **The panel registry (`architecture-§5`).** The panel set is the addon's one structural registry:
@@ -430,13 +430,13 @@ generated directories are named once each and never enumerated per run: `docs/au
 
 | Doc | Status | Trigger |
 |---|---|---|
-| `slash-dispatch.md` | Present | 22 verbs in `NS.COMMANDS` (threshold is 8) |
+| `slash-dispatch.md` | Present | 22 verbs in `NS.COMMANDS` as measured 2026-12-08 (threshold is 8) |
 | `profiles.md` | Present | AceDB profiles are user-visible — the Profiles settings page |
 | `debug.md` | Present | The diagnostics report's sections (`modules/Diagnostics.lua`) `NS.DebugBuild`, `NS.DebugOnce` and the tag-by-tag Coverage map are the addon's own, beyond the library console |
 | `message-bus.md` | Not applicable | Three messages; threshold is more than ten. The table lives in `ARCHITECTURE.md` → `## Message Bus` |
 | `midnight-quirks.md` | Present | Clients includes Retail (Retail · Forever, documentation-§3 since v2.117.0): the vendored client-quirks catalog (client-quirks-§1). The addon's own section is empty — no client-version workaround of its own; the one fixup this addon ever carried was for a vendored **widget**, not a client behavior, and that widget is gone: the library's `Ka0sMedia_*` pickers replaced it |
 | `forever-quirks.md` | Present | The addon ships on WoW Forever (Clients `Retail · Forever`): the vendored Forever quirks catalog (forever-quirks-§1). The addon's own section is empty |
-| `compat-layer.md` | Present | 9 shims in `core/Compat.lua` by the `documentation-§3` count, eight of them PanelMaster's own (threshold is 3) |
+| `compat-layer.md` | Present | 9 shims in `core/Compat.lua` as measured 2026-12-08, by the `documentation-§3` count, eight of them PanelMaster's own (threshold is 3) |
 | `perf-analysis/README.md` | Not applicable | `LibKa0s-Perf` is declined on structural grounds ([`LIBKA0S-31`](https://github.com/tusharsaxena/PanelMaster/issues/31)); see `## Documented deviations` and `performance.md` |
 | `known-limitations.md` | Not applicable | `## Known Limitations` is 7 lines as of 2026-12-08 (it spills at roughly 60); the seven limitations themselves live in `scope.md` |
 | `taint.md` | Not applicable | `## Taint Notes` is 7 lines as of 2026-12-08 (it spills at roughly 60) |
