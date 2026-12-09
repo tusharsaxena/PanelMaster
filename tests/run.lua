@@ -83,10 +83,10 @@ Kit.setSurfaceSource{
 -- The kit's registry and assertions are MERGED into this addon's existing global test table, under
 -- its existing name and beside its existing keys, so not one suite file's `local T = _G.PM_TEST`
 -- header changes. Kit.expose adds three assertions this repo did not have (fail, assertNil,
--- assertError) and replaces the four it did with byte-compatible equivalents.
--- `Kit` itself rides along for the members Kit.expose does not copy, the secret-value simulator
--- (tests/_kit/secrets.lua: Kit.secret, Kit.installSecretValue), which tests/test_layers.lua drives.
-_G.PM_TEST = Kit.expose({ NS = NS, mocks = mocks, Kit = Kit })
+-- assertError) and replaces the four it did with byte-compatible equivalents. Since kit revision 73
+-- it also carries the secret-value simulator (T.secret, T.installSecretValue, T.installSecretType,
+-- tests/_kit/secrets.lua), which tests/test_layers.lua drives, so `Kit` itself no longer rides along.
+_G.PM_TEST = Kit.expose({ NS = NS, mocks = mocks })
 
 -- --- the suites ---
 -- BASENAMES, not filenames: the kit appends `.lua` itself. Because `dir` is passed explicitly below,

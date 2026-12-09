@@ -187,37 +187,31 @@ end)
 -- On WoW Forever a strata read can come back secret, and C.STRATA_RANK[secret] raises
 -- (Enum.SecretAspect.FrameStrata). The four unlock sites read U.PanelStrata instead of GetFrameStrata.
 
--- The secret is the kit's (tests/_kit/secrets.lua): a Kit.secret wrapper standing for a real strata
--- token, with Kit.installSecretValue's global `issecretvalue` answering for it, installed for the body
--- only and restored after it whatever happens. The kit traps arithmetic, `..`, indexing and calls,
--- but its header says a secret used as a table KEY is ordinary Lua it cannot trap, and a key is
--- exactly how C.STRATA_RANK would meet one, so the rank table is armed too, to raise if the secret
--- ever reaches it. The header also says `type(s)` answers "table" here where the client answers the
--- underlying type, so a `type(live) == "string"` test would stop the wrapper before the guard was
--- ever needed and the guard's removal would pass. For the body, the addon's environment answers
--- `type` as the client does (the loader resolves the mock table first). TS-5 of
--- docs/test-sim/2026-12-09/ moved these cases onto the kit's simulator from a hand-rolled stand-in,
--- which had the same blind spot.
+-- The secret is the kit's (tests/_kit/secrets.lua, published on T by Kit.expose since kit revision
+-- 73): a T.secret wrapper standing for a real strata token, with T.installSecretValue(M)'s
+-- `issecretvalue` answering for it, installed for the body only and restored after it whatever
+-- happens. The kit traps arithmetic, `..`, indexing and calls, but its header says a secret used as
+-- a table KEY is ordinary Lua it cannot trap, and a key is exactly how C.STRATA_RANK would meet one,
+-- so the rank table is armed too, to raise if the secret ever reaches it. The header also says
+-- `type(s)` answers "table" here where the client answers the underlying type, so a
+-- `type(live) == "string"` test would stop the wrapper before the guard was ever needed and the
+-- guard's removal would pass. T.installSecretType(M) makes the addon's environment answer `type` as
+-- the client does (the loader resolves the mock table first), and never touches `_G.type`. Both
+-- installers take M, the mock table: TS-5 of docs/test-sim/2026-12-09/ moved these cases onto the
+-- kit's simulator, and the hand-written `type` shadow it needed then went upstream as kit 73.
 -- red under: the NS.Compat.IsSecret guard removed from U.PanelStrata (modules/Unlock.lua).
-local Kit = T.Kit
-local SECRET = Kit.secret("TOOLTIP")
-local luaType = type
-local function clientType(v)
-  if Kit.isSecret(v) then return luaType(Kit.reveal(v)) end
-  return luaType(v)
-end
+local SECRET = T.secret("TOOLTIP")
 local function withSecretStrata(body)
-  local restore = Kit.installSecretValue()
-  local typeBefore = rawget(M, "type")
-  M.type = clientType
+  local restoreValue = T.installSecretValue(M)
+  local restoreType = T.installSecretType(M)
   local rankMeta = getmetatable(C.STRATA_RANK)
   setmetatable(C.STRATA_RANK, { __index = function(_, k)
     if rawequal(k, SECRET) then error("a secret strata reached C.STRATA_RANK", 0) end
   end })
   local ok, err = pcall(body)
   setmetatable(C.STRATA_RANK, rankMeta)
-  M.type = typeBefore
-  restore()
+  restoreType()
+  restoreValue()
   if not ok then error(err, 0) end
 end
 

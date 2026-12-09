@@ -339,9 +339,10 @@ override one by one; the *Mock fidelity that is load-bearing* list below is the 
 - `run.lua` builds the addon environment once by loading every source **in TOC order**, then calls
   `NS.addon:OnInitialize()` and `NS.addon:OnEnable()` — the addon's **real** lifecycle entry points.
   It exposes `NS`, the mocks and the assertion helpers to the suites through `_G.PM_TEST`, runs each
-  case under `pcall`, and exits non-zero on any failure. `PM_TEST.Kit` is the kit table itself, for
-  the members `Kit.expose` does not copy: `tests/test_layers.lua` takes the secret-value simulator
-  from it (`Kit.secret`, `Kit.installSecretValue`) for the Forever secret strata read.
+  case under `pcall`, and exits non-zero on any failure. Since kit revision 73 `Kit.expose` also
+  publishes the secret-value simulator on `PM_TEST`: `tests/test_layers.lua` takes `T.secret`,
+  `T.installSecretValue(M)` and `T.installSecretType(M)` from it for the Forever secret strata read,
+  so the kit table itself is no longer passed through.
 
   **Never reproduce the lifecycle by hand here.** An earlier version of this harness listed the setup
   steps itself (`InitDB`, `Schema:Register`, `Slash:Register`, `Panel:Register`, `Canvas:Enable`),
