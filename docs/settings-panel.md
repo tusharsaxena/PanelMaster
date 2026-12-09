@@ -285,6 +285,17 @@ Profiles page's path.
 Deleting every panel stays the separate, separately-confirmed act it was, on the Panels page's own
 Defaults button behind `KA0S_PANELMASTER_DELETEALL`.
 
+**A settings confirmation is refused in combat** (`options-ui-§2`, anti-pattern #132, LibKa0s v1.130.0).
+Each of the four popups sits at `DIALOG`, above the page's combat cover, so it could be accepted
+after a pull starts. Every settings-page opening asks the library's `O.RefuseInCombat` twice, on
+the press and at the top of `OnAccept`, through `NS.Slash.RefusedInCombat` (`settings/Slash.lua`):
+the editor's **Delete panel…** and **Reset panel…** (`delete panel`, `reset panel`), the Panels page
+**Defaults** (`delete panels`), and **Reset all settings** and the header **Defaults** (`reset
+profile`). The library prints its one gray notice per combat and writes the `Cfg` line; this addon
+adds no sentence. `/pm resetall` and `/pm deleteall` open the same two shared popups but keep the
+verb's own rule, so those popups refuse on accept only when the opener passed
+`NS.Slash.FROM_SETTINGS` as their `data`. `tests/test_confirm_combat.lua` pins all of it.
+
 ### Subsection headings
 
 All five of the Panels page's tabs cover more than one subject, and each says where one stops and

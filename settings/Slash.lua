@@ -65,13 +65,38 @@ end
 ---
 --- The StaticPopup fallback is what lets the headless suite drive the act without a popup, the same
 --- bargain doDeleteAll strikes.
-function Sl:ConfirmResetAll()
+---
+--- `fromSettings` is true for a settings-page control (Reset all settings, the header Defaults).
+--- Such an opening is refused in combat on the press and again on the accept (options-ui-§2, see
+--- Sl.RefusedInCombat below); `/pm resetall` passes nothing and keeps the verb's own rule.
+function Sl:ConfirmResetAll(fromSettings)
+  if fromSettings and Sl.RefusedInCombat("reset", "profile") then return end
   if type(StaticPopup_Show) == "function" then
-    StaticPopup_Show("KA0S_PANELMASTER_RESETALL")
+    StaticPopup_Show("KA0S_PANELMASTER_RESETALL", nil, nil, fromSettings and Sl.FROM_SETTINGS or nil)
   else
     Sl:DoResetAll()
   end
 end
+
+-- A SETTINGS-PAGE CONFIRMATION IS REFUSED IN COMBAT, through the library (options-ui-§2,
+-- anti-pattern #132). The popup sits at DIALOG, above the page's combat cover, so it can be
+-- accepted after a pull starts, where the library's write seam never sees the act. Each such act
+-- asks twice, on the press before StaticPopup_Show and at the top of OnAccept, and asks the
+-- library's own refusal: its gray notice once per combat and its one `Cfg` line, never a sentence
+-- of this addon's. The degradation stub answers false (settings/OptionsSetup.lua), since with no
+-- library there is no lock to refuse under.
+--
+-- `/pm resetall` and `/pm deleteall` open the same two shared popups, and a slash verb is not the
+-- options surface: it keeps the addon's own combat rule, which refuses neither. So those two
+-- popups are refused on accept only when the `data` the opener passed is FROM_SETTINGS. The
+-- editor's per-panel Delete and Reset popups open from nowhere else, so their accept always asks.
+Sl.FROM_SETTINGS = "settings"
+function Sl.RefusedInCombat(kind, subject)
+  local O = NS.Helpers
+  if not (O and type(O.RefuseInCombat) == "function") then return false end
+  return O.RefuseInCombat(kind, subject) == true
+end
+local refused = Sl.RefusedInCombat
 
 -- Confirm dialogs for the destructive actions. Registered once; in-game only.
 --
@@ -94,7 +119,10 @@ if type(StaticPopupDialogs) == "table" then
     text = "Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded \226\128\148 your other profiles are not affected.",
     button1 = YES or "Yes",
     button2 = NO or "No",
-    OnAccept = function() NS.Slash:DoResetAll() end,
+    OnAccept = function(_, data)
+      if data == Sl.FROM_SETTINGS and refused("reset", "profile") then return end
+      NS.Slash:DoResetAll()
+    end,
     timeout = 0, whileDead = true, hideOnEscape = true, showAlert = true,
     preferredIndex = 3, OnShow = popupShown, OnHide = popupHidden,
   }
@@ -104,7 +132,8 @@ if type(StaticPopupDialogs) == "table" then
     text = "Delete ALL Ka0s Panel Master panels in the profile \"%s\"? Every character using this profile loses them. This cannot be undone.",
     button1 = YES or "Yes",
     button2 = NO or "No",
-    OnAccept = function()
+    OnAccept = function(_, data)
+      if data == Sl.FROM_SETTINGS and refused("delete", "panels") then return end
       local n = NS.Registry:DeleteAll()
       print(("deleted %d %s."):format(n, n == 1 and "panel" or "panels"))
     end,
@@ -119,7 +148,10 @@ if type(StaticPopupDialogs) == "table" then
     text = "Delete the panel \"%s\"? This cannot be undone.",
     button1 = YES or "Yes",
     button2 = NO or "No",
-    OnAccept = function(_, data) NS.PanelEditor.AcceptDelete(data) end,
+    OnAccept = function(_, data)
+      if refused("delete", "panel") then return end
+      NS.PanelEditor.AcceptDelete(data)
+    end,
     timeout = 0, whileDead = true, hideOnEscape = true, showAlert = true,
     preferredIndex = 3, OnShow = popupShown, OnHide = popupHidden,
   }
@@ -127,7 +159,10 @@ if type(StaticPopupDialogs) == "table" then
     text = "Reset the panel \"%s\" to how a new panel starts? Its size, position, textures and colors are lost; its name is kept.",
     button1 = YES or "Yes",
     button2 = NO or "No",
-    OnAccept = function(_, data) NS.PanelEditor.AcceptReset(data) end,
+    OnAccept = function(_, data)
+      if refused("reset", "panel") then return end
+      NS.PanelEditor.AcceptReset(data)
+    end,
     timeout = 0, whileDead = true, hideOnEscape = true, showAlert = true,
     preferredIndex = 3, OnShow = popupShown, OnHide = popupHidden,
   }

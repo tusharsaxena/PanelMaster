@@ -306,7 +306,7 @@ end
 -- act: the standard puts the confirmation on the control, and a button that deleted a screen full
 -- of panels on a single click would be the exact failure the fixed popup wording exists to prevent.
 function P:RestoreDefaults()
-  if NS.Slash and NS.Slash.ConfirmResetAll then NS.Slash:ConfirmResetAll() end
+  if NS.Slash and NS.Slash.ConfirmResetAll then NS.Slash:ConfirmResetAll(true) end
   P:Refresh()
 end
 
@@ -429,9 +429,13 @@ function P:Register()
     -- has none). Destructive, so it is confirm-gated — on BOTH entry points, since O.CreatePanel's
     -- OnDefault forwards the Settings window's footer control to this same closure.
     pctx.panel.defaultsOnClick = function()
+      -- Refused in combat on the press and, through the FROM_SETTINGS data, on the accept
+      -- (options-ui-§2, settings/Slash.lua's NS.Slash.RefusedInCombat).
+      if NS.Slash.RefusedInCombat("delete", "panels") then return end
       if type(StaticPopup_Show) == "function" then
         StaticPopup_Show("KA0S_PANELMASTER_DELETEALL",
-          (NS.Slash and NS.Slash.ActiveProfileName) and NS.Slash.ActiveProfileName() or "current")
+          (NS.Slash and NS.Slash.ActiveProfileName) and NS.Slash.ActiveProfileName() or "current",
+          nil, NS.Slash.FROM_SETTINGS)
       else
         NS.Registry:DeleteAll()
       end

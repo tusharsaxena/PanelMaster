@@ -748,7 +748,7 @@ function S:InstallMaster(H)
     end,
     -- options-ui-§12's global reset, verbatim and confirm-gated, and the SAME entry point the
     -- header Defaults button and `/pm resetall` use. Not a third door onto the same act.
-    onResetAll = function() if NS.Slash then NS.Slash:ConfirmResetAll() end end,
+    onResetAll = function() if NS.Slash then NS.Slash:ConfirmResetAll(true) end end,
     -- *Recover panels* closes the tab above the reset pair (options-ui-§15's one host act): both
     -- "where did my panel go?" acts sit together on the tab a lost player opens first, and the
     -- tooltip says how they differ. A framed addon's leadButton takes its own row above the pair,

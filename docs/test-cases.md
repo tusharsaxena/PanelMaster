@@ -890,6 +890,15 @@ Total.
 - Panels page: every color declares WHOSE class it means, and all five are the player's
 - Panels page: the per-panel Unlock tick tracks global, per-panel and deferred unlocks
 
+### test_confirm_combat.lua (6)
+
+- Confirm in combat: the editor's Delete and Reset presses are refused and show nothing
+- Confirm in combat: accepting the editor's Delete or Reset popup changes nothing
+- Confirm in combat: Reset all settings, the header Defaults and the Panels Defaults are refused on the press
+- Confirm in combat: a settings-opened Reset all or Delete all popup accepted in combat changes nothing
+- Confirm: out of combat each settings control opens its popup marked as a settings opening
+- Confirm in combat: /pm resetall and /pm deleteall keep their own rule and still act
+
 ### test_profiles.lua (26)
 
 - Registry.CopyFrom: copies appearance across
@@ -1440,6 +1449,7 @@ Total.
 | test_slash.lua | 89 |
 | test_panel.lua | 53 |
 | test_panels_page.lua | 18 |
+| test_confirm_combat.lua | 6 |
 | test_profiles.lua | 26 |
 | test_skinsetup.lua | 16 |
 | test_skin_outline.lua | 11 |
@@ -1476,4 +1486,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1234** |
+| **Total** | **1240** |

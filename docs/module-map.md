@@ -147,6 +147,7 @@ The suites, one per subject:
 | `tests/test_artwork_geometry.lua` | `Artwork.BuildArtSpec` for a single texture: the five fills, resize, position, UV composition, the tint and degenerate input. Peeled out of `tests/test_artwork.lua` along the catalog / geometry seam (`layout-§1`). |
 | `tests/test_canvas.lua` | `Canvas.BuildSpec`, `Canvas.Render`, the frame pool, the bus repaints and combat visibility. |
 | `tests/test_compat.lua` | The `core/Compat.lua` shims: screen size, UI scale, media registration and lookup, cursor test. `Compat.IsSecret` is exercised by `tests/test_layers.lua`'s `U.PanelStrata` cases. |
+| `tests/test_confirm_combat.lua` | A settings-page confirmation refused in combat through the library's `O.RefuseInCombat` (`options-ui-§2`): the editor's Delete and Reset, the Panels page Defaults, Reset all settings and the header Defaults, on the press and on the accept; the slash-opened popups keep their own rule. |
 | `tests/test_constants.lua` | The enums, bounds and templates in `core/Constants.lua`. |
 | `tests/test_database.lua` | `InitDB`, the migration runner, the preview-panel sweep and the `[Init]` summary. |
 | `tests/test_debuglog.lua` | The DebugLog seam: formatters, the `NS.Debug` gate, `NS.DebugBuild`, `NS.DebugOnce`, bulk logging, and the coverage lines (`debug-logging-§8`, `§9`): the combat and loading-screen edges, the combat-held unlocks and their flush, the refusals, the dependencies, and the quiet 10Hz mouseover tick. |

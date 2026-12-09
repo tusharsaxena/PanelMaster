@@ -25,7 +25,7 @@ client and is run when one is available, not per release.
 | PANEL-1 to 38 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages |
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
 | STATE-1 to 7 | Enable and disable | The master switch, live and refused verbs while disabled, the total stand-down |
-| COMBAT-1 to 8 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it |
+| COMBAT-1 to 9 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it, a settings confirmation refused in combat |
 | DIAG-1 to 31 | Debug console and diagnostics | Console chrome, log lines, copy and clear, the diagnostics report, resizing the console and its copy window, the copy window's close-only title bar, the Diagnostics link, the report turning logging on, the library's own refusal, edge and at-enable lines |
 | LAUNCH-1 to 12 | Launcher | Minimap button, its menu and tooltip, the account-wide button state, broker rows |
 | DEGRADED-1 to 14 | Library-absent install | What still works and what explains itself without `libs/LibKa0s` |
@@ -869,6 +869,13 @@ and at least one art pack; skip those without it.
   by themselves and print "panels unlocked". Repeat with one panel unlocked on its own (**Unlock this
   panel** on the **Panels** page) → the same, for that panel alone. Repeat and `/pm lock` mid-fight →
   they stay **locked** after combat (PM-063). Result:
+- **COMBAT-9. A settings confirmation is refused in combat.** Make a panel. On the **Panels** page,
+  click **Delete panel…** and leave the popup open, then pull a training dummy and click **Yes** → the
+  panel is still there, and at most one gray *"settings are locked during combat — changes are refused
+  until it ends"* prints for the fight. Repeat with **Reset panel…**, the Panels page **Defaults**
+  and **Master controls ▸ Reset all settings** → each accept in combat changes nothing. Then, in
+  combat, type `/pm resetall` and accept → the slash reset still runs (a slash verb keeps its own
+  rule), so do this last. Result:
 
 ## DIAG
 
@@ -1605,3 +1612,6 @@ LibKa0s v1.129.0 (RV-PanelMaster, `O.SkinNoticeArm`): SKIN-48, new, with an empt
 
 Owed by the test and sim mode re-look (`docs/test-sim/2026-12-09/`, TS-1 to TS-4): FRAME-34 to
 FRAME-37, new, each with an empty `Result:` line.
+
+Owed by the re-vendor of LibKa0s v1.130.0 (`docs/revendor/2026-12-09-v1.130.0/`, `O.RefuseInCombat`):
+COMBAT-9, new, with an empty `Result:` line.

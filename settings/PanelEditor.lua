@@ -168,7 +168,10 @@ end
 -- popup's data, and the act runs from the popup's OnAccept through E.AcceptDelete / E.AcceptReset.
 -- The accept resolves the id afresh, so a panel deleted while the popup was up is a no-op. Without
 -- StaticPopup_Show (the headless suite) the click acts at once, the bargain doDeleteAll strikes.
-local function confirmThen(popup, rec, accept)
+-- In combat the press is refused before anything is shown, and the popup's OnAccept asks again
+-- (options-ui-§2, NS.Slash.RefusedInCombat).
+local function confirmThen(popup, rec, accept, kind)
+  if NS.Slash.RefusedInCombat(kind, "panel") then return end
   if type(StaticPopup_Show) == "function" then
     StaticPopup_Show(popup, rec.name, nil, rec.id)
   else
@@ -194,11 +197,11 @@ function E.AcceptReset(id)
 end
 
 function pageAction.delete(rec)
-  confirmThen("KA0S_PANELMASTER_DELETE", rec, E.AcceptDelete)
+  confirmThen("KA0S_PANELMASTER_DELETE", rec, E.AcceptDelete, "delete")
 end
 
 function pageAction.reset(rec)
-  confirmThen("KA0S_PANELMASTER_RESET", rec, E.AcceptReset)
+  confirmThen("KA0S_PANELMASTER_RESET", rec, E.AcceptReset, "reset")
 end
 
 function pageAction.copyFrom(widget, rec, sourceID)
