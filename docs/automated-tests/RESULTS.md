@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261209-220142`](20261209-220142/) | `ca0708e` | clean | 1.3.0 | 0/0 | 89 | 1241/1/1242 | skip | 21681 | 2764 | 7.3 | 2.0 | 15 | 0 | **green** |
 | [`20261209-191631`](20261209-191631/) | `9e9ddd4` | clean | 1.3.0 | 0/0 | 89 | 1241/1/1242 | skip | 21679 | 2763 | 7.3 | 2.0 | 20 | 1 | **green** |
 | [`20261104-042117`](20261104-042117/) | `43855eb` | clean | 1.3.0 | 0/0 | 86 | 1194/1/1195 | skip | 20733 | 2635 | 7.3 | 2.0 | 15 | 0 | **green** |
 | [`20261101-201645`](20261101-201645/) | `a703eae` | clean | 1.3.0 | 0/0 | 85 | 1175/1/1176 | skip | 20419 | 2583 | 7.3 | 2.0 | 15 | 0 | **green** |
@@ -62,10 +63,10 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 ## Test suite
 
 **1242 cases** — 1241 passed, 0 failed, 1 skipped. The generated inventory
-[`20261209-191631/test-cases.md`](20261209-191631/test-cases.md) is the authority on which cases existed at this run;
+[`20261209-220142/test-cases.md`](20261209-220142/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **1195 → 1242** since the previous run.
+Unchanged from the previous run at 1242 cases.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -89,8 +90,8 @@ never asked.
 
 ## Complexity watch list
 
-Current as of [`20261209-191631`](20261209-191631/) — **this run's measurement, not its diff.** Max CCN **20** across 2763
-functions, **1** of them warned on; 1 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261209-220142`](20261209-220142/) — **this run's measurement, not its diff.** Max CCN **15** across 2764
+functions, **0** of them warned on; 1 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -102,7 +103,8 @@ cell is this file saying something crossed and nobody has ruled on it yet.
 
 | Function | CCN | Location | Disposition |
 |---|---|---|---|
-| `U.SetUnlocked` | 20 | `modules/Unlock.lua` | **Newly crossed; Peel next, before the next tag.** Not warned at `20261104-042117`; the empty-profile line added by `1a363b8` (TS-1) put one `if` with six `and` terms in it, seven decisions, which is what took it over 15. Dense guarding, not tangled flow: the terms are state flags (`on`, `quiet == 0`, `not addonDown()`) and `NS.X and NS.X.Y` presence guards, beside the existing `NS.Canvas`/`NS.PanelEditor` guards. Fix: hoist the empty-profile test into a local predicate beside `addonDown`, behavior-neutral (`performance-§11`). The release gate wants zero functions above CCN 15 (`automated-tests-§3`), so this blocks the tag until it lands. |
+
+None.
 
 ### Files by `layout-§1` band
 
