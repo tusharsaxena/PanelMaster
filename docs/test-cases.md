@@ -872,9 +872,9 @@ Total.
 ### test_panels_page.lua (18)
 
 - Panels page: only the active tab's controls are built
-- Panels page: the header block re-lays out when the canvas learns its width
+- Panels page: the band's block is the library's PageHeader group, asked for as a List
 - Panels page: the band's block is shown even when AceGUI hands it back from the pool
-- Panels page: a size change lays the band's row out at the band's own width
+- Panels page: a size change re-lays the band's row out
 - Panels page: the create box is labeled for the act, not for its contents
 - Panels page: the two opacity sliders share a row, and the switch is below
 - Panels page: an unknown active tab heals to the first one rather than drawing nothing

@@ -168,26 +168,20 @@ callback is still on the stack, and releasing the box would hand the widget they
 to AceGUI's pool. Everything beside it is refreshed **in place** — `SetList` and `SetValue` on the
 widget already there — which is the same scalar path every other control on the page takes.
 
-**The block shows itself, because nothing else will.** AceGUI pools its widgets: `Release` hides the
-frame, and a later `Create` of the same type hands it back **hidden** — only a parent container's
-layout shows a child. This block is parented by hand to the header frame and is no AceGUI container's
-child, so it calls `block.frame:Show()` after `SetParent`. Without it, once any addon had released a
-`SimpleGroup` earlier in the session (any settings page with a row, any re-render), the band kept its
-height and its divider and lost the **Panel** picker and the **New panel** box inside it.
-
-**Built once is also why the block re-lays itself out on `OnSizeChanged`, and passes the width on.**
-AceGUI's `List` layout reads `content.width` before it asks the frame, and a `SimpleGroup` starts at
-300 (`OnAcquire` calls `SetWidth(300)`). Anchoring the block to both sides of the header stretches the
-frame and leaves `content.width` alone, so a bare `DoLayout` lays the row out at 300 pixels, and each
-half-width control at 150, whatever the band's real width. The hook therefore calls
-`block:SetWidth(width)` before `DoLayout`, and the build does the same when the header already has a
-width. `ctx.chrome` has no width until the settings canvas has laid itself out, and the first page a
-player opens is rendered before that happens, so the hook is how the block learns it. The hook goes on
-the **header frame**, not on `ctx.chrome`, whose `OnSizeChanged` the library has already claimed for
-the strip (`SetScript` replaces, so hooking there would leave a strip that never re-wraps), and it
-answers only a **change** in width because `SetChromeHeight` fires the same script. (This paragraph
-once blamed an empty band on a layout run at zero width. The layout never saw zero; the band was
-hidden.)
+**The block is the library's (OptionsHeader minor 2, LibKa0s v1.130.0).** The band asks
+`H.PageHeader` for `layout = "List"`, and the library hands the builder an AceGUI `SimpleGroup` it
+parents to the band frame and anchors to both sides, shows explicitly, gives the band's width,
+re-flows on `OnSizeChanged` and lays out after the builder. Each of those used to be this file's,
+and each answered a bug: AceGUI's pool hands a released group back **hidden**, and a group parented
+by hand is no container's child for a layout to show, so the band once kept its height and divider
+and lost the **Panel** picker and the **New panel** box; and AceGUI's `List` layout reads
+`content.width`, which a `SimpleGroup` starts at 300, so a band built before the settings canvas had
+a width laid its row out at 300 pixels until a size hook passed the real width on. The library's
+group hook sets `content.width` and lays out on every size change. It releases the group one render
+late, at the page's next `PageHeader`; this band is built once a session, so that release never
+comes while the create box's callback is on the stack, which is the condition G-36 set for this
+addon's adoption. `tests/test_panels_page.lua` holds the group, its `Show` under a hidden pooled
+`Create`, and the re-layout on a size change.
 
 | Page | Tabs | Rows per tab |
 |---|---|---|
@@ -579,8 +573,9 @@ sizes (`EDITOR_TOP_GAP` > `EDITOR_HEADING_GAP` > `EDITOR_ROW_GAP`) mean the spac
 the structure; `EDITOR_HEADING_GAP` is now the gap above General's unheaded acts line alone, the same
 10 px the library's `O.Section` draws above a heading. **The `General` tab is built the same way and for the same reason**: three explicit
 `Flow` rows of two, not one Flow with six children in it — the bare checkboxes and buttons would
-otherwise ride up beside the labels above them. The band's single row is a `List` block for the same
-reason it is a block at all: it has to be reachable to be re-laid out when the canvas width arrives.
+otherwise ride up beside the labels above them. The band's single row sits in a `List` group, the
+one `O.PageHeader{ layout = "List" }` hands the builder, which re-lays it out when the canvas width
+arrives.
 
 That container was a **titleless `InlineGroup`**, and the box is what changed rather than the layout.
 The editor sits under a strip whose content panel already draws a boundary around the whole page, so

@@ -22,7 +22,7 @@ client and is run when one is available, not per release.
 | LOOK-1 to 29 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade |
 | ACCENT-1 to 14 | Accent bar | The BenikUI-style strip: edges, size, color, texture, its border, opacity |
 | ART-1 to 30 | Artwork | The bundled catalog, fills, layers, color, custom paths, Sunn Viewport Art packs |
-| PANEL-1 to 39 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings drawn by the library |
+| PANEL-1 to 40 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library |
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
 | STATE-1 to 7 | Enable and disable | The master switch, live and refused verbs while disabled, the total stand-down |
 | COMBAT-1 to 9 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it, a settings confirmation refused in combat |
@@ -751,6 +751,12 @@ and at least one art pack; skip those without it.
   it before the first control. Switch skins on the **Skin** tab and look again → the headings follow
   the skin. Switch tabs and panels several times → no heading is doubled, lost or left behind on
   another tab. Result:
+- **PANEL-40. The Panels band on the library's group (LibKa0s v1.130.0, `O.PageHeader{ layout }`).**
+  `/reload`, open another addon's settings page with rows first (or switch General tabs a few times),
+  then open **Panels** → the band above the tab strip shows the **Panel** picker and the **New panel**
+  box side by side, each half the band's width. Drag the Settings window wider and narrower → the two
+  controls stay half each. Type a name in **New panel** and press Enter → the panel is made, the picker
+  selects it, and the box is still there and empty. Result:
 
 ## PROFILE
 
@@ -1622,4 +1628,5 @@ Owed by the test and sim mode re-look (`docs/test-sim/2026-12-09/`, TS-1 to TS-4
 FRAME-37, new, each with an empty `Result:` line.
 
 Owed by the re-vendor of LibKa0s v1.130.0 (`docs/revendor/2026-12-09-v1.130.0/`): COMBAT-9
-(`O.RefuseInCombat`) and PANEL-39 (`O.Section`), new, each with an empty `Result:` line.
+(`O.RefuseInCombat`), PANEL-39 (`O.Section`) and PANEL-40 (`O.PageHeader{ layout }`), new, each with
+an empty `Result:` line.
