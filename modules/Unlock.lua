@@ -393,6 +393,15 @@ local function dropAllUnlocks()
   return dropHeld()
 end
 
+-- SetUnlocked's empty-profile test for an applied unlock: true when the line is owed -- not inside
+-- U:Quietly, the addon is up, the words exist, and the registry holds no panel. Hoisted out of
+-- SetUnlocked so the handler stays within the release gate's CCN budget (automated-tests-§3).
+local function owesEmptyLine()
+  if quiet ~= 0 or addonDown() then return false end
+  if not (NS.Slash and NS.Slash.NO_PANELS_LINE and NS.Registry) then return false end
+  return #NS.Registry:All() == 0
+end
+
 -- Enter or leave unlock mode. Returns the resulting state, or nil when the request was deferred.
 --
 -- Combat gate: unlocking hands the user draggable frames, which is a bad thing to do mid-pull, so
@@ -427,10 +436,7 @@ function U:SetUnlocked(on)
   -- global unlock (a held one printed its own line above, and a stood-down addon draws nothing), and
   -- never inside U:Quietly (the picker opening itself). The words are `/pm panels`' for the same
   -- state (NS.Slash.NO_PANELS_LINE; TS-1 of docs/test-sim/2026-12-09/).
-  if on and quiet == 0 and not addonDown() and NS.Slash and NS.Slash.NO_PANELS_LINE
-    and NS.Registry and #NS.Registry:All() == 0 then
-    print(NS.Slash.NO_PANELS_LINE)
-  end
+  if on and owesEmptyLine() then print(NS.Slash.NO_PANELS_LINE) end
   if dropped > 0 then
     -- A hold that ends in a lock is never flushed, so its line has to say where it went.
     NS.Debug("Unlock", "panels locked, %d held unlock(s) dropped", dropped)
