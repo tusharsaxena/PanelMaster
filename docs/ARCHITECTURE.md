@@ -16,8 +16,12 @@ rest of the UI. That is the whole product.
 secure frames, no combat gating on its render path, and no taint story. Full boundary in
 **[scope.md](scope.md)**.
 
-**It draws no sample data.** There is no test mode and no simulator (unlocking is the preview, and
-it shows the player's own panels by name), so no step panel is owed and no sample person is drawn
+**It draws no sample data.** There is no separate test mode and no simulator: unlocking is the
+preview (preview-mode, the test-mode bullet's *Exception*), and since the display is made entirely of
+player-authored content it shows the player's own panels with their edit chrome (outline, name label,
+drag handle) rather than invented rows; an unlock with no panels says so in one chat line naming
+`/pm new` (`NS.Slash.NO_PANELS_LINE`, `modules/Unlock.lua:430`), the same string `/pm panels` prints
+(preview-mode's opening, standard v2.129.0). So no step panel is owed and no sample person is drawn
 (`preview-mode`, standard v2.120.0). `tests/test_sample_names.lua` holds that: a `Sample…`/`Mock…`
 person typed anywhere outside `tests/`, `libs/` and the frozen bundles goes red, because any future
 sample comes from `Sim.Sample` / `Sim.SampleCrowd`.
