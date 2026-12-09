@@ -290,8 +290,11 @@ list's ASCII-only sort, and manual `/pm recover`. All in **[scope.md](scope.md)*
 
 Every `.md` under `docs/` appears in exactly one table below (`documentation-§3`). Frozen and
 generated directories are named once each and never enumerated per run: `docs/audits/`,
-`docs/reviews/`, `docs/automated-tests/`, `docs/revendor/`, `docs/superpowers/`, and
-`docs/test-sim/` (the repo's own frozen test and sim mode re-looks, one dated bundle per run).
+`docs/reviews/`, `docs/automated-tests/`, `docs/revendor/`, `docs/superpowers/`,
+`docs/test-sim/` (the frozen bundle `/dev-copilot:wow-test-sim-mode-data` writes per run) and
+`docs/settings-rework/` (the frozen bundle `/dev-copilot:wow-settings-rework` writes per run), the
+last two named by `documentation-§3` from v2.129.0 and skipped by the kit's prose gate from kit
+revision 73.
 
 ### Required (documentation-§3, Tier 1)
 
