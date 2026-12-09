@@ -146,6 +146,10 @@ if not lib then
     IconChooser = noop, IconChooserLease = function() return nil end,
     IconChooserStandDown = noop, IconChooserStandUp = noop,
     IconChooserIsStoodDown = function() return false end,
+    -- RefuseInCombat (Options minor 41, LibKa0s v1.130.0): false, refusing nothing. With no library
+    -- there is no combat lock, no notice to print and no Cfg line to write, and false is what the
+    -- live member answers whenever its lock is off.
+    RefuseInCombat = function() return false end,
     -- NO `__`-PREFIXED LIBRARY INTERNALS BELOW, and their absence is a decision rather than an
     -- oversight. Twelve of them used to sit here -- __pages, __panels, __panelFor, the six chrome
     -- band primitives, __tabArtHeight and __resetTabArtHeight -- and the only reason recorded for
