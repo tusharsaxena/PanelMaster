@@ -971,7 +971,7 @@ Total.
 - Skin literals: the editor tooltips' emphasis is today's yellow on Ka0s Default
 - Skin literals: the editor tooltips' emphasis follows gtip.emphasis with the Scope cleared
 - Skin literals: the editor tooltips' emphasis stays today's yellow while the panel is ignored
-- Skin fonts: an editor heading sets its font through O.LabelFont, so the skin keeps its face
+- Skin fonts: an editor heading is the library's Section, so the skin keeps its face
 
 ### test_skin_unlock.lua (5)
 
@@ -1328,9 +1328,10 @@ Total.
 - Settings guard: every stored profile path keeps its default, type and range
 - Settings guard: every panel record field keeps its template default
 
-### test_settings_layout.lua (13)
+### test_settings_layout.lua (14)
 
 - Layout: the Panels page's tabs draw their designed lines and headings
+- Layout: every editor heading is the library's Section, drawn into the editor, never the page scroll
 - Layout: the Panels strip is five tabs, General first and no Opacity and fade
 - Layout: General's acts line sits a subsection gap below the Visibility block
 - Layout: the band's create box is labeled New panel and says where new panels start
@@ -1473,7 +1474,7 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_options_groups.lua | 17 |
 | test_settings_guard.lua | 2 |
-| test_settings_layout.lua | 13 |
+| test_settings_layout.lua | 14 |
 | test_register.lua | 1 |
 | test_docs.lua | 1 |
 | test_lintconfig.lua | 4 |
@@ -1486,4 +1487,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1240** |
+| **Total** | **1241** |

@@ -170,9 +170,13 @@ test("Skin literals: the editor tooltips' emphasis stays today's yellow while th
 
 -- ── the editor's subsection headings (cause L4, FS-PM-FIX) ─────────────────────────────────────
 
--- Change that turns this red: setting the label's font object directly, which the skin cannot see,
--- so with the Scope cleared the heading drops the skin's face at the first paint's stock font.
-test("Skin fonts: an editor heading sets its font through O.LabelFont, so the skin keeps its face",
+-- Since LibKa0s v1.130.0 every editor heading is the library's O.Section drawn into the editor
+-- (`parent`, OptionsWidgets minor 48), and Section sets the heading's font through the library's own
+-- label-font seam, the one O.LabelFont publishes, which the skin can see.
+-- Change that turns this red: a heading built by hand again, whose font object would be set
+-- directly, so with the Scope cleared it drops the skin's face at the first paint's stock font
+-- (tests/test_settings_layout.lua's Section case holds the widget shape).
+test("Skin fonts: an editor heading is the library's Section, so the skin keeps its face",
   function()
     withPanelIgnored(false, function()
       NS.Registry:DeleteAll()
@@ -183,16 +187,17 @@ test("Skin fonts: an editor heading sets its font through O.LabelFont, so the sk
       ctx.refreshers = ctx.refreshers or {}
       E:BuildPage(ctx)
       -- The mock's Heading has no font object to set, so the seam's call is what can be seen.
-      local seen, real = 0, NS.Helpers.LabelFont
-      NS.Helpers.LabelFont = function(w, font)
-        if w.type == "Heading" and font == "GameFontNormalLarge" then seen = seen + 1 end
-        return real(w, font)
+      local seen, bare, real = 0, 0, NS.Helpers.Section
+      NS.Helpers.Section = function(c, label, opts)
+        if type(opts) == "table" and opts.parent then seen = seen + 1 else bare = bare + 1 end
+        return real(c, label, opts)
       end
       local ok, err = pcall(function() ctx.activeTab = E.TABS[2]; E:Rebuild(ctx) end)
-      NS.Helpers.LabelFont = real
+      NS.Helpers.Section = real
       NS.Registry:DeleteAll()
       E.__setSelectedID(nil)
       assertTrue(ok, tostring(err))
-      assertTrue(seen > 0, "no editor heading went through O.LabelFont")
+      assertEqual(seen, 3, "the Size and position tab's three headings did not go through O.Section")
+      assertEqual(bare, 0, "an editor heading went to O.Section without its container")
     end)
   end)

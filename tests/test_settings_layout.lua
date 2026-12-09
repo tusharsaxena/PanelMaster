@@ -204,6 +204,50 @@ test("Layout: the Panels page's tabs draw their designed lines and headings", fu
   end)
 end)
 
+-- options-ui-§7 U-05e: a bespoke editor draws one Heading per subject through the library's Section.
+-- Since OptionsWidgets minor 48 (LibKa0s v1.130.0) O.Section takes `parent`, so every editor heading
+-- is the library's own, drawn into the editor's releasable container: the Heading at the library's
+-- height, the library's recorded spacer under it, and its top gap above every heading but a tab's
+-- first. None lands in the page scroll, which a rebuild does not release.
+-- red under: a site drawing its own Heading (no library spacer under it), or O.Section called
+-- without `parent` (the heading goes to the page scroll).
+test("Layout: every editor heading is the library's Section, drawn into the editor, never the page scroll", function()
+  withPanels(function(ctx)
+    local lib = T.mocks.LibStub("LibKa0s-Options-1.0")
+    local L = lib.LAYOUT
+    assertTrue(type(L.SECTION_BOTTOM_SPACER) == "number" and type(L.SECTION_TOP_SPACER) == "number",
+      "the library publishes no section spacer heights to compare against")
+    assertTrue(ctx.scroll ~= nil, "the Panels page has no scroll to keep headings out of")
+    local headings = 0
+    for _, tab in ipairs(E.TABS) do
+      local _, widgets = renderTab(ctx, tab)
+      local editor
+      for _, w in ipairs(widgets) do if isEditorBody(w) then editor = w end end
+      assertTrue(editor ~= nil, tab .. ": no editor body was drawn")
+      local kids, first = editor.children, true
+      for i, c in ipairs(kids) do
+        if c.type == "Heading" then
+          headings = headings + 1
+          local what = ("%s > %s"):format(tab, tostring(c.text))
+          assertEqual(c.height, NS.Helpers.SECTION_HEADING_H, what .. ": not the library's heading height")
+          local below, above = kids[i + 1], kids[i - 1]
+          assertTrue(below ~= nil and lib.__isSpacer(below) and below.height == L.SECTION_BOTTOM_SPACER,
+            what .. ": no library spacer under the heading")
+          if not first then
+            assertTrue(above ~= nil and lib.__isSpacer(above) and above.height == L.SECTION_TOP_SPACER,
+              what .. ": no library gap above the heading")
+          end
+          first = false
+        end
+      end
+      for _, c in ipairs(ctx.scroll and ctx.scroll.children or {}) do
+        assertTrue(c.type ~= "Heading", tab .. ": a heading was drawn into the page scroll")
+      end
+    end
+    assertEqual(headings, 14, "the editor's fourteen subsection headings")
+  end)
+end)
+
 -- red under: putting the Opacity and fade tab back, or moving General off the front of the strip.
 test("Layout: the Panels strip is five tabs, General first and no Opacity and fade", function()
   local want = { "General", "Size and position", "Background and border", "Accent bar", "Artwork" }

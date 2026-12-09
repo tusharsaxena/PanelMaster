@@ -48,7 +48,6 @@ end
 -- editor cannot depend on the page existing yet at load time.
 local attachTooltip, ensureScroll
 local trackDropdown, forgetDropdowns, safeRun, createMediaPicker
-local SECTION_HEADING_H
 
 -- The editor tabs' half, published by settings/PanelEditorTabs.lua as E.__editorTabs and bound here
 -- the same way, so the two editor files may load in either order. `makePairButton` and
@@ -57,8 +56,9 @@ local EDITOR_TABS, IS_EDITOR_TAB, buildPanelEditor
 
 -- `section`, `addSpacer` and `ROW_VSPACER` are no longer among them. They drew the two untabbed
 -- "Create" and "Edit" headings and the gaps around them, and both sections have moved into the
--- page's chrome band (options-ui-§14) where a scroll-anchored heading cannot go. SECTION_HEADING_H
--- arrives in their place, for the in-tab subsection headings (options-ui-§7).
+-- page's chrome band (options-ui-§14) where a scroll-anchored heading cannot go. The in-tab
+-- subsection headings (options-ui-§7) are the library's O.Section drawn into the editor's own
+-- container (settings/PanelEditorTabs.lua), so SECTION_HEADING_H left with the hand-built copy.
 local function bindHelpers()
   local tabs = E.__editorTabs
   if tabs then
@@ -70,7 +70,6 @@ local function bindHelpers()
   attachTooltip,  ensureScroll                    = ui.attachTooltip, ui.ensureScroll
   trackDropdown,  forgetDropdowns, safeRun        = ui.trackDropdown, ui.forgetDropdowns, ui.safeRun
   createMediaPicker                               = ui.createMediaPicker
-  SECTION_HEADING_H                               = ui.SECTION_HEADING_H
 end
 
 local function runRebuilders(ctx)
@@ -260,25 +259,6 @@ local function editorSpacer(parent, height)
   parent:AddChild(sp)
 end
 
--- A subsection heading INSIDE one tab (options-ui-§7).
---
--- The same AceGUI `Heading` widget, at the same height and under the same font object, that
--- LibKa0s-Options-1.0's O.Section draws -- one heading widget in the collection, and a colored
--- full-width Label standing in for it is anti-pattern #71. What it cannot do is call O.Section:
--- that function adds to the PAGE's scroll, and the editor emits into its own container so that a
--- rebuild can release the editor without taking the rest of the page with it.
-local function editorHeading(parent, text)
-  local h = acquire("Heading")
-  h:SetText(text)
-  h:SetFullWidth(true)
-  h:SetHeight(SECTION_HEADING_H)
-  -- O.LabelFont rather than the FontString's own setter: the row is painted at acquire, and a font
-  -- the skin cannot see would replace the skin's face with the Scope cleared (cause L4).
-  NS.Helpers.LabelFont(h, "GameFontNormalLarge")
-  parent:AddChild(h)
-  return h
-end
-
 -- ── Per-editor scalar refreshers (options-ui-§11) ───────────────────────────────
 -- Every control in the editor registers one: a closure that re-reads the LIVE record and pushes the
 -- value back into the widget. MSG.PANEL runs them in place, so a drag, a `/pm panel Chat width 400`
@@ -456,7 +436,6 @@ end
 E.__controls = {
   editorRow         = editorRow,
   editorSpacer      = editorSpacer,
-  editorHeading     = editorHeading,
   addRefresher      = addRefresher,
   makeMediaDropdown = makeMediaDropdown,
   makeColorPair     = makeColorPair,

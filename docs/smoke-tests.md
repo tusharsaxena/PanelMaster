@@ -22,7 +22,7 @@ client and is run when one is available, not per release.
 | LOOK-1 to 29 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade |
 | ACCENT-1 to 14 | Accent bar | The BenikUI-style strip: edges, size, color, texture, its border, opacity |
 | ART-1 to 30 | Artwork | The bundled catalog, fills, layers, color, custom paths, Sunn Viewport Art packs |
-| PANEL-1 to 38 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages |
+| PANEL-1 to 39 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings drawn by the library |
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
 | STATE-1 to 7 | Enable and disable | The master switch, live and refused verbs while disabled, the total stand-down |
 | COMBAT-1 to 9 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it, a settings confirmation refused in combat |
@@ -743,6 +743,14 @@ and at least one art pack; skip those without it.
   and **Debug console** show the library's sentence alone. **Reset position** reads *"Move every
   panel back to the middle of the screen."* On **Panels › Background and border** and **Accent bar**,
   every border and bar control's tooltip reads as before. Result:
+- **PANEL-39. The editor's headings are the library's (LibKa0s v1.130.0, `O.Section`).** Open
+  **Panels** with a panel selected and visit each of the five tabs. Every subsection heading
+  (*Panel*, *Visibility*, *Size*, *Position*, *Layer*, *Background*, *Border*, *Edges*, *Fill*,
+  *Image*, *Layout*, *Orientation*, *Color and blending*) looks exactly like a heading on the
+  **General** page: the same face, size and side rules, now with the General page's small gap under
+  it before the first control. Switch skins on the **Skin** tab and look again → the headings follow
+  the skin. Switch tabs and panels several times → no heading is doubled, lost or left behind on
+  another tab. Result:
 
 ## PROFILE
 
@@ -1613,5 +1621,5 @@ LibKa0s v1.129.0 (RV-PanelMaster, `O.SkinNoticeArm`): SKIN-48, new, with an empt
 Owed by the test and sim mode re-look (`docs/test-sim/2026-12-09/`, TS-1 to TS-4): FRAME-34 to
 FRAME-37, new, each with an empty `Result:` line.
 
-Owed by the re-vendor of LibKa0s v1.130.0 (`docs/revendor/2026-12-09-v1.130.0/`, `O.RefuseInCombat`):
-COMBAT-9, new, with an empty `Result:` line.
+Owed by the re-vendor of LibKa0s v1.130.0 (`docs/revendor/2026-12-09-v1.130.0/`): COMBAT-9
+(`O.RefuseInCombat`) and PANEL-39 (`O.Section`), new, each with an empty `Result:` line.

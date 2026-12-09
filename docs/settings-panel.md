@@ -299,9 +299,11 @@ verb's own rule, so those popups refuse on accept only when the opener passed
 ### Subsection headings
 
 All five of the Panels page's tabs cover more than one subject, and each says where one stops and
-the next starts (`options-ui-§7`) — the same AceGUI `Heading` widget every other header in the
-collection uses, drawn into the editor's own container because the library's `O.Section` emits into
-the page's scroll:
+the next starts (`options-ui-§7`). Each heading is the library's `O.Section`, drawn into the
+editor's own container through its `parent` option (OptionsWidgets minor 48, LibKa0s v1.130.0), so a
+rebuild still releases the editor alone: the library's `Heading`, its height and font, its 6 px
+spacer under the heading and, above every heading but a tab's first, its 10 px gap
+(`tests/test_settings_layout.lua`'s *every editor heading is the library's Section* case):
 
 | Tab | Headings |
 |---|---|
@@ -574,7 +576,8 @@ pouring every widget into one `Flow`. A single Flow reflows controls of differin
 whatever gaps it can find, so a checkbox rides up beside a slider's label and two unrelated settings
 share a line — which is what made the first version look cluttered. Explicit rows and three named gap
 sizes (`EDITOR_TOP_GAP` > `EDITOR_HEADING_GAP` > `EDITOR_ROW_GAP`) mean the spacing itself carries
-the structure. **The `General` tab is built the same way and for the same reason**: three explicit
+the structure; `EDITOR_HEADING_GAP` is now the gap above General's unheaded acts line alone, the same
+10 px the library's `O.Section` draws above a heading. **The `General` tab is built the same way and for the same reason**: three explicit
 `Flow` rows of two, not one Flow with six children in it — the bare checkboxes and buttons would
 otherwise ride up beside the labels above them. The band's single row is a `List` block for the same
 reason it is a block at all: it has to be reachable to be re-laid out when the canvas width arrives.
@@ -652,13 +655,14 @@ Its body lives in `settings/PanelEditor.lua`, a sibling in the same folder (`lay
 was by far the largest thing in `settings/Panel.lua` and shares none of the page chrome around it.
 `P:Register` wires the bus (`E:WireBus`) at registration and the page's `OnShow` calls `E:BuildPage`
 then `E:Rebuild`, so the lazy-build contract is unchanged. The editor draws with the page's own
-helpers — the scroll frame, the tooltip attacher, the heading height, the paired-button width and
-the open-dropdown registry — published once as the internal `NS.Panel.__ui` and bound on first use,
+helpers — the scroll frame, the tooltip attacher, the paired-button width and the open-dropdown
+registry — published once as the internal `NS.Panel.__ui` and bound on first use,
 since the TOC loads the editor *before* the page. `section`, `addSpacer` and `ROW_VSPACER` left that
 table with the *Create* and *Edit* sections: `O.Section` emits into the page's **scroll**, and the
 editor's headings go into its own container so a rebuild can release the editor without taking the
-rest of the page with it. `SECTION_HEADING_H` arrived in their place, so the editor's heading is the
-library's number rather than a host copy of it (`options-ui-§8`).
+rest of the page with it. `SECTION_HEADING_H` arrived in their place for a hand-built heading, and
+left again at LibKa0s v1.130.0, when `O.Section` gained `parent` and the editor's headings became the
+library's own.
 
 What each tab holds is one file further out, in `settings/PanelEditorTabs.lua`, peeled on
 2026-09-26 along the page / tab-content seam ([#47](https://github.com/tusharsaxena/PanelMaster/issues/47)):

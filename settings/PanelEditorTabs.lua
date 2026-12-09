@@ -40,7 +40,7 @@ local ELLIPSIS = "\226\128\166"
 -- Bound on first use rather than captured at load, for the reason settings/PanelEditor.lua gives:
 -- settings/Panel.lua loads after both editor files, and the page's own kit may load after this one.
 local attachTooltip, makePairButton, trackDropdown, BUTTON_PAIR_REL
-local editorRow, editorSpacer, editorHeading, addRefresher
+local editorRow, editorSpacer, addRefresher
 local makeMediaDropdown, makeColorPair, makeEdgeChecks
 local pageAction, panelsByName
 
@@ -48,8 +48,8 @@ local function bindHelpers()
   pageAction, panelsByName = E.__pageActions, E.__panelsByName
   local kit = E.__controls
   if kit then
-    editorRow,         editorSpacer,  editorHeading,  addRefresher   = kit.editorRow,
-      kit.editorSpacer, kit.editorHeading, kit.addRefresher
+    editorRow,         editorSpacer,  addRefresher                   = kit.editorRow,
+      kit.editorSpacer, kit.addRefresher
     makeMediaDropdown, makeColorPair, makeEdgeChecks                 = kit.makeMediaDropdown,
       kit.makeColorPair, kit.makeEdgeChecks
   end
@@ -120,13 +120,13 @@ for _, name in ipairs(EDITOR_TABS) do IS_EDITOR_TAB[name] = true end
 -- and are announced by the strip -- that has not changed -- but a tab that covers more than one
 -- subject has to say where one stops and the next starts (options-ui-§7), and all five do.
 --
--- EDITOR_HEADING_GAP is also the gap above General's unheaded acts line. The acts take no heading
--- (options-ui-§7, *No heading over an act*), so the space is the one thing that keeps Reset panel and
--- Delete panel from reading as members of the Visibility block above them, and a row gap there would
--- say "still the same thought".
+-- EDITOR_HEADING_GAP is the gap above General's unheaded acts line, the size of the library's gap
+-- above a subsection heading (O.Section's `gapAbove`, which every heading below draws itself). The
+-- acts take no heading (options-ui-§7, *No heading over an act*), so the space is the one thing that
+-- keeps Reset panel and Delete panel from reading as members of the Visibility block above them, and
+-- a row gap there would say "still the same thought".
 local EDITOR_ROW_GAP     = 6    -- between rows within one subsection
-local EDITOR_HEADING_GAP = 10   -- above a subsection heading; below it the heading's own art reads
-                                -- as the separation, so nothing is added there
+local EDITOR_HEADING_GAP = 10   -- above the unheaded acts line, a subsection's distance
 -- The gap between the content panel's top edge and the editor's first control.
 --
 -- It used to be EDITOR_ROW_GAP and could afford to be, because the editor was wrapped in a
@@ -154,6 +154,15 @@ local function buildPanelEditor(ctx, parent, rec)
   group:SetLayout("List")
 
   editorSpacer(group, EDITOR_TOP_GAP)
+
+  -- A subsection heading INSIDE one tab (options-ui-§7, U-05e): the library's O.Section, drawn into
+  -- this releasable container through `parent` (OptionsWidgets minor 48, LibKa0s v1.130.0) rather
+  -- than into the page scroll, so a rebuild still releases the editor alone. The heading, its
+  -- height, its font and the spacer under it are the library's; `gapAbove` draws its 10 px top gap,
+  -- the gap EDITOR_HEADING_GAP stated by hand before, for every heading but a tab's first.
+  local function heading(text, gapAbove)
+    NS.Helpers.Section(ctx, text, { parent = group, gapAbove = gapAbove })
+  end
 
   -- `rel` overrides the half-row default for a slider that has no partner on its line. Passed
   -- rather than inferred, because "is this row full" is not something a widget maker can see.
@@ -339,15 +348,15 @@ local function buildPanelEditor(ctx, parent, rec)
   --
   -- TWO SUBJECTS, TWO HEADINGS (options-ui-§7). The identity block is not a single leading master
   -- switch, so once Visibility arrives it cannot sit unheaded either. It is *Panel*, the band
-  -- picker's own noun, which does not restate the tab's *General*. Both through editorHeading: the
-  -- library's O.Section draws into the page scroll, not into this releasable container (an upstream
-  -- gap, filed for PanelMaster in Ka0sAddonsCommonTasks docs/2026-12-09-ADDON_POLISH).
+  -- picker's own noun, which does not restate the tab's *General*. Both through the library's
+  -- O.Section, drawn into this releasable container (`heading` above; LibKa0s v1.130.0, G-38 of
+  -- Ka0sAddonsCommonTasks docs/2026-12-09-ADDON_POLISH).
   --
   -- No re-pointing: unlike the band, this tab is rebuilt on every selection change, so each control
   -- is created against the current record and reads it directly. The controls a write elsewhere can
   -- change (Enable this panel, Unlock this panel and the Visibility block) also register refreshers.
   sections[TAB_GENERAL] = function()
-    editorHeading(group, "Panel")
+    heading("Panel")
 
     local identityRow = editorRow(group)
 
@@ -445,8 +454,7 @@ local function buildPanelEditor(ctx, parent, rec)
       .. "frame is unticked \226\128\148 every panel is already unlocked.")
     toggleRow:AddChild(unlocked)
 
-    editorSpacer(group, EDITOR_HEADING_GAP)
-    editorHeading(group, "Visibility")
+    heading("Visibility", true)
 
     -- THE TWO SLIDERS PAIR, and the switch goes under them. They are the same question asked
     -- twice — how visible is this panel, and how visible while the cursor is elsewhere — both on
@@ -502,7 +510,7 @@ local function buildPanelEditor(ctx, parent, rec)
   -- How big the panel is, where it sits, and which layer it draws in: three subjects, so three
   -- headings (options-ui-§7), in the order every Size and position tab in the collection uses.
   sections[TAB_POSITION] = function()
-    editorHeading(group, "Size")
+    heading("Size")
 
     local sizeRow = editorRow(group)
     numberField(sizeRow, "Width", "width", C.MIN_SIZE, C.MAX_SIZE)
@@ -526,8 +534,7 @@ local function buildPanelEditor(ctx, parent, rec)
       .. "anchor \226\128\148 nudge the offsets afterwards if it matters.\n\nMultiplied by Master "
       .. "scale on the General page > Master controls.", 1.0)
 
-    editorSpacer(group, EDITOR_HEADING_GAP)
-    editorHeading(group, "Position")
+    heading("Position", true)
 
     -- The origin first, then the nudge from it: the anchor alone on its line above the offsets it
     -- is the origin of. "Screen anchor point" names what it anchors to (one screen point, the
@@ -541,8 +548,7 @@ local function buildPanelEditor(ctx, parent, rec)
     numberField(offsetRow, "X offset", "x", -C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE)
     numberField(offsetRow, "Y offset", "y", -C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE)
 
-    editorSpacer(group, EDITOR_HEADING_GAP)
-    editorHeading(group, "Layer")
+    heading("Layer", true)
 
     -- Frame strata and Frame level on ONE line: one subject, read together. The level's write goes
     -- through NS.Registry:Set, the seam `/pm panel <name> level <n>` uses.
@@ -563,7 +569,7 @@ local function buildPanelEditor(ctx, parent, rec)
   -- deliberate merge. What it adds is that a tab holding two kinds of control says where one stops
   -- and the next starts, so each half opens with a heading.
   sections[TAB_SURFACE] = function()
-    editorHeading(group, "Background")
+    heading("Background")
 
     local bgRow = editorRow(group)
     makeMediaDropdown(ctx, bgRow, rec, "bgTexture", "Background texture",
@@ -579,8 +585,7 @@ local function buildPanelEditor(ctx, parent, rec)
     -- panel-wide opacity are already the two controls that decide how solid the fill is.
     makeColorPair(ctx, bgColorRow, rec, "bgColor", "Background color")
 
-    editorSpacer(group, EDITOR_HEADING_GAP)
-    editorHeading(group, "Border")
+    heading("Border", true)
 
     -- The canonical border block, composed: style, thickness, color, companion, in the mandated
     -- order, and this addon's own offset AFTER all four, never interleaved (options-ui-§16).
@@ -624,14 +629,12 @@ local function buildPanelEditor(ctx, parent, rec)
       "Draw a thin colored strip along the panel's edges, in the style of BenikUI's panels. "
       .. "Everything below on this tab applies only while this is ticked.")
 
-    editorSpacer(group, EDITOR_HEADING_GAP)
-    editorHeading(group, "Edges")
+    heading("Edges", true)
 
     local edgeRow = editorRow(group)
     makeEdgeChecks(ctx, edgeRow, rec)
 
-    editorSpacer(group, EDITOR_HEADING_GAP)
-    editorHeading(group, "Fill")
+    heading("Fill", true)
 
     -- The canonical bar block (options-ui-§16), composed: texture, opacity, color, companion, and
     -- this addon's own thickness and offset AFTER the mandated four rather than among them.
@@ -673,8 +676,7 @@ local function buildPanelEditor(ctx, parent, rec)
       },
     }), barTune))
 
-    editorSpacer(group, EDITOR_HEADING_GAP)
-    editorHeading(group, "Border")
+    heading("Border", true)
 
     -- The bar's own border. The same composer, so the same canonical four in the same order as
     -- the panel's, and the two read alike — the only difference is what they outline.
@@ -707,7 +709,7 @@ local function buildPanelEditor(ctx, parent, rec)
     -- Orientation, then Color and blending (item 020: the old "Appearance" named nothing on a tab
     -- that is all appearance, and Draw layer moved up beside Artwork position, where stacking
     -- belongs with placement).
-    editorHeading(group, "Image")
+    heading("Image")
 
     -- Full width. Catalog labels carry their whole derived category, so a row reads
     -- "Faction -> Expansion -> 12 Midnight: Harati" — half a row truncates that to uselessness.
@@ -787,8 +789,7 @@ local function buildPanelEditor(ctx, parent, rec)
       .. "return to the artwork's own size.")
     artPathRow:AddChild(fitBtn)
 
-    editorSpacer(group, EDITOR_HEADING_GAP)
-    editorHeading(group, "Layout")
+    heading("Layout", true)
 
     -- Sizing pair first (each one's tooltip names the other), then where the art sits with the
     -- draw layer beside it -- a stacking choice, so it belongs with placement -- and then the
@@ -838,8 +839,7 @@ local function buildPanelEditor(ctx, parent, rec)
       "Nudge the art vertically from its position anchor. Ignored by Stretch, Fill and Tile, which "
       .. "have no room to move in.")
 
-    editorSpacer(group, EDITOR_HEADING_GAP)
-    editorHeading(group, "Orientation")
+    heading("Orientation", true)
 
     -- Rotation and the two flips are one subject: the flips apply before the turn, so the three
     -- are read together. Rotation alone on its line, the flips paired below it.
@@ -857,8 +857,7 @@ local function buildPanelEditor(ctx, parent, rec)
     boolField(artFlipRow, "Flip vertical", "artFlipV",
       "Mirror the artwork top to bottom. Applied before the rotation, like the horizontal flip.")
 
-    editorSpacer(group, EDITOR_HEADING_GAP)
-    editorHeading(group, "Color and blending")
+    heading("Color and blending", true)
 
     local artOpacityRow = editorRow(group)
     numberField(artOpacityRow, "Artwork opacity", "artAlpha", 0, 1, 0.05,
