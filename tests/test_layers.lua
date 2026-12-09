@@ -187,19 +187,31 @@ end)
 -- On WoW Forever a strata read can come back secret, and C.STRATA_RANK[secret] raises
 -- (Enum.SecretAspect.FrameStrata). The four unlock sites read U.PanelStrata instead of GetFrameStrata.
 
--- A stand-in secret: a table the mock's issecretvalue answers true for. Installed for the body
--- only, with the rank table armed to raise if the secret ever reaches it as a key.
-local SECRET = setmetatable({}, { __tostring = function() return "<secret strata>" end })
+-- The secret is the kit's (tests/_kit/secrets.lua, published on T by Kit.expose since kit revision
+-- 73): a T.secret wrapper standing for a real strata token, with T.installSecretValue(M)'s
+-- `issecretvalue` answering for it, installed for the body only and restored after it whatever
+-- happens. The kit traps arithmetic, `..`, indexing and calls, but its header says a secret used as
+-- a table KEY is ordinary Lua it cannot trap, and a key is exactly how C.STRATA_RANK would meet one,
+-- so the rank table is armed too, to raise if the secret ever reaches it. The header also says
+-- `type(s)` answers "table" here where the client answers the underlying type, so a
+-- `type(live) == "string"` test would stop the wrapper before the guard was ever needed and the
+-- guard's removal would pass. T.installSecretType(M) makes the addon's environment answer `type` as
+-- the client does (the loader resolves the mock table first), and never touches `_G.type`. Both
+-- installers take M, the mock table: TS-5 of docs/test-sim/2026-12-09/ moved these cases onto the
+-- kit's simulator, and the hand-written `type` shadow it needed then went upstream as kit 73.
+-- red under: the NS.Compat.IsSecret guard removed from U.PanelStrata (modules/Unlock.lua).
+local SECRET = T.secret("TOOLTIP")
 local function withSecretStrata(body)
-  local before = rawget(M, "issecretvalue")
-  M.issecretvalue = function(v) return v == SECRET end
+  local restoreValue = T.installSecretValue(M)
+  local restoreType = T.installSecretType(M)
   local rankMeta = getmetatable(C.STRATA_RANK)
   setmetatable(C.STRATA_RANK, { __index = function(_, k)
-    if k == SECRET then error("a secret strata reached C.STRATA_RANK", 0) end
+    if rawequal(k, SECRET) then error("a secret strata reached C.STRATA_RANK", 0) end
   end })
   local ok, err = pcall(body)
   setmetatable(C.STRATA_RANK, rankMeta)
-  M.issecretvalue = before
+  restoreType()
+  restoreValue()
   if not ok then error(err, 0) end
 end
 
@@ -223,7 +235,7 @@ end)
 
 test("U.PanelStrata: a secret live read never reaches the rank table", function()
   withSecretStrata(function()
-    assertTrue(NS.Compat.IsSecret(SECRET), "the mock's issecretvalue did not reach NS.Compat.IsSecret")
+    assertTrue(NS.Compat.IsSecret(SECRET), "the kit's issecretvalue did not reach NS.Compat.IsSecret")
     assertEqual(U.PanelStrata(strataFrame(nil, SECRET)), C.PANEL_TEMPLATE.strata)
   end)
 end)

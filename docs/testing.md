@@ -18,7 +18,7 @@ KA0S_KIT_CLIENT=forever lua tests/run.lua   # the same under the kit's forever p
 gets mistaken for a clean checkout. `.luacheckrc` excludes `libs/` and `tests/_kit/` (both are
 vendored from the LibKa0s repo, which lints them as source), `_dev/`, and the frozen bundles
 under `docs/`. **The rest of `tests/` is in scope** — the suites, the mock and `run.lua` are this
-addon's code and are linted as such, which is why the figure below was 87 files as measured on 2026-12-02, not the 26 it
+addon's code and are linted as such, which is why the figure below was 89 files as measured on 2026-12-09, not the 26 it
 was before the test tree came in. Before quoting 0/0, confirm what was actually opened:
 
 ```sh
@@ -339,7 +339,10 @@ override one by one; the *Mock fidelity that is load-bearing* list below is the 
 - `run.lua` builds the addon environment once by loading every source **in TOC order**, then calls
   `NS.addon:OnInitialize()` and `NS.addon:OnEnable()` — the addon's **real** lifecycle entry points.
   It exposes `NS`, the mocks and the assertion helpers to the suites through `_G.PM_TEST`, runs each
-  case under `pcall`, and exits non-zero on any failure.
+  case under `pcall`, and exits non-zero on any failure. Since kit revision 73 `Kit.expose` also
+  publishes the secret-value simulator on `PM_TEST`: `tests/test_layers.lua` takes `T.secret`,
+  `T.installSecretValue(M)` and `T.installSecretType(M)` from it for the Forever secret strata read,
+  so the kit table itself is no longer passed through.
 
   **Never reproduce the lifecycle by hand here.** An earlier version of this harness listed the setup
   steps itself (`InitDB`, `Schema:Register`, `Slash:Register`, `Panel:Register`, `Canvas:Enable`),

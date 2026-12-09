@@ -1,6 +1,6 @@
 local _, NS = ...
 
--- settings/PanelEditorTabs.lua — the Panels editor's six tabs and buildPanelEditor, which draws the active one.
+-- settings/PanelEditorTabs.lua — the Panels editor's five tabs and buildPanelEditor, which draws the active one.
 
 NS.PanelEditor = NS.PanelEditor or {}
 local E = NS.PanelEditor
@@ -25,7 +25,7 @@ end
 local ELLIPSIS = "\226\128\166"
 
 -- ── The Panels page's editor tabs ───────────────────────────────────────────────
--- What is ON each of the editor's six tabs, for one panel: the tab names and their strip order,
+-- What is ON each of the editor's five tabs, for one panel: the tab names and their strip order,
 -- the editor's vertical rhythm, and buildPanelEditor, which draws the active tab's controls.
 --
 -- Peeled out of settings/PanelEditor.lua (layout-§1, PanelMaster#47), which keeps the page: the
@@ -40,7 +40,7 @@ local ELLIPSIS = "\226\128\166"
 -- Bound on first use rather than captured at load, for the reason settings/PanelEditor.lua gives:
 -- settings/Panel.lua loads after both editor files, and the page's own kit may load after this one.
 local attachTooltip, makePairButton, trackDropdown, BUTTON_PAIR_REL
-local editorRow, editorSpacer, editorHeading, addRefresher
+local editorRow, editorSpacer, addRefresher
 local makeMediaDropdown, makeColorPair, makeEdgeChecks
 local pageAction, panelsByName
 
@@ -48,8 +48,8 @@ local function bindHelpers()
   pageAction, panelsByName = E.__pageActions, E.__panelsByName
   local kit = E.__controls
   if kit then
-    editorRow,         editorSpacer,  editorHeading,  addRefresher   = kit.editorRow,
-      kit.editorSpacer, kit.editorHeading, kit.addRefresher
+    editorRow,         editorSpacer,  addRefresher                   = kit.editorRow,
+      kit.editorSpacer, kit.addRefresher
     makeMediaDropdown, makeColorPair, makeEdgeChecks                 = kit.makeMediaDropdown,
       kit.makeColorPair, kit.makeEdgeChecks
   end
@@ -60,7 +60,7 @@ local function bindHelpers()
 end
 
 -- ── The editor's tabs (options-ui-§13) ──────────────────────────────────────────
--- `General`, then the five subjects one panel's APPEARANCE is edited under, in strip order. This
+-- `General`, then the four subjects one panel's APPEARANCE is edited under, in strip order. This
 -- page's content is BESPOKE -- a panel is a registry record, not a set of schema rows with paths --
 -- so H.RenderTabbedSchema has nothing here to partition and the strip is drawn directly with
 -- H.TabStrip, exactly as the reference implementation draws its own two bespoke pages.
@@ -70,11 +70,14 @@ end
 -- three is a tab that draws an empty editor.
 --
 -- "Background and border" is one tab: the fill and the edge are two halves of one question, and a
--- two-control tab is not a subject. "Opacity and fade" is what its three controls are; the old
--- name, "Visibility", promised the where/when rules of a visibility engine this addon lacks.
+-- two-control tab is not a subject. The panel's opacity and its mouseover fade are not a tab at all:
+-- they answer "is this panel shown, and how strongly?", the question Enable this panel answers, so
+-- they sit under a *Visibility* subsection on `General` (options-ui-§21, *Shared family names*;
+-- docs/settings-rework/2026-12-09 folded the old "Opacity and fade" tab into it).
 --
 -- `General` holds the acts on the panel WHOLE: the name box, copy-from, Enable this panel, Unlock
--- this panel, Reset panel and Delete panel. It is FIRST, and that is what makes it legal. options-ui-§14 (v2.40.0) bounds the chrome
+-- this panel, Reset panel and Delete panel, with the Visibility block between the toggles and the
+-- acts. It is FIRST, and that is what makes it legal. options-ui-§14 (v2.40.0) bounds the chrome
 -- band at one row -- the picker and the create box -- and lets a page's other page-wide acts sit
 -- on the tab the page OPENS on, where nothing is hidden behind a click. The tab was deleted in
 -- v2.38.0 under the older wording of §14 and is back because six acts stacked into the band made
@@ -84,7 +87,6 @@ local TAB_POSITION = "Size and position"
 local TAB_SURFACE  = "Background and border"
 local TAB_ACCENT   = "Accent bar"
 local TAB_ARTWORK  = "Artwork"
-local TAB_FADE     = "Opacity and fade"
 
 -- A word a tooltip body picks out (cause L5): the skin's gtip.emphasis with the Scope cleared, the
 -- yellow it was typed as while the settings panel is ignored. Text is read at the build, and the
@@ -93,10 +95,10 @@ local function emphasis(text)
   return (NS.SkinPanelEscape("gtip.emphasis") or "") .. text .. "|r"
 end
 
--- Strip order: the panel whole (the tab the page opens on), where it sits, the three appearance
--- tabs read together, then the one you set once.
+-- Strip order: the panel whole and whether it is shown (the tab the page opens on), where it sits,
+-- the two surface tabs read together, then the artwork drawn into it.
 local EDITOR_TABS = {
-  TAB_GENERAL, TAB_POSITION, TAB_SURFACE, TAB_ACCENT, TAB_ARTWORK, TAB_FADE,
+  TAB_GENERAL, TAB_POSITION, TAB_SURFACE, TAB_ACCENT, TAB_ARTWORK,
 }
 
 -- Published for the partition case in tests/test_schema.lua, which is the only reader outside this
@@ -114,12 +116,17 @@ for _, name in ipairs(EDITOR_TABS) do IS_EDITOR_TAB[name] = true end
 -- two distinct sizes so the spacing itself communicates structure: a big gap means "new part of
 -- the page", a small one "still the same thought".
 --
--- The middle size came back, and with it a heading. The editor's five SUBJECTS are tabs and are
--- announced by the strip -- that has not changed -- but a tab that covers more than one subject has
--- to say where one stops and the next starts (options-ui-§7), and four of the six do.
+-- The middle size came back, and with it a heading. The editor's four appearance SUBJECTS are tabs
+-- and are announced by the strip -- that has not changed -- but a tab that covers more than one
+-- subject has to say where one stops and the next starts (options-ui-§7), and all five do.
+--
+-- EDITOR_HEADING_GAP is the gap above General's unheaded acts line, the size of the library's gap
+-- above a subsection heading (O.Section's `gapAbove`, which every heading below draws itself). The
+-- acts take no heading (options-ui-§7, *No heading over an act*), so the space is the one thing that
+-- keeps Reset panel and Delete panel from reading as members of the Visibility block above them, and
+-- a row gap there would say "still the same thought".
 local EDITOR_ROW_GAP     = 6    -- between rows within one subsection
-local EDITOR_HEADING_GAP = 10   -- above a subsection heading; below it the heading's own art reads
-                                -- as the separation, so nothing is added there
+local EDITOR_HEADING_GAP = 10   -- above the unheaded acts line, a subsection's distance
 -- The gap between the content panel's top edge and the editor's first control.
 --
 -- It used to be EDITOR_ROW_GAP and could afford to be, because the editor was wrapped in a
@@ -147,6 +154,15 @@ local function buildPanelEditor(ctx, parent, rec)
   group:SetLayout("List")
 
   editorSpacer(group, EDITOR_TOP_GAP)
+
+  -- A subsection heading INSIDE one tab (options-ui-§7, U-05e): the library's O.Section, drawn into
+  -- this releasable container through `parent` (OptionsWidgets minor 48, LibKa0s v1.130.0) rather
+  -- than into the page scroll, so a rebuild still releases the editor alone. The heading, its
+  -- height, its font and the spacer under it are the library's; `gapAbove` draws its 10 px top gap,
+  -- the gap EDITOR_HEADING_GAP stated by hand before, for every heading but a tab's first.
+  local function heading(text, gapAbove)
+    NS.Helpers.Section(ctx, text, { parent = group, gapAbove = gapAbove })
+  end
 
   -- `rel` overrides the half-row default for a slider that has no partner on its line. Passed
   -- rather than inferred, because "is this row full" is not something a widget maker can see.
@@ -254,10 +270,16 @@ local function buildPanelEditor(ctx, parent, rec)
     end,
   }
 
-  -- Composed rows are plain tables, retuned so a player sees what the typed-out blocks showed: this
-  -- page's tooltips, NS.Compat.MediaList's media in its own order (ordered-array `values`), the
-  -- Constants ranges (a border reaches C.MAX_BORDER, 32, not 16), and Bar opacity as a 0-1 ratio.
-  local SWATCH_TIP = "Sets the color and its opacity. " .. (O.CLASS_COLOR_NOTE or "")
+  -- Composed rows are plain tables, retuned so a player sees what the typed-out blocks showed:
+  -- NS.Compat.MediaList's media in its own order (ordered-array `values`), the Constants ranges (a
+  -- border reaches C.MAX_BORDER, 32, not 16), and Bar opacity as a 0-1 ratio. STRUCTURE ONLY: a tune
+  -- table carries `values`, `min`, `max` and `isPercent` and never a word. This page's tooltips go to
+  -- the composer as `tooltips`, keyed by canonical leaf (options-ui-§16, OptionsCompose minor 10),
+  -- and tests/test_options_groups.lua holds that no tune table carries a `tooltip`.
+  --
+  -- The swatch's words stop before the class-color sentence: the composer appends CLASS_COLOR_NOTE
+  -- to a color row's override itself, so the player still reads both.
+  local SWATCH_TIP = "Sets the color and its opacity."
   local function companionTip(what)
     return "Use your class color for " .. what .. ". The opacity from the color picker still "
       .. "applies \226\128\148 a class color at low opacity looks just as washed out as any other."
@@ -275,15 +297,21 @@ local function buildPanelEditor(ctx, parent, rec)
     end
     return rows
   end
-  -- Both border blocks share everything but their fields and the two tooltips naming the outline.
-  local function borderTune(f, styleTip, sizeTip)
+  -- Both border blocks share everything but their fields: the media list and the range here, and
+  -- the four tooltips (two of them naming the outline) through borderTips.
+  local function borderTune(f)
     return {
-      [f.style] = { values = mediaValues("border"), tooltip = styleTip },
-      [f.size]  = { min = C.MIN_BORDER, max = C.MAX_BORDER, tooltip = sizeTip },
-      [f.color] = { tooltip = SWATCH_TIP },
-      [f.flag]  = { tooltip = companionTip("border color") },
+      [f.style] = { values = mediaValues("border") },
+      [f.size]  = { min = C.MIN_BORDER, max = C.MAX_BORDER },
     }
   end
+  local function borderTips(styleTip, sizeTip)
+    return { borderStyle = styleTip, borderSize = sizeTip, borderColor = SWATCH_TIP,
+             useClassColorBorder = companionTip("border color") }
+  end
+  -- Published for tests/test_options_groups.lua: the editor's tune tables, as built, so the case can
+  -- hold that none carries a word (APPROVAL amendment 4 of docs/settings-rework/2026-12-09).
+  E.__tunes = {}
   local function borderKeys(f)
     return { borderStyle = f.style, borderSize = f.size, borderColor = f.color,
              useClassColorBorder = f.flag }
@@ -308,17 +336,28 @@ local function buildPanelEditor(ctx, parent, rec)
   -- from the top of this function.
   local sections = {}
 
-  -- What the panel IS, and what can be done to it whole. Six controls that were three rows of
-  -- chrome above the strip until v2.40.0 of the standard let them come here.
+  -- What the panel IS, whether it is shown, and what can be done to it whole. The six identity
+  -- controls and acts were three rows of chrome above the strip until v2.40.0 of the standard let
+  -- them come here; the three Visibility controls were a tab of their own until
+  -- docs/settings-rework/2026-12-09.
   --
-  -- Three rows of TWO rather than one row of four: the acts were quarter-width in the band, which
-  -- put two checkboxes and two buttons on one line at a size that made none of them scannable --
-  -- reported from the game as "hard to parse", and it was. A pair per row is the same shape every
-  -- other row on this page uses.
+  -- Rows of TWO rather than one row of four: the acts were quarter-width in the band, which put two
+  -- checkboxes and two buttons on one line at a size that made none of them scannable -- reported
+  -- from the game as "hard to parse", and it was. A pair per row is the same shape every other row on
+  -- this page uses.
   --
-  -- No refreshers and no re-pointing: unlike the band, this tab is rebuilt on every selection
-  -- change, so each control is created against the current record and reads it directly.
+  -- TWO SUBJECTS, TWO HEADINGS (options-ui-§7). The identity block is not a single leading master
+  -- switch, so once Visibility arrives it cannot sit unheaded either. It is *Panel*, the band
+  -- picker's own noun, which does not restate the tab's *General*. Both through the library's
+  -- O.Section, drawn into this releasable container (`heading` above; LibKa0s v1.130.0, G-38 of
+  -- Ka0sAddonsCommonTasks docs/2026-12-09-ADDON_POLISH).
+  --
+  -- No re-pointing: unlike the band, this tab is rebuilt on every selection change, so each control
+  -- is created against the current record and reads it directly. The controls a write elsewhere can
+  -- change (Enable this panel, Unlock this panel and the Visibility block) also register refreshers.
   sections[TAB_GENERAL] = function()
+    heading("Panel")
+
     local identityRow = editorRow(group)
 
     -- Renaming changes the selector entry and every label the panel appears under, so it is
@@ -415,6 +454,42 @@ local function buildPanelEditor(ctx, parent, rec)
       .. "frame is unticked \226\128\148 every panel is already unlocked.")
     toggleRow:AddChild(unlocked)
 
+    heading("Visibility", true)
+
+    -- THE TWO SLIDERS PAIR, and the switch goes under them. They are the same question asked
+    -- twice — how visible is this panel, and how visible while the cursor is elsewhere — both on
+    -- the same 0..1 scale, and a reader setting one is choosing it AGAINST the other. Side by side
+    -- is where that comparison can be made.
+    --
+    -- It was the other arrangement: Panel opacity alone, then Faded opacity paired with the
+    -- checkbox. That split the two numbers across lines and gave the checkbox a slider to look
+    -- like a companion to — a checkbox beside a slider reads as governing THAT slider, and this
+    -- one governs whether the second number is consulted at all. On its own line it governs the
+    -- line above it, which is what it does.
+    --
+    -- "Panel opacity", not "Background opacity". It is the FRAME's alpha, so it fades the border,
+    -- the accent bars and the artwork as well as the fill, and it multiplies with the alpha already
+    -- carried by each color. It is also the value the mouseover fade rises to — which is why it
+    -- cannot simply be folded into the background color's alpha, however much the two look alike.
+    -- Master opacity on the General page multiplies it in turn, and its tooltip says so
+    -- (options-ui-§21, *Rows a Master row multiplies*).
+    local opacityRow = editorRow(group)
+    numberField(opacityRow, "Panel opacity", "alpha", 0, 1, 0.05,
+      "How visible the whole panel is: background, border, accent bars and artwork together. "
+      .. "Multiplies with the opacity set in each color. This is also the opacity a mouseover panel "
+      .. "fades up to. Multiplied by Master opacity on the General page > Master controls.")
+    -- Same tab as its parent, so the dependent tail carries no location (options-ui-§21).
+    numberField(opacityRow, "Faded opacity", "mouseoverAlpha", 0, 1, 0.05,
+      "How visible the panel is while the cursor is elsewhere. 0 hides it completely. "
+      .. "Needs Fade unless hovered.")
+
+    editorSpacer(group, EDITOR_ROW_GAP)
+    local mouseoverRow = editorRow(group)
+    boolField(mouseoverRow, "Fade unless hovered", "mouseover",
+      "Keep the panel faded until the cursor is over it. The panel still never takes your clicks.")
+
+    -- The acts close the tab, unheaded, after a subsection-sized gap (see EDITOR_HEADING_GAP).
+    editorSpacer(group, EDITOR_HEADING_GAP)
     local actionRow = editorRow(group)
 
     -- The acts name their object (options-ui-§21: *Reset <noun>*, *Delete <noun>*), and both end
@@ -435,7 +510,7 @@ local function buildPanelEditor(ctx, parent, rec)
   -- How big the panel is, where it sits, and which layer it draws in: three subjects, so three
   -- headings (options-ui-§7), in the order every Size and position tab in the collection uses.
   sections[TAB_POSITION] = function()
-    editorHeading(group, "Size")
+    heading("Size")
 
     local sizeRow = editorRow(group)
     numberField(sizeRow, "Width", "width", C.MIN_SIZE, C.MAX_SIZE)
@@ -456,10 +531,10 @@ local function buildPanelEditor(ctx, parent, rec)
       .. "magnifies all of it together, the way the game's own UI scale does.\n\nWidth and Height "
       .. "keep reading the numbers you typed; what changes is how big those turn out on screen. The "
       .. "panel is anchored in its own scaled units, so a scaled panel also moves relative to its "
-      .. "anchor \226\128\148 nudge the offsets afterwards if it matters.", 1.0)
+      .. "anchor \226\128\148 nudge the offsets afterwards if it matters.\n\nMultiplied by Master "
+      .. "scale on the General page > Master controls.", 1.0)
 
-    editorSpacer(group, EDITOR_HEADING_GAP)
-    editorHeading(group, "Position")
+    heading("Position", true)
 
     -- The origin first, then the nudge from it: the anchor alone on its line above the offsets it
     -- is the origin of. "Screen anchor point" names what it anchors to (one screen point, the
@@ -473,8 +548,7 @@ local function buildPanelEditor(ctx, parent, rec)
     numberField(offsetRow, "X offset", "x", -C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE)
     numberField(offsetRow, "Y offset", "y", -C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE)
 
-    editorSpacer(group, EDITOR_HEADING_GAP)
-    editorHeading(group, "Layer")
+    heading("Layer", true)
 
     -- Frame strata and Frame level on ONE line: one subject, read together. The level's write goes
     -- through NS.Registry:Set, the seam `/pm panel <name> level <n>` uses.
@@ -495,7 +569,7 @@ local function buildPanelEditor(ctx, parent, rec)
   -- deliberate merge. What it adds is that a tab holding two kinds of control says where one stops
   -- and the next starts, so each half opens with a heading.
   sections[TAB_SURFACE] = function()
-    editorHeading(group, "Background")
+    heading("Background")
 
     local bgRow = editorRow(group)
     makeMediaDropdown(ctx, bgRow, rec, "bgTexture", "Background texture",
@@ -503,33 +577,35 @@ local function buildPanelEditor(ctx, parent, rec)
 
     editorSpacer(group, EDITOR_ROW_GAP)
     local bgColorRow = editorRow(group)
-    -- The fill's own opacity lives in this color's alpha. Panel opacity (on the Opacity and fade
-    -- tab) is a separate, panel-wide multiplier — see the note there.
+    -- The fill's own opacity lives in this color's alpha. Panel opacity (General tab, under
+    -- Visibility) is a separate, panel-wide multiplier — see the note there.
     --
     -- The swatch and its companion and nothing else. A background is NOT a bar group
     -- (options-ui-§16), so no opacity row is invented for it here: the alpha above and the
     -- panel-wide opacity are already the two controls that decide how solid the fill is.
     makeColorPair(ctx, bgColorRow, rec, "bgColor", "Background color")
 
-    editorSpacer(group, EDITOR_HEADING_GAP)
-    editorHeading(group, "Border")
+    heading("Border", true)
 
     -- The canonical border block, composed: style, thickness, color, companion, in the mandated
     -- order, and this addon's own offset AFTER all four, never interleaved (options-ui-§16).
     local border = { style = "borderTexture", size = "borderSize", color = "borderColor",
                      flag = "borderClassColor" }
+    local tune = borderTune(border)
+    E.__tunes.border = tune
     renderBlock(retune(O.BorderGroup({
       bind = bind,
       fromSkin = false,   -- a panel's look is the player's content (A8; owner U-23, 2026-11-20)
       keys = borderKeys(border),
+      tooltips = borderTips(
+        "The edge style drawn around the panel. 'Solid' is a plain outline; 'None' removes it.",
+        "Border thickness. 0 removes the border entirely."),
       classColor = { source = C.COLOR_CLASS_SOURCE.borderColor },
       extra = { { field = "borderOffset", type = "number", label = "Border offset",
                   min = C.MIN_BORDER_OFFSET, max = C.MAX_BORDER_OFFSET, step = 1,
                   tooltip = "How far the border sits from the panel's edge. Positive pushes it "
                     .. "outward, negative pulls it inward." } },
-    }), borderTune(border,
-      "The edge style drawn around the panel. 'Solid' is a plain outline; 'None' removes it.",
-      "Border thickness. 0 removes the border entirely.")))
+    }), tune))
   end
 
   -- The BenikUI-style strip along a panel's edges: whether there is one and along which edges
@@ -553,28 +629,40 @@ local function buildPanelEditor(ctx, parent, rec)
       "Draw a thin colored strip along the panel's edges, in the style of BenikUI's panels. "
       .. "Everything below on this tab applies only while this is ticked.")
 
-    editorSpacer(group, EDITOR_HEADING_GAP)
-    editorHeading(group, "Edges")
+    heading("Edges", true)
 
     local edgeRow = editorRow(group)
     makeEdgeChecks(ctx, edgeRow, rec)
 
-    editorSpacer(group, EDITOR_HEADING_GAP)
-    editorHeading(group, "Fill")
+    heading("Fill", true)
 
     -- The canonical bar block (options-ui-§16), composed: texture, opacity, color, companion, and
     -- this addon's own thickness and offset AFTER the mandated four rather than among them.
     --
     -- `Bar opacity` is a stored field of its own (`accentAlpha`), not a re-labeling of something
-    -- that was already here. The panel-wide opacity on the Opacity and fade tab fades the whole
+    -- that was already here. The panel-wide opacity on the General tab fades the whole
     -- frame — background, border and bars together — so it could not be this row without the
     -- mandated control meaning something different on this page from every other page in the
     -- collection. It multiplies the bar color's own alpha; modules/Canvas.lua does the composition.
+    local barTune = {
+      accentTexture = { values = mediaValues("statusbar") },
+      accentAlpha   = { isPercent = false },
+    }
+    E.__tunes.bar = barTune
     renderBlock(retune(O.BarGroup({
       bind = bind,
       fromSkin = false,   -- a panel's look is the player's content (A8; owner U-23, 2026-11-20)
       keys = { barTexture = "accentTexture", barAlpha = "accentAlpha", barColor = "accentColor",
                useClassColorBar = "accentClassColor" },
+      tooltips = {
+        barTexture       = "The texture the accent bar is drawn with, from your LibSharedMedia "
+          .. "status-bar textures. 'Solid' is a flat color.",
+        barAlpha         = "How solid the accent bar's fill is. Multiplies with the opacity in the "
+          .. "bar color below and with the panel's own opacity, so a faded panel fades its bars with "
+          .. "it.",
+        barColor         = SWATCH_TIP,
+        useClassColorBar = companionTip("bar color"),
+      },
       classColor = { source = C.COLOR_CLASS_SOURCE.accentColor },
       extra = {
         { field = "accentThickness", type = "number", label = "Bar thickness",
@@ -586,37 +674,29 @@ local function buildPanelEditor(ctx, parent, rec)
             .. "panel, which is the look this is modeled on; 0 sits flush; negative overlaps the "
             .. "panel." },
       },
-    }), {
-      accentTexture    = { values = mediaValues("statusbar"),
-                           tooltip = "The texture the accent bar is drawn with, from your "
-                             .. "LibSharedMedia status-bar textures. 'Solid' is a flat color." },
-      accentAlpha      = { isPercent = false,
-                           tooltip = "How solid the accent bar's fill is. Multiplies with the "
-                             .. "opacity in the bar color below and with the panel's own opacity, "
-                             .. "so a faded panel fades its bars with it." },
-      accentColor      = { tooltip = SWATCH_TIP },
-      accentClassColor = { tooltip = companionTip("bar color") },
-    }))
+    }), barTune))
 
-    editorSpacer(group, EDITOR_HEADING_GAP)
-    editorHeading(group, "Border")
+    heading("Border", true)
 
     -- The bar's own border. The same composer, so the same canonical four in the same order as
     -- the panel's, and the two read alike — the only difference is what they outline.
     local barBorder = { style = "accentBorderTexture", size = "accentBorderSize",
                         color = "accentBorderColor", flag = "accentBorderClassColor" }
+    local barBorderTune = borderTune(barBorder)
+    E.__tunes.barBorder = barBorderTune
     renderBlock(retune(O.BorderGroup({
       bind = bind,
       fromSkin = false,   -- a panel's look is the player's content (A8; owner U-23, 2026-11-20)
       keys = borderKeys(barBorder),
+      tooltips = borderTips(
+        "The edge style drawn around the accent bar. 'None' removes it, as does a thickness of 0.",
+        "Thickness of the accent bar's own border. 0 removes it entirely."),
       classColor = { source = C.COLOR_CLASS_SOURCE.accentBorderColor },
       extra = { { field = "accentBorderOffset", type = "number", label = "Border offset",
                   min = C.MIN_BORDER_OFFSET, max = C.MAX_BORDER_OFFSET, step = 1,
                   tooltip = "How far the bar's border sits from the bar. Positive pushes it "
                     .. "outward, negative inward." } },
-    }), borderTune(barBorder,
-      "The edge style drawn around the accent bar. 'None' removes it, as does a thickness of 0.",
-      "Thickness of the accent bar's own border. 0 removes it entirely.")))
+    }), barBorderTune))
   end
 
   -- Artwork is drawn INTO the panel the three tabs before it describe, which is why it sits
@@ -629,7 +709,7 @@ local function buildPanelEditor(ctx, parent, rec)
     -- Orientation, then Color and blending (item 020: the old "Appearance" named nothing on a tab
     -- that is all appearance, and Draw layer moved up beside Artwork position, where stacking
     -- belongs with placement).
-    editorHeading(group, "Image")
+    heading("Image")
 
     -- Full width. Catalog labels carry their whole derived category, so a row reads
     -- "Faction -> Expansion -> 12 Midnight: Harati" — half a row truncates that to uselessness.
@@ -700,7 +780,7 @@ local function buildPanelEditor(ctx, parent, rec)
       end
     end)
     attachTooltip(fitBtn, "Fit to artwork",
-      "Overwrites this panel's Width and Height (Size and position tab) with the artwork's "
+      "Overwrites this panel's Width and Height (Panels > Size and position) with the artwork's "
       .. emphasis("exact pixel size") .. ".\n\nA bundled piece is "
       .. "1024x1024 and gives a square panel that big; a three-section Sunn bar is 1536x256 and gives "
       .. "a long thin one. A composed bar uses the size of the WHOLE bar, not one section.\n\nOnly "
@@ -709,8 +789,7 @@ local function buildPanelEditor(ctx, parent, rec)
       .. "return to the artwork's own size.")
     artPathRow:AddChild(fitBtn)
 
-    editorSpacer(group, EDITOR_HEADING_GAP)
-    editorHeading(group, "Layout")
+    heading("Layout", true)
 
     -- Sizing pair first (each one's tooltip names the other), then where the art sits with the
     -- draw layer beside it -- a stacking choice, so it belongs with placement -- and then the
@@ -760,8 +839,7 @@ local function buildPanelEditor(ctx, parent, rec)
       "Nudge the art vertically from its position anchor. Ignored by Stretch, Fill and Tile, which "
       .. "have no room to move in.")
 
-    editorSpacer(group, EDITOR_HEADING_GAP)
-    editorHeading(group, "Orientation")
+    heading("Orientation", true)
 
     -- Rotation and the two flips are one subject: the flips apply before the turn, so the three
     -- are read together. Rotation alone on its line, the flips paired below it.
@@ -779,8 +857,7 @@ local function buildPanelEditor(ctx, parent, rec)
     boolField(artFlipRow, "Flip vertical", "artFlipV",
       "Mirror the artwork top to bottom. Applied before the rotation, like the horizontal flip.")
 
-    editorSpacer(group, EDITOR_HEADING_GAP)
-    editorHeading(group, "Color and blending")
+    heading("Color and blending", true)
 
     local artOpacityRow = editorRow(group)
     numberField(artOpacityRow, "Artwork opacity", "artAlpha", 0, 1, 0.05,
@@ -812,43 +889,6 @@ local function buildPanelEditor(ctx, parent, rec)
       .. "blue only drags every hue toward blue and muddies it, but draining it to grayscale first "
       .. "means the tint comes back as a clean blue.")
 
-    editorSpacer(group, EDITOR_ROW_GAP)
-  end
-
-  -- Last, because it is the tab you set once: the panel's own opacity and the mouseover fade.
-  sections[TAB_FADE] = function()
-    -- THE TWO SLIDERS PAIR, and the switch goes under them. They are the same question asked
-    -- twice — how visible is this panel, and how visible while the cursor is elsewhere — both on
-    -- the same 0..1 scale, and a reader setting one is choosing it AGAINST the other. Side by side
-    -- is where that comparison can be made.
-    --
-    -- It was the other arrangement: Panel opacity alone, then Faded opacity paired with the
-    -- checkbox. That split the two numbers across lines and gave the checkbox a slider to look
-    -- like a companion to — a checkbox beside a slider reads as governing THAT slider, and this
-    -- one governs whether the second number is consulted at all. On its own line it governs the
-    -- line above it, which is what it does.
-    --
-    -- "Panel opacity", not "Background opacity". It is the FRAME's alpha, so it fades the border,
-    -- the accent bars and the artwork as well as the fill, and it multiplies with the alpha already
-    -- carried by each color. It is also
-    -- the value the mouseover fade rises to — which is why it cannot simply be folded into the
-    -- background color's alpha, however much the two look alike.
-    local opacityRow = editorRow(group)
-    numberField(opacityRow, "Panel opacity", "alpha", 0, 1, 0.05,
-      "How visible the whole panel is: background, border, accent bars and artwork together. "
-      .. "Multiplies with the opacity set in each color. This is also the opacity a mouseover panel "
-      .. "fades up to.")
-    numberField(opacityRow, "Faded opacity", "mouseoverAlpha", 0, 1, 0.05,
-      "How visible the panel is while the cursor is elsewhere. 0 hides it completely. "
-      .. "Only used when 'Fade unless hovered' is ticked.")
-
-    editorSpacer(group, EDITOR_ROW_GAP)
-    local mouseoverRow = editorRow(group)
-    boolField(mouseoverRow, "Fade unless hovered", "mouseover",
-      "Keep the panel faded until the cursor is over it. The panel still never takes your clicks.")
-
-    -- Delete panel and Reset panel are not repeated here: they are acts on the panel whole and live
-    -- on the General tab the page opens on (options-ui-§14).
     editorSpacer(group, EDITOR_ROW_GAP)
   end
 

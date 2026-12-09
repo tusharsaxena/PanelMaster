@@ -73,79 +73,61 @@ test("Panels page: only the active tab's controls are built", function()
   assertTrue(surface["Background texture"], "the merged tab lost the background")
   assertTrue(surface["Border style"], "the merged tab lost the border")
 
-  local fade = labelsOfTab(ctx, "Opacity and fade")
-  assertTrue(fade["Panel opacity"], "the Opacity and fade tab did not build Panel opacity")
-  assertTrue(fade["Fade unless hovered"], "the Opacity and fade tab lost the mouseover switch")
+  -- The Visibility block rides on General (options-ui-§21); the Opacity and fade tab is gone.
+  local general = labelsOfTab(ctx, "General")
+  assertTrue(general["Panel opacity"], "the General tab did not build Panel opacity")
+  assertTrue(general["Fade unless hovered"], "the General tab lost the mouseover switch")
 
   NS.Registry:DeleteAll()
   E.__setSelectedID(nil)
 end)
 
--- THE BAND MUST SURVIVE BEING BUILT BEFORE THE CANVAS HAS A WIDTH.
+-- THE BAND IS THE LIBRARY'S GROUP (OptionsHeader minor 2, LibKa0s v1.130.0, G-36).
 --
--- `ctx.chrome` is zero-wide until the settings canvas lays itself out, and the
--- FIRST page a player opens is rendered before that happens -- the library says
--- so in its own words at `replaceOnResize`, which is how the tab strip heals
--- itself when the width arrives. The band's block is built ONCE for the session
--- (settings/Panel.lua's `built` flag), so the header frame's size hook is its only
--- way to learn the width it has to lay its row out at; the case below this one
--- pins that the width actually reaches the layout.
+-- O.PageHeader{ layout = "List" } hands the builder an AceGUI SimpleGroup the library parents to the
+-- band frame, shows, sizes, re-flows on OnSizeChanged and releases one render late. This page used
+-- to hand-build that bridge: parent the block, Show it (the pool hands a released group back
+-- hidden), pass the band's width on, and hook the header frame's size. The band is built ONCE for
+-- the session (settings/Panel.lua's `built` flag), so PageHeader runs once on this page and its
+-- one-render-late release never fires: the create box is never pooled under its own callback.
 --
--- This case once claimed the hook fixed an empty band, on the theory that a layout
--- at zero width gave both controls half of nothing. It did not: the List layout
--- reads the 300 a SimpleGroup starts with, never zero. The empty band was a hidden
--- pooled block, and the pool case below pins that.
---
--- red under: dropping the OnSizeChanged hook, or re-laying out on every size
--- event (the height change SetChromeHeight causes fires the same script, and a
--- layout that answered it would loop).
-test("Panels page: the header block re-lays out when the canvas learns its width", function()
+-- red under: dropping `layout`, which hands the builder no group, so the band draws nothing.
+test("Panels page: the band's block is the library's PageHeader group, asked for as a List", function()
   NS.Registry:DeleteAll()
-  NS.Registry:New("Sized")
-  local ctx = freshPanelsCtx()
-
-  -- The header frame is the chrome kid carrying the hook.
-  local header
-  for _, kid in ipairs(ctx.__chromeKids or {}) do
-    if kid.__scripts and kid.__scripts.OnSizeChanged then header = kid end
+  NS.Registry:New("Banded")
+  local H = NS.Helpers
+  local real, layout = H.PageHeader, nil
+  H.PageHeader = function(ctx, spec)
+    layout = spec and spec.layout
+    return real(ctx, spec)
   end
-  assertTrue(header ~= nil,
-    "the page header frame carries no OnSizeChanged hook, so a band built at zero width stays empty")
-
+  local ok, ctx = pcall(freshPanelsCtx)
+  H.PageHeader = real
+  assertTrue(ok, tostring(ctx))
+  assertEqual(layout, "List", "the band did not ask PageHeader for its group")
   local block = ctx.__pmHeaderBlock
-  assertTrue(block ~= nil, "the header block must be reachable to be re-laid out")
-  local before = block.layoutCount or 0
-
-  header.__scripts.OnSizeChanged(header, 0)
-  assertEqual(block.layoutCount or 0, before, "a zero width is not a width to lay out against")
-
-  header.__scripts.OnSizeChanged(header, 640)
-  assertTrue((block.layoutCount or 0) > before, "the block did not re-lay out when the width arrived")
-
-  local settled = block.layoutCount
-  header.__scripts.OnSizeChanged(header, 640)
-  assertEqual(block.layoutCount, settled,
-    "the same width must be a no-op — SetChromeHeight fires this script too")
-
+  assertTrue(block ~= nil, "the header block must be reachable")
+  assertTrue(rawget(ctx, "__headerGroup") == block, "the band's block is not the library's group")
+  assertEqual(block.layout, "List")
   NS.Registry:DeleteAll()
 end)
 
--- THE BAND'S BLOCK IS SHOWN BY THE BAND, BECAUSE NOTHING ELSE WILL SHOW IT.
+-- THE BAND'S BLOCK IS SHOWN, BECAUSE NOTHING ELSE WILL SHOW IT.
 --
 -- Real AceGUI pools its widgets. Release hides the frame and parks the widget, and a later Create of
 -- the same type hands it back WITHOUT a Show: only a parent container's layout shows a child's frame
--- (AceGUI-3.0.lua, the List layout). The band's block is parented by hand to the header frame and is
--- no AceGUI container's child, so no layout ever shows it. Whenever any addon had released a
--- SimpleGroup earlier in the session -- every settings page with a row, and every re-render --
--- the band came back hidden: its height and divider stayed, and the Panel picker and the Create new
--- panel box inside it were gone.
+-- (AceGUI-3.0.lua, the List layout). The band's group is parented to the header frame and is no
+-- AceGUI container's child, so no layout ever shows it. Whenever any addon had released a
+-- SimpleGroup earlier in the session the band came back hidden: its height and divider stayed, and
+-- the Panel picker and the New panel box inside it were gone. The library's PageHeader now shows it
+-- (OptionsHeader minor 2); this case pins that the band still gets that, through the library.
 --
 -- The kit's factory never reuses a widget, so the case hands the band a hidden one, which is exactly
 -- what the pool hands it. Inside the block, showing the row and its two controls is the List
 -- layout's job, as it is in the client; the case asserts that they are the block's descendants and
 -- that nothing hid them.
 --
--- red under: dropping the Show after the SetParent.
+-- red under: the band building its own group again without the Show.
 test("Panels page: the band's block is shown even when AceGUI hands it back from the pool", function()
   NS.Registry:DeleteAll()
   NS.Registry:New("Pooled")
@@ -188,37 +170,25 @@ test("Panels page: the band's block is shown even when AceGUI hands it back from
   NS.Registry:DeleteAll()
 end)
 
--- THE ROW IS LAID OUT AT THE BAND'S WIDTH, NOT AT 300.
+-- THE BAND RE-LAYS OUT WHEN THE CANVAS LEARNS ITS WIDTH.
 --
--- AceGUI's List layout reads `content.width` before it asks the frame for a width, and a
--- SimpleGroup's OnAcquire sets that to 300 with SetWidth(300). Anchoring the block to both sides of
--- the header frame stretches the frame and leaves `content.width` alone, so a DoLayout on its own
--- lays the row out at 300 pixels whatever the band's real width is, and each half-width control gets
--- 150. The width reaches the layout through the widget's own SetWidth, which is what writes it.
+-- `ctx.chrome` is zero-wide until the settings canvas lays itself out, and the FIRST page a player
+-- opens is rendered before that happens. The band is built once for the session, so a size hook is
+-- its only way to learn the width its row is laid out at. The hook is the library's now, on the
+-- group's own frame (OptionsHeader minor 2): it sets the group's content width and lays it out.
 --
--- red under: dropping the SetWidth before the DoLayout in the OnSizeChanged hook.
-test("Panels page: a size change lays the band's row out at the band's own width", function()
+-- red under: a band group carrying no size hook, so a band built at zero width keeps a 300-pixel row.
+test("Panels page: a size change re-lays the band's row out", function()
   NS.Registry:DeleteAll()
   NS.Registry:New("Wide")
   local ctx = freshPanelsCtx()
-
-  local header
-  for _, kid in ipairs(ctx.__chromeKids or {}) do
-    if kid.__scripts and kid.__scripts.OnSizeChanged then header = kid end
-  end
-  assertTrue(header ~= nil, "the page header frame carries no OnSizeChanged hook")
-
   local block = ctx.__pmHeaderBlock
-  local widthAtLayout
-  local doLayout = block.DoLayout
-  block.DoLayout = function(self, ...)
-    widthAtLayout = self.width
-    return doLayout(self, ...)
-  end
-
-  header.__scripts.OnSizeChanged(header, 720)
-  assertEqual(widthAtLayout, 720, "the row was laid out at a width other than the band's")
-
+  assertTrue(block ~= nil, "the header block must be reachable to be re-laid out")
+  local hook = block.frame.__scripts and block.frame.__scripts.OnSizeChanged
+  assertTrue(hook ~= nil, "the band's group carries no OnSizeChanged hook")
+  local before = block.layoutCount or 0
+  hook(block.frame, 720)
+  assertTrue((block.layoutCount or 0) > before, "the block did not re-lay out when the width arrived")
   NS.Registry:DeleteAll()
 end)
 
@@ -238,7 +208,7 @@ test("Panels page: the create box is labeled for the act, not for its contents",
   NS.Registry:DeleteAll()
 end)
 
--- The Opacity and fade tab's LAYOUT, not just its contents. The two sliders are
+-- The Visibility block's LAYOUT on General, not just its contents. The two sliders are
 -- the same question asked twice -- how visible, and how visible while the cursor
 -- is elsewhere -- both 0..1, and they belong side by side where a reader can
 -- compare them. The switch that decides whether the second one applies at all
@@ -258,7 +228,7 @@ test("Panels page: the two opacity sliders share a row, and the switch is below"
 
   local created = T.mocks.LibStub("AceGUI-3.0", true).__created
   local from = #created + 1
-  ctx.activeTab = "Opacity and fade"
+  ctx.activeTab = "General"
   E:Rebuild(ctx)
 
   --- The row (a SimpleGroup) that holds a widget with this label, or nil.

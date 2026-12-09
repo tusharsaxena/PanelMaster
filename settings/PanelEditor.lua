@@ -20,7 +20,7 @@ end
 
 -- ── The Panels subcategory's body ───────────────────────────────────────────────
 -- The chrome band's two controls — the panel picker and the create box, one row — and one panel's
--- appearance editor under a six-tab strip. The six page-wide acts live on the editor's own General
+-- appearance editor under a five-tab strip. The six page-wide acts live on the editor's own General
 -- tab, which is first (options-ui-§14, standard v2.40.0). This is the structural page: its content depends on how many panels exist, so it lives
 -- behind `rebuilders` and is repainted only when the SET of panels changes (options-ui-§11) or when
 -- a tab is clicked, never on every OnShow.
@@ -31,7 +31,7 @@ end
 -- header, the scroll frame, the tooltip, the schema renderer, the landing page and registration, and
 -- drives this file through E:WireBus / E:BuildPage / E:Rebuild.
 --
--- What is ON each of the editor's six tabs lives one file further out, in
+-- What is ON each of the editor's five tabs lives one file further out, in
 -- settings/PanelEditorTabs.lua (layout-§1, PanelMaster#47): the tab names, the editor's vertical
 -- rhythm and buildPanelEditor. This file keeps the page -- the selection, the mutation actions, the
 -- control kit the tabs are drawn with, the strip, the chrome band, the rebuilder and the bus -- and
@@ -48,7 +48,6 @@ end
 -- editor cannot depend on the page existing yet at load time.
 local attachTooltip, ensureScroll
 local trackDropdown, forgetDropdowns, safeRun, createMediaPicker
-local SECTION_HEADING_H
 
 -- The editor tabs' half, published by settings/PanelEditorTabs.lua as E.__editorTabs and bound here
 -- the same way, so the two editor files may load in either order. `makePairButton` and
@@ -57,8 +56,9 @@ local EDITOR_TABS, IS_EDITOR_TAB, buildPanelEditor
 
 -- `section`, `addSpacer` and `ROW_VSPACER` are no longer among them. They drew the two untabbed
 -- "Create" and "Edit" headings and the gaps around them, and both sections have moved into the
--- page's chrome band (options-ui-§14) where a scroll-anchored heading cannot go. SECTION_HEADING_H
--- arrives in their place, for the in-tab subsection headings (options-ui-§7).
+-- page's chrome band (options-ui-§14) where a scroll-anchored heading cannot go. The in-tab
+-- subsection headings (options-ui-§7) are the library's O.Section drawn into the editor's own
+-- container (settings/PanelEditorTabs.lua), so SECTION_HEADING_H left with the hand-built copy.
 local function bindHelpers()
   local tabs = E.__editorTabs
   if tabs then
@@ -70,7 +70,6 @@ local function bindHelpers()
   attachTooltip,  ensureScroll                    = ui.attachTooltip, ui.ensureScroll
   trackDropdown,  forgetDropdowns, safeRun        = ui.trackDropdown, ui.forgetDropdowns, ui.safeRun
   createMediaPicker                               = ui.createMediaPicker
-  SECTION_HEADING_H                               = ui.SECTION_HEADING_H
 end
 
 local function runRebuilders(ctx)
@@ -168,7 +167,10 @@ end
 -- popup's data, and the act runs from the popup's OnAccept through E.AcceptDelete / E.AcceptReset.
 -- The accept resolves the id afresh, so a panel deleted while the popup was up is a no-op. Without
 -- StaticPopup_Show (the headless suite) the click acts at once, the bargain doDeleteAll strikes.
-local function confirmThen(popup, rec, accept)
+-- In combat the press is refused before anything is shown, and the popup's OnAccept asks again
+-- (options-ui-§2, NS.Slash.RefusedInCombat).
+local function confirmThen(popup, rec, accept, kind)
+  if NS.Slash.RefusedInCombat(kind, "panel") then return end
   if type(StaticPopup_Show) == "function" then
     StaticPopup_Show(popup, rec.name, nil, rec.id)
   else
@@ -194,11 +196,11 @@ function E.AcceptReset(id)
 end
 
 function pageAction.delete(rec)
-  confirmThen("KA0S_PANELMASTER_DELETE", rec, E.AcceptDelete)
+  confirmThen("KA0S_PANELMASTER_DELETE", rec, E.AcceptDelete, "delete")
 end
 
 function pageAction.reset(rec)
-  confirmThen("KA0S_PANELMASTER_RESET", rec, E.AcceptReset)
+  confirmThen("KA0S_PANELMASTER_RESET", rec, E.AcceptReset, "reset")
 end
 
 function pageAction.copyFrom(widget, rec, sourceID)
@@ -255,25 +257,6 @@ local function editorSpacer(parent, height)
   sp:SetFullWidth(true)
   sp:SetHeight(height)
   parent:AddChild(sp)
-end
-
--- A subsection heading INSIDE one tab (options-ui-§7).
---
--- The same AceGUI `Heading` widget, at the same height and under the same font object, that
--- LibKa0s-Options-1.0's O.Section draws -- one heading widget in the collection, and a colored
--- full-width Label standing in for it is anti-pattern #71. What it cannot do is call O.Section:
--- that function adds to the PAGE's scroll, and the editor emits into its own container so that a
--- rebuild can release the editor without taking the rest of the page with it.
-local function editorHeading(parent, text)
-  local h = acquire("Heading")
-  h:SetText(text)
-  h:SetFullWidth(true)
-  h:SetHeight(SECTION_HEADING_H)
-  -- O.LabelFont rather than the FontString's own setter: the row is painted at acquire, and a font
-  -- the skin cannot see would replace the skin's face with the Scope cleared (cause L4).
-  NS.Helpers.LabelFont(h, "GameFontNormalLarge")
-  parent:AddChild(h)
-  return h
 end
 
 -- ── Per-editor scalar refreshers (options-ui-§11) ───────────────────────────────
@@ -453,7 +436,6 @@ end
 E.__controls = {
   editorRow         = editorRow,
   editorSpacer      = editorSpacer,
-  editorHeading     = editorHeading,
   addRefresher      = addRefresher,
   makeMediaDropdown = makeMediaDropdown,
   makeColorPair     = makeColorPair,
@@ -503,6 +485,14 @@ end
 -- create broadcasts MSG.PANELS from inside R:New, so the rebuild lands while the user's own
 -- callback is still on the stack, and releasing the box would hand the widget they are typing into
 -- back to AceGUI's pool. The picker is refreshed in place instead, through ctx.__pmPicker.
+--
+-- THE BLOCK IS THE LIBRARY'S (OptionsHeader minor 2, LibKa0s v1.130.0, G-36). `layout = "List"`
+-- has O.PageHeader hand the builder an AceGUI SimpleGroup it parents to the band frame, shows
+-- explicitly (AceGUI's pool hands a released group back hidden, and a hand-parented group is no
+-- container's child for a layout to show), gives the band's width, re-flows on OnSizeChanged and
+-- lays out after the builder. This file used to build all of that by hand. The library releases the
+-- group one render late, at the page's next PageHeader; this band is built once a session, so that
+-- release never comes while the create box's callback is on the stack.
 local bandCtx   -- the Panels page's ctx once its band is built (one per session)
 
 local function drawPageHeader(ctx)
@@ -518,20 +508,10 @@ local function drawPageHeader(ctx)
     -- the acts used to fill, which is the argument this file already makes for not hiding controls
     -- when there is no panel -- running the other way.
     height = H.BANNER_H,
-    build = function(_, frame)
-      local block = acquire("SimpleGroup")
-      if not (block and block.frame) then return end
-      block:SetLayout("List")
-      block.frame:SetParent(frame)
-      block.frame:ClearAllPoints()
-      block.frame:SetPoint("TOPLEFT",     frame, "TOPLEFT",     0, 0)
-      block.frame:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
-      -- SHOWN HERE, BECAUSE NOTHING ELSE SHOWS IT. AceGUI pools widgets: Release hides the frame,
-      -- and a later Create of the same type hands it back hidden -- only a parent container's
-      -- layout shows a child. This block is parented by hand and is no container's child, so once
-      -- any addon had released a SimpleGroup in the session, the band kept its height and divider
-      -- and lost the picker and the create box inside it.
-      block.frame:Show()
+    layout = "List",
+    build = function(_, _, block)
+      -- nil only without AceGUI, where there is nothing to draw the controls with either.
+      if not block then return end
 
       local makeRow = editorRow(block)
 
@@ -573,13 +553,6 @@ local function drawPageHeader(ctx)
         .. "size, layer and opacity set on the General page > New panels.")
       makeRow:AddChild(newBox)
 
-
-      local builtWidth = frame.GetWidth and frame:GetWidth()
-      if type(builtWidth) == "number" and builtWidth > 0 then
-        block.__pmLaidOutAt = builtWidth
-        block:SetWidth(builtWidth)
-      end
-      if block.DoLayout then block:DoLayout() end
       ctx.__pmPicker = picker
       ctx.__pmNewBox = newBox
       bandCtx = ctx
@@ -587,42 +560,8 @@ local function drawPageHeader(ctx)
       -- tab (options-ui-§14, v2.40.0): three band rows for controls touched once a session was
       -- a second page above the page, and the tab the editor OPENS on is not a tab anything is
       -- hidden behind. They are rebuilt with the editor now, so nothing has to re-point them.
-      -- Parked for the same reason the picker is: the block has to be reachable to be re-laid out
-      -- below, and for a case to assert that it was.
+      -- Parked for the cases that assert the band holds both controls and is the library's group.
       ctx.__pmHeaderBlock = block
-
-      -- THE ROW IS LAID OUT AT THE BAND'S WIDTH, WHICH ONLY SetWidth CAN TELL IT. AceGUI's List
-      -- layout reads `content.width` before it asks the frame, and a SimpleGroup's OnAcquire sets
-      -- that to 300. Anchoring the block to both sides of the header stretches the frame and
-      -- leaves `content.width` alone, so a bare DoLayout lays the row out at 300 pixels, and each
-      -- half-width control gets 150, whatever the band's real width is. SetWidth writes the width
-      -- the layout reads; the two anchors still decide the frame's size.
-      --
-      -- The width arrives late on the first page a player opens, which is rendered before the
-      -- settings canvas has laid itself out, so the build above passes it on only when the header
-      -- already has one, and this hook passes on every later one. The block is built ONCE for the
-      -- session (settings/Panel.lua's `built` flag, which exists so a rebuild cannot pool the
-      -- widget the user is typing into), so this hook is its only way to learn a new width.
-      --
-      -- (An earlier version of this comment blamed a layout run at zero width for a band that
-      -- showed its height and divider with nothing inside. That was never the mechanism: the List
-      -- layout never saw zero, because of the 300 above. The band was hidden, and the Show above is
-      -- the fix.)
-      --
-      -- Hooked on the HEADER FRAME rather than on ctx.chrome, whose OnSizeChanged the library has
-      -- already claimed for the strip -- SetScript replaces, so hooking there would trade this for
-      -- a strip that never re-wraps. The header frame is anchored to both of the chrome's sides, so
-      -- its width is the chrome's width.
-      --
-      -- Guarded on a CHANGE in width, like the library's: SetChromeHeight fires this same script,
-      -- and a layout that answered every event would run on every height change for nothing.
-      frame:SetScript("OnSizeChanged", function(_, width)
-        if type(width) ~= "number" or width <= 0 then return end
-        if block.__pmLaidOutAt == width then return end
-        block.__pmLaidOutAt = width
-        block:SetWidth(width)
-        if block.DoLayout then block:DoLayout() end
-      end)
     end,
   })
 end

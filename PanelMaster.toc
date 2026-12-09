@@ -128,7 +128,7 @@ settings\PanelSchema.lua
 # members and PanelSchema's profile-row filter as VALUES at file load (settings/Slash.lua).
 settings\Slash.lua
 settings\PanelEditor.lua
-# The editor's six tabs, peeled out of PanelEditor.lua (layout-§1, PanelMaster#47). Either order
+# The editor's five tabs, peeled out of PanelEditor.lua (layout-§1, PanelMaster#47). Either order
 # relative to PanelEditor.lua: each publishes its half on NS.PanelEditor and binds the other's on
 # first use. Both must precede Panel.lua, which drives them.
 settings\PanelEditorTabs.lua

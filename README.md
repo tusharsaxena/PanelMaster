@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1642836)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1224%2F1224_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1241%2F1241_passing-green)
 
 Supports Retail and WoW Forever. Panel Master draws plain backdrop panels behind your UI, so separate frames read as deliberate
 groups.
@@ -38,8 +38,12 @@ If you have used kgPanels, or the panels built into ElvUI, this will feel famili
 
 A fresh install draws nothing, because you have no panels yet. Once you make some, they stay
 locked: they ignore the mouse, and clicks go straight through to whatever is on top. `/pm unlock`
-makes them draggable and `/pm lock` locks them again. There is no separate test mode, since
-unlocking already outlines and names every panel you have.
+makes them draggable and `/pm lock` locks them again. **Lock frame** on the General page > Master
+controls is the same switch. Unlocking is the addon's test mode: every panel you have shows at full
+opacity with a gold outline and its name, even one you switched off or one General visibility is
+hiding, and locking puts each back the way it was. Unlock before you have any panels and chat
+tells you the command that makes one. If you pull while unlocked, the panels lock for the fight
+and unlock again when it ends.
 
 Setting up a panel takes four steps, in this order.
 
@@ -51,9 +55,10 @@ Setting up a panel takes four steps, in this order.
    each one where it belongs. Dragging snaps to a four-pixel grid, which keeps a row of panels
    level. The General page > Moving panels is where you make the grid finer or turn snapping off.
    To move just one panel, tick **Unlock this panel** on its General tab instead. Type `/pm lock` when you're done.
-- Style it. The Panels page shows one panel at a time, under six tabs. Size and position takes
-   exact numbers, the frame strata and the frame level, while Background and border, Accent bar, and Opacity and
-   fade cover the look. Any of the colors can follow your class color. Small changes are quicker
+- Style it. The Panels page shows one panel at a time, under five tabs. Size and position takes
+   exact numbers, the frame strata and the frame level, while Background and border and Accent bar
+   cover the look. The panel's opacity, and a fade that keeps it dim until you hover it, sit on its
+   General tab under Visibility. Any of the colors can follow your class color. Small changes are quicker
    from chat: `/pm panel ChatBG width 420`.
 - Add artwork, if you want it. The Artwork tab puts a picture inside the panel: one of the bundled
    pieces, a Sunn art pack you already have, or a texture of your own. **Fit to artwork** overwrites
@@ -69,13 +74,15 @@ unlocks your panels, and can open the settings or the skin picker.
 
 The first time you log in, a skin picker asks how the addon's own windows should look, and
 `/pm skin` opens it again any time. Choosing a skin from its list previews it, **Apply** keeps it,
-and closing the picker without applying puts back the skin you had (Ka0s Default on a fresh
-install). The picker uses unlock mode: while it is open your panels are unlocked, so you can see the
-skin on their outlines and names. The eye button beside the skin list locks and unlocks them, and
-closing the picker puts the lock back the way it was. The **Skin** tab on
-the General page changes it too, and can take the look from EllesmereUI instead if you run it. A skin
-colors the unlock outlines and the debug console. The settings pages keep the game's look unless you untick **Ignore settings panel** there.
-Your panels are never touched: their colors, borders and artwork stay exactly as you set them.
+and closing the picker without applying puts back the skin you had (on a fresh install, Ka0s
+Default on Retail and WoW Forever on the Forever client). While the picker is open your panels are
+unlocked, so you can see the skin on their outlines and names. The eye button beside the skin list
+locks and unlocks them, and closing the picker puts the lock back the way it was. The **Skin** tab
+on the General page changes it too. It can take the look from EllesmereUI instead if you run it,
+swap the font and texture, set where text gets an outline, and copy your choice to every other Ka0s
+addon you have loaded. A skin colors the unlock outlines and the debug console. The settings pages
+keep the game's look unless you untick **Ignore settings panel** on that tab. Your panels are never
+touched: their colors, borders and artwork stay exactly as you set them.
 
 Everything else is on the addon's page under Settings → AddOns, which a bare `/pm` opens, and
 `/pm help` (or `/panelmaster help`) lists every command.
@@ -129,27 +136,25 @@ no longer matches the panel's name, and you can no longer work it out from that 
 
 A panel can carry a picture as well as a color. Pick one of the pieces bundled with the addon, or
 point it at a texture file of your own. The art is drawn inside the panel's bounds and clipped to
-them, so art that is offset or scaled up cannot spill out over the rest of your UI.
-
-Every panel starts with no artwork at all (`artTexture` is `None`), so nothing you already have
-changes until you choose something.
+them, so art that is offset or scaled up cannot spill out over the rest of your UI. Every panel
+starts with no artwork at all, and everything below is on the panel's **Artwork** tab.
 
 ### What you can set per panel
 
 | Setting | What it does |
 |---|---|
 | Artwork | Which piece. **None**, one of the bundled pieces, or **Custom path…** for your own file. |
-| Custom path | The texture to draw when **Custom** is picked. It is only read in that case, so switching to a bundled piece and back does not lose what you typed. |
+| Custom texture path | The texture to draw when **Custom path…** is picked. It is only read in that case, so switching to a bundled piece and back does not lose what you typed. |
 | Artwork color / Use class color | Tints the art, whichever piece it is. The white-on-black pieces are drawn in white, so the tint is what gives them their color. Full-color art wants **Desaturate** below first, or the tint only muddies it. Class color works here as it does everywhere else. |
 | Desaturate | Drains the art to grayscale *before* the tint applies, so tinting full-color art gives you a clean version of the color you picked instead of mud. It is off by default, so nothing you already have changes. |
 | Blend mode | **Normal** paints over the panel and obeys the image's transparency. **Glow** adds the art's light instead. It can only brighten, never darken, and reads as a lit emblem over a dark panel. |
-| Opacity | How solid the art is, on top of the panel's own opacity. |
+| Artwork opacity | How solid the art is, on top of the panel's own opacity. |
 | Fill | **Native size** draws it at its authored pixel size; **Stretch** fills the panel exactly and ignores scale; **Fill (crop)** covers the panel and crops the overflow; **Fit (contain)**, the default, fits the whole image inside the panel; **Tile** repeats it across the panel. |
-| Position, X, Y | Where the art sits in the panel. Only **Native size** and **Fit** honor it. The other three cover the panel exactly, so there is nothing to move. |
-| Scale | 0.1 to 4. On **Fill (crop)** it zooms the crop; **Stretch** ignores it. |
-| Rotation, Flip | Quarter turns (0°, 90°, 180°, 270°) and a horizontal and vertical mirror. Flips apply first, then the rotation. |
-| Layer | Behind the background, above the background (the default), or above the border and accent bar. |
-| Fit to artwork | A button next to the custom path box. Press it and the panel is resized to the artwork's exact pixel size, taking **Scale** and **Rotation** into account. A bundled piece is 1024×1024 and gives a square panel that big, the same piece at scale 0.5 gives 512×512, and a three-section Sunn bar turned 90° gives 256×1536. Large art gives a large panel, so drag it back to the size you want afterwards, and press this again any time to return to the artwork's own size. If a panel has no artwork, or its art is not installed, the button says so and leaves the panel alone. |
+| Artwork position, Artwork X offset, Artwork Y offset | Where the art sits in the panel. Only **Native size** and **Fit (contain)** honor it. The other three cover the panel exactly, so there is nothing to move. |
+| Artwork scale | 0.1 to 4. On **Fill (crop)** it zooms the crop; **Stretch** ignores it. |
+| Rotation, Flip horizontal, Flip vertical | Quarter turns (0°, 90°, 180°, 270°) and a horizontal and vertical mirror. Flips apply first, then the rotation. |
+| Draw layer | **Behind background**, **Above background** (the default), or **Above border and accent**. |
+| Fit to artwork | A button next to the custom texture path box. Press it and the panel is resized to the artwork's exact pixel size, taking **Scale** and **Rotation** into account. A bundled piece is 1024×1024 and gives a square panel that big, the same piece at scale 0.5 gives 512×512, and a three-section Sunn bar turned 90° gives 256×1536. Large art gives a large panel, so drag it back to the size you want afterwards, and press this again any time to return to the artwork's own size. If a panel has no artwork, or its art is not installed, the button says so and leaves the panel alone. |
 
 ### Bundled artwork
 
@@ -186,7 +191,7 @@ stop its art packs working here.
 A Sunn theme is several files laid side by side into one wide bar, and you get the whole bar: one
 dropdown entry per theme, under the theme's own name. Every setting above works on it exactly as it
 works on a single piece, because Panel Master treats it as one wide image and only cuts it up at the
-last moment. So **Fit** fits the entire bar, **Fill (crop)** crops it and may leave only the middle
+last moment. So **Fit (contain)** fits the entire bar, **Fill (crop)** crops it and may leave only the middle
 section on screen, a 90° rotation stacks the sections vertically, and a horizontal flip reverses
 their order. **Fit to artwork** is worth pressing here. It gives you the bar at its authored size,
 1536×256 for a typical three-section theme, which is the shape it was drawn for.
@@ -222,7 +227,7 @@ python3 tools/artwork/artwork_cleaner.py --batch  ~/Pictures/art ~/my-wow-art
 into a folder of your choosing. It needs Python with [Pillow](https://python-pillow.org/) and numpy.
 It lives in the [source repo](https://github.com/tusharsaxena/PanelMaster), not in the addon you
 downloaded, because the packaged addon carries no build tools. Put the result in a folder under
-`Interface\AddOns\`, then point the editor's **Custom path** at it. That box takes any texture path,
+`Interface\AddOns\`, then point **Custom texture path** on the Artwork tab at it. That box takes any texture path,
 so there is nothing else to set up.
 
 A good file is a 32-bit TGA with an alpha channel, square, with a power of two on both axes. WoW
@@ -264,7 +269,7 @@ conversion guide, including how to pick good sources, is in
 | The addon will not let me create a panel with a name | Two panels cannot share a frame name, and the frame name ignores punctuation and spacing, so "Chat BG" and "Chat-BG" want the same one. Pick something that differs by more than punctuation. It can also happen with a name that looks free. A panel *created* as "Alpha" and later renamed still holds `PanelMaster_Panel_Alpha`, and the message names whichever panel is holding it. Only creating a panel is refused for this reason, never renaming one. |
 | I renamed a panel and want to know its frame name | Renaming does not change it, so anything anchored to the panel still works. The frame name still reflects the name the panel was *created* with, though, so you can no longer work it out. Hover the **Panel name** box in the settings window and it shows you. |
 | I cannot address a panel whose name has spaces | `/pm panel` and `/pm rename` read only the first word as the name. Use the panel's id instead: `/pm panels` prints it beside each name, so `/pm panel 3 alpha 0.5` reaches the panel with id 3. The Panels page in the settings window works too, or give the panel a one-word name. |
-| I dragged a panel and it jumped somewhere slightly different | Snap-to-grid is on. Turn it off (`/pm set settings.snapToGrid false`) or make the grid finer (`/pm set settings.gridSize 1`). |
+| I dragged a panel and it jumped somewhere slightly different | Snap to grid is on. Untick **Snap to grid**, or lower **Grid size**, on the General page > Moving panels. |
 | Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |
 
 ## Reporting a bug
@@ -286,6 +291,7 @@ list lives. If it looks like a bug, follow [Reporting a bug](#reporting-a-bug) a
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| Unreleased | Unreleased | - Supports WoW Forever as well as Retail<br>- Skins: a skin picker on your first login, `/pm skin` to open it again, and a **Skin** tab on the General page. Pick a Ka0s skin or take the look from EllesmereUI, swap the font and texture, set the font outline, and copy your choice to your other Ka0s addons. It colors the unlock outlines, the debug console and, if you want, the settings pages. Your panels are never restyled<br>- The minimap button's right-click menu can open the settings and the skin picker<br>- The settings pages are regrouped. The General page's tabs are **Master controls**, **Moving panels** (was Editing), **New panels** and **Skin**. The Panels page has five tabs: opacity and fade moved onto the panel's **General** tab under **Visibility**, and Position and size is now **Size and position**<br>- Renamed options: **Create new panel** is now **New panel**, **Unlock** is **Unlock this panel**, **Enabled** is **Enable this panel**, and **Show on mouseover only** is **Fade unless hovered**<br>- While unlocked, outlines and names draw above your action bars, and a panel at `DIALOG` or above lets go of the mouse while a confirmation popup is open<br>- Panels you unlocked before a pull lock for the fight and unlock again when it ends<br>- Unlocking with no panels tells you the command that makes one<br>- `/pm panels` lists your panels in the debug console with each one's id, so `/pm panel 3 alpha 0.5` reaches a panel whose name has spaces<br>- Delete, Reset, Defaults and Reset all settings on the settings pages won't run during combat<br>- Fixed the settings landing page showing its logo twice<br>- Updated for game patch 12.1.5 |
 | 1.3.0 | 2026-10-09 | - A Frame level slider (0-100) on the Position and size tab, just under Frame strata<br>- `/pm profile` lists your profiles and `/pm profile Raid` switches to one. It refuses a profile that doesn't exist and won't switch in combat<br>- Delete and Reset in the panel editor now ask first and name the panel. The delete-all prompt names the profile, since every character on it loses those panels<br>- Panels with non-English names (Cyrillic, Chinese, Korean, accented letters) no longer clash, and the duplicate-name check ignores case in accented Latin, Greek and Cyrillic<br>- `/pm recover` repairs a panel whose position became NaN, and panel numbers now refuse `nan` and `inf`<br>- Checked with lint, the unit tests and the complexity scan. Panel Master has no offline performance scenarios, so performance was not measured for this release |
 | 1.2.0 | 2026-09-27 | - A minimap button, also in Titan Panel, ElvUI data texts and Bazooka, with a status tooltip. Left-click opens settings; right-click toggles Enabled and Locked<br>- `/pm enable` and `/pm disable` turn the addon fully off and back on without unloading it<br>- `/pm diagnostics` writes a report to attach to bug reports. It replaces the retired `/pm debug dump`<br>- Test mode is gone: unlocking now shows every panel with its outline and name. A bare `/pm` opens settings, and the settings page locks during combat<br>- Fixes: the Panels page picker and create box show again, `/pm set settings.visibility` works, combat visibility switches the moment combat starts, and `/pm recover` handles scaled panels |
 | 1.1.1 | 2026-09-11 | - A rebuild of 1.1.0 with no functional changes: the release build was re-triggered |

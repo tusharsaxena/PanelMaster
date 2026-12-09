@@ -51,12 +51,12 @@ local ADDON_TAGLINE =
 -- Layout constants. The Ka0s values (options-ui-§8) now live in ONE place — LibKa0s-Options-1.0's
 -- lib.LAYOUT, re-exported on the instance — rather than being restated here, so this page's spacing
 -- and the flow engine's cannot drift apart. HEADER_TOP, HEADER_HEIGHT and DEFAULTS_W are entirely the
--- library's; the two below are read by this file or by settings/PanelEditor.lua. PADDING_X is read
+-- library's; the one below is read by this file and settings/PanelEditorTabs.lua. PADDING_X is read
 -- off the instance where it is used, at the Profiles page's hand-anchored container, so that
 -- container moves with the header and divider the library draws at the same inset.
-local SECTION_HEADING_H = O.SECTION_HEADING_H
 local BUTTON_PAIR_REL   = O.BUTTON_PAIR_REL
-local LOGO_SIZE         = 300  -- landing-page logo display size, this page's own
+-- No LOGO_SIZE: the landing page's 300 is the library's own default, lib.LAYOUT.LANDING_LOGO, and a
+-- host SHOULD omit `logoSize` rather than restate it (options-ui-§5).
 
 -- `mainCategoryID` is gone: the library owns the category handle and `O.OpenOptionsPanel` is the
 -- only thing that needs it. `registered` stays, because P:Open explains an absent Settings API in
@@ -225,19 +225,18 @@ end
 -- than duplicated there, so the two halves cannot drift into two different looks.
 --
 -- Internal (`__`), not API: nothing outside settings/ may reach for these.
--- Four of the nine are now LibKa0s-Options-1.0's; the table keeps its shape and its names so
+-- Four of the eight are LibKa0s-Options-1.0's; the table keeps its shape and its names so
 -- settings/PanelEditor.lua is untouched by the adoption. It binds these LAZILY inside its own
 -- rebuild, so nothing here pins the TOC order.
 --
 -- THREE OF THEM LEFT with the panel editor's "Create" and "Edit" sections. `section`, `addSpacer`
 -- and `ROW_VSPACER` drew those two headings and the gaps around them; both sections are in the
 -- page's chrome band now (options-ui-§14), where a scroll-anchored heading cannot go, and the
--- editor's remaining in-tab headings go into its own container rather than into the scroll. What
--- replaced them here is SECTION_HEADING_H, which is the one number that heading needs and the one
--- the editor may not restate host-side (options-ui-§8).
+-- editor's remaining in-tab headings go into its own container rather than into the scroll,
+-- through the library's own O.Section (`parent`, OptionsWidgets minor 48), so no layout constant
+-- for them is published here any longer.
 P.__ui = {
   attachTooltip   = O.AttachTooltip,   -- library
-  SECTION_HEADING_H = SECTION_HEADING_H, -- library (lib.LAYOUT): the editor's subsection headings
   ensureScroll    = ensureScroll,      -- library, plus this file's dropdown-close layer
   makePairButton  = makePairButton,    -- host: adds INTO a caller's row, which O.InlineButtonPair
                                        --       cannot do — it builds and owns the row itself
@@ -260,7 +259,6 @@ P.__ui = {
 local function buildMainContent(ctx)
   O.BuildLandingPage(ctx, {
     logo     = C.LOGO_PATH,
-    logoSize = LOGO_SIZE,
     notes    = ADDON_TAGLINE,
     sections = { {
       heading = "Slash Commands",
@@ -306,7 +304,7 @@ end
 -- act: the standard puts the confirmation on the control, and a button that deleted a screen full
 -- of panels on a single click would be the exact failure the fixed popup wording exists to prevent.
 function P:RestoreDefaults()
-  if NS.Slash and NS.Slash.ConfirmResetAll then NS.Slash:ConfirmResetAll() end
+  if NS.Slash and NS.Slash.ConfirmResetAll then NS.Slash:ConfirmResetAll(true) end
   P:Refresh()
 end
 
@@ -360,7 +358,9 @@ function P:Register()
     local ctx = O.CreatePanel(nil, "General", {
       pageKey = "general",
       defaultsButton = true,
-      defaultsTooltip = "Reset this profile to the addon's defaults. Your panels go with it.",
+      -- The library's words for the global reset, the very text Reset all settings carries; the host
+      -- writes none of its own around it (options-ui-§12). No key-binding tail: no Bindings.xml.
+      defaultsTooltip = O.ResetAllTooltip(),
     })
     -- This addon's own per-page state, added onto the ctx the library hands back: the open-dropdown
     -- registry (see the top of this file), and the two flags the Panels page's editor drives.
@@ -427,9 +427,13 @@ function P:Register()
     -- has none). Destructive, so it is confirm-gated — on BOTH entry points, since O.CreatePanel's
     -- OnDefault forwards the Settings window's footer control to this same closure.
     pctx.panel.defaultsOnClick = function()
+      -- Refused in combat on the press and, through the FROM_SETTINGS data, on the accept
+      -- (options-ui-§2, settings/Slash.lua's NS.Slash.RefusedInCombat).
+      if NS.Slash.RefusedInCombat("delete", "panels") then return end
       if type(StaticPopup_Show) == "function" then
         StaticPopup_Show("KA0S_PANELMASTER_DELETEALL",
-          (NS.Slash and NS.Slash.ActiveProfileName) and NS.Slash.ActiveProfileName() or "current")
+          (NS.Slash and NS.Slash.ActiveProfileName) and NS.Slash.ActiveProfileName() or "current",
+          nil, NS.Slash.FROM_SETTINGS)
       else
         NS.Registry:DeleteAll()
       end

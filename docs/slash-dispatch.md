@@ -98,7 +98,12 @@ the LibKa0s library did not load.` and switches nothing.
 Panel verbs: `new delete rename panels panel unlock lock recover`.
 
 There is no `test` verb. Unlocking is this addon's test mode (`options-ui-§15`): it shows every
-panel with its outline and name, so `/pm unlock` and `/pm lock` are the switch.
+panel with its outline and name, so `/pm unlock` and `/pm lock` are the switch. On a profile with
+no panels an unlock has nothing to draw, so `NS.Unlock:SetUnlocked` adds one chat line after the
+echo, `Sl.NO_PANELS_LINE` — the words `/pm panels` answers with — on every applied global unlock
+from the verb, the *Lock frame* row, the launcher's *Locked* entry or the skin picker's eye. Not on
+a combat-held unlock, not while stood down, and not when the skin picker opens by itself (it
+unlocks inside `U:Quietly`, as it already skips the echo). TS-1 of `docs/test-sim/2026-12-09/`.
 
 `lock` and `unlock` are **reserved** and the pair is a **MAY** this addon takes (`slash-commands-§8`,
 the canonical full-pair shape). Like `enable` / `disable` they are aliases and hold no state of

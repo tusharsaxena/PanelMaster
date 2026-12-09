@@ -201,7 +201,8 @@ test("Panel: the landing page is drawn by the library's BuildLandingPage, logo a
   -- red under: the private logoGroup.frame:CreateTexture body in settings/Panel.lua
   assertTrue(seen ~= nil, "the landing body does not delegate to the library")
   assertEqual(seen.logo, NS.Constants.LOGO_PATH)
-  assertEqual(seen.logoSize, 300)
+  -- options-ui-§5: the 300 is the library's default, so the host omits it rather than restating it.
+  assertEqual(seen.logoSize, nil, "the landing page restates the library's logo size")
   assertEqual(#seen.sections, 1)
   assertEqual(seen.sections[1].heading, "Slash Commands")
   assertEqual(#seen.sections[1].rows(), #NS.COMMANDS)

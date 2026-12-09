@@ -83,7 +83,9 @@ Kit.setSurfaceSource{
 -- The kit's registry and assertions are MERGED into this addon's existing global test table, under
 -- its existing name and beside its existing keys, so not one suite file's `local T = _G.PM_TEST`
 -- header changes. Kit.expose adds three assertions this repo did not have (fail, assertNil,
--- assertError) and replaces the four it did with byte-compatible equivalents.
+-- assertError) and replaces the four it did with byte-compatible equivalents. Since kit revision 73
+-- it also carries the secret-value simulator (T.secret, T.installSecretValue, T.installSecretType,
+-- tests/_kit/secrets.lua), which tests/test_layers.lua drives, so `Kit` itself no longer rides along.
 _G.PM_TEST = Kit.expose({ NS = NS, mocks = mocks })
 
 -- --- the suites ---
@@ -98,7 +100,7 @@ local SUITES = {
   "test_registry", "test_panel_schema", "test_canvas", "test_unlock", "test_layers", "test_media",
   "test_accent", "test_artwork", "test_artwork_geometry",
   "test_database", "test_debuglog", "test_library_debug", "test_diagnostics",
-  "test_schema", "test_slash", "test_panel", "test_panels_page", "test_profiles",
+  "test_schema", "test_slash", "test_panel", "test_panels_page", "test_confirm_combat", "test_profiles",
   -- The LibKa0s-Skin-1.0 seam, after the page and profile suites: it renders the General page's
   -- Skin tab and switches and resets the profile, putting the skin back on Ka0s Default after each case.
   "test_skinsetup", "test_skin_outline", "test_skin_literals", "test_skin_unlock", "test_skin_picker",

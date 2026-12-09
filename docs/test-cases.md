@@ -231,7 +231,7 @@ Total.
 - Canvas: leaving and entering combat both reach the renderer
 - Canvas: an Only-in-combat panel appears at the combat-start event, not a repaint later
 
-### test_unlock.lua (26)
+### test_unlock.lua (29)
 
 - Unlock.SnapPosition: snapping off just rounds
 - Unlock.SnapPosition: snaps to the configured grid
@@ -259,6 +259,9 @@ Total.
 - Unlock: an unlock made before a pull is locked at combat entry and replayed at its exit
 - Unlock: a per-panel unlock made before a pull is locked at combat entry and replayed at its exit
 - Unlock: a lock made in combat drops the held pre-pull unlock
+- Unlock: unlocking with no panels says how to make one
+- Unlock: a panel General visibility hides is shown while unlocked and hidden again on lock
+- Unlock: Show names off hides the overlay label, on shows the panel's name
 
 ### test_layers.lua (21)
 
@@ -869,9 +872,9 @@ Total.
 ### test_panels_page.lua (18)
 
 - Panels page: only the active tab's controls are built
-- Panels page: the header block re-lays out when the canvas learns its width
+- Panels page: the band's block is the library's PageHeader group, asked for as a List
 - Panels page: the band's block is shown even when AceGUI hands it back from the pool
-- Panels page: a size change lays the band's row out at the band's own width
+- Panels page: a size change re-lays the band's row out
 - Panels page: the create box is labeled for the act, not for its contents
 - Panels page: the two opacity sliders share a row, and the switch is below
 - Panels page: an unknown active tab heals to the first one rather than drawing nothing
@@ -886,6 +889,15 @@ Total.
 - Panels page: no swatch label carries '(opacity)', class color on or off
 - Panels page: every color declares WHOSE class it means, and all five are the player's
 - Panels page: the per-panel Unlock tick tracks global, per-panel and deferred unlocks
+
+### test_confirm_combat.lua (6)
+
+- Confirm in combat: the editor's Delete and Reset presses are refused and show nothing
+- Confirm in combat: accepting the editor's Delete or Reset popup changes nothing
+- Confirm in combat: Reset all settings, the header Defaults and the Panels Defaults are refused on the press
+- Confirm in combat: a settings-opened Reset all or Delete all popup accepted in combat changes nothing
+- Confirm: out of combat each settings control opens its popup marked as a settings opening
+- Confirm in combat: /pm resetall and /pm deleteall keep their own rule and still act
 
 ### test_profiles.lua (26)
 
@@ -959,7 +971,7 @@ Total.
 - Skin literals: the editor tooltips' emphasis is today's yellow on Ka0s Default
 - Skin literals: the editor tooltips' emphasis follows gtip.emphasis with the Scope cleared
 - Skin literals: the editor tooltips' emphasis stays today's yellow while the panel is ignored
-- Skin fonts: an editor heading sets its font through O.LabelFont, so the skin keeps its face
+- Skin fonts: an editor heading is the library's Section, so the skin keeps its face
 
 ### test_skin_unlock.lua (5)
 
@@ -1250,7 +1262,7 @@ Total.
 - Mock frame: SetTexture keeps the wrap arguments and SetTexCoord the flat list
 - Mock frame: the recorded odds and ends round-trip
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -1266,6 +1278,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_vendor_sync.lua (3)
@@ -1290,7 +1303,7 @@ Total.
 - layoutcap self-test: a census that states nothing is told apart from one that states none
 - layoutcap self-test: the exempt set takes folders as well as paths
 
-### test_options_groups.lua (16)
+### test_options_groups.lua (17)
 
 - optionsgroups: the Panels editor types out no canonical block
 - optionsgroups: the three blocks are composed through the record-backed arm (#48)
@@ -1299,6 +1312,7 @@ Total.
 - optionsgroups: the Background and border blocks follow a write made elsewhere (#48)
 - optionsgroups: the Accent bar tab draws its canonical blocks control by control (#48)
 - optionsgroups: the Accent bar blocks follow a write made elsewhere (#48)
+- optionsgroups: the editor's tune tables carry no tooltip, only structure
 - optionsgroups: every composed block opts out of the skin's companions (owner U-23)
 - optionsgroups: the Background and border tab draws no Use the skin's row (owner U-23)
 - optionsgroups: the Accent bar tab draws no Use the skin's row (owner U-23)
@@ -1314,15 +1328,21 @@ Total.
 - Settings guard: every stored profile path keeps its default, type and range
 - Settings guard: every panel record field keeps its template default
 
-### test_settings_layout.lua (8)
+### test_settings_layout.lua (14)
 
 - Layout: the Panels page's tabs draw their designed lines and headings
+- Layout: every editor heading is the library's Section, drawn into the editor, never the page scroll
+- Layout: the Panels strip is five tabs, General first and no Opacity and fade
+- Layout: General's acts line sits a subsection gap below the Visibility block
 - Layout: the band's create box is labeled New panel and says where new panels start
 - Layout: the General tab's reworded labels and tooltips
 - Layout: the copy tooltip's exclusions are exactly what Registry.CopyFrom skips
-- Layout: the Size and position, Accent bar, Artwork and fade tooltips
+- Layout: the Size and position, Accent bar, Artwork and Visibility tooltips
 - Layout: Moving panels pairs each switch with what it governs
 - Layout: each New panels default says where panels are made
+- Layout: Master controls carries the composer's words, this addon's only as notes
+- Layout: Lock frame shows the exact options-ui-§15 lockIsPreview tooltip
+- Layout: Reset position names the panels, and the header Defaults says what Reset all says
 - Layout: Recover panels leads the Master controls tab's buttons, above the resets
 
 ### test_register.lua (1)
@@ -1416,7 +1436,7 @@ Total.
 | test_registry.lua | 54 |
 | test_panel_schema.lua | 21 |
 | test_canvas.lua | 37 |
-| test_unlock.lua | 26 |
+| test_unlock.lua | 29 |
 | test_layers.lua | 21 |
 | test_media.lua | 84 |
 | test_accent.lua | 65 |
@@ -1430,6 +1450,7 @@ Total.
 | test_slash.lua | 89 |
 | test_panel.lua | 53 |
 | test_panels_page.lua | 18 |
+| test_confirm_combat.lua | 6 |
 | test_profiles.lua | 26 |
 | test_skinsetup.lua | 16 |
 | test_skin_outline.lua | 11 |
@@ -1448,12 +1469,12 @@ Total.
 | test_libka0s_degraded.lua | 16 |
 | test_surface_parity.lua | 9 |
 | test_harness.lua | 18 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_vendor_sync.lua | 3 |
 | test_layout_cap.lua | 13 |
-| test_options_groups.lua | 16 |
+| test_options_groups.lua | 17 |
 | test_settings_guard.lua | 2 |
-| test_settings_layout.lua | 8 |
+| test_settings_layout.lua | 14 |
 | test_register.lua | 1 |
 | test_docs.lua | 1 |
 | test_lintconfig.lua | 4 |
@@ -1466,4 +1487,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1224** |
+| **Total** | **1241** |

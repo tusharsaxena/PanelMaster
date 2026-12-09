@@ -354,3 +354,89 @@ test("Unlock: a lock made in combat drops the held pre-pull unlock", function()
   assertFalse(NS.State.unlocked, "the combat exit undid the player's lock")
   fresh()
 end)
+
+-- ── The unlock's empty view (TS-1, docs/test-sim/2026-12-09/) ──────────────────────────────────
+-- Unlocking is this addon's preview, and a profile with no panels has nothing to draw, so the one
+-- handler says so and names the way forward, in the words `/pm panels` uses for the same state.
+
+--- Every chat line printed while running `fn`.
+local function chatDuring(fn)
+  local chat = T.mocks.__chat
+  local before = #chat
+  fn()
+  local out = {}
+  for i = before + 1, #chat do out[#out + 1] = chat[i] end
+  return out
+end
+
+local function countNew(lines)
+  local n = 0
+  for _, line in ipairs(lines) do
+    if line:find("/pm new <name>", 1, true) then n = n + 1 end
+  end
+  return n
+end
+
+test("Unlock: unlocking with no panels says how to make one", function()
+  -- red under: U:SetUnlocked printing nothing for an empty registry (the line removed), or printing
+  -- it on a lock, on a combat-held unlock or with panels present.
+  fresh()
+  local lines = chatDuring(function() U:SetUnlocked(true) end)
+  assertEqual(countNew(lines), 1, "an empty unlock did not name /pm new once")
+  assertEqual(lines[#lines]:find(NS.Slash.NO_PANELS_LINE, 1, true) ~= nil, true,
+    "the empty unlock's line is not the one /pm panels prints")
+  assertEqual(countNew(chatDuring(function() U:SetUnlocked(false) end)), 0, "a lock printed the empty line")
+  T.mocks.__inCombat = true
+  assertEqual(countNew(chatDuring(function() U:SetUnlocked(true) end)), 0, "a held unlock printed the empty line")
+  T.mocks.__inCombat = false
+  U:SetUnlocked(false)
+  -- The skin picker: opening itself unlocks quietly (core/SkinSetup.lua, U:Quietly), and the eye,
+  -- the player's own ask, says it.
+  local preview = NS.SkinPickerSpec().preview
+  assertEqual(countNew(chatDuring(function() preview.enter("picker") end)), 0,
+    "the picker opening by itself printed the empty line")
+  assertTrue(NS.State.unlocked, "the picker's quiet unlock did not apply")
+  preview.exit("picker")
+  assertEqual(countNew(chatDuring(function() preview.enter("eye") end)), 1, "the picker's eye did not say it")
+  preview.exit("eye")
+  R:New("NotEmpty")
+  assertEqual(countNew(chatDuring(function() U:SetUnlocked(true) end)), 0,
+    "an unlock with a panel printed the empty line")
+  fresh()
+end)
+
+-- ── General visibility and the names under the unlock (TS-2 and TS-3, docs/test-sim/2026-12-09/) ──
+
+test("Unlock: a panel General visibility hides is shown while unlocked and hidden again on lock", function()
+  -- red under: f:Show() dropped from U:Decorate (an unlock cannot show a panel visibility hides),
+  -- or the lock's render leaving the frame shown (StripOverlay or BuildSpec's `shown` ignored).
+  fresh()
+  local rec = R:New("Unseen")
+  NS.Schema:Set("settings.visibility", "never")
+  assertFalse(Canvas:FrameFor(rec.id):IsShown(), "General visibility Never did not hide the panel")
+  U:SetUnlocked(true)
+  assertTrue(Canvas:FrameFor(rec.id):IsShown(), "the unlock did not show a panel visibility hides")
+  U:SetUnlocked(false)
+  assertFalse(Canvas:FrameFor(rec.id):IsShown(), "the lock left the hidden panel on screen")
+  NS.Schema:Set("settings.visibility", "always")
+  fresh()
+end)
+
+test("Unlock: Show names off hides the overlay label, on shows the panel's name", function()
+  -- red under: `showLabels` ignored in U:Decorate (modules/Unlock.lua), which would keep the name
+  -- up with the setting off; tests/test_canvas.lua only counts the repaint.
+  fresh()
+  local rec = R:New("Named")
+  U:SetUnlocked(true)
+  local label = Canvas:FrameFor(rec.id).overlay.label
+  assertTrue(label:IsShown(), "the unlocked panel's name is not shown")
+  assertEqual(label:GetText(), "Named", "the overlay label is not the panel's name")
+  NS.Schema:Set("settings.showLabels", false)
+  assertFalse(label:IsShown(), "Show names off left the name shown")
+  assertEqual(label:GetText(), "", "Show names off left the name's text")
+  NS.Schema:Set("settings.showLabels", true)
+  assertTrue(label:IsShown(), "Show names on did not bring the name back")
+  assertEqual(label:GetText(), "Named", "Show names on did not put the name back")
+  U:SetUnlocked(false)
+  fresh()
+end)

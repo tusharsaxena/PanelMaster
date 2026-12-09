@@ -12,7 +12,7 @@ three subcategories:
   strip to be a strip of.
 - **General** — the schema rows, in a two-column grid under a four-tab strip, the last tab the
   library's **Skin** tab.
-- **Panels** — create, edit and delete the panels themselves; the editor sits under a six-tab
+- **Panels** — create, edit and delete the panels themselves; the editor sits under a five-tab
   strip whose **General** first tab carries everything that acts on the panel as a whole, with the
   picker and the create box on the one row of band **above** it.
 - **Profiles** — AceDBOptions' own options table, rendered by AceConfigDialog into a container
@@ -29,22 +29,22 @@ game's own Settings ▸ AddOns list.
 |---|---|
 | Ka0s Panel Master | The landing page — the logo, one line on what the addon does, and the same slash-command list `/pm help` prints. Drawn by LibKa0s-Options' `O.BuildLandingPage`, which hides the logo when AceGUI recycles its frame. |
 | General | Every addon-wide setting, under four tabs: **Master controls**, **Moving panels**, **New panels** and **Skin**. |
-| Panels | The panels themselves — make one and choose which to edit from the band at the top, then rename, copy, reset, delete and style the selected one under six tabs: **General**, **Size and position**, **Background and border**, **Accent bar**, **Artwork** and **Opacity and fade**. |
+| Panels | The panels themselves — make one and choose which to edit from the band at the top, then rename, copy, reset, delete and style the selected one under five tabs: **General** (with a **Visibility** block for its opacity and mouseover fade), **Size and position**, **Background and border**, **Accent bar** and **Artwork**. |
 | Profiles | Ace's standard profile management: create, switch between, copy and reset profiles, or bind one per character, class, realm or faction. |
 
 **General** carries these, a tab at a time:
 
 | Tab | Setting | What it does |
 |---|---|---|
-| Master controls | Enable Ka0s Panel Master | Master switch. Off **stands the addon down** (`slash-commands-§7`): every panel hidden, every event and message unregistered, the mouseover ticker stopped. No panel is deleted, and the slash commands and this page keep working. |
+| Master controls | Enable Ka0s Panel Master | Master switch. Off **stands the addon down** (`slash-commands-§7`): every panel hidden, every event and message unregistered, the mouseover ticker stopped. No panel is deleted, and the slash commands and this page keep working. The tooltip is the library's sentence plus a one-sentence note saying so. |
 | Master controls | General visibility | When your panels are drawn at all: always, only in combat, only out of combat, or never. |
-| Master controls | Master scale | Magnifies every panel at once, on top of each panel's own scale. |
-| Master controls | Master opacity | Fades every panel at once, on top of each panel's own opacity. |
-| Master controls | Lock frame | Ticked (the default) means locked. Unticking gives every panel a drag handle and a name label. Locked again when you reload, and by **Reset all settings** (or **Profiles → Reset Profile**, the same act). |
+| Master controls | Master scale | Magnifies every panel at once. It multiplies each panel's own **Panel scale**, and its tooltip's note says so. |
+| Master controls | Master opacity | Fades every panel at once. It multiplies each panel's own **Panel opacity**, and its tooltip's note says so. |
+| Master controls | Lock frame | Ticked (the default) means locked. Unticking gives every panel a drag handle and a name label, which is this addon's test mode, so the tooltip is the library's `lockIsPreview` sentence (`options-ui-§15`). Its note adds that it is session-only, so a reload locks every panel again, and that combat locks them for the fight and unlocks them when it ends. **Reset all settings** (or **Profiles → Reset Profile**, the same act) locks them too. |
 | Master controls | Debug console | Show the debug window. Resets when you reload, and **Reset all settings** (or **Profiles → Reset Profile**) closes it. |
 | Master controls | Minimap button | Show this addon's button on the minimap. Unlike the two rows above it, this one is **remembered** — a button you hide stays hidden across a reload, across a profile switch, and across **both** resets on this page — the **Defaults** button in the header and **Reset all settings** below. Where the button sits is a per-installation display preference, like the angle you dragged it to, and no reset touches either (`launcher-§3`). Untick it and the button goes at once, and it comes back at the angle you left it. The button itself is drawn by `LibKa0s-Launcher-1.0` (`launcher-§2`, standard v2.67.0): **left-click opens this settings page**, in either state; **right-click opens the options menu**, whose entries here are **Enabled** (the *Enable Ka0s Panel Master* row above, through `/pm enable` / `disable`'s handler) and **Locked** (the *Lock frame* row, through `/pm lock` / `unlock`'s handler) — no *Test mode* (unlocking is the preview) and no *Show window* (no primary window) — then **Open settings** and **Open skin selector** (the picker `/pm skin` shows). While the addon is disabled, **Locked** and **Open skin selector** are grayed with the note *enable the addon first*. Hovering shows the status tooltip (`launcher-§1`), disabled included: `Ka0s Panel Master  v<version>`, **Enabled** and **Locked** (Yes/No, green/red), `Left-click: Open settings` and `Right-click: Options menu`. |
 | Master controls | Recover panels | A button under the tab rather than a setting, on its own row above the two resets: brings any panel whose anchor has ended up beyond a screen edge back into view. Unlike **Reset position** below it, panels that are on screen stay where they are. The same thing `/pm recover` does. |
-| Master controls | Reset position | A button under the tab rather than a setting: puts every panel back in the middle of the screen. Sizes, colors and artwork are left alone. |
+| Master controls | Reset position | A button under the tab rather than a setting: puts every panel back in the middle of the screen. Sizes, colors and artwork are left alone. Its tooltip is the composer's `resetPositionTooltip`: *"Move every panel back to the middle of the screen."* |
 | Master controls | Reset all settings | The other button: resets this profile to the addon's defaults — settings **and** panels. It asks first. The same thing `/pm resetall`, the header **Defaults** button and **Profiles → Reset Profile** do, and its tooltip says so: *"Reset the current profile to its defaults — the same thing Profiles -> Reset Profile does. Your other profiles are not affected."* |
 | Moving panels | Show names while unlocked | Print each panel's name across it while unlocked. Beside it on the same line, because both set how an unlocked panel looks. |
 | Moving panels | Unlock outline thickness | How thick the gold outline around an unlocked panel is, in UI units. Raise it if you are hunting for a small panel on a busy screen. |
@@ -101,12 +101,15 @@ the same size whether you have two panels or twenty. The controls, in full:
 | Delete panel… | Remove the panel. It asks first, naming the panel: *Delete the panel "<name>"? This cannot be undone.* |
 | Panel name | Rename the panel. Press Enter, or click Okay. Its tooltip shows the frame name other addons can anchor to — renaming does not change it. |
 | Copy settings from panel | Copy everything from another panel except its name and its position (anchor and offsets): size and scale, layer, opacity and fade, background, border, accent bar, artwork, and whether it is enabled. This panel stays where it is. |
+| Panel opacity | How visible the whole panel is: background, border, accent bars and artwork together, under the *General* tab's **Visibility** heading. Multiplies with the opacity in each color, and **Master opacity** on the General page > Master controls multiplies it in turn. |
+| Faded opacity | How visible it is the rest of the time. 0 hides it completely. Sits beside *Panel opacity*, because you choose one against the other. Needs *Fade unless hovered*. |
+| Fade unless hovered | Keep the panel faded until your cursor is over it. Alone on the line under the two sliders. |
 | Width, Height | The panel's size, under the *Size and position* tab's **Size** heading. |
 | Screen anchor point | Which corner or edge of the screen the offsets are measured from. Alone on its line under **Position**, above the offsets it is the origin of. |
 | X offset, Y offset | Where the panel sits, measured from the screen anchor point. |
 | Frame strata | Which layer the panel sits in, beside **Frame level** under the **Layer** heading. Its tooltip is the library's `O.StrataTooltip(C.STRATA)`: the tiers, and what `DIALOG` and above cover (confirmation popups, the debug console, the Settings window) and what `FULLSCREEN_DIALOG` and `TOOLTIP` cover (dropdowns and tooltips). |
 | Frame level | Orders panels that share a frame strata, 0 to 100: a higher level draws entirely in front of a lower one (*Panel levels are strided* in [data-flow.md](data-flow.md)). Strata decides first. Panels on the same strata **and** level can **interleave**: parts of one may show through the other, because both get the same base and their rungs alternate. Give overlapping panels different levels. Same field as `/pm panel <name> level <n>`. |
-| Panel scale | Magnifies the whole panel — its size, its border, its accent bars and its artwork — as one piece, the way the game's own UI scale does. Not the same as changing Width and Height: those resize the panel and leave the border and bars at the thickness you set. Width and Height keep showing the numbers you typed; what changes is how big they turn out on screen. A scaled panel is anchored in its own scaled units, so it also shifts relative to its anchor — nudge the offsets afterwards if it matters. |
+| Panel scale | Magnifies the whole panel — its size, its border, its accent bars and its artwork — as one piece, the way the game's own UI scale does. Not the same as changing Width and Height: those resize the panel and leave the border and bars at the thickness you set. Width and Height keep showing the numbers you typed; what changes is how big they turn out on screen. A scaled panel is anchored in its own scaled units, so it also shifts relative to its anchor — nudge the offsets afterwards if it matters. **Master scale** on the General page > Master controls multiplies it. |
 | Background texture | Any background texture LibSharedMedia knows about, or **None** for no fill. |
 | Background color / Use class color | The fill color, or your class color. Its opacity controls the fill alone. |
 | Border style | Any border style LibSharedMedia knows about, or **None** for no border. |
@@ -121,9 +124,6 @@ the same size whether you have two panels or twenty. The controls, in full:
 | Bar offset | How far the bar sits from the panel. 0 sits flush (the default), positive detaches it, negative overlaps the panel. |
 | Edges | Which edges get a bar — Top, Bottom, Left, Right, in any combination. Left and right bars turn the texture a quarter turn, so a bar reads the same way round whichever edge it is on. |
 | Border style, Border thickness (px), Border color / Use class color, Border offset (under the *Accent bar* tab's **Border** heading) | The bar's own outline, with the same four controls the panel's border has. Defaults to a 1px black hairline. |
-| Panel opacity | How visible the whole panel is: background, border, accent bars and artwork together. Multiplies with the opacity in each color. |
-| Faded opacity | How visible it is the rest of the time. 0 hides it completely. Sits beside *Panel opacity*, because you choose one against the other. |
-| Fade unless hovered | Keep the panel faded until your cursor is over it. |
 | Defaults (the page's own button, not the editor's) | On the **Panels** page this means *delete every panel* — your settings are left alone. It asks first, and nothing goes until you say yes. |
 
 **Two opacities, and they do different things.** Each color carries its own opacity, which affects
@@ -168,31 +168,25 @@ callback is still on the stack, and releasing the box would hand the widget they
 to AceGUI's pool. Everything beside it is refreshed **in place** — `SetList` and `SetValue` on the
 widget already there — which is the same scalar path every other control on the page takes.
 
-**The block shows itself, because nothing else will.** AceGUI pools its widgets: `Release` hides the
-frame, and a later `Create` of the same type hands it back **hidden** — only a parent container's
-layout shows a child. This block is parented by hand to the header frame and is no AceGUI container's
-child, so it calls `block.frame:Show()` after `SetParent`. Without it, once any addon had released a
-`SimpleGroup` earlier in the session (any settings page with a row, any re-render), the band kept its
-height and its divider and lost the **Panel** picker and the **New panel** box inside it.
-
-**Built once is also why the block re-lays itself out on `OnSizeChanged`, and passes the width on.**
-AceGUI's `List` layout reads `content.width` before it asks the frame, and a `SimpleGroup` starts at
-300 (`OnAcquire` calls `SetWidth(300)`). Anchoring the block to both sides of the header stretches the
-frame and leaves `content.width` alone, so a bare `DoLayout` lays the row out at 300 pixels, and each
-half-width control at 150, whatever the band's real width. The hook therefore calls
-`block:SetWidth(width)` before `DoLayout`, and the build does the same when the header already has a
-width. `ctx.chrome` has no width until the settings canvas has laid itself out, and the first page a
-player opens is rendered before that happens, so the hook is how the block learns it. The hook goes on
-the **header frame**, not on `ctx.chrome`, whose `OnSizeChanged` the library has already claimed for
-the strip (`SetScript` replaces, so hooking there would leave a strip that never re-wraps), and it
-answers only a **change** in width because `SetChromeHeight` fires the same script. (This paragraph
-once blamed an empty band on a layout run at zero width. The layout never saw zero; the band was
-hidden.)
+**The block is the library's (OptionsHeader minor 2, LibKa0s v1.130.0).** The band asks
+`H.PageHeader` for `layout = "List"`, and the library hands the builder an AceGUI `SimpleGroup` it
+parents to the band frame and anchors to both sides, shows explicitly, gives the band's width,
+re-flows on `OnSizeChanged` and lays out after the builder. Each of those used to be this file's,
+and each answered a bug: AceGUI's pool hands a released group back **hidden**, and a group parented
+by hand is no container's child for a layout to show, so the band once kept its height and divider
+and lost the **Panel** picker and the **New panel** box; and AceGUI's `List` layout reads
+`content.width`, which a `SimpleGroup` starts at 300, so a band built before the settings canvas had
+a width laid its row out at 300 pixels until a size hook passed the real width on. The library's
+group hook sets `content.width` and lays out on every size change. It releases the group one render
+late, at the page's next `PageHeader`; this band is built once a session, so that release never
+comes while the create box's callback is on the stack, which is the condition G-36 set for this
+addon's adoption. `tests/test_panels_page.lua` holds the group, its `Show` under a hidden pooled
+`Create`, and the re-layout on a size change.
 
 | Page | Tabs | Rows per tab |
 |---|---|---|
 | General | **Master controls**, **Moving panels**, **New panels**, **Skin** | 7, 4, 4, 8 — 23 schema rows; the Skin tab's 8 are `skipRender` and drawn by the library's tab |
-| Panels | **General**, **Size and position**, **Background and border**, **Accent bar**, **Artwork**, **Opacity and fade** | 6, 8, 6, 11, 16, 3 — bespoke controls, not schema rows. `General` carries the six page-wide acts and is **first**, which is what `options-ui-§14` requires of the escape it grants (standard v2.40.0); the chrome band keeps the picker and the create box, one row. |
+| Panels | **General**, **Size and position**, **Background and border**, **Accent bar**, **Artwork** | 9, 8, 6, 11, 16 — bespoke controls, not schema rows. `General` carries the six page-wide acts and the three **Visibility** controls, and is **first**, which is what `options-ui-§14` requires of the escape it grants (standard v2.40.0); the chrome band keeps the picker and the create box, one row. |
 | Profiles | none | AceDBOptions' own page |
 
 A **color** is one control in those counts even though it emits two widgets (the swatch and its
@@ -249,7 +243,15 @@ directions in `tests/test_schema.lua`.
 its gold outline and name, so the unlocked view *is* this addon's test mode. `options-ui-§15`
 (standard v2.49.0) exempts an addon like that from a second switch: *Lock frame* is the switch, and
 `/pm unlock` / `/pm lock` are its verbs. `settings/Schema.lua` therefore hands the composer no
-`testModePath`. The three sample panels older builds put up went with it; a profile saved
+`testModePath`, and passes `lockIsPreview = true` instead, so *Lock frame* carries the library's one
+tooltip for that case.
+
+**The words on this tab are the composer's** (`options-ui-§15`, anti-pattern #106). `wire()` binds
+each composed row's get, set and onChange and writes no label or tooltip. This addon's own words
+reach the tab only as `notes` (one sentence after the canonical tooltip, on *Enable*, *Master scale*,
+*Master opacity* and *Lock frame*, where the canonical text leaves out what this addon does) and
+`resetPositionTooltip`. *General visibility* and *Debug console* take the canonical words alone.
+`tests/test_settings_layout.lua` holds all three. The three sample panels older builds put up went with it; a profile saved
 mid-preview is still cleaned at load (`NS:SweepPreviewPanels`).
 
 **Reset all settings** is `options-ui-§12`'s global reset, verbatim and confirm-gated, and it is the
@@ -277,15 +279,29 @@ Profiles page's path.
 Deleting every panel stays the separate, separately-confirmed act it was, on the Panels page's own
 Defaults button behind `KA0S_PANELMASTER_DELETEALL`.
 
+**A settings confirmation is refused in combat** (`options-ui-§2`, anti-pattern #132, LibKa0s v1.130.0).
+Each of the four popups sits at `DIALOG`, above the page's combat cover, so it could be accepted
+after a pull starts. Every settings-page opening asks the library's `O.RefuseInCombat` twice, on
+the press and at the top of `OnAccept`, through `NS.Slash.RefusedInCombat` (`settings/Slash.lua`):
+the editor's **Delete panel…** and **Reset panel…** (`delete panel`, `reset panel`), the Panels page
+**Defaults** (`delete panels`), and **Reset all settings** and the header **Defaults** (`reset
+profile`). The library prints its one gray notice per combat and writes the `Cfg` line; this addon
+adds no sentence. `/pm resetall` and `/pm deleteall` open the same two shared popups but keep the
+verb's own rule, so those popups refuse on accept only when the opener passed
+`NS.Slash.FROM_SETTINGS` as their `data`. `tests/test_confirm_combat.lua` pins all of it.
+
 ### Subsection headings
 
-Four of the Panels page's tabs cover more than one subject, and each says where one stops and the
-next starts (`options-ui-§7`) — the same AceGUI `Heading` widget every other header in the
-collection uses, drawn into the editor's own container because the library's `O.Section` emits into
-the page's scroll:
+All five of the Panels page's tabs cover more than one subject, and each says where one stops and
+the next starts (`options-ui-§7`). Each heading is the library's `O.Section`, drawn into the
+editor's own container through its `parent` option (OptionsWidgets minor 48, LibKa0s v1.130.0), so a
+rebuild still releases the editor alone: the library's `Heading`, its height and font, its 6 px
+spacer under the heading and, above every heading but a tab's first, its 10 px gap
+(`tests/test_settings_layout.lua`'s *every editor heading is the library's Section* case):
 
 | Tab | Headings |
 |---|---|
+| General | **Panel**, **Visibility**, then the acts unheaded |
 | Size and position | **Size**, **Position**, **Layer** |
 | Background and border | **Background**, **Border** |
 | Accent bar | *Enable accent bar* unheaded, then **Edges**, **Fill**, **Border** |
@@ -293,6 +309,12 @@ the page's scroll:
 
 What sits under each, line by line:
 
+- **General.** *Panel*: [Panel name][Copy settings from panel] / [Enable this panel][Unlock this
+  panel]. *Visibility*: [Panel opacity][Faded opacity] / *Fade unless hovered* alone below them.
+  Then [Reset panel…][Delete panel…] with no heading (`options-ui-§7`, *No heading over an act*),
+  set off from *Visibility* by the same gap that sits above a heading, so the acts do not read as
+  part of it. *Panel* is the band picker's own noun; the identity block cannot sit unheaded,
+  because only a single leading master switch may.
 - **Size and position.** *Size*: [Width][Height], then *Panel scale* full width directly below the
   two it is contrasted with. *Position*: *Screen anchor point* alone on its line, then [X offset][Y
   offset] — the origin first, then the nudge from it. *Layer*: [Frame strata][Frame level] on one
@@ -338,9 +360,12 @@ with `O.RenderField` into the editor's own rows and never enter `NS.Schema.Schem
 reaching these fields through `/pm panel <name> set`.
 
 Composed rows are plain tables, and the page retunes them before drawing so a player sees what the
-typed-out blocks showed: this page's own tooltips, the media lists from `NS.Compat.MediaList` (with
-this addon's `None` and `Solid`, in that order), the Constants ranges (a border here reaches 32 px, not
-the composer's 16), and **Bar opacity** as a 0–1 ratio rather than a percentage. Two things follow the
+typed-out blocks showed: the media lists from `NS.Compat.MediaList` (with this addon's `None` and
+`Solid`, in that order), the Constants ranges (a border here reaches 32 px, not the composer's 16), and
+**Bar opacity** as a 0–1 ratio rather than a percentage. The retune is **structural only**
+(`values`, `min`, `max`, `isPercent`); this page's tooltips reach each block through the composer's
+`tooltips`, keyed by canonical leaf (`options-ui-§16`), and a case in `tests/test_options_groups.lua`
+holds that no tune table carries a `tooltip`. Two things follow the
 library rather than the old code, because no row field can express them. A composed swatch keeps its
 label while its companion is ticked instead of gaining a gray `(opacity)` suffix; its tooltip already
 says the alpha still applies, in `O.CLASS_COLOR_NOTE`'s words. And a live color drag commits through
@@ -380,6 +405,14 @@ its drawer:
   run in and the name every such tab in the collection uses.
 - **Visibility → Opacity and fade.** Its three controls are two opacity sliders and a mouseover
   switch. The old name promised the where/when rules of a visibility engine this addon has not got.
+  The tab has since been folded into *General* (next item).
+- **Opacity and fade → General › Visibility** (`docs/settings-rework/2026-12-09/`). `options-ui-§21`
+  (*Shared family names*) puts per-instance visibility and fade under a *Visibility* subsection on
+  the instance's General tab. That name is right as a **subsection** heading, because the
+  *Visibility* family is the collection's word for "is this shown, and how strongly", and it sits
+  beside *Enable this panel*, which answers the same question. The strip went from six tabs to five.
+  The tab state is session-only, so a session left on the old tab heals to *General*, where the
+  rows now are. No stored path moved.
 
   The two sliders **share a row** and the switch sits **alone below them**. They are the same
   question asked twice — how visible, and how visible while the cursor is elsewhere — on the same
@@ -459,14 +492,18 @@ The band above the strip is **one row** of two controls, and both stay put on ev
 |---|---|
 | 1 | **Panel** (the picker), **New panel** |
 
-Everything else that acts on the panel whole is the strip's first tab, **General**, in three rows
-of two:
+Everything else that acts on the panel whole is the strip's first tab, **General**, with the
+panel's **Visibility** block between the toggles and the acts:
 
 | Row | Controls |
 |---|---|
+| heading | **Panel** |
 | 1 | **Panel name**, **Copy settings from panel** |
 | 2 | **Enable this panel**, **Unlock this panel** |
-| 3 | **Reset panel…**, **Delete panel…** |
+| heading | **Visibility** |
+| 3 | **Panel opacity**, **Faded opacity** |
+| 4 | **Fade unless hovered** |
+| 5 | **Reset panel…**, **Delete panel…** (no heading) |
 
 **That tab existed, was deleted, and is back — and the standard moved first both times.** Under the
 v2.38.0 wording of `options-ui-§14`, every control applying to all of a page's tabs had to sit above
@@ -533,10 +570,12 @@ pouring every widget into one `Flow`. A single Flow reflows controls of differin
 whatever gaps it can find, so a checkbox rides up beside a slider's label and two unrelated settings
 share a line — which is what made the first version look cluttered. Explicit rows and three named gap
 sizes (`EDITOR_TOP_GAP` > `EDITOR_HEADING_GAP` > `EDITOR_ROW_GAP`) mean the spacing itself carries
-the structure. **The `General` tab is built the same way and for the same reason**: three explicit
+the structure; `EDITOR_HEADING_GAP` is now the gap above General's unheaded acts line alone, the same
+10 px the library's `O.Section` draws above a heading. **The `General` tab is built the same way and for the same reason**: three explicit
 `Flow` rows of two, not one Flow with six children in it — the bare checkboxes and buttons would
-otherwise ride up beside the labels above them. The band's single row is a `List` block for the same
-reason it is a block at all: it has to be reachable to be re-laid out when the canvas width arrives.
+otherwise ride up beside the labels above them. The band's single row sits in a `List` group, the
+one `O.PageHeader{ layout = "List" }` hands the builder, which re-lays it out when the canvas width
+arrives.
 
 That container was a **titleless `InlineGroup`**, and the box is what changed rather than the layout.
 The editor sits under a strip whose content panel already draws a boundary around the whole page, so
@@ -611,13 +650,14 @@ Its body lives in `settings/PanelEditor.lua`, a sibling in the same folder (`lay
 was by far the largest thing in `settings/Panel.lua` and shares none of the page chrome around it.
 `P:Register` wires the bus (`E:WireBus`) at registration and the page's `OnShow` calls `E:BuildPage`
 then `E:Rebuild`, so the lazy-build contract is unchanged. The editor draws with the page's own
-helpers — the scroll frame, the tooltip attacher, the heading height, the paired-button width and
-the open-dropdown registry — published once as the internal `NS.Panel.__ui` and bound on first use,
+helpers — the scroll frame, the tooltip attacher, the paired-button width and the open-dropdown
+registry — published once as the internal `NS.Panel.__ui` and bound on first use,
 since the TOC loads the editor *before* the page. `section`, `addSpacer` and `ROW_VSPACER` left that
 table with the *Create* and *Edit* sections: `O.Section` emits into the page's **scroll**, and the
 editor's headings go into its own container so a rebuild can release the editor without taking the
-rest of the page with it. `SECTION_HEADING_H` arrived in their place, so the editor's heading is the
-library's number rather than a host copy of it (`options-ui-§8`).
+rest of the page with it. `SECTION_HEADING_H` arrived in their place for a hand-built heading, and
+left again at LibKa0s v1.130.0, when `O.Section` gained `parent` and the editor's headings became the
+library's own.
 
 What each tab holds is one file further out, in `settings/PanelEditorTabs.lua`, peeled on
 2026-09-26 along the page / tab-content seam ([#47](https://github.com/tusharsaxena/PanelMaster/issues/47)):
@@ -656,8 +696,10 @@ that page), behind `KA0S_PANELMASTER_DELETEALL`. Blizzard's own un-gated footer 
 the same closure on each page through `O.CreatePanel`'s `OnDefault`, so the footer and the header
 button are one implementation and the confirmation cannot be reached round.
 
-**The General page's Defaults tooltip now reads *"Reset this profile to the addon's defaults. Your
-panels go with it."*, and the comment above `ctx.panel.defaultsOnClick` (`settings/Panel.lua`,
-`P:Register`) says the same.** Both used to promise *"Your panels are untouched"*, which predated
-`options-ui-§12` turning `resetall` into a profile reset; `900b085` corrected them together, so the
-tooltip and the contract agree again.
+**The General page's Defaults tooltip is the library's `O.ResetAllTooltip()`**, the very text
+*Reset all settings* carries (`options-ui-§12`): *"Reset the current profile to its defaults — the
+same thing Profiles -> Reset Profile does. Your other profiles are not affected."* The host writes no
+words of its own around it, and there is no key-binding tail, because there are no bindings. It read
+*"Reset this profile to the addon's defaults. Your panels go with it."* until
+`docs/settings-rework/2026-12-09/`; the comment above `ctx.panel.defaultsOnClick`
+(`settings/Panel.lua`, `P:Register`) still says the panels go with the reset, which is the contract.

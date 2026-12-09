@@ -507,6 +507,39 @@ for _, spec in ipairs(TABS) do
   end)
 end
 
+-- ── the tune tables are structural (options-ui-§16; docs/settings-rework/2026-12-09, S1) ─────────
+--
+-- A host passes its words to a group composer as `tooltips`, keyed by canonical leaf, and never
+-- writes `tooltip` over a composed row. So the editor's retune carries `values`, `min`, `max` and
+-- `isPercent` alone; the cases above already pin that every tooltip still reads as it did.
+--
+-- red under: putting a `tooltip` (or any word) back into borderTune or the bar's tune table.
+test("optionsgroups: the editor's tune tables carry no tooltip, only structure", function()
+  local ALLOWED = { values = true, min = true, max = true, isPercent = true }
+  withMediaWidgets(function()
+    NS.Registry:DeleteAll()
+    local rec = NS.Registry:New("Tuned")
+    local seen = {}
+    for _, tab in ipairs({ "Background and border", "Accent bar" }) do
+      renderTab(rec, tab)
+      for name, tune in pairs(E.__tunes or {}) do
+        seen[name] = true
+        for field, keys in pairs(tune) do
+          for k in pairs(keys) do
+            assertTrue(ALLOWED[k] == true, ("the %s tune table carries `%s` on %s; words go "
+              .. "through the composer's `tooltips`"):format(name, tostring(k), field))
+          end
+        end
+      end
+    end
+    for _, name in ipairs({ "border", "bar", "barBorder" }) do
+      assertTrue(seen[name], "the editor published no " .. name .. " tune table to check")
+    end
+    NS.Registry:DeleteAll()
+    E.__setSelectedID(nil)
+  end)
+end)
+
 -- ── the panels stay the player's: no skin companion (owner U-23, 2026-11-20; SD-SK-PM) ──────────
 --
 -- LibKa0s v1.108.0's composers emit a "Use the skin's ..." companion for every texture, border and

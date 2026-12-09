@@ -135,9 +135,15 @@ local NEW_PANELS_NOTE = "New panels start at the size, layer and opacity set on 
 test("Layout: the Panels page's tabs draw their designed lines and headings", function()
   withPanels(function(ctx)
     local DESIGN = {
+      -- Two subjects, two headings (options-ui-§7); the acts last and unheaded. The Visibility block
+      -- is the old Opacity and fade tab (docs/settings-rework/2026-12-09, options-ui-§21).
       { "General", {
+        "# Panel",
         "Panel name | Copy settings from panel",
         "Enable this panel | Unlock this panel",
+        "# Visibility",
+        "Panel opacity | Faded opacity",
+        "Fade unless hovered",
         "[Reset panel" .. ELLIPSIS .. "] | [Delete panel" .. ELLIPSIS .. "]",
       } },
       { "Size and position", {
@@ -188,10 +194,6 @@ test("Layout: the Panels page's tabs draw their designed lines and headings", fu
         "Artwork color | Use class color",
         "Desaturate",
       } },
-      { "Opacity and fade", {
-        "Panel opacity | Faded opacity",
-        "Fade unless hovered",
-      } },
     }
     assertEqual(#E.TABS, #DESIGN, "the editor has a different number of tabs than designed")
     for i, entry in ipairs(DESIGN) do
@@ -199,6 +201,97 @@ test("Layout: the Panels page's tabs draw their designed lines and headings", fu
       local lines = renderTab(ctx, entry[1])
       assertLines(entry[1], lines, entry[2])
     end
+  end)
+end)
+
+-- options-ui-§7 U-05e: a bespoke editor draws one Heading per subject through the library's Section.
+-- Since OptionsWidgets minor 48 (LibKa0s v1.130.0) O.Section takes `parent`, so every editor heading
+-- is the library's own, drawn into the editor's releasable container: the Heading at the library's
+-- height, the library's recorded spacer under it, and its top gap above every heading but a tab's
+-- first. None lands in the page scroll, which a rebuild does not release.
+-- red under: a site drawing its own Heading (no library spacer under it), or O.Section called
+-- without `parent` (the heading goes to the page scroll).
+test("Layout: every editor heading is the library's Section, drawn into the editor, never the page scroll", function()
+  withPanels(function(ctx)
+    local lib = T.mocks.LibStub("LibKa0s-Options-1.0")
+    local L = lib.LAYOUT
+    assertTrue(type(L.SECTION_BOTTOM_SPACER) == "number" and type(L.SECTION_TOP_SPACER) == "number",
+      "the library publishes no section spacer heights to compare against")
+    assertTrue(ctx.scroll ~= nil, "the Panels page has no scroll to keep headings out of")
+    local headings = 0
+    for _, tab in ipairs(E.TABS) do
+      local _, widgets = renderTab(ctx, tab)
+      local editor
+      for _, w in ipairs(widgets) do if isEditorBody(w) then editor = w end end
+      assertTrue(editor ~= nil, tab .. ": no editor body was drawn")
+      local kids, first = editor.children, true
+      for i, c in ipairs(kids) do
+        if c.type == "Heading" then
+          headings = headings + 1
+          local what = ("%s > %s"):format(tab, tostring(c.text))
+          assertEqual(c.height, NS.Helpers.SECTION_HEADING_H, what .. ": not the library's heading height")
+          local below, above = kids[i + 1], kids[i - 1]
+          assertTrue(below ~= nil and lib.__isSpacer(below) and below.height == L.SECTION_BOTTOM_SPACER,
+            what .. ": no library spacer under the heading")
+          if not first then
+            assertTrue(above ~= nil and lib.__isSpacer(above) and above.height == L.SECTION_TOP_SPACER,
+              what .. ": no library gap above the heading")
+          end
+          first = false
+        end
+      end
+      for _, c in ipairs(ctx.scroll and ctx.scroll.children or {}) do
+        assertTrue(c.type ~= "Heading", tab .. ": a heading was drawn into the page scroll")
+      end
+    end
+    assertEqual(headings, 14, "the editor's fourteen subsection headings")
+  end)
+end)
+
+-- red under: putting the Opacity and fade tab back, or moving General off the front of the strip.
+test("Layout: the Panels strip is five tabs, General first and no Opacity and fade", function()
+  local want = { "General", "Size and position", "Background and border", "Accent bar", "Artwork" }
+  assertEqual(#E.TABS, #want, "the Panels strip has " .. #E.TABS .. " tabs: "
+    .. table.concat(E.TABS, ", "))
+  for i, name in ipairs(want) do
+    assertEqual(E.TABS[i], name, ("Panels strip tab %d"):format(i))
+  end
+end)
+
+-- The General tab's editor body, as its children in order (spacers included).
+local function generalBody(ctx)
+  local list = created()
+  local from = #list + 1
+  ctx.activeTab = "General"
+  E:Rebuild(ctx)
+  local body
+  for i = from, #list do
+    if isEditorBody(list[i]) then body = list[i] end
+  end
+  return assert(body, "the General tab drew no editor body").children
+end
+
+-- The acts carry no heading (options-ui-§7, *No heading over an act*), so the gap above them is
+-- what keeps Reset panel and Delete panel from reading as members of Visibility.
+--
+-- red under: spacing the acts line with EDITOR_ROW_GAP, or with no spacer at all.
+test("Layout: General's acts line sits a subsection gap below the Visibility block", function()
+  withPanels(function(ctx)
+    local kids = generalBody(ctx)
+    local headingGap, actsGap
+    for i, c in ipairs(kids) do
+      local prev = kids[i - 1]
+      local isSpacer = prev and prev.type == "SimpleGroup" and prev.layout == nil
+      if c.type == "Heading" and c.text == "Visibility" and isSpacer then headingGap = prev.height end
+      if isFlowRow(c) and lineOf(c):find("[Reset panel", 1, true) == 1 then
+        actsGap = isSpacer and prev.height or 0
+      end
+    end
+    assertTrue(type(headingGap) == "number" and headingGap > 0,
+      "no spacer above the Visibility heading to measure against")
+    assertTrue(type(actsGap) == "number" and actsGap >= headingGap,
+      ("the acts line is %s px below Visibility, less than the %d px between subsections")
+        :format(tostring(actsGap), headingGap))
   end)
 end)
 
@@ -269,12 +362,16 @@ test("Layout: the copy tooltip's exclusions are exactly what Registry.CopyFrom s
   R:DeleteAll()
 end)
 
-test("Layout: the Size and position, Accent bar, Artwork and fade tooltips", function()
+test("Layout: the Size and position, Accent bar, Artwork and Visibility tooltips", function()
   withPanels(function(ctx)
     local _, size = renderTab(ctx, "Size and position")
     local _, strataTip = tooltipOf(assert(find(size, "Frame strata")))
     assertEqual(strataTip, NS.Helpers.StrataTooltip(C.STRATA),
       "the editor's Frame strata row does not carry the library's one strata tooltip")
+    -- options-ui-§21, *Rows a Master row multiplies*.
+    local _, scale = tooltipOf(assert(find(size, "Panel scale")))
+    assertTrue(endsWith(scale, "Multiplied by Master scale on the General page > Master controls."),
+      "the Panel scale tooltip does not name Master scale: " .. tostring(scale))
 
     local _, accent = renderTab(ctx, "Accent bar")
     local _, enable = tooltipOf(assert(find(accent, "Enable accent bar")))
@@ -285,16 +382,22 @@ test("Layout: the Size and position, Accent bar, Artwork and fade tooltips", fun
 
     local _, art = renderTab(ctx, "Artwork")
     local _, fit = tooltipOf(assert(find(art, "[Fit to artwork]")))
-    assertTrue(startsWith(fit, "Overwrites this panel's Width and Height (Size and position tab) "
-      .. "with "), "the Fit to artwork tooltip does not say what it overwrites: " .. tostring(fit))
+    -- options-ui-§21, *Location strings*: the page > tab path, not "(Size and position tab)".
+    assertTrue(startsWith(fit, "Overwrites this panel's Width and Height (Panels > Size and "
+      .. "position) with "), "the Fit to artwork tooltip does not say what it overwrites: "
+      .. tostring(fit))
 
-    local _, fade = renderTab(ctx, "Opacity and fade")
-    local _, opacity = tooltipOf(assert(find(fade, "Panel opacity")))
+    local _, general = renderTab(ctx, "General")
+    local _, opacity = tooltipOf(assert(find(general, "Panel opacity")))
     assertTrue(startsWith(opacity, "How visible the whole panel is: background, border, accent "
       .. "bars and artwork together."), "the Panel opacity tooltip understates its reach")
-    local _, faded = tooltipOf(assert(find(fade, "Faded opacity")))
-    assertTrue(faded:find("'Fade unless hovered'", 1, true) ~= nil,
-      "the Faded opacity tooltip still quotes the old switch label")
+    assertTrue(endsWith(opacity, "This is also the opacity a mouseover panel fades up to. "
+      .. "Multiplied by Master opacity on the General page > Master controls."),
+      "the Panel opacity tooltip does not end on Master opacity: " .. tostring(opacity))
+    -- options-ui-§21, *Dependent rows*: same tab as its parent, so no location tail.
+    local _, faded = tooltipOf(assert(find(general, "Faded opacity")))
+    assertTrue(endsWith(faded, " Needs Fade unless hovered."),
+      "the Faded opacity tooltip does not end on its parent in the 'Needs' form: " .. tostring(faded))
   end)
 end)
 
@@ -350,6 +453,66 @@ local function generalTab(tab)
   for i = from, #list do out[#out + 1] = list[i] end
   return out
 end
+
+-- THE COMPOSED WORDS ARE THE LIBRARY'S (options-ui-§15, anti-pattern #106; docs/settings-rework/
+-- 2026-12-09, S1). This addon reaches them only through `notes`, `resetPositionTooltip` and
+-- `lockIsPreview`: each row's tooltip opens on the composer's canonical sentence, and a note, where
+-- there is one, is one sentence after it.
+--
+-- red under: a `tooltip` key back in any wire() call in settings/Schema.lua, or dropping
+-- `lockIsPreview = true` from the MasterControls spec.
+local LOCK_PREVIEW_TIP = "Stop the frame being dragged. While it is unlocked the display shows "
+  .. "placeholder content, so it can be seen and placed; this is the addon's test mode."
+
+test("Layout: Master controls carries the composer's words, this addon's only as notes", function()
+  local CANONICAL = {
+    ["settings.enabled"]    = "Turn the addon off without unloading it.",
+    ["settings.visibility"] = "When this addon's display is shown at all.",
+    ["settings.scale"]      = "Scales the whole addon's display.",
+    ["settings.alpha"]      = "Opacity of the whole addon's display.",
+    ["state.locked"]        = LOCK_PREVIEW_TIP,
+    ["state.debugConsole"]  = "Show this session's developer log window.",
+  }
+  local NOTED = { ["settings.enabled"] = true, ["settings.scale"] = true, ["settings.alpha"] = true,
+                  ["state.locked"] = true }
+  for path, canonical in pairs(CANONICAL) do
+    local row = NS.Schema:FindRow(path)
+    assertTrue(row ~= nil, "no composed row at " .. path)
+    if NOTED[path] then
+      assertTrue(startsWith(row.tooltip, canonical .. " "),
+        path .. " does not open on the composer's words: " .. tostring(row.tooltip))
+      local note = row.tooltip:sub(#canonical + 2)
+      assertTrue(note:find("%.%s") == nil and note:sub(-1) == ".",
+        path .. "'s note is not one sentence: " .. note)
+    else
+      assertEqual(row.tooltip, canonical, path .. " carries words of this addon's own")
+    end
+  end
+end)
+
+test("Layout: Lock frame shows the exact options-ui-§15 lockIsPreview tooltip", function()
+  local row = NS.Schema:FindRow("state.locked")
+  assertTrue(startsWith(row.tooltip, LOCK_PREVIEW_TIP),
+    "Lock frame does not carry the library's lockIsPreview sentence: " .. tostring(row.tooltip))
+  assertTrue(endsWith(row.tooltip, "Session-only, so a reload locks every panel again; combat locks "
+    .. "them for the fight and unlocks them when it ends."), "Lock frame lost its session-only note")
+end)
+
+test("Layout: Reset position names the panels, and the header Defaults says what Reset all says",
+  function()
+    local reset
+    for _, w in ipairs(generalTab("Master controls")) do
+      if w.type == "Button" and w.text == "Reset position" then reset = w end
+    end
+    assertTrue(reset ~= nil, "the Master controls tab drew no Reset position button")
+    local _, body = tooltipOf(reset)
+    assertEqual(body, "Move every panel back to the middle of the screen.")
+    -- options-ui-§12: the global reset's header Defaults carries O.ResetAllTooltip(), nothing else.
+    local tip = NS.Panel.general.panel.defaultsTooltip
+    assertTrue(type(tip) == "string" and tip ~= "", "the General page's Defaults has no tooltip")
+    assertEqual(tip, NS.Helpers.ResetAllTooltip(),
+      "the General page's Defaults tooltip is not the library's Reset all settings text")
+  end)
 
 test("Layout: Recover panels leads the Master controls tab's buttons, above the resets", function()
   local order, recover = {}, nil
