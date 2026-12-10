@@ -1,0 +1,13 @@
+I reviewed PanelMaster feat/2026-12-10-v1131-revendor (one commit, 6dc07d7 RV-PM) against master and approve it. The checks below were all run by me.
+
+- **Payloads:** libs/LibKa0s matches `git archive v1.131.0` with CR ignored. The only differences are the pruned media/icons (215 entries) and media/sounds, which was already absent on master. tests/_kit is identical to the tag.
+- **Media:** `git diff master..HEAD` shows no net change under libs/LibKa0s/media. media/icons holds exactly the 12 declared icons plus LICENSE-open-iconic.txt and CREDITS.txt.
+- **CLAUDE.md:** the provenance line (line 61) and the payload sentence (line 46) now name v1.131.0. The icon declaration (line 62) is unchanged and sits directly under the provenance line.
+- **Changelog:** I read the v1.131.0 entries after v1.130.1 (PF-LK-01 Perf 18, PF-LK-02 TooltipBlock 3, PF-LK-04 OptionsSkinPicker 13 / OptionsSkinPickerQueue 3). None names PanelMaster as an adopter, and each one's "what a consumer owes" is nothing in code beyond re-pinning a minor.
+  - No PanelMaster suite pins those minors. tests/test_harness.lua:220 compares MODULES.Perf against perf.MINOR, so it pins no number.
+  - The picker's `get` is NS.SkinChoice (core/SkinSetup.lua:345 and 607), which always returns a skin. So the new close-with-no-choice behaviour is correctly described as delivered but having no effect here.
+  - Perf is a ratified decline and TooltipBlock is vendored but not used, as claimed.
+  - Having no adoptions is correct, and nothing PanelMaster owes was missed.
+- **Bundle:** 01-05 are present and accurate.
+- **Line endings:** every changed file is entirely CRLF, matching .gitattributes (eol=crlf).
+- **Gate:** `ka0s-bounded lua tests/run.lua` gave 1241 passed, 0 failed, 1 skipped (1242). `ka0s-bounded luacheck .` gave 0 warnings / 0 errors in 89 files. Both match the claim, and the tree is clean.
