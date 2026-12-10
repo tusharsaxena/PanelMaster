@@ -39,7 +39,7 @@ File-by-file table and the seam/load-order contract in **[module-map.md](module-
 ### Per-client features
 
 The addon serves Retail and WoW Forever from one codebase (clients-§1; the roster's Clients value is
-`Retail · Forever`; `## Interface: 120105, 16001`). **All features serve both clients.** No module,
+`Retail · Forever`; `## Interface: 120107, 16001`). **All features serve both clients.** No module,
 settings page or tab, slash verb, launcher entry or event registration carries a `clients`
 declaration, and the addon never asks which client it is on. It reads no character names, and it
 ships no seed list (clients-§5). The headless suite runs under both kit profiles (clients-§6), and
@@ -285,7 +285,7 @@ is refused under lockdown.
 
 ## Known Limitations
 
-The addon serves Retail and WoW Forever (Interface 120105, 16001), one codebase and no client
+The addon serves Retail and WoW Forever (Interface 120107, 16001), one codebase and no client
 branching ([Per-client features](#per-client-features)); no Classic flavor. Seven limitations, each with its reasoning — CLI names with spaces, a renamed panel's frame name, frame-name
 reservation across renames, the hard-cut mouseover fade, player-class-only coloring, the Panels
 list's ASCII-only sort, and manual `/pm recover`. All in **[scope.md](scope.md)**.
