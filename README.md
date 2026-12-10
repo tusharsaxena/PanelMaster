@@ -1,4 +1,4 @@
-# Panel Master
+# Panel Master (Retail and Forever)
 
 ![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.5_and_Forever_1.60.1-purple)
 ![CurseForge Version](https://img.shields.io/curseforge/v/1642836)
@@ -6,7 +6,7 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-1241%2F1241_passing-green)
 
-Supports Retail and WoW Forever. Panel Master draws plain backdrop panels behind your UI, so separate frames read as deliberate
+Panel Master draws plain backdrop panels behind your UI, so separate frames read as deliberate
 groups.
 
 A panel is a rectangle with a color, a border and a position, and that is all it is. It sits behind
@@ -15,6 +15,8 @@ your chat window and your unit frames stay exactly where their own addons put th
 something deliberate behind them.
 
 If you have used kgPanels, or the panels built into ElvUI, this will feel familiar.
+
+Supports Retail and WoW Forever.
 
 ## Screenshots
 
@@ -132,14 +134,14 @@ anything anchored to the panel keeps following it. The catch is that after a ren
 no longer matches the panel's name, and you can no longer work it out from that name. Hover the
 **Panel name** box in the settings window to see the current one.
 
-## Panel artwork
+### Panel artwork
 
 A panel can carry a picture as well as a color. Pick one of the pieces bundled with the addon, or
 point it at a texture file of your own. The art is drawn inside the panel's bounds and clipped to
 them, so art that is offset or scaled up cannot spill out over the rest of your UI. Every panel
 starts with no artwork at all, and everything below is on the panel's **Artwork** tab.
 
-### What you can set per panel
+#### What you can set per panel
 
 | Setting | What it does |
 |---|---|
@@ -156,7 +158,7 @@ starts with no artwork at all, and everything below is on the panel's **Artwork*
 | Draw layer | **Behind background**, **Above background** (the default), or **Above border and accent**. |
 | Fit to artwork | A button next to the custom texture path box. Press it and the panel is resized to the artwork's exact pixel size, taking **Scale** and **Rotation** into account. A bundled piece is 1024×1024 and gives a square panel that big, the same piece at scale 0.5 gives 512×512, and a three-section Sunn bar turned 90° gives 256×1536. Large art gives a large panel, so drag it back to the size you want afterwards, and press this again any time to return to the artwork's own size. If a panel has no artwork, or its art is not installed, the button says so and leaves the panel alone. |
 
-### Bundled artwork
+#### Bundled artwork
 
 The addon ships with a bundle of 100+ images. All of them come from
 [warcraft.wiki.gg](https://warcraft.wiki.gg/), upscaled and enhanced by the author. The
@@ -166,7 +168,7 @@ same license. If you reuse them, credit the source and keep them under CC BY-SA 
 
 ![Bundled artwork](https://media.forgecdn.net/attachments/1849/100/artwork-poster-jpg.jpg)
 
-### Sunn - Viewport Art packs
+#### Sunn - Viewport Art packs
 
 If you have [Sunn - Viewport Art](https://www.curseforge.com/wow/addons/sunn-viewport-art) or any
 of its [official art packs](https://www.curseforge.com/members/sunn6/projects) installed, their
@@ -185,8 +187,7 @@ You do not need Sunn itself loaded. The art packs are ordinary texture folders, 
 draw them whether or not the addon that came with them is running. It knows what the twelve official
 packs contain, and it offers a theme only when that pack's folder is really installed. So leave Sunn -
 Viewport Art disabled if you like. The original addon has not been updated in a while and is
-incompatible with WoW 12.x.x, so it will show up as incompatible. That is a shame, but it does not
-stop its art packs working here.
+incompatible with WoW 12.x.x, so it will show up as incompatible. Its art packs still work here.
 
 A Sunn theme is several files laid side by side into one wide bar, and you get the whole bar: one
 dropdown entry per theme, under the theme's own name. Every setting above works on it exactly as it
@@ -196,17 +197,17 @@ section on screen, a 90° rotation stacks the sections vertically, and a horizon
 their order. **Fit to artwork** is worth pressing here. It gives you the bar at its authored size,
 1536×256 for a typical three-section theme, which is the shape it was drawn for.
 
-Two things to know. Some packs have art with a transparent strip along the top, and they declare how
+Some packs have art with a transparent strip along the top, and they declare how
 much. Sunn uses that strip to hang the art over the game world. A panel has nothing to hang it over,
 so Panel Master trims the strip instead. The art sits flush in the panel, and **Fit to artwork**
 measures what you can see rather than the padding.
 
-The other is tiling. **Tile** on a whole bar repeats the entire bar rather than each section. It is
+**Tile** on a whole bar repeats the entire bar rather than each section. It is
 capped so that one panel cannot cost hundreds of textures, and past the cap you get fewer, larger
 repeats rather than a bare strip. Tiling is also the one case where the transparent strip is not
 trimmed, so a tiled bar shows its gaps.
 
-### Using your own artwork
+#### Using your own artwork
 
 Any picture can become panel artwork, but it has to be in a format WoW can load: a `.tga` or `.blp`
 sitting inside an addon folder, addressed the way the game addresses it, e.g.
@@ -239,7 +240,7 @@ If you would like a piece added to the bundled set instead of keeping it to your
 The art has to be redistributable. CC0, MIT and public domain are all fine. Non-commercial and
 no-derivatives licenses are not, and neither is traced Blizzard art submitted as your own. The full
 conversion guide, including how to pick good sources, is in
-[`docs/artwork-spec.md`](docs/artwork-spec.md).
+[the artwork guide](https://github.com/tusharsaxena/PanelMaster/blob/master/docs/artwork-spec.md).
 
 ## FAQ
 
