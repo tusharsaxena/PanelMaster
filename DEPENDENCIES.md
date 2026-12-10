@@ -21,7 +21,7 @@ Read only the section you need:
 
 **World of Warcraft, Retail or WoW Forever. Nothing else.**
 
-- The TOC declares the interface for each client: `## Interface: 120105, 16001`, Retail's number
+- The TOC declares the interface for each client: `## Interface: 120107, 16001`, Retail's number
   first and Forever's second (`PanelMaster.toc`, its `## Interface:` line; toc-file-§3). One codebase
   serves both clients.
 
