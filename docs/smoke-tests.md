@@ -277,22 +277,22 @@ client and is run when one is available, not per release.
   the skin picker from the launcher → no line as it opens; press its eye twice → the line once, on
   the unlock. `/pm new Test`, `/pm unlock` → no such line. Retail and WoW Forever. **Fail:** an
   empty unlock prints nothing beyond the echo, or the line prints on a lock, while a panel exists,
-  or as the picker opens. Result:
+  or as the picker opens. Result: pass (owner-marked 2026-12-10)
 - **FRAME-35. Unlocking shows panels General visibility hides.** With two or more panels,
   `/pm set settings.visibility never` → every panel goes. `/pm unlock` → every panel shows, each with
   its outline and name, and each drags. `/pm lock` → all of them go again. `/pm set
   settings.visibility always` → they return. Retail and WoW Forever. **Fail:** a panel stays hidden
-  while unlocked, or stays on screen after the lock. Result:
+  while unlocked, or stays on screen after the lock. Result: pass (owner-marked 2026-12-10)
 - **FRAME-36. Show names while unlocked.** `/pm unlock`, then untick **Show names while unlocked**
   (General page, *Moving panels*) → the outlines stay and every name goes. Tick it → every name
   returns, on the right panel. `/pm lock`. Retail and WoW Forever. **Fail:** a name stays up with the
-  box unticked, or a name does not come back. Result:
+  box unticked, or a name does not come back. Result: pass (owner-marked 2026-12-10)
 - **FRAME-37. A long or non-ASCII name on a small panel's overlay.** `/pm new
   AbcdefghijklmnopqrstuvwxyzAbcd` (30 letters) and `/pm new Übersicht`, set both to 8 x 8 (**Size and
   position**, or `/pm panel <name> width 8` and `height 8`), `/pm unlock` → each name is readable and
   centered on its panel; spilling past a small outline is expected. The `Ü` draws as itself. Retail
   and WoW Forever. **Fail:** a name is cut off, off-center or unreadable, or shows `?` or mojibake.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 
 ## LOOK
 
@@ -568,7 +568,7 @@ and at least one art pack; skip those without it.
 - **PANEL-9. Defaults button tooltips.** Hover **Defaults** on **General** → exactly the tooltip
   **Reset all settings** on Master controls shows, *Reset the current profile to its defaults — the
   same thing Profiles -> Reset Profile does. Your other profiles are not affected.* On **Panels** →
-  *Delete every panel. This cannot be undone.* Result:
+  *Delete every panel. This cannot be undone.* Result: pass (owner-marked 2026-12-10)
 - **PANEL-10. The Panels page band.** Click **Panels** → a five-tab strip (**General | Size and
   position | Background and border | Accent bar | Artwork**) with **General**
   active, and above it, in the page's chrome band, a **single row**: the **Panel** picker on the left
@@ -733,7 +733,7 @@ and at least one art pack; skip those without it.
   *"How visible the whole panel is: background, border, accent bars and artwork together."* and ends
   *"Multiplied by Master opacity on the General page > Master controls."*; **Faded opacity** ends
   *"Needs Fade unless hovered."* Change one control on each tab, `/reload` → every change is still
-  there, and every other value is what it was before the pass. Result:
+  there, and every other value is what it was before the pass. Result: pass (owner-marked 2026-12-10)
 - **PANEL-38. Master controls words (settings rework 2026-12-09, S1).** On **General › Master
   controls**, hover each row. **Lock frame** opens *"Stop the frame being dragged. While it is
   unlocked the display shows placeholder content, so it can be seen and placed; this is the addon's
@@ -742,7 +742,7 @@ and at least one art pack; skip those without it.
   **Master opacity** each end by saying they multiply each panel's own value. **General visibility**
   and **Debug console** show the library's sentence alone. **Reset position** reads *"Move every
   panel back to the middle of the screen."* On **Panels › Background and border** and **Accent bar**,
-  every border and bar control's tooltip reads as before. Result:
+  every border and bar control's tooltip reads as before. Result: pass (owner-marked 2026-12-10)
 - **PANEL-39. The editor's headings are the library's (LibKa0s v1.130.0, `O.Section`).** Open
   **Panels** with a panel selected and visit each of the five tabs. Every subsection heading
   (*Panel*, *Visibility*, *Size*, *Position*, *Layer*, *Background*, *Border*, *Edges*, *Fill*,
@@ -750,13 +750,13 @@ and at least one art pack; skip those without it.
   **General** page: the same face, size and side rules, now with the General page's small gap under
   it before the first control. Switch skins on the **Skin** tab and look again → the headings follow
   the skin. Switch tabs and panels several times → no heading is doubled, lost or left behind on
-  another tab. Result:
+  another tab. Result: pass (owner-marked 2026-12-10)
 - **PANEL-40. The Panels band on the library's group (LibKa0s v1.130.0, `O.PageHeader{ layout }`).**
   `/reload`, open another addon's settings page with rows first (or switch General tabs a few times),
   then open **Panels** → the band above the tab strip shows the **Panel** picker and the **New panel**
   box side by side, each half the band's width. Drag the Settings window wider and narrower → the two
   controls stay half each. Type a name in **New panel** and press Enter → the panel is made, the picker
-  selects it, and the box is still there and empty. Result:
+  selects it, and the box is still there and empty. Result: pass (owner-marked 2026-12-10)
 
 ## PROFILE
 
@@ -889,7 +889,7 @@ and at least one art pack; skip those without it.
   until it ends"* prints for the fight. Repeat with **Reset panel…**, the Panels page **Defaults**
   and **Master controls ▸ Reset all settings** → each accept in combat changes nothing. Then, in
   combat, type `/pm resetall` and accept → the slash reset still runs (a slash verb keeps its own
-  rule), so do this last. Result:
+  rule), so do this last. Result: pass (owner-marked 2026-12-10)
 
 ## DIAG
 
