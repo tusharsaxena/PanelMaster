@@ -4,7 +4,7 @@ local addonName, NS = ...
 NS.name = addonName
 -- Fallback only: `/pm version` and the help header both resolve through Sl:Version(), which prefers
 -- the TOC's ## Version and degrades to this when the metadata API is unavailable (headlessly, say).
-NS.version = "1.3.0"
+NS.version = "2.0.0"
 
 -- The persisted-DB shape this build writes: the migration runner's target (NS:RunMigrations) and
 -- the stamp it writes into the SavedVariables file once its steps have run. It is deliberately NOT
