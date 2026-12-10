@@ -90,11 +90,11 @@ client and is run when one is available, not per release.
   `[Preview]` line to look for. Result: pass (owner-marked 2026-10-10)
 - **INSTALL-8. The `[Init]` line reports the packaged version.** In the **installed** copy under
   `Interface/AddOns/PanelMaster/` (never the repo), set `PanelMaster.toc`'s `## Version:` to
-  `1.3.0-smoke`. Log in, `/pm debug on`, read the `[Init]` line in the console (it is not echoed
+  `2.0.0-smoke`. Log in, `/pm debug on`, read the `[Init]` line in the console (it is not echoed
   to chat), then `/pm version`; afterwards restore the TOC and `/reload` → the `[Init]` line reads
-  `PanelMaster v1.3.0-smoke, schema v3, profile '<yours>', N panels` and `/pm version` reads
-  `[PM] v1.3.0-smoke`. **Fail:** an `[Init]` line reading `v1.3.0` while `/pm version` reads
-  `v1.3.0-smoke`: the manifest read had not resolved when the line was built, and that line is the
+  `PanelMaster v2.0.0-smoke, schema v3, profile '<yours>', N panels` and `/pm version` reads
+  `[PM] v2.0.0-smoke`. **Fail:** an `[Init]` line reading `v2.0.0` while `/pm version` reads
+  `v2.0.0-smoke`: the manifest read had not resolved when the line was built, and that line is the
   one a user pastes into a bug report. `tests/test_database.lua` proves the line's content against a
   mock; only the client can witness the timing. Result: not run (re-opened by R3-FRIZ: schema v3)
 - **INSTALL-9. A clean load with the LibKa0s v1.75.0 payload.** Enable only PanelMaster and its
