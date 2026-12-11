@@ -11,10 +11,9 @@
 Panel Master draws plain backdrop panels behind your UI, so separate frames read as deliberate
 groups.
 
-A panel is a rectangle with a color, a border and a position, and that is all it is. It sits behind
-everything and holds nothing. It never moves or touches another addon's frames, so your action bars,
-your chat window and your unit frames stay exactly where their own addons put them. They just get
-something deliberate behind them.
+A panel is a rectangle with a color, a border and a position. It holds nothing, and it never moves
+or touches another addon's frames, so your action bars, chat window and unit frames stay exactly
+where their own addons put them, with something deliberate behind them.
 
 If you have used kgPanels, or the panels built into ElvUI, this will feel familiar.
 
@@ -42,51 +41,46 @@ Supports Retail and WoW Forever.
 
 A fresh install draws nothing, because you have no panels yet. Once you make some, they stay
 locked: they ignore the mouse, and clicks go straight through to whatever is on top. `/pm unlock`
-makes them draggable and `/pm lock` locks them again. **Lock frame** on the General page > Master
-controls is the same switch. Unlocking is the addon's test mode: every panel you have shows at full
-opacity with a gold outline and its name, even one you switched off or one General visibility is
-hiding, and locking puts each back the way it was. Unlock before you have any panels and chat
-tells you the command that makes one. If you pull while unlocked, the panels lock for the fight
-and unlock again when it ends.
+makes them draggable and `/pm lock` locks them again, as does **Lock frame** on General > Master
+controls. Unlocking is the addon's test mode: every panel shows at full opacity with a gold outline
+and its name, even one you switched off or one General visibility is hiding, and locking puts each
+back the way it was. If you pull while unlocked, the panels lock for the fight and unlock again when
+it ends.
 
 Setting up a panel takes four steps, in this order.
 
-- Make it. Type `/pm new ChatBG`, or type a name into **New panel** at the top of the
-   Panels page and press Enter. The panel turns up in the middle of the screen as a dark block with
-   a class-colored strip along its top. The **Panel** picker beside that box chooses which panel the
+- Make it. Type `/pm new ChatBG`, or type a name into **New panel** at the top of the Panels page
+   and press Enter. The panel turns up in the middle of the screen as a dark block with a
+   class-colored strip along its top. The **Panel** picker beside that box chooses which panel the
    page is editing.
-- Move it into place. `/pm unlock` gives every panel a gold outline and its name, and you drag
-   each one where it belongs. Dragging snaps to a four-pixel grid, which keeps a row of panels
-   level. The General page > Moving panels is where you make the grid finer or turn snapping off.
-   To move just one panel, tick **Unlock this panel** on its General tab instead. Type `/pm lock` when you're done.
-- Style it. The Panels page shows one panel at a time, under five tabs. Size and position takes
+- Move it into place. Unlock and drag each panel where it belongs. Dragging snaps to a four-pixel
+   grid, which keeps a row of panels level; General > Moving panels makes the grid finer or turns
+   snapping off. To move just one panel, tick **Unlock this panel** on its General tab instead.
+- Style it. The Panels page edits one panel at a time, under five tabs. Size and position takes
    exact numbers, the frame strata and the frame level, while Background and border and Accent bar
-   cover the look. The panel's opacity, and a fade that keeps it dim until you hover it, sit on its
-   General tab under Visibility. Any of the colors can follow your class color. Small changes are quicker
-   from chat: `/pm panel ChatBG width 420`.
+   cover the look. Opacity, and a fade that keeps the panel dim until you hover it, sit on the
+   General tab under Visibility. Any of the colors can follow your class color. Small changes are
+   quicker from chat: `/pm panel ChatBG width 420`.
 - Add artwork, if you want it. The Artwork tab puts a picture inside the panel: one of the bundled
-   pieces, a Sunn art pack you already have, or a texture of your own. **Fit to artwork** overwrites
-   the panel's width and height to match the picture. [Panel artwork](#panel-artwork) below goes through every
-   setting.
+   pieces, a Sunn art pack you already have, or a texture of your own. [Panel
+   artwork](#panel-artwork) below goes through every setting.
 
-Your second panel doesn't have to start from nothing. **Copy settings from panel**, on the General
-tab, copies everything from another panel except its name and its position. Every character shares one
-set of panels unless you give one its own profile on the Profiles page. `/pm profile Raid` switches
-to a profile called Raid from chat, and `/pm profile` on its own lists them. The minimap button
-opens the settings on a left-click. Its right-click menu turns the addon on or off, locks or
-unlocks your panels, and can open the settings or the skin picker.
+Your second panel doesn't have to start from nothing: **Copy settings from panel**, on the General
+tab, copies everything from another panel except its name and position. Every character shares one
+set of panels unless you give one its own profile on the Profiles page; `/pm profile Raid` switches
+to a profile called Raid, and `/pm profile` on its own lists them. The minimap button opens the
+settings on a left-click, and its right-click menu turns the addon on or off, locks or unlocks your
+panels, and opens the settings or the skin picker.
 
 The first time you log in, a skin picker asks how the addon's own windows should look, and
-`/pm skin` opens it again any time. Choosing a skin from its list previews it, **Apply** keeps it,
-and closing the picker without applying puts back the skin you had (on a fresh install, Ka0s
-Default on Retail and WoW Forever on the Forever client). While the picker is open your panels are
-unlocked, so you can see the skin on their outlines and names. The eye button beside the skin list
-locks and unlocks them, and closing the picker puts the lock back the way it was. The **Skin** tab
-on the General page changes it too. It can take the look from EllesmereUI instead if you run it,
-swap the font and texture, set where text gets an outline, and copy your choice to every other Ka0s
-addon you have loaded. A skin colors the unlock outlines and the debug console. The settings pages
-keep the game's look unless you untick **Ignore settings panel** on that tab. Your panels are never
-touched: their colors, borders and artwork stay exactly as you set them.
+`/pm skin` opens it again any time. Picking a skin previews it with your panels unlocked, so you see
+it on their outlines and names (the eye button beside the list locks and unlocks them). **Apply**
+keeps it, and closing without applying puts back the skin and the lock you had. A fresh install
+starts on Ka0s Default on Retail and WoW Forever on the Forever client. The **Skin** tab on the
+General page changes it too, and can take the look from EllesmereUI, swap the font and texture, set
+where text gets an outline, and copy your choice to every other Ka0s addon you have loaded. A skin
+colors the unlock outlines and the debug console, and the settings pages too if you untick **Ignore
+settings panel**. It never touches your panels.
 
 Everything else is on the addon's page under Settings → AddOns, which a bare `/pm` opens, and
 `/pm help` (or `/panelmaster help`) lists every command.
@@ -95,33 +89,31 @@ Everything else is on the addon's page under Settings → AddOns, which a bare `
 
 WoW draws every frame in one of eight layers, called frame strata, and a frame in a higher layer
 always covers one in a lower layer. Strata is what makes a panel a backdrop rather than an
-obstruction. New panels start in `LOW`, which sits above the game world and Blizzard's parchment art
-but under almost every interface frame. You can move a panel to any of the eight. `BACKGROUND` puts
-it under absolutely everything, while `DIALOG` and above also cover confirmation popups, the debug
-console and the Settings window, which is occasionally what you want and usually not. Within one
-layer, **Frame level** on the Size and position tab decides which of two overlapping panels draws in
-front: the higher level wins. Two overlapping panels on the same layer and level can show through
-each other, so give them different levels.
+obstruction. New panels start in `LOW`, above the game world and Blizzard's parchment art but under
+almost every interface frame. You can move a panel to any of the eight. `BACKGROUND` puts it under
+everything, while `DIALOG` and above also cover confirmation popups, the debug console and the
+Settings window, which is occasionally what you want and usually not. Within one layer, **Frame
+level** on the Size and position tab decides which of two overlapping panels draws in front: the
+higher level wins. Two overlapping panels on the same layer and level can show through each other,
+so give them different levels.
 
-While panels are unlocked, the gold outline and name draw above the action bars even for a panel
-that sits behind them, and a panel you have put at `DIALOG` or above stops taking the mouse while one
-of Panel Master's confirmation popups is open, so the popup's buttons always take your click.
+A locked panel never takes your mouse, whatever its layer, and that holds with **Fade unless
+hovered** on too: the panel watches the cursor without claiming the click. While panels are
+unlocked, the gold outline and name draw above the action bars even for a panel behind them, and a
+panel at `DIALOG` or above stops taking the mouse while one of Panel Master's confirmation popups is
+open, so the popup's buttons always get your click.
 
-A locked panel never takes your mouse, whatever layer it is in. That holds with **Fade unless
-hovered** turned on too, because the panel watches where your cursor is without claiming the click.
-
-Then there is the **accent bar**, a thin colored strip running the full length of an edge. It is the
-look BenikUI's panels are known for, and it is on out of the box. Tick whichever edges you want and
-pick a thickness. Push the offset positive if you would rather it detached into a floating stripe.
-The bar draws above the panel's border, can carry a thin border of its own, and takes any status-bar
-texture you have installed. Untick **Enable accent bar** for a plain block.
+The **accent bar** is a thin colored strip running the full length of an edge, the look BenikUI's
+panels are known for, and it is on out of the box. Tick the edges you want and pick a thickness, or
+push the offset positive to detach it into a floating stripe. It draws above the panel's border, can
+carry a thin border of its own, and takes any status-bar texture you have installed. Untick **Enable
+accent bar** for a plain block.
 
 ### Anchoring other things to a panel
 
-*This only matters if you write your own UI code or edit a config that takes frame names. Otherwise,
-skip it.*
+*This only matters if you write your own UI code or edit a config that takes frame names.*
 
-Every panel has a fixed frame name built from the name you gave it when you created it:
+Every panel has a frame name built from the name you gave it when you created it:
 `PanelMaster_Panel_` followed by that name, with anything that is not a letter or number turned into
 an underscore. A panel created as **Chat BG** is `PanelMaster_Panel_Chat_BG`. Letters outside A-Z
 are written as hex codes, so a panel created as **Ärger** is `PanelMaster_Panel_C384rger`. Other
@@ -131,42 +123,40 @@ addons can anchor to that name:
 myFrame:SetPoint("TOPLEFT", "PanelMaster_Panel_Chat_BG", "TOPLEFT", 4, -4)
 ```
 
-The frame name is set at that moment and never changes again. Renaming a panel does not touch it, so
-anything anchored to the panel keeps following it. The catch is that after a rename, the frame name
-no longer matches the panel's name, and you can no longer work it out from that name. Hover the
-**Panel name** box in the settings window to see the current one.
+The frame name never changes. Renaming a panel leaves it alone, so anything anchored keeps following
+the panel, but you can no longer work the frame name out from the panel's name. Hover the **Panel
+name** box in the settings window to see it.
 
 ### Panel artwork
 
-A panel can carry a picture as well as a color. Pick one of the pieces bundled with the addon, or
-point it at a texture file of your own. The art is drawn inside the panel's bounds and clipped to
-them, so art that is offset or scaled up cannot spill out over the rest of your UI. Every panel
-starts with no artwork at all, and everything below is on the panel's **Artwork** tab.
+A panel can carry a picture as well as a color: one of the bundled pieces, a Sunn art pack, or a
+texture file of your own. The art is clipped to the panel, so art that is offset or scaled up cannot
+spill over the rest of your UI. Panels start with no artwork, and everything below is on the panel's
+**Artwork** tab.
 
 #### What you can set per panel
 
 | Setting | What it does |
 |---|---|
 | Artwork | Which piece. **None**, one of the bundled pieces, or **Custom path…** for your own file. |
-| Custom texture path | The texture to draw when **Custom path…** is picked. It is only read in that case, so switching to a bundled piece and back does not lose what you typed. |
-| Artwork color / Use class color | Tints the art, whichever piece it is. The white-on-black pieces are drawn in white, so the tint is what gives them their color. Full-color art wants **Desaturate** below first, or the tint only muddies it. Class color works here as it does everywhere else. |
-| Desaturate | Drains the art to grayscale *before* the tint applies, so tinting full-color art gives you a clean version of the color you picked instead of mud. It is off by default, so nothing you already have changes. |
-| Blend mode | **Normal** paints over the panel and obeys the image's transparency. **Glow** adds the art's light instead. It can only brighten, never darken, and reads as a lit emblem over a dark panel. |
+| Custom texture path | The texture to draw when **Custom path…** is picked. Switching to a bundled piece and back keeps what you typed. |
+| Artwork color / Use class color | Tints the art. The white-on-black pieces get their color from the tint. |
+| Desaturate | Drains the art to grayscale before the tint, so tinting full-color art gives a clean version of your color instead of mud. Off by default. |
+| Blend mode | **Normal** paints over the panel and obeys the image's transparency. **Glow** adds the art's light instead: it can only brighten, and reads as a lit emblem over a dark panel. |
 | Artwork opacity | How solid the art is, on top of the panel's own opacity. |
 | Fill | **Native size** draws it at its authored pixel size; **Stretch** fills the panel exactly and ignores scale; **Fill (crop)** covers the panel and crops the overflow; **Fit (contain)**, the default, fits the whole image inside the panel; **Tile** repeats it across the panel. |
-| Artwork position, Artwork X offset, Artwork Y offset | Where the art sits in the panel. Only **Native size** and **Fit (contain)** honor it. The other three cover the panel exactly, so there is nothing to move. |
+| Artwork position, Artwork X offset, Artwork Y offset | Where the art sits in the panel. Only **Native size** and **Fit (contain)** use it; the other fills cover the panel, so there is nothing to move. |
 | Artwork scale | 0.1 to 4. On **Fill (crop)** it zooms the crop; **Stretch** ignores it. |
-| Rotation, Flip horizontal, Flip vertical | Quarter turns (0°, 90°, 180°, 270°) and a horizontal and vertical mirror. Flips apply first, then the rotation. |
+| Rotation, Flip horizontal, Flip vertical | Quarter turns and a horizontal and vertical mirror. Flips apply first, then the rotation. |
 | Draw layer | **Behind background**, **Above background** (the default), or **Above border and accent**. |
-| Fit to artwork | A button next to the custom texture path box. Press it and the panel is resized to the artwork's exact pixel size, taking **Scale** and **Rotation** into account. A bundled piece is 1024×1024 and gives a square panel that big, the same piece at scale 0.5 gives 512×512, and a three-section Sunn bar turned 90° gives 256×1536. Large art gives a large panel, so drag it back to the size you want afterwards, and press this again any time to return to the artwork's own size. If a panel has no artwork, or its art is not installed, the button says so and leaves the panel alone. |
+| Fit to artwork | A button beside the custom texture path box that resizes the panel to the art's exact pixel size, taking scale and rotation into account: a bundled piece gives 1024×1024, or 512×512 at scale 0.5, and a three-section Sunn bar turned 90° gives 256×1536. Drag the panel back down afterwards if that is too big. With no artwork, or art that is not installed, it says so and changes nothing. |
 
 #### Bundled artwork
 
-The addon ships with a bundle of 100+ images. All of them come from
-[warcraft.wiki.gg](https://warcraft.wiki.gg/), upscaled and enhanced by the author. The
-WarcraftWiki originals are published under
-[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and the upscales ship under that
-same license. If you reuse them, credit the source and keep them under CC BY-SA 4.0.
+The addon ships with 100+ images from [warcraft.wiki.gg](https://warcraft.wiki.gg/), upscaled and
+enhanced by the author. The originals are published under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and the upscales ship under the same
+license. If you reuse them, credit the source and keep them under CC BY-SA 4.0.
 
 ![Bundled artwork](https://media.forgecdn.net/attachments/1849/100/artwork-poster-jpg.jpg)
 
@@ -174,104 +164,82 @@ same license. If you reuse them, credit the source and keep them under CC BY-SA 
 
 If you have [Sunn - Viewport Art](https://www.curseforge.com/wow/addons/sunn-viewport-art) or any
 of its [official art packs](https://www.curseforge.com/members/sunn6/projects) installed, their
-themes appear in the artwork dropdown too, grouped under **Sunn ->**. Panel Master bundles and
-copies nothing here. It reads what is already on your disk.
+themes appear in the artwork dropdown under **Sunn ->**. Panel Master reads them off your disk and
+bundles nothing. It lists only the packs you actually have, and one you uninstall drops off at the
+next login. Sunn itself doesn't need to be enabled: Panel Master knows what the twelve official packs
+contain and draws them from their folders. That matters because the original addon hasn't been
+updated for WoW 12.x.x and shows up as incompatible, while its art packs still work here. Panel
+Master borrows only the artwork, not the viewport letterboxing; if you want that too, say so on the
+issue tracker.
 
-It borrows Sunn's *artwork* and nothing more. Panel Master does nothing with the viewport itself,
-the black bars that letterbox the game world. If enough people want viewport support, it can be
-added later as an enhancement, so say so on the issue tracker.
-
-The dropdown lists only the packs you actually have, so none of its entries would draw a blank
-panel. A pack you uninstall stops being offered on the next login, even if Sunn's own saved settings
-still remember it.
-
-You do not need Sunn itself loaded. The art packs are ordinary texture folders, and Panel Master can
-draw them whether or not the addon that came with them is running. It knows what the twelve official
-packs contain, and it offers a theme only when that pack's folder is really installed. So leave Sunn -
-Viewport Art disabled if you like. The original addon has not been updated in a while and is
-incompatible with WoW 12.x.x, so it will show up as incompatible. Its art packs still work here.
-
-A Sunn theme is several files laid side by side into one wide bar, and you get the whole bar: one
-dropdown entry per theme, under the theme's own name. Every setting above works on it exactly as it
-works on a single piece, because Panel Master treats it as one wide image and only cuts it up at the
-last moment. So **Fit (contain)** fits the entire bar, **Fill (crop)** crops it and may leave only the middle
-section on screen, a 90° rotation stacks the sections vertically, and a horizontal flip reverses
-their order. **Fit to artwork** is worth pressing here. It gives you the bar at its authored size,
-1536×256 for a typical three-section theme, which is the shape it was drawn for.
-
-Some packs have art with a transparent strip along the top, and they declare how
-much. Sunn uses that strip to hang the art over the game world. A panel has nothing to hang it over,
-so Panel Master trims the strip instead. The art sits flush in the panel, and **Fit to artwork**
-measures what you can see rather than the padding.
-
-**Tile** on a whole bar repeats the entire bar rather than each section. It is
-capped so that one panel cannot cost hundreds of textures, and past the cap you get fewer, larger
-repeats rather than a bare strip. Tiling is also the one case where the transparent strip is not
-trimmed, so a tiled bar shows its gaps.
+A Sunn theme is several files laid side by side into one wide bar, and each theme is one dropdown
+entry. Every setting above treats the bar as one wide image: **Fit (contain)** fits the entire bar,
+**Fill (crop)** may leave only the middle section on screen, a 90° rotation stacks the sections
+vertically, and a horizontal flip reverses their order. **Fit to artwork** gives you the bar at its
+authored size, 1536×256 for a typical three-section theme. Some packs carry a transparent strip
+along the top, which Sunn uses to hang the art over the game world. Panel Master trims it so the art
+sits flush and **Fit to artwork** measures only what you see. **Tile** repeats the whole bar, not
+each section, and is capped so one panel cannot cost hundreds of textures (past the cap you get
+fewer, larger repeats). A tiled bar keeps its transparent strip, so it shows its gaps.
 
 #### Using your own artwork
 
-Any picture can become panel artwork, but it has to be in a format WoW can load: a `.tga` or `.blp`
-sitting inside an addon folder, addressed the way the game addresses it, e.g.
-`Interface\AddOns\MyStuff\art\crest.tga`. The game cannot read `.png` or `.jpg` at all, and a path
-it cannot resolve draws nothing and raises no error.
+Any picture can become panel artwork, but it has to be a `.tga` or `.blp` inside an addon folder,
+addressed the way the game addresses it, e.g. `Interface\AddOns\MyStuff\art\crest.tga`. The game
+cannot read `.png` or `.jpg`, and a path it cannot resolve draws nothing and raises no error.
 
-Converting an image is the fiddly part. The converter this addon's own art was made with is yours to
-use, and you do not have to be a developer to run it. It takes any image and writes the TGA the
-client wants. Along the way it upscales a source that is too small, adds transparency if the image
-has none, and cleans up the halo an upscaler otherwise smears along every edge:
+The converter this addon's own art was made with is yours to use, and you do not have to be a
+developer to run it. It turns any image into the TGA the client wants, upscaling a source that is too
+small, adding transparency if the image has none, and cleaning up the halo an upscaler smears along
+every edge:
 
 ```bash
 python3 tools/artwork/artwork_cleaner.py --single ~/Pictures/crest.png
 python3 tools/artwork/artwork_cleaner.py --batch  ~/Pictures/art ~/my-wow-art
 ```
 
-`--single` writes the `.tga` beside the image you pointed it at; `--batch` converts a whole tree
-into a folder of your choosing. It needs Python with [Pillow](https://python-pillow.org/) and numpy.
-It lives in the [source repo](https://github.com/tusharsaxena/PanelMaster), not in the addon you
-downloaded, because the packaged addon carries no build tools. Put the result in a folder under
-`Interface\AddOns\`, then point **Custom texture path** on the Artwork tab at it. That box takes any texture path,
-so there is nothing else to set up.
+`--single` writes the `.tga` beside the image; `--batch` converts a whole tree into a folder of your
+choosing. It needs Python with [Pillow](https://python-pillow.org/) and numpy, and lives in the
+[source repo](https://github.com/tusharsaxena/PanelMaster), not in the addon you downloaded. Put the
+result in a folder under `Interface\AddOns\` and point **Custom texture path** at it.
 
-A good file is a 32-bit TGA with an alpha channel, square, with a power of two on both axes. WoW
-cannot wrap a non-power-of-two texture at all, and the **Tile** fill needs that. The background
-should be genuinely transparent (alpha 0, not white and not black), because the panel's own fill,
-texture and opacity show through it.
+A good file is a 32-bit TGA with an alpha channel, square, with a power of two on both sides, since
+WoW cannot wrap any other size and **Tile** needs to. Make the background truly transparent (alpha 0,
+not white or black), because the panel's own fill shows through it.
 
-If you would like a piece added to the bundled set instead of keeping it to yourself, open an issue.
-The art has to be redistributable. CC0, MIT and public domain are all fine. Non-commercial and
-no-derivatives licenses are not, and neither is traced Blizzard art submitted as your own. The full
-conversion guide, including how to pick good sources, is in
+To get a piece added to the bundled set, open an issue. The art has to be redistributable: CC0, MIT
+and public domain are fine; non-commercial or no-derivatives licenses are not, and neither is traced
+Blizzard art. The full conversion guide, including how to pick good sources, is in
 [the artwork guide](https://github.com/tusharsaxena/PanelMaster/blob/master/docs/artwork-spec.md).
 
 ## FAQ
 
 | Question | Answer |
 |----------|--------|
-| Does this move my frames around? | No. It never touches another addon's frames, or Blizzard's. It only draws its own rectangles behind them. If you want a frame moved, you still move it with whatever addon owns it. Panel Master just puts something nice behind it. |
+| Does this move my frames around? | No. It never touches another addon's frames, or Blizzard's. It only draws its own rectangles behind them, so you still move a frame with whatever addon owns it. |
 | Can I put a frame *inside* a panel? | No, and that is on purpose. A panel is scenery, and nothing is ever parented into it. |
-| Will a panel block my clicks? | Not when locked. A locked panel ignores the mouse completely, so clicks, tooltips and keybinds all pass straight through to whatever is on top of it. It only takes the mouse while you have the screen unlocked, which is the whole point of unlocking. |
-| Do my panels follow me to my alts? | Yes, by default. Every character starts on the same shared profile, so a layout you build once shows up everywhere. If you want one character to differ, give it its own profile on the **Profiles** page. Once it exists, `/pm profile Raid` switches to a profile called Raid from chat. |
+| Will a panel block my clicks? | Not when locked. Clicks, tooltips and keybinds pass straight through to whatever is on top. It only takes the mouse while unlocked, so you can drag it. |
+| Do my panels follow me to my alts? | Yes, by default. Every character starts on the same shared profile. Give a character its own profile on the **Profiles** page to make it differ. |
 | How many panels can I have? | As many as you like. They are cheap: a panel is a handful of flat textures and it costs nothing while it sits there. |
-| There is so much artwork bundled with this addon. Will it affect my performance? | No. The bundled art costs disk space and nothing else. WoW does not load a texture because it is sitting in the addon folder. It loads one when something on screen asks for it, so the only art in memory is the art your panels are actually drawing. While you play, a hundred unused pieces cost the client the same as none at all. |
-| Do I need Sunn - Viewport Art installed? | Only if you want its themes in the artwork list. If you have its packs, Panel Master reads them straight off your disk, and Sunn itself does not even have to be enabled. Nothing is bundled or copied. |
-| Does it work without any other addons? | Yes. It is self-contained and needs neither ElvUI nor any other suite. It runs fine alongside them; it just never depends on one. |
+| There is so much artwork bundled with this addon. Will it affect my performance? | No. The bundled art costs disk space and nothing else. WoW loads a texture only when something on screen draws it, so the only art in memory is the art your panels actually use. |
+| Do I need Sunn - Viewport Art installed? | Only its art packs, and only if you want its themes in the artwork list. Sunn itself does not have to be enabled. |
+| Does it work without any other addons? | Yes. It needs neither ElvUI nor any other suite, and runs fine alongside them. |
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---------|-----|
-| I made a panel and cannot see it | There are three usual causes. It might be behind something opaque: run `/pm unlock`, which outlines and names every panel regardless. It might be switched off, so check `/pm panels`, which lists every panel in the debug console, a disabled one in gray. Or the whole addon is off, in which case `/pm panels` tells you so and names `/pm enable`. |
+| I made a panel and cannot see it | It may be behind something opaque: `/pm unlock` outlines and names every panel regardless. It may be switched off: `/pm panels` lists every panel in the debug console, a disabled one in gray. Or the whole addon is off, which `/pm panels` also tells you, naming `/pm enable`. |
 | A panel has ended up off the edge of the screen | `/pm recover` brings every stray panel back into view. It never runs by itself, so a panel you deliberately parked half off-screen stays exactly where you put it. |
 | I unlocked panels but nothing became draggable | You were in combat, so the unlock was queued rather than applied, and you will have seen a gray notice saying so. It happens by itself the moment you leave combat. |
-| My unlocked panels locked when I pulled | That is deliberate: draggable frames mid-fight get in the way, so an unlock that is up when combat starts is put away (a gray notice says so) and comes back by itself the moment you leave combat. A `/pm lock` during the fight cancels that. |
-| `/pm config` says it cannot open during combat | That is Blizzard's restriction, not a bug: the game will not let the settings window be switched to while you are fighting. Run it again once you are out. |
-| The settings page is covered with "Settings are locked during combat." | Nothing is wrong. Settings cannot be changed while you are in combat, and the page comes back, live and up to date, the moment combat ends. |
-| I picked a texture and the panel went plain | That texture came from another addon which is no longer loaded. Panel Master keeps your choice and falls back to a flat fill until the addon is back, so you lose nothing. Pick another texture if you would rather not wait. |
-| I picked artwork and nothing appeared | If it was your own file, the path is the likely cause. WoW loads a `.tga` or `.blp` only from inside an addon folder, addressed the way the game addresses it, and a path it cannot resolve draws nothing and raises no error. A typo looks exactly like having picked **None**. Check that the file is a power of two on both sides too, because one that is not may fail to load outright. If it is a bundled piece and *still* nothing shows, check the **Draw layer**. **Behind background** puts the art under the panel's own fill, which hides it unless that fill is transparent. |
-| The addon will not let me create a panel with a name | Two panels cannot share a frame name, and the frame name ignores punctuation and spacing, so "Chat BG" and "Chat-BG" want the same one. Pick something that differs by more than punctuation. It can also happen with a name that looks free. A panel *created* as "Alpha" and later renamed still holds `PanelMaster_Panel_Alpha`, and the message names whichever panel is holding it. Only creating a panel is refused for this reason, never renaming one. |
-| I renamed a panel and want to know its frame name | Renaming does not change it, so anything anchored to the panel still works. The frame name still reflects the name the panel was *created* with, though, so you can no longer work it out. Hover the **Panel name** box in the settings window and it shows you. |
-| I cannot address a panel whose name has spaces | `/pm panel` and `/pm rename` read only the first word as the name. Use the panel's id instead: `/pm panels` prints it beside each name, so `/pm panel 3 alpha 0.5` reaches the panel with id 3. The Panels page in the settings window works too, or give the panel a one-word name. |
+| My unlocked panels locked when I pulled | That is deliberate, because draggable frames get in the way mid-fight. A gray notice says so, and they unlock again when combat ends unless you `/pm lock` during the fight. |
+| `/pm config` says it cannot open during combat | The game won't let an addon switch the settings window in combat. Run it again once you are out. |
+| The settings page is covered with "Settings are locked during combat." | Nothing is wrong. Settings cannot change in combat, and the page comes back when combat ends. |
+| I picked a texture and the panel went plain | The texture came from another addon that is no longer loaded. Panel Master keeps your choice and draws a flat fill until that addon is back. |
+| I picked artwork and nothing appeared | For your own file, check the path: WoW loads a `.tga` or `.blp` only from inside an addon folder, and a path it cannot resolve draws nothing, with no error. Check the file is a power of two on both sides too. For a bundled piece, check the **Draw layer**: **Behind background** hides the art under the panel's fill unless that fill is transparent. |
+| The addon will not let me create a panel with a name | Two panels cannot share a frame name, and the frame name ignores punctuation and spacing, so "Chat BG" and "Chat-BG" clash. A name can also look free: a panel *created* as "Alpha" and later renamed still holds `PanelMaster_Panel_Alpha`, and the message names the panel holding it. Only creating is refused for this, never renaming. |
+| I renamed a panel and want to know its frame name | It still reflects the name the panel was *created* with. Hover the **Panel name** box in the settings window to see it. |
+| I cannot address a panel whose name has spaces | `/pm panel` and `/pm rename` read only the first word as the name. Use the id `/pm panels` prints beside each name instead: `/pm panel 3 alpha 0.5`. |
 | I dragged a panel and it jumped somewhere slightly different | Snap to grid is on. Untick **Snap to grid**, or lower **Grid size**, on the General page > Moving panels. |
 | Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |
 
