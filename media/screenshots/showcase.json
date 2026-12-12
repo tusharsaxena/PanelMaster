@@ -378,5 +378,55 @@
   "capture": {
     "commit": "89a8c47c7dfb4ccded5bd92bf1b90f73f78bf9c4",
     "date": "2026-12-12"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1642836,
+      "date": "2026-12-12",
+      "images": [
+        {
+          "id": 2387041,
+          "file": "showcase.gif",
+          "title": "Panel Master: Plain backdrop panels behind your UI",
+          "url": "https://media.forgecdn.net/attachments/2387/41/panelmaster-showcase-gif.gif"
+        },
+        {
+          "id": 2387042,
+          "file": "01-hero.jpg",
+          "title": "Give your UI a backdrop",
+          "url": "https://media.forgecdn.net/attachments/2387/42/panelmaster-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2387043,
+          "file": "02-panel-editor.jpg",
+          "title": "As many panels as you want",
+          "url": "https://media.forgecdn.net/attachments/2387/43/panelmaster-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2387044,
+          "file": "03-artwork.jpg",
+          "title": "Put a picture in any panel",
+          "url": "https://media.forgecdn.net/attachments/2387/44/panelmaster-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2387045,
+          "file": "04-artwork-set.jpg",
+          "title": "101 pieces, ready to use",
+          "url": "https://media.forgecdn.net/attachments/2387/45/panelmaster-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 2387046,
+          "file": "05-class-color.jpg",
+          "title": "Your class color, on any panel",
+          "url": "https://media.forgecdn.net/attachments/2387/46/panelmaster-showcase-05-jpg.jpg"
+        },
+        {
+          "id": 2387047,
+          "file": "06-skins.jpg",
+          "title": "Nine skins, your panels untouched",
+          "url": "https://media.forgecdn.net/attachments/2387/47/panelmaster-showcase-06-jpg.jpg"
+        }
+      ]
+    }
   }
 }
