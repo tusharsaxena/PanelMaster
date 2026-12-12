@@ -1,0 +1,432 @@
+{
+  "schemaVersion": 1,
+  "addon": {
+    "name": "Panel Master",
+    "tagline": "Plain backdrop panels behind your UI",
+    "accent": "#2f8fe0"
+  },
+  "shots": [
+    {
+      "id": "01-hero",
+      "file": "01-hero.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide your name and other players' names (/console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0)",
+        "Stand somewhere quiet, away from other players",
+        "/pm new BarsBG, /pm new ArtBG, /pm new SideBG",
+        "/pm unlock, drag BarsBG behind the action bars, ArtBG and SideBG beside them",
+        "Leave BarsBG plain; give ArtBG a bundled artwork piece on its Artwork tab; give SideBG a class-colored background and two accent bars",
+        "/pm lock, close the settings window",
+        "Keep the chat frame, unit frames and damage meters out of the crop (or hide them)"
+      ],
+      "shows": "Three locked panels: one plain, one with artwork, one with a class-colored background and two accent bars; no names, chat or meters in the crop"
+    },
+    {
+      "id": "02-panel-editor",
+      "file": "02-panel-editor.png",
+      "skin": "ka0s",
+      "setup": [
+        "/pm",
+        "Panels page, pick ArtBG in the Panel picker",
+        "Background and border tab"
+      ],
+      "shows": "The New panel box, the Panel picker, the five tabs and the Background and border settings"
+    },
+    {
+      "id": "03-artwork",
+      "file": "03-artwork.png",
+      "skin": "ka0s",
+      "setup": [
+        "/pm, Panels page, pick ArtBG",
+        "Artwork tab, with a bundled piece picked",
+        "Move the settings window so ArtBG shows beside it"
+      ],
+      "shows": "The Artwork tab (artwork, color, fill, scale, rotation, Fit to artwork) and the ArtBG panel drawing that piece"
+    },
+    {
+      "id": "04-class-color",
+      "file": "04-class-color.png",
+      "skin": "ka0s",
+      "setup": [
+        "/pm, Panels page, pick SideBG",
+        "Background and border tab, tick Use class color beside Background color",
+        "Move the settings window so SideBG shows beside it"
+      ],
+      "shows": "The Background and border tab with Use class color ticked, and SideBG drawing a class-colored background with two accent bars"
+    },
+    {
+      "id": "05-artwork-set",
+      "file": "05-artwork-set.png",
+      "skin": "ka0s",
+      "setup": [
+        "Not an in-game capture: run python3 tools/artwork/make_poster.py --showcase and copy media/poster/artwork-showcase.png here as 05-artwork-set.png"
+      ],
+      "shows": "Every bundled artwork piece, grouped Class, Expansion, Faction, Other and Race"
+    }
+  ],
+  "slides": [
+    {
+      "id": "01-hero",
+      "layout": "title",
+      "shot": "01-hero",
+      "crop": [
+        1504,
+        196,
+        869,
+        444
+      ],
+      "kicker": "BACKDROP PANELS",
+      "headline": [
+        "Give your UI",
+        "a backdrop"
+      ],
+      "body": "Plain panels with a color, a border and an accent bar,\ndrawn behind your bars, chat and meters. They never move\nor touch another addon's frames."
+    },
+    {
+      "id": "02-panel-editor",
+      "layout": "callouts",
+      "shot": "02-panel-editor",
+      "crop": [
+        1321,
+        160,
+        1104,
+        869
+      ],
+      "kicker": "PANELS",
+      "headline": [
+        "As many panels",
+        "as you want"
+      ],
+      "body": "Make one from the Panels page or with /pm new, then set its size,\nfill, border and accent bar one tab at a time.",
+      "callouts": [
+        {
+          "title": "Panel picker",
+          "text": "Choose which panel you are editing",
+          "target": [
+            0.308,
+            0.213
+          ]
+        },
+        {
+          "title": "New panel",
+          "text": "Type a name and press Enter",
+          "target": [
+            0.954,
+            0.238
+          ]
+        },
+        {
+          "title": "Five tabs",
+          "text": "General, size, background, accent bar, artwork",
+          "target": [
+            0.867,
+            0.305
+          ]
+        },
+        {
+          "title": "Background and border",
+          "text": "Any texture, color and thickness",
+          "target": [
+            0.604,
+            0.44
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03-artwork",
+      "layout": "callouts",
+      "shot": "03-artwork",
+      "crop": [
+        394,
+        196,
+        1542,
+        869
+      ],
+      "kicker": "ARTWORK",
+      "headline": [
+        "Put a picture",
+        "in any panel"
+      ],
+      "body": "Over 100 bundled pieces, a Sunn art pack you already have,\nor a texture of your own, clipped to the panel's edges.",
+      "callouts": [
+        {
+          "title": "Pick a piece",
+          "text": "Bundled, Sunn packs or a custom path",
+          "target": [
+            0.228,
+            0.414
+          ]
+        },
+        {
+          "title": "Fit to artwork",
+          "text": "Sizes the panel to the picture",
+          "target": [
+            0.658,
+            0.511
+          ]
+        },
+        {
+          "title": "Fill and scale",
+          "text": "Fit, crop, stretch or tile, then scale",
+          "target": [
+            0.209,
+            0.604
+          ]
+        },
+        {
+          "title": "Draw layer",
+          "text": "Behind the background, above it, or on top",
+          "target": [
+            0.474,
+            0.685
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04-artwork-set",
+      "layout": "callouts",
+      "shot": "05-artwork-set",
+      "crop": [
+        0,
+        0,
+        1708,
+        1415
+      ],
+      "kicker": "BUNDLED ARTWORK",
+      "headline": [
+        "101 pieces,",
+        "ready to use"
+      ],
+      "body": "Every piece ships with the addon, upscaled and cleaned up\nfrom warcraft.wiki.gg. Pick one from the Artwork tab's list.",
+      "callouts": [
+        {
+          "title": "Class crests",
+          "text": "All 13 classes",
+          "target": [
+            0.097,
+            0.04
+          ]
+        },
+        {
+          "title": "Expansion logos",
+          "text": "Vanilla through The Last Titan",
+          "target": [
+            0.139,
+            0.165
+          ]
+        },
+        {
+          "title": "Factions",
+          "text": "Alliance, Horde and reputation emblems",
+          "target": [
+            0.117,
+            0.29
+          ]
+        },
+        {
+          "title": "Clans and more",
+          "text": "Frostwolf, Warsong, Scourge, Vrykul",
+          "target": [
+            0.101,
+            0.58
+          ]
+        },
+        {
+          "title": "Race crests",
+          "text": "Every playable race",
+          "target": [
+            0.094,
+            0.788
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05-class-color",
+      "layout": "callouts",
+      "shot": "04-class-color",
+      "crop": [
+        830,
+        262,
+        1543,
+        869
+      ],
+      "kicker": "CLASS COLOR",
+      "headline": [
+        "Your class color,",
+        "on any panel"
+      ],
+      "body": "Every color on a panel can follow your class: the background, the border,\nthe accent bar and the artwork tint. Switch characters and it follows.",
+      "callouts": [
+        {
+          "title": "Background texture",
+          "text": "Solid, or any texture you have installed",
+          "target": [
+            0.432,
+            0.44
+          ]
+        },
+        {
+          "title": "Use class color",
+          "text": "One tick, and the background follows your class",
+          "target": [
+            0.518,
+            0.486
+          ]
+        },
+        {
+          "title": "Border",
+          "text": "Its own style, thickness, color and offset",
+          "target": [
+            0.596,
+            0.577
+          ]
+        },
+        {
+          "title": "Accent bars",
+          "text": "A strip of color along any edge",
+          "target": [
+            0.855,
+            0.022
+          ]
+        }
+      ]
+    },
+    {
+      "id": "06-skins",
+      "layout": "skins",
+      "kicker": "SKINS",
+      "headline": [
+        "Nine skins,",
+        "your panels untouched"
+      ],
+      "body": "The skin colors the unlock outlines, the debug console and, if you\nwant, the settings pages. Your panels keep the look you gave them."
+    }
+  ],
+  "skins": {
+    "surface": "The skin picker window (/pm skin), cropped to the window, one capture per skin, each skin selected",
+    "shots": {
+      "ka0s": "skin-ka0s.png",
+      "obsidian": "skin-obsidian.png",
+      "azeroth": "skin-azeroth.png",
+      "glass": "skin-glass.png",
+      "contrast": "skin-contrast.png",
+      "ember": "skin-ember.png",
+      "wow": "skin-wow.png",
+      "midnight": "skin-midnight.png",
+      "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        738,
+        336,
+        370,
+        400
+      ],
+      "obsidian": [
+        738,
+        336,
+        370,
+        400
+      ],
+      "azeroth": [
+        738,
+        336,
+        370,
+        400
+      ],
+      "glass": [
+        739,
+        337,
+        368,
+        398
+      ],
+      "contrast": [
+        738,
+        336,
+        370,
+        400
+      ],
+      "ember": [
+        738,
+        336,
+        370,
+        400
+      ],
+      "wow": [
+        733,
+        331,
+        380,
+        409
+      ],
+      "midnight": [
+        738,
+        336,
+        370,
+        400
+      ],
+      "forever": [
+        738,
+        336,
+        370,
+        400
+      ]
+    }
+  },
+  "capture": {
+    "commit": "89a8c47c7dfb4ccded5bd92bf1b90f73f78bf9c4",
+    "date": "2026-12-12"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1642836,
+      "date": "2026-12-12",
+      "images": [
+        {
+          "id": 2387041,
+          "file": "showcase.gif",
+          "title": "Panel Master: Plain backdrop panels behind your UI",
+          "url": "https://media.forgecdn.net/attachments/2387/41/panelmaster-showcase-gif.gif"
+        },
+        {
+          "id": 2387042,
+          "file": "01-hero.jpg",
+          "title": "Give your UI a backdrop",
+          "url": "https://media.forgecdn.net/attachments/2387/42/panelmaster-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2387043,
+          "file": "02-panel-editor.jpg",
+          "title": "As many panels as you want",
+          "url": "https://media.forgecdn.net/attachments/2387/43/panelmaster-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2387044,
+          "file": "03-artwork.jpg",
+          "title": "Put a picture in any panel",
+          "url": "https://media.forgecdn.net/attachments/2387/44/panelmaster-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2387045,
+          "file": "04-artwork-set.jpg",
+          "title": "101 pieces, ready to use",
+          "url": "https://media.forgecdn.net/attachments/2387/45/panelmaster-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 2387046,
+          "file": "05-class-color.jpg",
+          "title": "Your class color, on any panel",
+          "url": "https://media.forgecdn.net/attachments/2387/46/panelmaster-showcase-05-jpg.jpg"
+        },
+        {
+          "id": 2387047,
+          "file": "06-skins.jpg",
+          "title": "Nine skins, your panels untouched",
+          "url": "https://media.forgecdn.net/attachments/2387/47/panelmaster-showcase-06-jpg.jpg"
+        }
+      ]
+    }
+  }
+}

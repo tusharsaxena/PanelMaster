@@ -8,6 +8,8 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-1241%2F1241_passing-green)
 
+![Panel Master: Plain backdrop panels behind your UI](https://media.forgecdn.net/attachments/2387/41/panelmaster-showcase-gif.gif)
+
 Panel Master draws plain backdrop panels behind your UI, so separate frames read as deliberate
 groups.
 
@@ -21,21 +23,29 @@ Supports Retail and WoW Forever.
 
 ## Screenshots
 
-**_Panel Master in action_**
+**_Give your UI a backdrop_**
 
-![Panel Master in action](https://media.forgecdn.net/attachments/1936/709/panelmaster-screenshot-04-jpg.jpg)
+![Give your UI a backdrop](https://media.forgecdn.net/attachments/2387/42/panelmaster-showcase-01-jpg.jpg)
 
-**_Basic panel_**
+**_As many panels as you want_**
 
-![Basic panel](https://media.forgecdn.net/attachments/1936/706/panelmaster-screenshot-01-png.png)
+![As many panels as you want](https://media.forgecdn.net/attachments/2387/43/panelmaster-showcase-02-jpg.jpg)
 
-**_Panels with bundled artwork_**
+**_Put a picture in any panel_**
 
-![Panels with bundled artwork](https://media.forgecdn.net/attachments/1950/134/artwork-poster-jpg.jpg)
+![Put a picture in any panel](https://media.forgecdn.net/attachments/2387/44/panelmaster-showcase-03-jpg.jpg)
 
-**_Panels with SunnArt artwork_**
+**_101 pieces, ready to use_**
 
-![Panels with SunnArt artwork](https://media.forgecdn.net/attachments/1936/708/panelmaster-screenshot-03-png.png)
+![101 pieces, ready to use](https://media.forgecdn.net/attachments/2387/45/panelmaster-showcase-04-jpg.jpg)
+
+**_Your class color, on any panel_**
+
+![Your class color, on any panel](https://media.forgecdn.net/attachments/2387/46/panelmaster-showcase-05-jpg.jpg)
+
+**_Nine skins, your panels untouched_**
+
+![Nine skins, your panels untouched](https://media.forgecdn.net/attachments/2387/47/panelmaster-showcase-06-jpg.jpg)
 
 ## Usage
 

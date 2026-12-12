@@ -68,6 +68,15 @@ the fingerprint and the toolchain that produced it, so a mismatch can be attribu
 guessed at. Nothing in the addon reads any of it, which is exactly why staleness is undetectable by
 either green-gate command — hence the `--check` mode and `docs/testing.md` ▸ *The artwork gate*.
 
+`media/poster/artwork-showcase.png` is the same set drawn a second way, by `make_poster.py
+--showcase`, for the CurseForge showcase deck (`media/screenshots/`): a landscape grid with one
+section per top-level category, no labels and no header, in the deck's own colors and typefaces
+(Oxanium and Fira Sans, read from the vendored `libs/LibKa0s/media/fonts/` that the showcase renderer
+draws with). The deck's `04-artwork-set` slide frames it with the title, copy and numbered callouts,
+from a copy at `media/screenshots/captures/raw/05-artwork-set.png`; regenerate the grid and replace
+that copy when the artwork set changes. It is pinned like the poster and has its own fingerprint
+record, `media/poster/artwork-showcase.txt`, which `--showcase --check` compares against.
+
 `media/screenshots/` holds the four project-page captures. The README's `## Screenshots` section
 embeds `01`, `03` and `04`, alongside the artwork poster; `02` is not currently shown there. Like every non-runtime asset above they are committed but excluded wholesale by `.pkgmeta`,
 and the README points at the **CurseForge CDN** copies rather than at these paths: CurseForge serves
