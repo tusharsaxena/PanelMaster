@@ -58,7 +58,7 @@ order they pin, and its `## Declined adoptions` table for every adoption this ad
 the date, the reason and the issue or `docs/revendor/` bundle that holds the reasoning. A re-vendor
 that declines a candidate appends a row there; it files no issue.
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.131.0 (MIT).
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.131.1 (MIT).
 LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, eye, info, move, reset, settings, volume-high.
 
 The first of those two lines is the **provenance line**, and it is an input rather than a note:
