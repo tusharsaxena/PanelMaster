@@ -53,6 +53,15 @@
         "Move the settings window so SideBG shows beside it"
       ],
       "shows": "The Background and border tab with Use class color ticked, and SideBG drawing a class-colored background with two accent bars"
+    },
+    {
+      "id": "05-artwork-set",
+      "file": "05-artwork-set.png",
+      "skin": "ka0s",
+      "setup": [
+        "Not an in-game capture: run python3 tools/artwork/make_poster.py --showcase and copy media/poster/artwork-showcase.png here as 05-artwork-set.png"
+      ],
+      "shows": "Every bundled artwork piece, grouped Class, Expansion, Faction, Other and Race"
     }
   ],
   "slides": [
@@ -176,7 +185,66 @@
       ]
     },
     {
-      "id": "04-class-color",
+      "id": "04-artwork-set",
+      "layout": "callouts",
+      "shot": "05-artwork-set",
+      "crop": [
+        0,
+        0,
+        1708,
+        1415
+      ],
+      "kicker": "BUNDLED ARTWORK",
+      "headline": [
+        "101 pieces,",
+        "ready to use"
+      ],
+      "body": "Every piece ships with the addon, upscaled and cleaned up\nfrom warcraft.wiki.gg. Pick one from the Artwork tab's list.",
+      "callouts": [
+        {
+          "title": "Class crests",
+          "text": "All 13 classes",
+          "target": [
+            0.097,
+            0.04
+          ]
+        },
+        {
+          "title": "Expansion logos",
+          "text": "Vanilla through The Last Titan",
+          "target": [
+            0.139,
+            0.165
+          ]
+        },
+        {
+          "title": "Factions",
+          "text": "Alliance, Horde and reputation emblems",
+          "target": [
+            0.117,
+            0.29
+          ]
+        },
+        {
+          "title": "Clans and more",
+          "text": "Frostwolf, Warsong, Scourge, Vrykul",
+          "target": [
+            0.101,
+            0.58
+          ]
+        },
+        {
+          "title": "Race crests",
+          "text": "Every playable race",
+          "target": [
+            0.094,
+            0.788
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05-class-color",
       "layout": "callouts",
       "shot": "04-class-color",
       "crop": [
@@ -227,7 +295,7 @@
       ]
     },
     {
-      "id": "05-skins",
+      "id": "06-skins",
       "layout": "skins",
       "kicker": "SKINS",
       "headline": [
