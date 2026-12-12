@@ -127,6 +127,7 @@ no longer exists. Run both whenever anything under `media/artwork/` has moved:
 ```sh
 python3 tools/artwork/update_catalog.py --check   # exit 1 if modules/Artwork.lua is out of date
 python3 tools/artwork/make_poster.py --check      # exit 1 if the poster is missing or out of date
+python3 tools/artwork/make_poster.py --showcase --check   # the same for the showcase deck's grid
 ```
 
 **This is deliberately NOT part of the green gate**, on the precedent `testing-§7` sets for keeping

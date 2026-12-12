@@ -43,10 +43,19 @@ loads; these are read only by this script at build time, are excluded from the p
 `tools` ignore, and are kept next to their only consumer so the "fail loudly if absent" contract is
 obvious. Do not move them to media/fonts/.
 
+A second picture of the same set, --showcase, is drawn for the CurseForge showcase deck
+(/dev-copilot:wow-screenshot-showcase): a landscape grid in the deck's own colors and typefaces, one
+section per top-level category, no labels and no header, because the deck's slide supplies the
+title, the copy and the numbered callouts around it. It takes its fonts from the vendored LibKa0s
+(libs/LibKa0s/media/fonts/, the Oxanium and Fira Sans the showcase renderer itself draws with), so it
+is pinned exactly as the poster is: in-repo fonts, BASIC layout, whole pixels, sorted rows, and its
+own fingerprint record beside it.
+
 Usage:
     python3 tools/artwork/make_poster.py             # render and write media/poster/
     python3 tools/artwork/make_poster.py --check     # exit 1 if the committed poster is stale
     python3 tools/artwork/make_poster.py --out PATH  # write somewhere else
+    python3 tools/artwork/make_poster.py --showcase  # the showcase grid, media/poster/artwork-showcase.png
 
 Requires Pillow.
 """
@@ -135,6 +144,39 @@ SIZE_FOOTER = 17
 
 ELLIPSIS = "…"
 
+# ------------------------------------------------------------------------------------------------
+# The showcase grid (--showcase)
+# ------------------------------------------------------------------------------------------------
+
+OUT_SHOWCASE = os.path.join(REPO, "media", "poster", "artwork-showcase.png")
+
+# The showcase renderer's typefaces, read from the vendored library rather than copied here: the
+# deck draws its headings in Oxanium and its copy in Fira Sans from this very folder, so the grid
+# and the slide around it can never disagree about a font.
+SC_FONT_DIR = os.path.join(REPO, "libs", "LibKa0s", "media", "fonts")
+SC_FONT_HEADING = os.path.join(SC_FONT_DIR, "Oxanium-Bold.ttf")
+SC_FONT_COUNT = os.path.join(SC_FONT_DIR, "FiraSans-Regular.ttf")
+
+# The deck's palette (the showcase slide.css): its card background, its hairline, its warm headline
+# gradient's first stop for the headings, and its muted text for the counts.
+SC_BG = (12, 16, 25)
+SC_TILE_BG = (22, 27, 40)
+SC_TILE_EDGE = (46, 53, 70)
+SC_HEADING = (255, 211, 107)
+SC_MUTE = (169, 180, 198)
+
+# 14 columns of 107px tiles: every top-level category fits in whole rows (101 pieces, 9 rows), and
+# the page comes out close to the deck's 860x800 window box once scaled, so nothing is wasted.
+SC_COLS = 14
+SC_BOX = 107
+SC_GAP = 10
+SC_MARGIN = 40
+SC_INSET = 10
+SC_HEADING_H = 52               # heading row, top of the text to the first tile's top
+SC_SECTION_GAP = 18             # extra separation between one section and the next
+SC_SIZE_HEADING = 30
+SC_SIZE_COUNT = 22
+
 
 # ------------------------------------------------------------------------------------------------
 # Inputs
@@ -147,7 +189,8 @@ def font(path, size):
             "bundled font missing: %s\n"
             "The poster must not fall back to a system font — that would make the output differ "
             "between machines and break --check.\n"
-            "Restore tools/artwork/fonts/ (DejaVuSans.ttf, DejaVuSans-Bold.ttf) from git."
+            "Restore it from git (tools/artwork/fonts/ for the poster, the vendored "
+            "libs/LibKa0s/media/fonts/ for --showcase)."
             % path
         )
     # BASIC, not the default. Pillow uses libraqm for text layout when it is installed and its own
@@ -222,11 +265,12 @@ def ellipsize(draw, text, fnt, maxw):
     return (s + ELLIPSIS) if s else ELLIPSIS
 
 
-def thumb(row):
+def thumb(row, box=BOX, inset=INSET, backing=TILE_BG):
     """One tile: the artwork letterboxed and centered on the tile backing.
 
     Composited rather than pasted because the TGAs are RGBA and their transparent regions must
-    resolve to the tile color, not to black.
+    resolve to the tile color, not to black. The poster and the showcase grid differ only in the
+    size and the backing, so both draw their tiles here.
     """
     try:
         with Image.open(art_path(row)) as src:
@@ -234,9 +278,9 @@ def thumb(row):
     except Exception as exc:                              # noqa: BLE001 - re-raised as one type
         raise RuntimeError("%s: unreadable (%s)" % (row["file"], exc))
 
-    cell = Image.new("RGBA", (BOX, BOX), TILE_BG + (255,))
-    im.thumbnail((BOX - INSET, BOX - INSET), Image.LANCZOS)
-    cell.alpha_composite(im, ((BOX - im.width) // 2, (BOX - im.height) // 2))
+    cell = Image.new("RGBA", (box, box), backing + (255,))
+    im.thumbnail((box - inset, box - inset), Image.LANCZOS)
+    cell.alpha_composite(im, ((box - im.width) // 2, (box - im.height) // 2))
     return cell
 
 
@@ -321,6 +365,54 @@ def render(rows):
     return poster
 
 
+def sections(rows):
+    """[(section, [row, ...]), ...]: the catalog groups folded to their top-level category.
+
+    "Faction -> Expansion -> 12 Midnight" belongs to "Faction". Folded by walking grouped(), so the
+    sections and the pieces inside them keep the catalog's own order.
+    """
+    out, index = [], {}
+    for cat, items in grouped(rows):
+        top = cat.split(" -> ")[0]
+        if top not in index:
+            index[top] = len(out)
+            out.append((top, []))
+        out[index[top]][1].extend(items)
+    return out
+
+
+def render_showcase(rows):
+    """The showcase grid, as an RGB image: one section per top-level category, tiles only."""
+    secs = sections(rows)
+    width = SC_MARGIN * 2 + SC_COLS * SC_BOX + (SC_COLS - 1) * SC_GAP
+    height = SC_MARGIN * 2 - SC_SECTION_GAP
+    for _, items in secs:
+        rows_n = math.ceil(len(items) / SC_COLS)
+        height += SC_HEADING_H + rows_n * SC_BOX + (rows_n - 1) * SC_GAP + SC_SECTION_GAP
+
+    grid = Image.new("RGB", (width, height), SC_BG)
+    draw = ImageDraw.Draw(grid)
+    f_heading = font(SC_FONT_HEADING, SC_SIZE_HEADING)
+    f_count = font(SC_FONT_COUNT, SC_SIZE_COUNT)
+
+    y = SC_MARGIN
+    for name, items in secs:
+        draw.text((SC_MARGIN, y), name, font=f_heading, fill=SC_HEADING)
+        # The count sits after the heading on the same baseline band; whole pixels, as everywhere.
+        cx = SC_MARGIN + round(draw.textlength(name, font=f_heading)) + 14
+        draw.text((cx, y + 6), str(len(items)), font=f_count, fill=SC_MUTE)
+        y += SC_HEADING_H
+        for i, row in enumerate(items):
+            col = i % SC_COLS
+            if col == 0 and i:
+                y += SC_BOX + SC_GAP
+            x = SC_MARGIN + col * (SC_BOX + SC_GAP)
+            grid.paste(thumb(row, SC_BOX, SC_INSET, SC_TILE_BG), (x, y))
+            draw.rectangle([x, y, x + SC_BOX - 1, y + SC_BOX - 1], outline=SC_TILE_EDGE, width=1)
+        y += SC_BOX + SC_SECTION_GAP
+    return grid
+
+
 # ------------------------------------------------------------------------------------------------
 # Encoding
 # ------------------------------------------------------------------------------------------------
@@ -389,7 +481,7 @@ def toolchain():
     ]
 
 
-def build_record(poster, rows, digest):
+def build_record(poster, rows, digest, showcase=False):
     """The human-readable provenance file written beside the poster.
 
     Committed alongside it so a reviewer looking at a 2 MB binary in a diff can see what changed
@@ -398,17 +490,19 @@ def build_record(poster, rows, digest):
     produced the committed image rather than of whoever last ran --check.
     """
     lines = [
-        "Panel Master — bundled artwork poster",
-        "Generated by tools/artwork/make_poster.py. Do not edit by hand.",
+        "Panel Master — bundled artwork %s" % ("showcase grid" if showcase else "poster"),
+        "Generated by tools/artwork/make_poster.py%s. Do not edit by hand."
+        % (" --showcase" if showcase else ""),
         "",
         "addon version   %s" % addon_version(),
         "artworks        %d" % len(rows),
         "image           %dx%d %s" % (poster.width, poster.height, poster.mode),
         "pixel sha256    %s" % digest,
         "",
-        "Fonts (bundled, tools/artwork/fonts/):",
+        "Fonts (vendored LibKa0s, libs/LibKa0s/media/fonts/):" if showcase
+        else "Fonts (bundled, tools/artwork/fonts/):",
     ]
-    for path in (FONT_REGULAR, FONT_BOLD):
+    for path in ((SC_FONT_HEADING, SC_FONT_COUNT) if showcase else (FONT_REGULAR, FONT_BOLD)):
         with open(path, "rb") as fh:
             lines.append("  %-24s %s" % (os.path.basename(path),
                                          hashlib.sha256(fh.read()).hexdigest()))
@@ -449,9 +543,16 @@ def main(argv=None):
     )
     ap.add_argument("--check", action="store_true",
                     help="exit 1 if the committed poster is out of date; write nothing")
-    ap.add_argument("--out", default=OUT_PNG,
-                    help="write somewhere other than media/poster/artwork-poster.png")
+    ap.add_argument("--out", default=None,
+                    help="write somewhere other than media/poster/artwork-poster.png "
+                         "(artwork-showcase.png with --showcase)")
+    ap.add_argument("--showcase", action="store_true",
+                    help="draw the showcase deck's grid instead of the poster")
     args = ap.parse_args(argv)
+    if args.out is None:
+        args.out = OUT_SHOWCASE if args.showcase else OUT_PNG
+    what = "showcase grid" if args.showcase else "poster"
+    flag = " --showcase" if args.showcase else ""
 
     rows, problems = catalog.scan()
     if problems:
@@ -468,7 +569,7 @@ def main(argv=None):
         sys.exit("no .tga files found under %s" % ART_DIR)
 
     try:
-        poster = render(rows)
+        poster = render_showcase(rows) if args.showcase else render(rows)
     except RuntimeError as exc:
         # scan() opened every one of these to measure it, so a failure here means the file changed
         # underfoot or Pillow can read the header but not the pixels. Either way, do not write a
@@ -483,12 +584,12 @@ def main(argv=None):
 
     if args.check:
         if existing is None:
-            print("poster is MISSING — run tools/artwork/make_poster.py"
-                  if not os.path.isfile(args.out) else
-                  "poster is UNREADABLE — run tools/artwork/make_poster.py")
+            print(("%s is MISSING — run tools/artwork/make_poster.py%s"
+                   if not os.path.isfile(args.out) else
+                   "%s is UNREADABLE — run tools/artwork/make_poster.py%s") % (what, flag))
             return 1
         if existing != digest:
-            print("poster is OUT OF DATE — run tools/artwork/make_poster.py")
+            print("%s is OUT OF DATE — run tools/artwork/make_poster.py%s" % (what, flag))
             print("  committed pixels %s" % existing)
             print("  this tree renders %s" % digest)
             # A pixel mismatch is meant to mean the artwork moved. If it did not, the evidence for
@@ -502,7 +603,7 @@ def main(argv=None):
                     print("    %-10s built with %s, you have %s" % (name, before, after))
                 print("  If media/artwork/ has not changed, that is the cause — see the docstring.")
             return 1
-        print("poster is up to date (%d artworks, v%s)" % (len(rows), addon_version()))
+        print("%s is up to date (%d artworks, v%s)" % (what, len(rows), addon_version()))
         return 0
 
     # Nothing to do when the picture is already right. This is the no-churn rule, and it is what
@@ -510,7 +611,7 @@ def main(argv=None):
     # contributor on a different zlib would otherwise rewrite 2 MB of byte-different, pixel-identical
     # PNG every time they ran the tool, and the poster's history would fill with changes nobody made.
     if existing == digest:
-        print("poster already up to date (%d artworks, v%s)" % (len(rows), addon_version()))
+        print("%s already up to date (%d artworks, v%s)" % (what, len(rows), addon_version()))
         return 0
 
     data = encode(poster)
@@ -522,7 +623,7 @@ def main(argv=None):
         os.makedirs(out_dir, exist_ok=True)
     # Atomic, so an interrupted run cannot leave a half-written PNG that --check would then read as
     # merely "out of date".
-    for path, blob in ((args.out, data), (record, build_record(poster, rows, digest).encode("utf-8"))):
+    for path, blob in ((args.out, data), (record, build_record(poster, rows, digest, args.showcase).encode("utf-8"))):
         tmp = path + ".tmp"
         with open(tmp, "wb") as fh:
             fh.write(blob)
