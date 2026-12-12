@@ -15,11 +15,11 @@
         "Stand somewhere quiet, away from other players",
         "/pm new BarsBG, /pm new ArtBG, /pm new SideBG",
         "/pm unlock, drag BarsBG behind the action bars, ArtBG and SideBG beside them",
-        "Give ArtBG a bundled artwork piece on its Artwork tab; leave the accent bar on for all three",
+        "Leave BarsBG plain; give ArtBG a bundled artwork piece on its Artwork tab; give SideBG a class-colored background and two accent bars",
         "/pm lock, close the settings window",
         "Keep the chat frame, unit frames and damage meters out of the crop (or hide them)"
       ],
-      "shows": "Three locked panels behind the action bars, accent bars on, one with artwork; no names, chat or meters in the crop"
+      "shows": "Three locked panels: one plain, one with artwork, one with a class-colored background and two accent bars; no names, chat or meters in the crop"
     },
     {
       "id": "02-panel-editor",
@@ -27,7 +27,7 @@
       "skin": "ka0s",
       "setup": [
         "/pm",
-        "Panels page, pick BarsBG in the Panel picker",
+        "Panels page, pick ArtBG in the Panel picker",
         "Background and border tab"
       ],
       "shows": "The New panel box, the Panel picker, the five tabs and the Background and border settings"
@@ -44,15 +44,15 @@
       "shows": "The Artwork tab (artwork, color, fill, scale, rotation, Fit to artwork) and the ArtBG panel drawing that piece"
     },
     {
-      "id": "04-accent-bar",
-      "file": "04-accent-bar.png",
+      "id": "04-class-color",
+      "file": "04-class-color.png",
       "skin": "ka0s",
       "setup": [
         "/pm, Panels page, pick SideBG",
-        "Accent bar tab: tick the top and left edges, thickness 4, a status-bar texture",
+        "Background and border tab, tick Use class color beside Background color",
         "Move the settings window so SideBG shows beside it"
       ],
-      "shows": "The Accent bar tab (edges, thickness, offset, texture, its own border) and the SideBG panel drawing that accent"
+      "shows": "The Background and border tab with Use class color ticked, and SideBG drawing a class-colored background with two accent bars"
     }
   ],
   "slides": [
@@ -60,7 +60,12 @@
       "id": "01-hero",
       "layout": "title",
       "shot": "01-hero",
-      "crop": "auto",
+      "crop": [
+        1504,
+        196,
+        869,
+        444
+      ],
       "kicker": "BACKDROP PANELS",
       "headline": [
         "Give your UI",
@@ -72,7 +77,12 @@
       "id": "02-panel-editor",
       "layout": "callouts",
       "shot": "02-panel-editor",
-      "crop": "auto",
+      "crop": [
+        1321,
+        160,
+        1104,
+        869
+      ],
       "kicker": "PANELS",
       "headline": [
         "As many panels",
@@ -81,35 +91,35 @@
       "body": "Make one from the Panels page or with /pm new, then set its size,\nfill, border and accent bar one tab at a time.",
       "callouts": [
         {
-          "title": "New panel",
-          "text": "Type a name and press Enter",
-          "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
           "title": "Panel picker",
           "text": "Choose which panel you are editing",
           "target": [
-            0.5,
-            0.5
+            0.308,
+            0.213
+          ]
+        },
+        {
+          "title": "New panel",
+          "text": "Type a name and press Enter",
+          "target": [
+            0.954,
+            0.238
           ]
         },
         {
           "title": "Five tabs",
           "text": "General, size, background, accent bar, artwork",
           "target": [
-            0.5,
-            0.5
+            0.867,
+            0.305
           ]
         },
         {
           "title": "Background and border",
-          "text": "Any texture and color, or your class color",
+          "text": "Any texture, color and thickness",
           "target": [
-            0.5,
-            0.5
+            0.604,
+            0.44
           ]
         }
       ]
@@ -118,7 +128,12 @@
       "id": "03-artwork",
       "layout": "callouts",
       "shot": "03-artwork",
-      "crop": "auto",
+      "crop": [
+        394,
+        196,
+        1542,
+        869
+      ],
       "kicker": "ARTWORK",
       "headline": [
         "Put a picture",
@@ -130,78 +145,83 @@
           "title": "Pick a piece",
           "text": "Bundled, Sunn packs or a custom path",
           "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Tint and blend",
-          "text": "Color, desaturate, Normal or Glow",
-          "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Fill and scale",
-          "text": "Fit, crop, stretch or tile, then rotate or flip",
-          "target": [
-            0.5,
-            0.5
+            0.228,
+            0.414
           ]
         },
         {
           "title": "Fit to artwork",
           "text": "Sizes the panel to the picture",
           "target": [
-            0.5,
-            0.5
+            0.658,
+            0.511
+          ]
+        },
+        {
+          "title": "Fill and scale",
+          "text": "Fit, crop, stretch or tile, then scale",
+          "target": [
+            0.209,
+            0.604
+          ]
+        },
+        {
+          "title": "Draw layer",
+          "text": "Behind the background, above it, or on top",
+          "target": [
+            0.474,
+            0.685
           ]
         }
       ]
     },
     {
-      "id": "04-accent-bar",
+      "id": "04-class-color",
       "layout": "callouts",
-      "shot": "04-accent-bar",
-      "crop": "auto",
-      "kicker": "ACCENT BAR",
-      "headline": [
-        "A strip of color",
-        "along any edge"
+      "shot": "04-class-color",
+      "crop": [
+        830,
+        262,
+        1543,
+        869
       ],
-      "body": "The thin accent bar BenikUI's panels are known for, on out of the box.\nPick the edges, the thickness and the texture, or float it off the panel.",
+      "kicker": "CLASS COLOR",
+      "headline": [
+        "Your class color,",
+        "on any panel"
+      ],
+      "body": "Every color on a panel can follow your class: the background, the border,\nthe accent bar and the artwork tint. Switch characters and it follows.",
       "callouts": [
         {
-          "title": "Edges",
-          "text": "Top, bottom, left, right, any mix",
+          "title": "Background texture",
+          "text": "Solid, or any texture you have installed",
           "target": [
-            0.5,
-            0.5
+            0.432,
+            0.44
           ]
         },
         {
-          "title": "Thickness and offset",
-          "text": "Push it out for a floating stripe",
+          "title": "Use class color",
+          "text": "One tick, and the background follows your class",
           "target": [
-            0.5,
-            0.5
+            0.518,
+            0.486
           ]
         },
         {
-          "title": "Any texture",
-          "text": "Every status-bar texture you have",
+          "title": "Border",
+          "text": "Its own style, thickness, color and offset",
           "target": [
-            0.5,
-            0.5
+            0.596,
+            0.577
           ]
         },
         {
-          "title": "The result",
-          "text": "Drawn above the panel's border",
+          "title": "Accent bars",
+          "text": "A strip of color along any edge",
           "target": [
-            0.5,
-            0.5
+            0.855,
+            0.022
           ]
         }
       ]
@@ -218,7 +238,7 @@
     }
   ],
   "skins": {
-    "surface": "the debug console (/pm panels) with one unlocked panel (/pm unlock) placed beside it; skin picked with /pm skin",
+    "surface": "The skin picker window (/pm skin), cropped to the window, one capture per skin, each skin selected",
     "shots": {
       "ka0s": "skin-ka0s.png",
       "obsidian": "skin-obsidian.png",
@@ -229,6 +249,66 @@
       "wow": "skin-wow.png",
       "midnight": "skin-midnight.png",
       "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        738,
+        336,
+        370,
+        400
+      ],
+      "obsidian": [
+        738,
+        336,
+        370,
+        400
+      ],
+      "azeroth": [
+        738,
+        336,
+        370,
+        400
+      ],
+      "glass": [
+        739,
+        337,
+        368,
+        398
+      ],
+      "contrast": [
+        738,
+        336,
+        370,
+        400
+      ],
+      "ember": [
+        738,
+        336,
+        370,
+        400
+      ],
+      "wow": [
+        733,
+        331,
+        380,
+        409
+      ],
+      "midnight": [
+        738,
+        336,
+        370,
+        400
+      ],
+      "forever": [
+        738,
+        336,
+        370,
+        400
+      ]
     }
+  },
+  "capture": {
+    "commit": "89a8c47c7dfb4ccded5bd92bf1b90f73f78bf9c4",
+    "date": "2026-12-12"
   }
 }
