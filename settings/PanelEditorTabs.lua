@@ -106,6 +106,12 @@ local EDITOR_TABS = {
 -- the part a test can hold onto.
 E.TABS = EDITOR_TABS
 
+-- The slider fields whose drag paints the panel live (#5): the geometry ones, the five that move or
+-- resize the frame. The other sliders (opacity, frame level, the artwork's) still commit once per
+-- gesture, but show their change on release. Published for tests/test_panels_page.lua.
+local PREVIEW_FIELDS = { width = true, height = true, x = true, y = true, scale = true }
+E.PREVIEW_FIELDS = PREVIEW_FIELDS
+
 -- Membership, so a stale `ctx.activeTab` -- one left over from a build before a tab was renamed --
 -- heals to the first tab instead of drawing an editor with nothing in it.
 local IS_EDITOR_TAB = {}
@@ -166,6 +172,15 @@ local function buildPanelEditor(ctx, parent, rec)
 
   -- `rel` overrides the half-row default for a slider that has no partner on its line. Passed
   -- rather than inferred, because "is this row full" is not something a widget maker can see.
+  --
+  -- ONE write per gesture (#5). OnValueChanged fires on every step of a drag, so it never writes:
+  -- a geometry field (E.PREVIEW_FIELDS) paints the panel frame alone through NS.Canvas:Preview, with
+  -- no record write and no bus traffic, and every field arms the commit debounce. The release
+  -- (OnMouseUp, which the edit box's Enter also fires) commits once and disarms it. A change with no
+  -- release -- a mouse-wheel nudge -- is committed by the debounce C.EDITOR_COMMIT_DELAY after the
+  -- last one, which re-arms rather than commits while the left button is still down, so a drag held
+  -- still mid-gesture is not cut in two. While a value is pending the MSG.PANEL refresher leaves
+  -- this slider alone, so a repaint from elsewhere cannot snap it back under the player's cursor.
   local function numberField(row, label, field, minV, maxV, step, tooltip, rel)
     local s = acquire("Slider")
     s:SetLabel(label)
@@ -180,10 +195,44 @@ local function buildPanelEditor(ctx, parent, rec)
       s:SetValue(v)
     end
     apply(rec)
-    s:SetCallback("OnMouseUp", function(_, _, v) NS.Registry:Set(rec.id, field, v) end)
+    local pending, timer   -- the value shown but not yet stored, and its debounce handle
+    local function disarm()
+      if timer then NS.addon:CancelTimer(timer); timer = nil end
+    end
+    local function commit(v)
+      disarm()
+      pending = nil
+      -- Through the live record: an editor rebuilt, or a panel deleted, while a commit was pending.
+      if not NS.Registry:Get(rec.id) then return end
+      -- A refused write sends no MSG.PANEL, so the frame would keep the preview: repaint it from
+      -- the record, which is what the slider's refresher will show too.
+      if not NS.Registry:Set(rec.id, field, v) and PREVIEW_FIELDS[field] then
+        NS.Canvas:Render(rec.id)
+      end
+    end
+    local function arm()
+      disarm()
+      local addon = NS.addon
+      if not (addon and addon.ScheduleTimer) then return commit(pending) end
+      timer = addon:ScheduleTimer(function()
+        timer = nil
+        if pending == nil then return end
+        local down = _G.IsMouseButtonDown
+        if down and down("LeftButton") then return arm() end
+        commit(pending)
+      end, C.EDITOR_COMMIT_DELAY)
+    end
+    s:SetCallback("OnValueChanged", function(_, _, v)
+      pending = v
+      if PREVIEW_FIELDS[field] then NS.Canvas:Preview(rec.id, field, v) end
+      arm()
+    end)
+    s:SetCallback("OnMouseUp", function(_, _, v) commit(v) end)
     if tooltip then attachTooltip(s, label, tooltip) end
     row:AddChild(s)
-    addRefresher(ctx, rec, apply)
+    addRefresher(ctx, rec, function(live)
+      if pending == nil then apply(live) end
+    end)
     return s
   end
 

@@ -253,9 +253,7 @@ Every other tag below is this addon's own.
 
 **Repeating paths.** The only steady-state repeating path is the shared 10Hz mouseover `OnUpdate`
 (`modules/Canvas.lua`), which runs every frame for the moment a fade takes. It writes nothing per tick, and the one error it can swallow is a single
-line (`NS.DebugOnce`). The other repeats are driven by the player or by edges: a slider drag writes
-one `[Set]` line per applied step, each with its new value, followed by the `[Canvas]` rebuild it
-caused; a combat edge or a loading screen writes its edge line and one rebuild. None of them logs
+line (`NS.DebugOnce`). The other repeats are driven by the player or by edges: a General-page slider drag writes one `[Set]` line per applied step, each with its new value, followed by the `[Canvas]` rebuild it caused, while a panel editor slider writes one `[Set]` line per gesture, on release or a moment after a wheel nudge (#5); a combat edge or a loading screen writes its edge line and one rebuild. None of them logs
 when nothing happened.
 
 **Not logged here, on purpose.** A `/pm set` the dispatcher refuses and a feature verb refused

@@ -122,6 +122,12 @@ C.MAX_PANEL_SCALE = 4.0
 -- bound offsets (a multi-monitor layout legitimately carries large ones), so this is only how far
 -- the slider can reach, and it is named here so the panel cannot invent its own number.
 C.EDITOR_OFFSET_RANGE = 2000
+-- How long after a slider's last change, with no release to commit it, the panel editor stores the
+-- value (#5). A drag commits on its release; a mouse-wheel nudge has no release at all, so this is
+-- what stores it (before #5 a wheel change moved the slider and never reached the record). Short
+-- enough that a wheel nudge lands while the player is still looking, long enough that a run of
+-- wheel clicks is one write rather than one per click.
+C.EDITOR_COMMIT_DELAY = 0.3
 -- How long the mouseover fade takes to cross the whole way between a panel's faded and hover
 -- opacity, in seconds (#8). A fast reveal and a slower hide: the panel is there the moment you
 -- look for it, and leaving it does not make it blink out. A partial crossing (a reversal halfway)

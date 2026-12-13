@@ -22,7 +22,7 @@ client and is run when one is available, not per release.
 | LOOK-1 to 32 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade |
 | ACCENT-1 to 14 | Accent bar | The BenikUI-style strip: edges, size, color, texture, its border, opacity |
 | ART-1 to 30 | Artwork | The bundled catalog, fills, layers, color, custom paths, Sunn Viewport Art packs |
-| PANEL-1 to 40 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library |
+| PANEL-1 to 43 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library, the geometry sliders' live preview and its one write per gesture |
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
 | STATE-1 to 7 | Enable and disable | The master switch, live and refused verbs while disabled, the total stand-down |
 | COMBAT-1 to 9 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it, a settings confirmation refused in combat |
@@ -31,7 +31,7 @@ client and is run when one is available, not per release.
 | DEGRADED-1 to 14 | Library-absent install | What still works and what explains itself without `libs/LibKa0s` |
 | LOC-1 to 5 | Non-English client | Panel names with non-ASCII letters: slugs, case folding, sort, round trip |
 | NUM-1 to 3 | Non-finite numbers | `nan`, `inf` and `1e999` refused by the panel CLI; one `/pm recover` repairs a stored one |
-| FOREVER-1 to 12 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, creating, moving and resizing panels, colors, artwork, strata locked and unlocked (the strata guard), profiles across a full restart, the default skin per client, the launcher, diagnostics, enable and disable |
+| FOREVER-1 to 13 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, creating, moving and resizing panels, colors, artwork, strata locked and unlocked (the strata guard), profiles across a full restart, the default skin per client, the launcher, diagnostics, enable and disable, the live geometry preview |
 | SKIN-1 to 48 | Skins | The skinning rollout's checks: Ka0s Default as before (no HUD reset here), the Skin tab, each skin live on the settings pages, the Scope, the panels left the player's, the unlock overlay, fonts and the overrides, the console, EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker, tooltips, popups and chat; then LibKa0s v1.82.0's: the Font outline, no font settings of the addon's own, `/pm skin`, the new faces, equal widths across skins, and the overrides reset on a skin change; the picker's rows, and a clean load after the dead-export removal; then a clean load on LibKa0s v1.84.0, and the one media picker; then a clean load on LibKa0s v1.85.0, tooltip emphasis, editor headings and the delete profile confirmation; a stored pick of the deleted Friz; then LibKa0s v1.108.0: no skin companion in the panel editor, and the panels kept through a skin switch; then the one-time skin notice, account-wide, and its combat retry on LibKa0s v1.129.0 |
 
 ## Before you start
@@ -633,8 +633,9 @@ and at least one art pack; skip those without it.
   one editor shows, and the page does not grow as panels are added. Result: pass (owner-marked 2026-10-10)
 - **PANEL-21. Disabled panels in the picker.** Disable a panel, reopen the picker → it reads
   `<name> (disabled)`. Result: pass (owner-marked 2026-10-10)
-- **PANEL-22. Controls apply on release.** Drag a panel's width slider and pick a color → the panel
-  updates as you release. Result: pass (owner-marked 2026-10-10)
+- **PANEL-22. Controls apply on release.** Drag a panel's **Frame level** or **Panel opacity** slider
+  and pick a color → the panel updates as you release. (The geometry sliders follow the drag instead
+  since #5: PANEL-41.) Result:
 - **PANEL-23. Per-panel Unlock.** Tick **Unlock** on the selected panel → only that panel grows an
   outline and drag handle; drag it, untick. With a panel open on **Panels**, untick **General ▸ Lock
   frame** → back on **Panels**, **Unlock** shows ticked and grayed; tick **Lock frame** → unticked and
@@ -768,6 +769,25 @@ and at least one art pack; skip those without it.
   box side by side, each half the band's width. Drag the Settings window wider and narrower → the two
   controls stay half each. Type a name in **New panel** and press Enter → the panel is made, the picker
   selects it, and the box is still there and empty. Result: pass (owner-marked 2026-12-10)
+- **PANEL-41. The geometry sliders preview live (#5).** On **Panels ▸ Size and position**, drag
+  **Width** slowly back and forth → the panel resizes as the thumb moves, not on release, and its
+  border, accent bars and artwork follow the new size while you drag. Do the same with **Height**,
+  **Panel scale**, **X offset** and **Y offset** → each moves or resizes the panel live. Release → the
+  panel stays where the slider says, and `/pm panel <name>` reports the released value. Repeat once
+  with the panel unlocked (`/pm unlock`) → the outline and name label follow the drag too. **Fail:**
+  the panel only moves on release, jumps back to the old value during the drag, or the art or bars
+  lag behind the frame. Result:
+- **PANEL-42. One write per drag (#5).** `/pm debug on`, then drag **Width** across a wide range in
+  one gesture and release → the debug console shows exactly one `[Set]` line for `width`, printed on
+  release, and none while dragging. Hold the thumb still mid-drag for a second before releasing →
+  still one line, on release. **Fail:** a `[Set]` line per step, or one printed while the button is
+  still down. Result:
+- **PANEL-43. A mouse-wheel nudge is stored (#5).** Click once on the **X offset** slider (so it takes
+  the wheel), then roll the mouse wheel a few clicks over it without pressing a button → the panel
+  moves with each click, and a moment after the last one the debug console shows one `[Set]` line
+  for `x`. Switch to another tab and back, or `/reload` → the slider and the panel keep the nudged
+  value. **Fail:** the slider and the panel move but the value is lost on a rebuild or a reload (the
+  defect before #5). Result:
 
 ## PROFILE
 
@@ -1556,6 +1576,9 @@ Forever's SavedVariables are `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/Pan
 - **FOREVER-10. The launcher.** The minimap button shows the logo; left-click → the settings open on the landing page and the panels stay locked (LAUNCH-2); right-click → the menu titled **Ka0s Panel Master** with **Enabled** and **Locked**, and **Locked** unlocks and locks the panels as `/pm unlock` and `/pm lock` do (LAUNCH-3). Result: passed (owner, 2026-11-08)
 - **FOREVER-11. Diagnostics.** `/pm debug` → the console opens (DIAG-1); `/pm debug on`, drag a panel → lines print. `/pm diagnostics` → no Lua error, and the report's `client:` line reads `version=1.60.1` and `interface=16001`. Result: passed (owner, 2026-11-08)
 - **FOREVER-12. Enable and disable.** `/pm disable` → every panel goes away; `/pm unlock` → the disabled line and the panels stay locked (STATE-4); `/pm enable` → they return, as on Retail (STATE-1). Result: passed (owner, 2026-11-08)
+- **FOREVER-13. The live geometry preview (#5).** On the Forever client, run PANEL-41 and PANEL-42 on
+  one panel → the panel follows the **Width** and **X offset** drags live, and a drag held still
+  before release writes one `[Set]` line, on release. Result:
 
 ## Pending sign-off
 
@@ -1646,3 +1669,8 @@ Owed by the re-vendor of LibKa0s v1.132.0 (RV-PM, Ka0sAddonsCommonTasks
 `docs/2026-12-13-ISSUE_BATCH/`, `docs/revendor/2026-12-13-v1.132.0/`): PANEL-38, reopened with an empty
 `Result:` line, because the Lock frame tooltip it quotes now says "placeholder content, or your own
 content" (LibKa0s#135, PanelMaster S-2). Its 2026-12-10 pass covered the old sentence.
+
+Owed by the live geometry preview (PM-5, PanelMaster#5, Ka0sAddonsCommonTasks
+`docs/2026-12-13-ISSUE_BATCH/`): PANEL-41, PANEL-42, PANEL-43 and FOREVER-13, new, each with an empty
+`Result:` line, and PANEL-22, reopened with an empty `Result:` line, because the width slider it named
+now follows the drag; it now names the sliders that still apply on release.

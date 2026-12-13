@@ -842,6 +842,8 @@ end
 
 -- ── Render ──────────────────────────────────────────────────────────────────────
 
+local paint   -- defined below Canvas:Render, which is its first caller
+
 -- Repaint one panel by id. Cheap and targeted: the drag path and every single-field edit come
 -- through here, so moving a panel does not touch the other twenty-nine.
 --
@@ -855,6 +857,16 @@ function Canvas:Render(id, inCombat)
     if active[id] then release(active[id]); active[id] = nil end
     return nil
   end
+  return paint(rec, inCombat)
+end
+
+-- The body of a render, for a record that has already been looked up. Split out of Canvas:Render
+-- so Canvas:Preview can paint a record that is not the stored one through the very same path: the
+-- show ladder, the stand-down rung, the frame-name check and the unlock overlay all apply to a
+-- preview exactly as they do to a render, so a previewed panel cannot look different from the one
+-- the commit will draw.
+function paint(rec, inCombat)
+  local id = rec.id
   if inCombat == nil then inCombat = NS.Compat.InCombat() end
   local spec = Canvas.BuildSpec(rec, currentSettings(), inCombat)
   -- THE STAND-DOWN RUNG (slash-commands-§7). Hiding while the addon is stood down is enforced HERE,
@@ -911,6 +923,27 @@ function Canvas:Render(id, inCombat)
     NS.Unlock:Decorate(f, rec)
   end
   return f
+end
+
+-- Paint one panel as if `field` held `value`, WITHOUT storing it or saying so on the bus (#5). The
+-- panel editor's sliders call this on every OnValueChanged of a drag, so the panel follows the
+-- slider live; the one real write is NS.Registry:Set on release, and that write's MSG.PANEL repaints
+-- from the record again. Nothing here is remembered: the next render of this id from any path draws
+-- the stored record, which is the whole of the "revert" a preview needs.
+--
+-- The value is repaired by the field's own rule (NS.Registry.SanitizeField) first, and the copy is
+-- built through Canvas.BuildSpec like any render, so the artwork fit, the accent bars and the border
+-- follow a previewed size exactly as they will follow the committed one. A fresh shallow copy per
+-- call rather than a reused scratch table, because the spec keeps references into the record it was
+-- built from (f.__spec) and a scratch table rewritten under it would change a drawn panel's spec.
+-- Returns the painted frame, or nil for an unknown id.
+function Canvas:Preview(id, field, value)
+  local rec = NS.Registry:Get(id)
+  if not rec then return nil end
+  local copy = {}
+  for k, v in pairs(rec) do copy[k] = v end
+  copy[field] = NS.Registry.SanitizeField(field, value)
+  return paint(copy)
 end
 
 -- Rebuild the whole set: render every record, and retire any frame whose record no longer exists.

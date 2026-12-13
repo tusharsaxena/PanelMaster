@@ -877,7 +877,7 @@ Total.
 - Panel scale: reaches the frame, and does not change the stored size
 - Panel scale: a junk value falls back rather than reaching SetScale
 
-### test_panels_page.lua (18)
+### test_panels_page.lua (23)
 
 - Panels page: only the active tab's controls are built
 - Panels page: the band's block is the library's PageHeader group, asked for as a List
@@ -897,6 +897,11 @@ Total.
 - Panels page: no swatch label carries '(opacity)', class color on or off
 - Panels page: every color declares WHOSE class it means, and all five are the player's
 - Panels page: the per-panel Unlock tick tracks global, per-panel and deferred unlocks
+- Panels page: the geometry sliders are the preview set, and only they
+- Panels page: dragging Width paints the frame live and writes once, on release
+- Panels page: a change with no release (the wheel) commits after the debounce
+- Panels page: the debounce waits while the button is held, and a repaint does not snap the slider
+- Panels page: a non-geometry slider does not preview, and still commits once
 
 ### test_confirm_combat.lua (6)
 
@@ -1457,7 +1462,7 @@ Total.
 | test_schema.lua | 50 |
 | test_slash.lua | 89 |
 | test_panel.lua | 53 |
-| test_panels_page.lua | 18 |
+| test_panels_page.lua | 23 |
 | test_confirm_combat.lua | 6 |
 | test_profiles.lua | 26 |
 | test_skinsetup.lua | 16 |
@@ -1495,4 +1500,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1249** |
+| **Total** | **1254** |
