@@ -122,7 +122,7 @@ function E.__attachSection(k)
   k.addRefresher(ctx, rec, applyStatus)
 
   local PAD_TIP = "How far this side of the panel reaches past the same side of the target frame. "
-    .. "Positive makes a margin round the frame; negative pulls the side in. Applies only while "
+    .. "Positive makes a margin around the frame; negative pulls the side in. Applies only while "
     .. "the panel is attached."
   k.editorSpacer(k.group, k.ROW_GAP)
   local padRowH = k.editorRow(k.group)

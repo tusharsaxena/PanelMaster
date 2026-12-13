@@ -113,7 +113,7 @@ C.MAX_LABEL_OFFSET = 512
 C.MAX_LABEL_TEXT = 128
 -- Attach-to-a-frame bounds (#13). The four paddings are how far each side of the panel sits OUTSIDE
 -- its target frame's matching side; a negative one pulls that side inside. Wide enough for a
--- backdrop with a generous margin round a large frame, narrow enough that a stray typo cannot send a
+-- backdrop with a generous margin around a large frame, narrow enough that a stray typo cannot send a
 -- side of the panel across the screen from the frame it is meant to back. The name cap is far past
 -- any real global frame name and keeps a pasted paragraph out of the record.
 C.MIN_ATTACH_PAD = -256
@@ -563,7 +563,7 @@ C.PANEL_TEMPLATE = {
   -- that predates the field gains it on its next Sanitize and must draw exactly as it did.
   attachTo  = "",
   -- How far each side of the panel reaches past the target's matching side, in the panel's own
-  -- (scaled) units. Positive is outward, a margin round the frame; negative is inward.
+  -- (scaled) units. Positive is outward, a margin around the frame; negative is inward.
   padLeft   = 0,
   padRight  = 0,
   padTop    = 0,

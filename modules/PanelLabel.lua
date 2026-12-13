@@ -99,6 +99,16 @@ local function ensureFrame(f)
   return lf
 end
 
+-- Whether `fs` took the face. Only an error or an explicit `false` is a refusal: a client that
+-- answers SetFont with nothing (the case LibKa0s' OptionsMedia setFace allows for) has set it.
+-- Treating that nil as a failure would draw every label in the fallback face whatever the player
+-- picked. No GetFont read-back: the client may hand the path back normalized, and a mismatch there
+-- would be the same wrong fallback.
+local function setFace(fs, path, size, flags)
+  local ok, set = pcall(fs.SetFont, fs, path, size, flags)
+  return ok and set ~= false
+end
+
 --- Paint `spec.label` onto panel frame `f`. Idempotent, like applySpec, which calls it after the
 --- artwork. A spec that shows no label hides a frame that exists and builds none that does not.
 function L.Apply(f, spec)
@@ -114,7 +124,7 @@ function L.Apply(f, spec)
   local fs = lf.text
   -- SetFont answers false for a file the client cannot load, and the text then draws nothing; the
   -- client's own face is the last rung, as it is for the debug console's font.
-  if not fs:SetFont(NS.Compat.FetchFont(s.font), s.size, s.flags) then
+  if not setFace(fs, NS.Compat.FetchFont(s.font), s.size, s.flags) then
     fs:SetFont(C.FONT_FALLBACK, s.size, s.flags)
   end
   local c = s.color

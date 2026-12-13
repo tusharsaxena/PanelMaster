@@ -310,3 +310,45 @@ test("Label paint: a face the client cannot load falls back to its own", functio
   assertEqual(fs.__font.path, C.FONT_FALLBACK)
   assertEqual(fs.__font.size, 20)
 end)
+
+-- PM-REV: a client may answer SetFont with nothing at all (LibKa0s' own setFace allows for it). That
+-- is not a refusal: the face the player picked must stay, not be swapped for the fallback.
+test("Label paint: a SetFont that answers nothing keeps the picked face", function()
+  fresh()
+  local PICKED = "Interface\\AddOns\\SomePack\\Picked.ttf"
+  local fetch = NS.Compat.FetchFont
+  NS.Compat.FetchFont = function() return PICKED end
+  local ok, err = pcall(function()
+    local rec = R:New("Quiet", { labelEnabled = true, labelText = "x" })
+    local fs = Canvas:FrameFor(rec.id).labelFrame.text
+    local paths = {}
+    rawset(fs, "SetFont", function(_, path, size, flags)
+      paths[#paths + 1] = path
+      fs.__font = { path = path, size = size, flags = flags }
+    end)
+    R:Set(rec.id, "labelFontSize", 18)
+    assertTrue(#paths > 0, "the label was not painted")
+    for _, p in ipairs(paths) do
+      assertEqual(p, PICKED, "a nil answer was taken for a refusal and the fallback was set")
+    end
+    assertEqual(fs.__font.path, PICKED)
+  end)
+  NS.Compat.FetchFont = fetch
+  if not ok then error(err, 0) end
+end)
+
+test("Label paint: a SetFont that raises falls back instead of breaking the paint", function()
+  fresh()
+  local rec = R:New("Raises", { labelEnabled = true, labelText = "x" })
+  local fs = Canvas:FrameFor(rec.id).labelFrame.text
+  local calls = 0
+  rawset(fs, "SetFont", function(_, path, size, flags)
+    calls = calls + 1
+    if calls == 1 then error("cannot open font") end
+    fs.__font = { path = path, size = size, flags = flags }
+    return true
+  end)
+  R:Set(rec.id, "labelFontSize", 16)
+  assertEqual(fs.__font.path, C.FONT_FALLBACK)
+  assertEqual(fs.__font.size, 16)
+end)

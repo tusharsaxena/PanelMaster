@@ -554,7 +554,7 @@ Total.
 - Artwork.BuildArtSpec: an unknown fill or layer falls back to the template
 - Artwork.BuildArtSpec: the layer resolves to the frame level the renderer must use
 
-### test_label.lua (28)
+### test_label.lua (30)
 
 - Label: every field is in the template, typed, and in the dump order
 - Label: OFF and empty by default, so no existing panel changes on upgrade
@@ -584,6 +584,8 @@ Total.
 - Label paint: switching it off hides the frame and drops the text
 - Label paint: a released frame keeps no label for the next panel to show
 - Label paint: a face the client cannot load falls back to its own
+- Label paint: a SetFont that answers nothing keeps the picked face
+- Label paint: a SetFont that raises falls back instead of breaking the paint
 
 ### test_attach.lua (17)
 
@@ -1506,7 +1508,7 @@ Total.
 | test_accent.lua | 65 |
 | test_artwork.lua | 46 |
 | test_artwork_geometry.lua | 52 |
-| test_label.lua | 28 |
+| test_label.lua | 30 |
 | test_attach.lua | 17 |
 | test_database.lua | 25 |
 | test_debuglog.lua | 52 |
@@ -1553,4 +1555,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1299** |
+| **Total** | **1301** |
