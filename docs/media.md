@@ -52,17 +52,19 @@ logo's master renders, since the client cannot load a `.png` at all. **No plates
 there today**: the folder is absent from the working tree, and the shipped `.tga` set is the only
 copy in the repo. See [artwork-spec.md](artwork-spec.md) for what belongs in it.
 
-`media/poster/artwork-poster.png` is another non-runtime media asset, and the only **generated** one:
-a single contact sheet of every catalog row, drawn by `tools/artwork/make_poster.py` and embedded in
-the README so the artwork set is visible without a clone. `.pkgmeta` excludes it on the same
-reasoning again. Two properties are load-bearing rather than incidental. It is built
+`media/poster/artwork-poster.png` is another non-runtime media asset, and one of the two
+**generated** ones (the showcase grid below is the other): a single contact sheet of every catalog
+row, labeled, drawn by `tools/artwork/make_poster.py`, so the artwork set can be browsed without a
+running client. The README no longer embeds it; its *Bundled artwork* image is the showcase deck's
+`04-artwork-set` slide. `.pkgmeta` excludes it on the same reasoning again. Two properties are load-bearing rather than incidental. It is built
 from `update_catalog.py`'s scan rather than its own walk, so it cannot show a set the addon does not
 have; and it renders from fonts vendored at `tools/artwork/fonts/` with no system fallback, so the
 same tree renders the same picture on any machine. Its identity is that picture — `--check` compares
 a fingerprint of the decoded pixels, not of the file, because PNG bytes are deflate's output and can
-differ between zlib builds for pixels that are identical. It has a `artwork-poster.jpg` twin for the
-CurseForge 2 MB upload cap — see the screenshots note below; the `--check` fingerprint is the PNG's,
-since that is the generated master and the JPEG is a lossy derivative of it.
+differ between zlib builds for pixels that are identical. It has an `artwork-poster.jpg` twin, made for
+the CurseForge 2 MB upload cap when the README still showed the poster; `make_poster.py` does not
+write it, so it has to be re-exported by hand after the poster is regenerated. The `--check` fingerprint
+is the PNG's, since that is the generated master and the JPEG is a lossy derivative of it.
 `media/poster/artwork-poster.txt` records
 the fingerprint and the toolchain that produced it, so a mismatch can be attributed rather than
 guessed at. Nothing in the addon reads any of it, which is exactly why staleness is undetectable by
@@ -77,20 +79,17 @@ from a copy at `media/screenshots/captures/raw/05-artwork-set.png`; regenerate t
 that copy when the artwork set changes. It is pinned like the poster and has its own fingerprint
 record, `media/poster/artwork-showcase.txt`, which `--showcase --check` compares against.
 
-`media/screenshots/` holds the four project-page captures. The README's `## Screenshots` section
-embeds `01`, `03` and `04`, alongside the artwork poster; `02` is not currently shown there. Like every non-runtime asset above they are committed but excluded wholesale by `.pkgmeta`,
-and the README points at the **CurseForge CDN** copies rather than at these paths: CurseForge serves
-the project page from its own CDN, so a repo-relative path renders on GitHub and nowhere else. These
-are the sources those uploads were made from.
-
-**PNG is the repo default, and the two JPEGs are not a half-finished conversion.** `.png` is what a
-capture and a render are kept as, because it is lossless and re-derivable. **CurseForge caps an
-uploaded image at 2 MB**, and exactly two assets exceed it — the 3439×1439 hero capture
-(`panelmaster.screenshot.04.png`, 8.1 MB) and the artwork poster (`artwork-poster.png`, 2.1 MB). Each
-therefore carries a JPEG twin beside its PNG master, compressed only to clear that limit, and it is
-the twin the README links. `01` to `03` are under the cap and stay PNG on both sides, which is why
-the set looks mixed: the format follows the file size, not a migration in progress. A new capture
-under 2 MB needs no JPEG; one over it gets one, and the PNG stays as the master.
+`media/screenshots/` holds the CurseForge showcase deck, written by
+`/dev-copilot:wow-screenshot-showcase`: `showcase.json` (the shot list, each shot's setup and slide
+copy), `captures/raw/` (the owner's in-game captures), `captures/cleaned/` and `captures/crops/`
+(the cleaned and cropped captures, with the crop QC under `crops/qc/`), and `showcase/` (the six
+rendered 1920×1080 slides, each as a PNG master and the JPEG that was uploaded, plus `showcase.gif`
+and `social-preview.png`). The README's showcase GIF, its `## Screenshots` section and its *Bundled
+artwork* image all point at the **CurseForge CDN** copies of those slides rather than at these
+paths: CurseForge serves the project page from its own CDN, so a repo-relative path renders on
+GitHub and nowhere else. Like every non-runtime asset above they are committed but excluded
+wholesale by `.pkgmeta`. These are the sources those uploads were made from; the showcase command
+renders the slides, the GIF and the social preview, and the owner supplies the captures.
 
 Both the asset requirements and the contribution rules are in
 [artwork-spec.md](artwork-spec.md) and the README; `tools/` is an **accepted, documented deviation**

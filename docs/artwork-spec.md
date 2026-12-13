@@ -6,7 +6,7 @@ How artwork gets into this addon, end to end. Three scripts do the whole job:
 |---|---|
 | `tools/artwork/artwork_cleaner.py` | turns any image into the TGA the WoW client can load |
 | `tools/artwork/update_catalog.py` | reads `media/artwork/` and rewrites the addon's catalog |
-| `tools/artwork/make_poster.py` | draws every bundled piece into one contact sheet for the README |
+| `tools/artwork/make_poster.py` | draws every bundled piece into one contact sheet, and with `--showcase` the grid for the showcase deck |
 
 There is **no manifest and no naming step**. The folder tree and the file names *are* the
 configuration: what you call a file becomes its label, what folder you put it in becomes its
@@ -63,7 +63,7 @@ That is the whole loop. `update_catalog.py` rewrites the catalog in `modules/Art
 whatever is on disk, and the test suite confirms every row points at a file that exists.
 
 The poster is the odd one out and is listed last on purpose: nothing in the addon reads it, so
-skipping it breaks nothing and fails nothing — it just leaves the README showing a set that no
+skipping it breaks nothing and fails nothing — it just leaves the poster showing a set that no
 longer exists. `make_poster.py --check` is what turns that back into a detectable state; see
 [`testing.md`](testing.md) ▸ *The artwork gate*.
 
@@ -271,6 +271,7 @@ refuses to write on the ones that would produce a broken catalog.
 ```
 (no arguments)         render every bundled piece into media/poster/artwork-poster.png
 --check                exit 1 if the committed poster is missing or out of date; write nothing
+--showcase             draw the showcase deck's grid, media/poster/artwork-showcase.png, instead
 --out PATH             write somewhere else
 ```
 
