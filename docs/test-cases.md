@@ -288,7 +288,7 @@ Total.
 - the panel editor's Frame strata row reads O.StrataTooltip, and Frame level says panels interleave
 - every strata and level write in the addon reads LAYERS
 
-### test_media.lua (84)
+### test_media.lua (91)
 
 - Util.Slugify: keeps alphanumerics and collapses everything else
 - Util.Slugify: trims leading and trailing separators
@@ -365,6 +365,13 @@ Total.
 - Canvas: the ticker unhooks when the last tracked panel leaves, and comes back
 - Canvas: an unlocked mouseover panel is held fully visible
 - Canvas: a panel unlocked ON ITS OWN also suspends the fade
+- Canvas: the fade rises over C.MOUSEOVER_FADE_IN instead of snapping
+- Canvas: the fade falls over C.MOUSEOVER_FADE_OUT, slower than it rises
+- Canvas: a reversal mid-fade turns round from where it is, with no jump
+- Canvas: the driver polls at 10Hz when settled and runs every frame while fading
+- Canvas: a re-render under the cursor keeps the alpha the fade had reached
+- Canvas: a render does not reset the running driver's clock
+- Canvas: a released frame forgets the alpha its fade reached
 - Unlock.IsPanelUnlocked: false by default
 - Unlock.SetPanelUnlocked: unlocks just that panel
 - Unlock.IsPanelUnlocked: the global unlock covers every panel
@@ -1439,7 +1446,7 @@ Total.
 | test_canvas.lua | 37 |
 | test_unlock.lua | 30 |
 | test_layers.lua | 21 |
-| test_media.lua | 84 |
+| test_media.lua | 91 |
 | test_accent.lua | 65 |
 | test_artwork.lua | 46 |
 | test_artwork_geometry.lua | 52 |
@@ -1488,4 +1495,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1242** |
+| **Total** | **1249** |

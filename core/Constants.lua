@@ -122,6 +122,12 @@ C.MAX_PANEL_SCALE = 4.0
 -- bound offsets (a multi-monitor layout legitimately carries large ones), so this is only how far
 -- the slider can reach, and it is named here so the panel cannot invent its own number.
 C.EDITOR_OFFSET_RANGE = 2000
+-- How long the mouseover fade takes to cross the whole way between a panel's faded and hover
+-- opacity, in seconds (#8). A fast reveal and a slower hide: the panel is there the moment you
+-- look for it, and leaving it does not make it blink out. A partial crossing (a reversal halfway)
+-- takes the matching share of the time, because the fade moves at a fixed rate, not a fixed length.
+C.MOUSEOVER_FADE_IN  = 0.15
+C.MOUSEOVER_FADE_OUT = 0.3
 
 -- ── Artwork ─────────────────────────────────────────────────────────────────────
 -- There is deliberately no fixed category list here any more.

@@ -696,6 +696,118 @@ test("Canvas: a panel unlocked ON ITS OWN also suspends the fade", function()
   NS.Unlock:SetPanelUnlocked(rec.id, false)
 end)
 
+-- ── Animated mouseover fade (#8) ───────────────────────────────────────────────
+
+-- Drive the real OnUpdate the driver carries, the way the client does: one call per frame.
+local function frames(n, dt)
+  local driver = Canvas.__mouseoverDriver
+  local tick = driver:GetScript("OnUpdate")
+  for _ = 1, n do tick(driver, dt) end
+end
+
+test("Canvas: the fade rises over C.MOUSEOVER_FADE_IN instead of snapping", function()
+  fresh()
+  local rec = R:New("Fader", { mouseover = true, mouseoverAlpha = 0, alpha = 1 })
+  local f = Canvas:FrameFor(rec.id)
+  T.mocks.__mouseIsOver = f
+  -- Half the fade-in: half the way up, not all of it.
+  Canvas.__updateMouseover(C.MOUSEOVER_FADE_IN / 2)
+  assertNear(f:GetAlpha(), 0.5)
+  Canvas.__updateMouseover(C.MOUSEOVER_FADE_IN / 2)
+  assertNear(f:GetAlpha(), 1)
+  T.mocks.__mouseIsOver = nil
+end)
+
+test("Canvas: the fade falls over C.MOUSEOVER_FADE_OUT, slower than it rises", function()
+  fresh()
+  assertTrue(C.MOUSEOVER_FADE_OUT > C.MOUSEOVER_FADE_IN, "the hide should be the slower half")
+  local rec = R:New("Fader", { mouseover = true, mouseoverAlpha = 0.2, alpha = 1 })
+  local f = Canvas:FrameFor(rec.id)
+  T.mocks.__mouseIsOver = f
+  Canvas.__updateMouseover()   -- settle at full
+  T.mocks.__mouseIsOver = nil
+  Canvas.__updateMouseover(C.MOUSEOVER_FADE_OUT / 4)
+  assertNear(f:GetAlpha(), 0.8)   -- a quarter of the 0.8 span gone
+  Canvas.__updateMouseover(C.MOUSEOVER_FADE_OUT)
+  -- A long step lands on the floor, never past it.
+  assertNear(f:GetAlpha(), 0.2)
+end)
+
+test("Canvas: a reversal mid-fade turns round from where it is, with no jump", function()
+  fresh()
+  local rec = R:New("Fader", { mouseover = true, mouseoverAlpha = 0, alpha = 1 })
+  local f = Canvas:FrameFor(rec.id)
+  T.mocks.__mouseIsOver = f
+  Canvas.__updateMouseover(C.MOUSEOVER_FADE_IN * 0.4)
+  local reached = f:GetAlpha()
+  assertNear(reached, 0.4)
+  T.mocks.__mouseIsOver = nil
+  -- The first step back starts at 0.4: neither a restart from 1 nor a drop to 0.
+  local dt = C.MOUSEOVER_FADE_OUT / 10
+  Canvas.__updateMouseover(dt)
+  assertNear(f:GetAlpha(), reached - 0.1)
+end)
+
+test("Canvas: the driver polls at 10Hz when settled and runs every frame while fading", function()
+  fresh()
+  local rec = R:New("Fader", { mouseover = true, mouseoverAlpha = 0, alpha = 1 })
+  local f = Canvas:FrameFor(rec.id)
+  T.mocks.__mouseIsOver = f
+  frames(5, 0.016)   -- 0.08 s: under the poll interval, so nothing has looked yet
+  assertNear(f:GetAlpha(), 0)
+  frames(2, 0.016)   -- the poll fires, and steps by ONE frame's delta, not the 0.1 s it waited
+  local first = f:GetAlpha()
+  assertTrue(first > 0 and first < 0.2, "the opening step jumped to " .. tostring(first))
+  frames(1, 0.016)   -- the very next frame moves again: no 0.1 s wait mid-fade
+  assertTrue(f:GetAlpha() > first, "the fade waited for the poll")
+  frames(20, 0.016)
+  assertNear(f:GetAlpha(), 1)
+  T.mocks.__mouseIsOver = nil
+end)
+
+test("Canvas: a re-render under the cursor keeps the alpha the fade had reached", function()
+  fresh()
+  local rec = R:New("Fader", { mouseover = true, mouseoverAlpha = 0.2, alpha = 1 })
+  local f = Canvas:FrameFor(rec.id)
+  T.mocks.__mouseIsOver = f
+  Canvas.__updateMouseover()
+  -- Entering combat or a zone change re-renders every panel. Dropping to 0.2 there would flash
+  -- the panel out and fade it back in under a cursor that never moved.
+  Canvas:RenderAll()
+  assertNear(f:GetAlpha(), 1)
+  -- A new range pulls the reached alpha into it.
+  R:Set(rec.id, "alpha", 0.6)
+  assertNear(f:GetAlpha(), 0.6)
+  T.mocks.__mouseIsOver = nil
+end)
+
+test("Canvas: a render does not reset the running driver's clock", function()
+  fresh()
+  local rec = R:New("Fader", { mouseover = true, mouseoverAlpha = 0, alpha = 1 })
+  local f = Canvas:FrameFor(rec.id)
+  T.mocks.__mouseIsOver = f
+  frames(7, 0.016)   -- the poll fires and a fade is under way
+  local mid = f:GetAlpha()
+  assertTrue(mid > 0 and mid < 1)
+  -- A settings drag re-renders through the fade. Were the clock reset, the next frame would wait
+  -- for a fresh 0.1 s poll and the fade would stall at every render.
+  Canvas:RenderAll()
+  frames(1, 0.016)
+  assertTrue(f:GetAlpha() > mid, "a render stalled the fade")
+  T.mocks.__mouseIsOver = nil
+end)
+
+test("Canvas: a released frame forgets the alpha its fade reached", function()
+  fresh()
+  local rec = R:New("Fader", { mouseover = true, mouseoverAlpha = 0, alpha = 1 })
+  local f = Canvas:FrameFor(rec.id)
+  T.mocks.__mouseIsOver = f
+  Canvas.__updateMouseover()
+  T.mocks.__mouseIsOver = nil
+  R:Delete(rec.id)
+  assertEqual(f.__fadeAlpha, nil, "a pooled frame would carry the old panel's fade into a new one")
+end)
+
 -- ── Per-panel unlock ────────────────────────────────────────────────────────────
 
 test("Unlock.IsPanelUnlocked: false by default", function()

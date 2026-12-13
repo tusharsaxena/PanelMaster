@@ -252,7 +252,7 @@ Every other tag below is this addon's own.
 | `Launcher` | the library (Launcher), through `core/LauncherSetup.lua`'s `debug` and `debugAtEnable` | Its state lines (`registered`, a broker library absent, no minimap table) through the at-enable queue; its events (`shown`, `hidden`, a menu refusal, a raise) as they happen |
 
 **Repeating paths.** The only steady-state repeating path is the shared 10Hz mouseover `OnUpdate`
-(`modules/Canvas.lua`). It writes nothing per tick, and the one error it can swallow is a single
+(`modules/Canvas.lua`), which runs every frame for the moment a fade takes. It writes nothing per tick, and the one error it can swallow is a single
 line (`NS.DebugOnce`). The other repeats are driven by the player or by edges: a slider drag writes
 one `[Set]` line per applied step, each with its new value, followed by the `[Canvas]` rebuild it
 caused; a combat edge or a loading screen writes its edge line and one rebuild. None of them logs

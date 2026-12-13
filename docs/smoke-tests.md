@@ -19,7 +19,7 @@ client and is run when one is available, not per release.
 | INSTALL-1 to 9 | Install and load | First login, version, standalone, raw string keys, the old test-mode sweep, the `[Init]` version, a clean load with the LibKa0s v1.75.0 majors |
 | SLASH-1 to 10 | Slash commands | Bare `/pm`, help and the landing list, unknown verbs, `set` clamps and refusals, `/pm list`, the `/pm panels` and `/pm panel <name>` reports in the debug console |
 | FRAME-1 to 37 | Panels | Create, drag, lock, click-through, snapping, default sizes, master scale, recovery, frame names, rename, copy, reset, delete, layering (unlock outline, popups over high panels, above-all art) |
-| LOOK-1 to 29 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade |
+| LOOK-1 to 32 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade |
 | ACCENT-1 to 14 | Accent bar | The BenikUI-style strip: edges, size, color, texture, its border, opacity |
 | ART-1 to 30 | Artwork | The bundled catalog, fills, layers, color, custom paths, Sunn Viewport Art packs |
 | PANEL-1 to 40 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library |
@@ -393,6 +393,17 @@ client and is run when one is available, not per release.
   hover → the fade works as in LOOK-24. **Fail:** the panel stays at one opacity for the rest of the
   session. Headless cases call `Canvas.__updateMouseover` directly and never go through the script
   slot, so only the client sees this. Result: pass (owner-marked 2026-10-10)
+- **LOOK-30. The fade is animated (#8).** A panel with **Fade unless hovered** and **Faded opacity**
+  `0`. Move the cursor onto it → it fades in over about 0.15 s; move off → it fades out over about
+  0.3 s, slower than it came in. **Fail:** it pops in or out in one step, or stutters (visible
+  steps rather than a smooth ramp). Result:
+- **LOOK-31. A reversal does not jump.** Move onto the faded panel and straight off again before it
+  has fully appeared → it turns round from the opacity it had reached and fades back out. Do the
+  same the other way (leave, then return mid fade-out). **Fail:** a flash to full or to nothing, or
+  the fade restarting from one end. Result:
+- **LOOK-32. A still cursor survives a re-render.** Hover a faded panel until it is fully visible,
+  keep the cursor still and enter combat (or change zone) → it stays fully visible, with no flash
+  out and back. With **Visibility** set so the panel stays shown through the change. Result:
 
 ## ACCENT
 
