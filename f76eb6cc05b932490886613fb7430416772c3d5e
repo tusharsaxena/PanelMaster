@@ -1,0 +1,11 @@
+PM-REV independent review of feat/2026-12-13-issue-batch (RV-PM, PM-8, PM-5, PM-2, PM-13), 2026-12-14.
+Verdict: APPROVE after one fix.
+Vendor: libs/LibKa0s and tests/_kit match git archive v1.132.0 byte for byte, except media/icons pruned to the 12 declared names (+CREDITS, LICENSE-open-iconic) and media/sounds emptied (no sounds line = none); provenance line v1.132.0 and icon declaration correct.
+Findings:
+1. CONFIRMED, FIXED (f76eb6c): PanelLabel.Apply fell back to C.FONT_FALLBACK on any falsy SetFont answer, so a client answering nil drew every label in the fallback face, and a raising SetFont broke the panel paint. Now pcalled; only error or false falls back. Two tests, red without the fix.
+2. CONFIRMED, FIXED (f76eb6c): US English, 'margin round the frame' in the padding tooltip and two comments -> 'around'.
+3. PLAUSIBLE, NOT FIXED (owner): a label in an addon-supplied LSM font drawn at PLAYER_ENTERING_WORLD can stay blank until the next repaint (midnight-quirks lazy-font entry); PanelMaster has no font primer / LOADING_SCREEN_DISABLED repaint. Check with LABEL-3/LABEL-11 after a cold login; follow-up if seen.
+4. DISMISSED: taint/combat for PM-13 - an insecure panel anchored TO a protected target is not itself protected; anchors pcalled; HookScript post-hooks only; secret size/visibility reads guarded.
+5. DISMISSED: PM-8 fade rate sign - BuildSpec clamps mouseoverAlpha <= alpha, RenderAlpha clamps into range, so no runaway per-frame phase; M4-22 script clear kept.
+6. NIT, not fixed: E.IsAttached reads Resolve, not the anchor result, so a target the client refuses to anchor shows 'Attached' in the editor while the manual geometry draws it; Fit to artwork stays enabled while attached (writes only the fallback size).
+Gate: lua tests/run.lua 1301 passed 0 failed 1 skipped (1302); KA0S_KIT_CLIENT=forever same; ka0s-bounded luacheck 0 warnings / 0 errors in 95 files; largest file 1078 lines (cap 1500).
