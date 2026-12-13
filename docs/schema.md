@@ -113,8 +113,19 @@ rebinding turns the suite red instead of quietly un-hiding buttons.
                        accentBorderColor, accentBorderClassColor,
   artTexture, artCustomPath, artColor, artClassColor, artDesaturate, artBlend, artAlpha,
   artFill, artPoint, artX, artY, artScale,
-  artRotation, artFlipH, artFlipV, artLayer }
+  artRotation, artFlipH, artFlipV, artLayer,
+  labelEnabled, labelText, labelFont, labelFontSize, labelColor, labelClassColor,
+  labelOutline, labelShadow, labelPoint, labelX, labelY }
 ```
+
+The `label*` fields ([#2](https://github.com/tusharsaxena/PanelMaster/issues/2)) are additive and
+filled by `Registry.Sanitize` from the template, off and empty, so no stored record moves and
+`NS.SCHEMA_VERSION` does not either. Their rules: `labelFontSize` clamps to
+`C.MIN_LABEL_FONT_SIZE`..`C.MAX_LABEL_FONT_SIZE` (6-48), `labelX` / `labelY` to
+`C.MIN_LABEL_OFFSET`..`C.MAX_LABEL_OFFSET` (-512..512), `labelOutline` is an enum over
+`C.LABEL_OUTLINES`, `labelPoint` one of the nine points, `labelFont` a non-empty LibSharedMedia
+`font` name, and `labelText` any string, an empty one included, with control characters folded to
+spaces and the length held to `C.MAX_LABEL_TEXT` (128 bytes, cut on a whole UTF-8 character).
 
 `id`, `name` and `frameName` are the record's **identity** — what the panel *is* rather than how it
 looks — and the three seams that rewrite a record wholesale all preserve them: `R:Reset` restores

@@ -641,6 +641,7 @@ test("Panels page: every color swatch is followed by a 'Use class color' compani
     ["Background and border"] = { "Background color", "Border color" },
     ["Accent bar"]            = { "Bar color", "Border color" },
     ["Artwork"]               = { "Artwork color" },
+    ["Label"]                 = { "Font color" },
   }
   -- Matched EXACTLY: no swatch carries a `(opacity)` suffix any more, hand-drawn or composed
   -- (owner's decision 2026-09-12; the case below holds that in both class-color states).

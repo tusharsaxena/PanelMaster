@@ -1,7 +1,7 @@
 # Rendering detail
 
 The drawing decisions behind a rendered panel: the mouseover fade ticker, the four accent bars, the
-artwork pipeline, and the Sunn composite adapter. The frame ladder and pool that host all of this are
+text label, the artwork pipeline, and the Sunn composite adapter. The frame ladder and pool that host all of this are
 [data-flow.md](data-flow.md); authoring artwork for the addon is
 [artwork-spec.md](artwork-spec.md).
 
@@ -80,6 +80,32 @@ needs a frame to live on. The fill is a texture filling that frame, and the bar'
 further child frame so it can be offset — the same shape as the panel's border, built **lazily**
 since it ships at size 0 and most panels never use it. Without that laziness every panel would carry
 four more frames created for nothing.
+
+#### Text label
+
+One optional line of text inside the panel ([#2](https://github.com/tusharsaxena/PanelMaster/issues/2)),
+drawn by `modules/PanelLabel.lua`. `PanelLabel.BuildSpec` is pure, like `Canvas.BuildSpec`, which
+calls it for `spec.label`; `PanelLabel.Apply` paints it last in `applySpec`, and
+`PanelLabel.Release` empties it when the pool takes the frame back.
+
+- **Off and empty by default.** Nothing is built until a panel first shows a label, the same lazy
+  bargain as the accent bar's border, and a label whose text is empty draws nothing even when it is
+  switched on.
+- **Its own child frame, on its own rung** (`C.LAYERS.LEVEL.LABEL`, `+9`): above the artwork, so a
+  label is never hidden under its own panel's art, and under the unlock overlay, whose gold name draws
+  over it while unlocked because that is temporary chrome. A child of the panel, so it inherits the
+  strata and the alpha and fades with the mouseover fade; there is no separate label opacity.
+- **One line, truncated.** The FontString does not wrap, and its box is the panel's width less the
+  horizontal offset (both sides for a centered point), so long text ends in the client's ellipsis at
+  the panel's edge. The text justifies toward the anchor point's edge.
+- **The anchor is one point used twice.** `labelPoint` is both the label's point and the panel's,
+  so `TOPLEFT` puts the text's top-left corner on the panel's and the offsets read as an inset.
+- **The face degrades, never vanishes.** `NS.Compat.FetchFont` reads the stored LibSharedMedia name,
+  then `C.MEDIA_FALLBACK.font` ("Friz Quadrata TT"), then `C.FONT_FALLBACK`, the client's
+  `STANDARD_TEXT_FONT`; if `SetFont` still refuses the file, the paint retries with that last one.
+- **Not interactive, not skinned, not named.** The frame is mouse-off and a FontString takes no
+  mouse, so the panel stays click-through. Its face, color and shadow are the record's alone. It
+  has no global name: the panel frame's name is the anchor contract.
 
 #### Artwork
 

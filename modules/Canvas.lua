@@ -216,6 +216,9 @@ function Canvas.BuildSpec(rec, settings, inCombat)
   -- Guarded on the module existing so a partial load (or a test harness that skips it) yields a
   -- panel with no art rather than an error out of the spec builder, which every render path calls.
   spec.art = NS.Artwork and NS.Artwork.BuildArtSpec(rec, spec.width, spec.height) or nil
+  -- The text label (#2), resolved by modules/PanelLabel.lua on the same terms: fed the width the
+  -- panel is drawn at, so its one-line box truncates at the panel's edge, and guarded the same way.
+  spec.label = NS.PanelLabel and NS.PanelLabel.BuildSpec(rec, spec.width) or nil
   return spec
 end
 
@@ -584,9 +587,10 @@ local function applySpec(f, spec)
   -- Explicit child levels, every rung of the ladder C.LAYERS.LEVEL states (core/Constants.lua has
   -- the picture). Left to itself every child frame merely defaults to parent + 1, which would pile
   -- the fill, the border and the accent onto one level and leave their order to creation sequence.
-  -- Three rungs are not set here: the art frame's (applyArtwork, per layer), the accent bar
-  -- border's (applyAccentBorder, which may build it on this paint) and the unlock overlay's
-  -- (modules/Unlock.lua, which builds it lazily). Re-asserted on every paint, because the base
+  -- Four rungs are not set here: the art frame's (applyArtwork, per layer), the accent bar
+  -- border's (applyAccentBorder, which may build it on this paint), the label's
+  -- (modules/PanelLabel.lua, likewise) and the unlock overlay's (modules/Unlock.lua, which builds it
+  -- lazily). Re-asserted on every paint, because the base
   -- moves whenever the player changes the level.
   --
   -- Read back with GetFrameLevel rather than reusing spec.level, because the client clamps a frame's
@@ -607,6 +611,9 @@ local function applySpec(f, spec)
   applyBorder(f, spec)
   applyAccents(f, spec)
   applyArtwork(f, spec)
+  -- Last, and on its own rung above the art (C.LAYERS.LEVEL.LABEL), which it sets itself because
+  -- it may build its frame on this paint, as the accent bar border does.
+  NS.PanelLabel.Apply(f, spec)
 
   -- The resting alpha. While unlocked this is overridden to full opacity by Unlock:Decorate — you
   -- cannot place a panel you cannot see — so the mouseover fade is an editing-mode-off behavior.
@@ -827,6 +834,7 @@ local function release(f)
   clearBackdrop(f)
   releaseAccents(f)
   releaseArt(f)
+  NS.PanelLabel.Release(f)
   if NS.Unlock and NS.Unlock.StripOverlay then NS.Unlock:StripOverlay(f) end
   local name = poolName(f)
   if name then pool[name] = f end

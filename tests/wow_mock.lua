@@ -187,6 +187,24 @@ METHOD.SetVertexColor  = rgbaWriter("__color")
 
 METHOD.SetText = writer("__text")
 METHOD.GetText = reader("__text")
+
+-- A FontString's look, recorded for the panel label (#2) on the same argument as color: the face,
+-- size and outline a label was drawn with, its color, its shadow, how it justifies and whether it
+-- wraps are all "what does this look like". SetFont answers true, as the client does for a face it
+-- loaded; a case that needs the failure path plants its own.
+METHOD.SetFont = function(f)
+  return function(_, path, size, flags)
+    f.__font = { path = path, size = size, flags = flags }
+    return true
+  end
+end
+METHOD.SetTextColor = rgbaWriter("__textColor")
+METHOD.SetShadowColor = rgbaWriter("__shadowColor")
+METHOD.SetShadowOffset = function(f)
+  return function(_, x, y) f.__shadowOffset = { x, y }; return f end
+end
+METHOD.SetJustifyH = writer("__justifyH")
+METHOD.SetWordWrap = boolWriter("__wordWrap")
 METHOD.GetName = reader("__name")
 
 -- The backdrop the border is drawn with. Recorded rather than no-op'd: which edge texture and

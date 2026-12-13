@@ -156,7 +156,11 @@ end
 --
 -- `nil` is returned only for the explicit "None" entry, which is a real user choice meaning "draw
 -- nothing here".
+--
+-- A FONT (the panel label, #2) takes its own ladder, Compat.FetchFont below: a texture path is no
+-- answer to SetFont, and "no font" is not a choice a label's face can make.
 function Compat.FetchMedia(mediaType, name)
+  if mediaType == "font" then return Compat.FetchFont(name) end
   if name == NS.Constants.NONE_MEDIA_NAME then return nil end
   local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
   if not (LSM and LSM.Fetch) then return NS.Constants.SOLID_TEXTURE end
@@ -170,8 +174,28 @@ function Compat.FetchMedia(mediaType, name)
   return NS.Constants.SOLID_TEXTURE
 end
 
+-- A LibSharedMedia FONT name to a font path, never nil. The stored name first, then
+-- C.MEDIA_FALLBACK.font through LibSharedMedia, then C.FONT_FALLBACK, a path the client itself
+-- guarantees: SetFont on a path that is not there draws nothing and raises nothing, so every rung
+-- of this ladder ends on a face that draws (library-stack-§6).
+function Compat.FetchFont(name)
+  local C = NS.Constants
+  local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
+  if not (LSM and LSM.Fetch) then return C.FONT_FALLBACK end
+  local path = type(name) == "string" and LSM:Fetch("font", name, true)
+  if path then return path end
+  if NS.DebugOnce then
+    NS.DebugOnce("font", name, "Canvas", "font '%s' not found: drawn as %s", tostring(name),
+      C.MEDIA_FALLBACK.font)
+  end
+  return LSM:Fetch("font", C.MEDIA_FALLBACK.font, true) or C.FONT_FALLBACK
+end
+
 -- The names registered for a media type, for the settings dropdowns. Queried at click time rather
 -- than cached, because other addons register media throughout the session.
+--
+-- A FONT list is LibSharedMedia's alone, plus C.MEDIA_FALLBACK.font when the list lacks it: "None"
+-- and "Solid" are textures, and a label's face has no "draw nothing" choice.
 --
 -- "None" is guaranteed to be in the list. LibSharedMedia ships it for both media types today, but
 -- "draw no border" / "draw no fill" is a choice this addon's UI must always be able to offer, and
@@ -185,16 +209,18 @@ function Compat.MediaList(mediaType)
       out[#out + 1] = name
     end
   end
+  local isFont = mediaType == "font"
 
-  add(NS.Constants.NONE_MEDIA_NAME)
+  if not isFont then add(NS.Constants.NONE_MEDIA_NAME) end
 
   local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
   local list = (LSM and LSM.List) and LSM:List(mediaType) or nil
   if list then
     for _, name in ipairs(list) do add(name) end
   end
-  -- Without LSM there is still exactly one real texture to offer: the built-in flat fill.
-  add(NS.Constants.SOLID_MEDIA_NAME)
+  -- Without LSM there is still exactly one real texture to offer: the built-in flat fill, and for a
+  -- font the fallback face, which C.FONT_FALLBACK draws whatever LSM holds.
+  add(isFont and NS.Constants.MEDIA_FALLBACK.font or NS.Constants.SOLID_MEDIA_NAME)
   return out
 end
 

@@ -262,9 +262,9 @@ The whole stack is stated once, in the header comment of `NS.Constants.LAYERS`
 reads that table, and `tests/test_layers.lua` pins it. The addon's tiers:
 
 - **Panels (T1b, player-layered backdrops).** The record's `strata` (any of the eight, see the
-  register below) and level `level × LAYERS.PANEL_STRIDE`, with a ten-rung internal ladder: artwork
+  register below) and level `level × LAYERS.PANEL_STRIDE`, with an eleven-rung internal ladder: artwork
   below the fill, fill, artwork above the fill, border, accent container, accent bars, accent bar
-  border, artwork above all, unlock overlay. A new frame states `LAYERS.STRATA.BACKDROP` (`LOW`) at
+  border, artwork above all, the text label (#2), unlock overlay. A new frame states `LAYERS.STRATA.BACKDROP` (`LOW`) at
   creation. Panels on the same strata and level can interleave, and the Frame level tooltip says so.
 - **Unlock overlay (T2, edit chrome).** Its own strata while unlocked, `max(panel, HIGH)`, fixed and
   re-lifted on every render; mouse-off, which is what allows the `HIGH` floor.

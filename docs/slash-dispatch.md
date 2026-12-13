@@ -152,7 +152,9 @@ The fields `/pm panel` accepts are `name`, `enabled`, `width`, `height`, `point`
 `accentColor`, `accentClassColor`, `accentBorderTexture`, `accentBorderSize`, `accentBorderOffset`,
 `accentBorderColor`, `accentBorderClassColor`, `artTexture`, `artCustomPath`, `artColor`,
 `artClassColor`, `artAlpha`, `artFill`, `artPoint`, `artX`, `artY`, `artScale`, `artRotation`,
-`artFlipH`, `artFlipV`, `artDesaturate`, `artBlend` and `artLayer`. So:
+`artFlipH`, `artFlipV`, `artDesaturate`, `artBlend`, `artLayer`, `labelEnabled`, `labelText`,
+`labelFont`, `labelFontSize`, `labelColor`, `labelClassColor`, `labelOutline`, `labelShadow`,
+`labelPoint`, `labelX` and `labelY`. So:
 
 ```
 /pm panel ChatBG width 420
@@ -164,6 +166,8 @@ The fields `/pm panel` accepts are `name`, `enabled`, `width`, `height`, `point`
 /pm panel ChatBG accentEdges top,left
 /pm panel ChatBG artTexture class-death-knight
 /pm panel ChatBG artFill FILL
+/pm panel ChatBG labelEnabled on
+/pm panel ChatBG labelText Damage Meter
 ```
 
 Colors take either `r,g,b` or `r,g,b,a`, in 0–1 or 0–255 — `1,0,0,0.5` and `255,0,0,128` both mean
@@ -172,7 +176,10 @@ half-transparent red. Which of the two scales you meant is decided by R, G and B
 cannot see. Texture names are whatever LibSharedMedia has, and are matched however you type the
 capitals. `accentEdges` takes a comma list of `top`, `bottom`, `left`, `right`, or `none` for no bars
 at all. `artTexture` takes the id of a bundled artwork (matched however you type the capitals),
-`None`, or `Custom`; the five `art*` dropdown fields refuse anything that is not one of their values
+`None`, or `Custom`; `labelText` takes everything after the field name, spaces included, so a
+label needs no quoting (an empty label is set from the editor, or by turning `labelEnabled` off);
+`labelFont` takes a LibSharedMedia font name, matched however you type the capitals, and
+`labelOutline` one of `none`, `outline`, `thickoutline`; the five `art*` dropdown fields refuse anything that is not one of their values
 and print the real list back at you.
 
 ## What the library owns, and what stays here

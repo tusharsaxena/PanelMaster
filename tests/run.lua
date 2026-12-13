@@ -98,7 +98,7 @@ local SUITES = {
   "test_util", "test_compat", "test_constants",
   "test_mediasetup", "test_envsetup",
   "test_registry", "test_panel_schema", "test_canvas", "test_unlock", "test_layers", "test_media",
-  "test_accent", "test_artwork", "test_artwork_geometry",
+  "test_accent", "test_artwork", "test_artwork_geometry", "test_label",
   "test_database", "test_debuglog", "test_library_debug", "test_diagnostics",
   "test_schema", "test_slash", "test_panel", "test_panels_page", "test_confirm_combat", "test_profiles",
   -- The LibKa0s-Skin-1.0 seam, after the page and profile suites: it renders the General page's
@@ -199,6 +199,12 @@ Kit.skinValues = {
     { file = "core/Constants.lua", substring = "artColor       = { 1, 1, 1, 1 }",
       why = "a new panel's artwork tint, white so the art shows as authored; the player's content "
         .. "(owner U-23, 2026-11-20)", cause = "A8" },
+    { file = "core/Constants.lua", substring = "labelColor      = { 1.00, 1.00, 1.00, 1.00 }",
+      why = "a new panel's text label color, white under no class color; the player's content "
+        .. "(owner U-23, 2026-11-20; PanelMaster#2)", cause = "A8" },
+    { file = "core/Constants.lua", substring = "C.LABEL_SHADOW_COLOR = { 0, 0, 0, 1 }",
+      why = "the black drop shadow a panel label's Font shadow toggle draws; part of the player's "
+        .. "panel, never repainted by a skin (owner U-23, 2026-11-20; PanelMaster#2)", cause = "A8" },
     { file = "core/Util.lua", substring = "or fallback or { 1, 1, 1, 1 }",
       why = "the panel color normalizer's last fallback: a malformed stored color on a player's "
         .. "panel draws white rather than erroring in SetColorTexture; only panel records reach it",

@@ -194,6 +194,20 @@ test("Layout: the Panels page's tabs draw their designed lines and headings", fu
         "Artwork color | Use class color",
         "Desaturate",
       } },
+      -- The text label (#2): the master switch unheaded, then three subjects; the font block is the
+      -- composed options-ui-§16 one, its flags row named for what it stores.
+      { "Label", {
+        "Enable label",
+        "# Text",
+        "Label text",
+        "# Font",
+        "Font | Font size",
+        "Font color | Use class color",
+        "Font outline | Font shadow",
+        "# Position",
+        "Label position",
+        "Label X offset | Label Y offset",
+      } },
     }
     assertEqual(#E.TABS, #DESIGN, "the editor has a different number of tabs than designed")
     for i, entry in ipairs(DESIGN) do
@@ -244,13 +258,14 @@ test("Layout: every editor heading is the library's Section, drawn into the edit
         assertTrue(c.type ~= "Heading", tab .. ": a heading was drawn into the page scroll")
       end
     end
-    assertEqual(headings, 14, "the editor's fourteen subsection headings")
+    assertEqual(headings, 17, "the editor's seventeen subsection headings")
   end)
 end)
 
 -- red under: putting the Opacity and fade tab back, or moving General off the front of the strip.
-test("Layout: the Panels strip is five tabs, General first and no Opacity and fade", function()
-  local want = { "General", "Size and position", "Background and border", "Accent bar", "Artwork" }
+test("Layout: the Panels strip is six tabs, General first and no Opacity and fade", function()
+  local want = { "General", "Size and position", "Background and border", "Accent bar", "Artwork",
+                 "Label" }
   assertEqual(#E.TABS, #want, "the Panels strip has " .. #E.TABS .. " tabs: "
     .. table.concat(E.TABS, ", "))
   for i, name in ipairs(want) do
@@ -319,7 +334,7 @@ test("Layout: the General tab's reworded labels and tooltips", function()
     local _, copy = tooltipOf(assert(find(widgets, "Copy settings from panel")))
     assertEqual(copy, "Copy everything from another panel except its name and its position (anchor "
       .. "and offsets): size and scale, layer, opacity and fade, background, border, accent bar, "
-      .. "artwork, and whether it is enabled. This panel stays where it is.")
+      .. "artwork, label, and whether it is enabled. This panel stays where it is.")
 
     assertEqual((tooltipOf(assert(find(widgets, "Enable this panel")))), "Enable this panel")
     assertEqual((tooltipOf(assert(find(widgets, "Unlock this panel")))), "Unlock this panel")

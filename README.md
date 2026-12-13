@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1254%2F1254_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1282%2F1282_passing-green)
 
 ![Panel Master: Plain backdrop panels behind your UI](https://media.forgecdn.net/attachments/2387/41/panelmaster-showcase-gif.gif)
 
@@ -66,11 +66,13 @@ Setting up a panel takes four steps, in this order.
 - Move it into place. Unlock and drag each panel where it belongs. Dragging snaps to a four-pixel
    grid, which keeps a row of panels level; General > Moving panels makes the grid finer or turns
    snapping off. To move just one panel, tick **Unlock this panel** on its General tab instead.
-- Style it. The Panels page edits one panel at a time, under five tabs. Size and position takes
+- Style it. The Panels page edits one panel at a time, under six tabs. Size and position takes
    exact numbers, the frame strata and the frame level, while Background and border and Accent bar
-   cover the look. Opacity, and a fade that keeps the panel dim until you hover it, sit on the
-   General tab under Visibility. Any of the colors can follow your class color. Small changes are
-   quicker from chat: `/pm panel ChatBG width 420`.
+   cover the look. The Label tab writes a line of text on the panel, such as "Damage Meter", in the
+   font, size, outline and color you choose, pinned to any corner, edge or the middle. Opacity,
+   and a fade that keeps the panel dim until you hover it, sit on the General tab under
+   Visibility. Any of the colors can follow your class color. Small changes are quicker from chat:
+   `/pm panel ChatBG width 420`, or `/pm panel ChatBG labelText Damage Meter` for the label.
 - Add artwork, if you want it. The Artwork tab puts a picture inside the panel: one of the bundled
    pieces, a Sunn art pack you already have, or a texture of your own. [Panel
    artwork](#panel-artwork) below goes through every setting.

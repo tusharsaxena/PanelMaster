@@ -104,7 +104,9 @@ function COERCE.media(value, field)
     if candidate:lower() == wanted then matched = candidate break end
   end
   if not matched then
-    return nil, ("unknown %s texture. Available: %s"):format(mediaType, table.concat(names, ", "))
+    -- A font is not a texture (the panel label's face, #2), so the sentence names what it is.
+    local what = mediaType == "font" and "font" or (mediaType .. " texture")
+    return nil, ("unknown %s. Available: %s"):format(what, table.concat(names, ", "))
   end
   return matched
 end

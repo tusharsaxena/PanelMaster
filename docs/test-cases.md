@@ -271,7 +271,7 @@ Total.
 - LAYERS: the highest panel level's whole stack fits the client's level ceiling
 - a new panel frame states the backdrop strata at creation, then takes its own (PAN-Z07)
 - a panel root is not toplevel, not clamped, and sits at level x stride
-- every child frame takes an explicit rung of the ladder, accent bars and their border included (PAN-Z02, Z08)
+- every child frame takes an explicit rung of the ladder, accent bars, their border and the label included (PAN-Z02, Z08)
 - the accent rungs follow the panel when its level changes
 - U.ChromeStrata lifts to HIGH and never below the panel (PAN-Z04)
 - U.PanelStrata: the panel's own stored strata wins over the live read
@@ -553,6 +553,37 @@ Total.
 - Artwork.BuildArtSpec: a non-table record is nil, not a crash
 - Artwork.BuildArtSpec: an unknown fill or layer falls back to the template
 - Artwork.BuildArtSpec: the layer resolves to the frame level the renderer must use
+
+### test_label.lua (28)
+
+- Label: every field is in the template, typed, and in the dump order
+- Label: OFF and empty by default, so no existing panel changes on upgrade
+- Label: class color is one C.COLOR_FIELDS row, declared as the player's
+- Label: the face is a LibSharedMedia font, with a fallback name and a fallback path
+- Label: Sanitize clamps the size and offsets to the named bounds
+- Label: Sanitize snaps junk outline, point and font back to the template
+- Label: the text keeps an empty string and folds line breaks to spaces
+- Label: the text is held to C.MAX_LABEL_TEXT without cutting a character in half
+- Label CLI: labelText takes the rest of the line as its value, no quoting
+- Label CLI: the switch, the outline and the point coerce like every other field
+- Label CLI: an unknown font is refused naming the live font list
+- Label CLI: copy-settings carries the label to another panel
+- Compat.FetchFont: no LibSharedMedia draws in the client's own face
+- Compat.FetchFont: a name that no longer resolves falls to the fallback face, never nil
+- Compat.MediaList: a font list carries no None and no Solid, and always the fallback face
+- Label spec: hidden while off, and while on with no text
+- Label spec: the outline token maps to the client's flags, NONE to the empty string
+- Label spec: justification follows the anchor point
+- Label spec: the one-line box is the panel's width less the offset, never below 1
+- Label spec: the color resolves through the shared resolver, class color included
+- Label paint: a panel with no label builds no label frame
+- Label paint: draws the text with its face, size, outline, color and anchor
+- Label paint: the label never takes the mouse, so the panel stays click-through
+- Label paint: the shadow toggle draws a one-pixel shadow, and off clears it
+- Label paint: the label sits on its own rung, above the art and under the unlock overlay
+- Label paint: switching it off hides the frame and drops the text
+- Label paint: a released frame keeps no label for the next panel to show
+- Label paint: a face the client cannot load falls back to its own
 
 ### test_database.lua (25)
 
@@ -1345,7 +1376,7 @@ Total.
 
 - Layout: the Panels page's tabs draw their designed lines and headings
 - Layout: every editor heading is the library's Section, drawn into the editor, never the page scroll
-- Layout: the Panels strip is five tabs, General first and no Opacity and fade
+- Layout: the Panels strip is six tabs, General first and no Opacity and fade
 - Layout: General's acts line sits a subsection gap below the Visibility block
 - Layout: the band's create box is labeled New panel and says where new panels start
 - Layout: the General tab's reworded labels and tooltips
@@ -1455,6 +1486,7 @@ Total.
 | test_accent.lua | 65 |
 | test_artwork.lua | 46 |
 | test_artwork_geometry.lua | 52 |
+| test_label.lua | 28 |
 | test_database.lua | 25 |
 | test_debuglog.lua | 52 |
 | test_library_debug.lua | 11 |
@@ -1500,4 +1532,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1254** |
+| **Total** | **1282** |

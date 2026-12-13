@@ -42,8 +42,9 @@ Retail and WoW Forever with no `WOW_PROJECT_ID` branching, and `tests/test_compa
 | `GetUIScale` | `Compat.GetUIScale` | The effective UI scale | `1` |
 | `InCombat` | `Compat.InCombat` | Is the player fighting | `false` |
 | `RegisterMedia` | `Compat.RegisterMedia` | Contribute the addon's own LSM entries | `false` (no-op) |
-| `FetchMedia` | `Compat.FetchMedia` | LSM name to texture path | the built-in flat texture |
-| `MediaList` | `Compat.MediaList` | LSM names for a settings dropdown | `None` and `Solid` only |
+| `FetchMedia` | `Compat.FetchMedia` | LSM name to texture path (a `font` goes to `FetchFont`) | the built-in flat texture |
+| `FetchFont` | `Compat.FetchFont` | LSM font name to font path, never nil | `C.FONT_FALLBACK`, the client's standard face |
+| `MediaList` | `Compat.MediaList` | LSM names for a settings dropdown | `None` and `Solid` only; for `font`, the fallback face only |
 | `MouseIsOver` | `Compat.MouseIsOver` | Is the cursor over this frame | `false` |
 | `IsSecret` | `Compat.IsSecret` | Is this value secret (`LibKa0s-Compat-1.0`'s guard) | the stub arm: `issecretvalue`, else `false` |
 
@@ -124,6 +125,18 @@ draw nothing.
 **Who calls it.** `modules/Canvas.lua`'s `applyAccentBorder`, `applyAccents`, `applyBackground` and `applyBorder`
 (accent border, accent bar, background and border, at render time).
 
+## `FetchFont` — `core/Compat.lua`
+
+**What varies.** Whether LSM is loaded, and whether the panel label's stored font name
+([#2](https://github.com/tusharsaxena/PanelMaster/issues/2)) still belongs to an installed addon.
+
+**When the API is absent.** `C.FONT_FALLBACK` (`STANDARD_TEXT_FONT`) without LSM. With LSM, a name it
+cannot resolve, `None` included, falls to `C.MEDIA_FALLBACK.font` ("Friz Quadrata TT") through LSM
+and then to `C.FONT_FALLBACK`. It never answers `nil`: `SetFont` on a missing path draws nothing and
+raises nothing, and a label has no "no font" choice to make. `FetchMedia("font", name)` routes here.
+
+**Who calls it.** `modules/PanelLabel.lua`'s `PanelLabel.Apply`, at render time.
+
 ## `MediaList` — `core/Compat.lua`
 
 **What varies.** Whether LSM is loaded, and which names other addons have registered so far this
@@ -131,6 +144,8 @@ session. It is queried at click time rather than cached for that reason.
 
 **When the API is absent.** `None` and `Solid`, in that order. `None` always comes first, whether or
 not LSM ships it, because "draw no border" is a choice this addon's UI must always be able to offer.
+A `font` list is the exception: LSM's fonts plus `C.MEDIA_FALLBACK.font`, with no `None` and no
+`Solid`, which are textures.
 
 **Who calls it.** `settings/PanelEditor.lua` (`makeMediaDropdown`) and `settings/PanelEditorTabs.lua` (`mediaValues`) (the media dropdowns) and
 `settings/PanelSchema.lua` (`COERCE.media`, matching a name typed on the command line against the live list).

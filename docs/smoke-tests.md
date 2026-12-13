@@ -21,6 +21,7 @@ client and is run when one is available, not per release.
 | FRAME-1 to 37 | Panels | Create, drag, lock, click-through, snapping, default sizes, master scale, recovery, frame names, rename, copy, reset, delete, layering (unlock outline, popups over high panels, above-all art) |
 | LOOK-1 to 32 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade |
 | ACCENT-1 to 14 | Accent bar | The BenikUI-style strip: edges, size, color, texture, its border, opacity |
+| LABEL-1 to 11 | Text label | A panel's own line of text (#2): the Label tab, font block, color, position, truncation, layering, click-through, the CLI, copy and delete, a missing font |
 | ART-1 to 30 | Artwork | The bundled catalog, fills, layers, color, custom paths, Sunn Viewport Art packs |
 | PANEL-1 to 43 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library, the geometry sliders' live preview and its one write per gesture |
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
@@ -31,7 +32,7 @@ client and is run when one is available, not per release.
 | DEGRADED-1 to 14 | Library-absent install | What still works and what explains itself without `libs/LibKa0s` |
 | LOC-1 to 5 | Non-English client | Panel names with non-ASCII letters: slugs, case folding, sort, round trip |
 | NUM-1 to 3 | Non-finite numbers | `nan`, `inf` and `1e999` refused by the panel CLI; one `/pm recover` repairs a stored one |
-| FOREVER-1 to 13 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, creating, moving and resizing panels, colors, artwork, strata locked and unlocked (the strata guard), profiles across a full restart, the default skin per client, the launcher, diagnostics, enable and disable, the live geometry preview |
+| FOREVER-1 to 14 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, creating, moving and resizing panels, colors, artwork, strata locked and unlocked (the strata guard), profiles across a full restart, the default skin per client, the launcher, diagnostics, enable and disable, the live geometry preview, the text label |
 | SKIN-1 to 48 | Skins | The skinning rollout's checks: Ka0s Default as before (no HUD reset here), the Skin tab, each skin live on the settings pages, the Scope, the panels left the player's, the unlock overlay, fonts and the overrides, the console, EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker, tooltips, popups and chat; then LibKa0s v1.82.0's: the Font outline, no font settings of the addon's own, `/pm skin`, the new faces, equal widths across skins, and the overrides reset on a skin change; the picker's rows, and a clean load after the dead-export removal; then a clean load on LibKa0s v1.84.0, and the one media picker; then a clean load on LibKa0s v1.85.0, tooltip emphasis, editor headings and the delete profile confirmation; a stored pick of the deleted Friz; then LibKa0s v1.108.0: no skin companion in the panel editor, and the panels kept through a skin switch; then the one-time skin notice, account-wide, and its combat retry on LibKa0s v1.129.0 |
 
 ## Before you start
@@ -447,6 +448,53 @@ All per panel, on the **Accent bar** tab of the Panels page.
   `accentEdges none`, then `accentEdges middle` → the first two apply; the third is refused with
   the valid list. Result: pass (owner-marked 2026-10-10)
 
+## LABEL
+
+All per panel, on the **Label** tab of the Panels page (#2). Use one panel of about 240x120 with the
+shipped look, and a second panel for LABEL-10.
+
+- **LABEL-1. The tab and its defaults.** Open **Panels** → the strip has six tabs, **Label** last.
+  On **Label** → *Enable label* leads unticked with no heading; then **Text** (*Label text*, empty,
+  full width), **Font** (*Font | Font size*, *Font color | Use class color*, *Font outline | Font
+  shadow*: Friz Quadrata TT, 14, white, Outline, shadow off) and **Position** (*Label position*
+  CENTER, then *Label X offset | Label Y offset* at 0). No *Use the skin's* row anywhere on the tab.
+  The panel shows no text. Result:
+- **LABEL-2. Switching it on.** Tick **Enable label** with the text still empty → nothing draws.
+  Type `Damage Meter` in **Label text** and press Enter → white, outlined text appears centered on the
+  panel. Untick **Enable label** → it goes; tick it → it is back, unchanged. Result:
+- **LABEL-3. The font block.** Pick another font in **Font** (the picker previews each face) → the
+  label redraws in it. Drag **Font size** to 6 and to 48 → it shrinks and grows. Set **Font outline**
+  to None, Outline and Thick outline in turn, and tick **Font shadow** → each shows at once. Result:
+- **LABEL-4. Color and class color.** Pick a red at half opacity → the label turns half-transparent
+  red. Tick **Use class color** → your class color at the same half opacity. Untick it → the red is
+  back. Result:
+- **LABEL-5. Position.** Step **Label position** through all nine points → the text pins to that
+  corner, edge or the middle, reading from the left edge at the left points and ending on the right
+  edge at the right points. At TOPLEFT, set X 8 and Y -6 → the text sits 8 in and 6 down from the
+  corner. Result:
+- **LABEL-6. Long text stays on one line.** Type a label far wider than the panel → it stays on one
+  line and ends in `...` at the panel's edge rather than wrapping or running past it. Narrow the panel
+  on **Size and position** → it truncates earlier. Result:
+- **LABEL-7. Layering.** Set the panel's artwork to a bundled piece with **Draw layer** *Above border
+  and accent*, and an accent bar under the text → the label draws over both. `/pm unlock` → the gold
+  unlock name draws over the label (temporary chrome); `/pm lock` → the label is back on top. Tick
+  **Fade unless hovered** with **Faded opacity** 0 → the label fades with the panel and returns on
+  hover. Result:
+- **LABEL-8. Click-through.** With the panels locked, click on the label's text → the click lands on
+  whatever is behind the panel. Result:
+- **LABEL-9. From chat.** `/pm panel <name> labelText Raid Frames` → the label reads `Raid Frames`
+  (everything after the field name, no quotes). `/pm panel <name> labelOutline thickoutline` and
+  `labelPoint topleft` → both apply. `/pm panel <name> labelFont Comic Sans` → refused, naming the
+  fonts that exist. `/pm panel <name>` → the dump lists the eleven `label*` fields after the artwork
+  fields. Result:
+- **LABEL-10. Copy, delete and profiles.** On a second panel, **Copy settings from panel** the first
+  → it gains the same label. Delete the first panel → no text is left floating where it was.
+  `/reload` → the second panel's label is unchanged. Result:
+- **LABEL-11. A font that is no longer installed.** Pick a font another addon supplies, then disable
+  that addon and `/reload` → the label draws in the game's standard face with no Lua error, and
+  `/pm debug` shows one line naming the missing font. The **Font** picker still names the stored
+  font. Result:
+
 ## ART
 
 Run ART-1 first: a malformed `.tga` renders as nothing with no Lua error, which looks the same as
@@ -580,12 +628,12 @@ and at least one art pack; skip those without it.
   **Reset all settings** on Master controls shows, *Reset the current profile to its defaults — the
   same thing Profiles -> Reset Profile does. Your other profiles are not affected.* On **Panels** →
   *Delete every panel. This cannot be undone.* Result: pass (owner-marked 2026-12-10)
-- **PANEL-10. The Panels page band.** Click **Panels** → a five-tab strip (**General | Size and
-  position | Background and border | Accent bar | Artwork**) with **General**
+- **PANEL-10. The Panels page band.** Click **Panels** → a six-tab strip (**General | Size and
+  position | Background and border | Accent bar | Artwork | Label**) with **General**
   active, and above it, in the page's chrome band, a **single row**: the **Panel** picker on the left
   and **New panel** on the right, separated from the strip by a hairline rule. Neither is a tab or
   in the scroll area, they stay put on every tab, and no second box is drawn around them. **Fail:** a
-  band two or three rows deep (`options-ui-§14`). Result: pass (owner, 2026-10-24)
+  band two or three rows deep (`options-ui-§14`). Result:
 - **PANEL-11. Panels opened first.** On a fresh login, `/pm config` and click **Panels** before any
   other page → the band holds its one row, and the picker and the create box each take **half the
   band's width**, not a fixed 150 pixels. Resize the Settings window → both follow. Result: pass (owner-marked 2026-10-10)
@@ -724,7 +772,7 @@ and at least one art pack; skip those without it.
 - **PANEL-37. The Panels page after item 020 (SM-PM-LY) and the 2026-12-09 settings rework.**
   `/pm config` → **Panels**, with two panels. The band reads **Panel | New panel**; hover **New
   panel** → the tooltip ends *"New panels start at the size, layer and opacity set on the General
-  page > New panels."* The strip is five tabs, with no *Opacity and fade*. Walk them and compare,
+  page > New panels."* The strip is six tabs (**Label** last, since #2), with no *Opacity and fade*. Walk them and compare,
   line by line: **General** — **Panel**: *Panel name | Copy settings from panel*, *Enable this
   panel | Unlock this panel*; **Visibility**: *Panel opacity | Faded opacity*, *Fade unless
   hovered*; then, with no heading and a clear gap above it so it does not read as part of
@@ -756,13 +804,14 @@ and at least one art pack; skip those without it.
   panel back to the middle of the screen."* On **Panels › Background and border** and **Accent bar**,
   every border and bar control's tooltip reads as before. Result:
 - **PANEL-39. The editor's headings are the library's (LibKa0s v1.130.0, `O.Section`).** Open
-  **Panels** with a panel selected and visit each of the five tabs. Every subsection heading
+  **Panels** with a panel selected and visit each of the six tabs. Every subsection heading
   (*Panel*, *Visibility*, *Size*, *Position*, *Layer*, *Background*, *Border*, *Edges*, *Fill*,
-  *Image*, *Layout*, *Orientation*, *Color and blending*) looks exactly like a heading on the
+  *Image*, *Layout*, *Orientation*, *Color and blending*, and on **Label** *Text*, *Font* and
+  *Position*) looks exactly like a heading on the
   **General** page: the same face, size and side rules, now with the General page's small gap under
   it before the first control. Switch skins on the **Skin** tab and look again → the headings follow
   the skin. Switch tabs and panels several times → no heading is doubled, lost or left behind on
-  another tab. Result: pass (owner-marked 2026-12-10)
+  another tab. Result:
 - **PANEL-40. The Panels band on the library's group (LibKa0s v1.130.0, `O.PageHeader{ layout }`).**
   `/reload`, open another addon's settings page with rows first (or switch General tabs a few times),
   then open **Panels** → the band above the tab strip shows the **Panel** picker and the **New panel**
@@ -1579,6 +1628,9 @@ Forever's SavedVariables are `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/Pan
 - **FOREVER-13. The live geometry preview (#5).** On the Forever client, run PANEL-41 and PANEL-42 on
   one panel → the panel follows the **Width** and **X offset** drags live, and a drag held still
   before release writes one `[Set]` line, on release. Result:
+- **FOREVER-14. The text label (#2).** On the Forever client, run LABEL-2, LABEL-3 and LABEL-5 on
+  one panel → the label draws, every font in the **Font** picker renders (none draws blank), the
+  outline and shadow show, and the nine positions pin as on Retail, with no Lua error. Result:
 
 ## Pending sign-off
 
@@ -1674,3 +1726,8 @@ Owed by the live geometry preview (PM-5, PanelMaster#5, Ka0sAddonsCommonTasks
 `docs/2026-12-13-ISSUE_BATCH/`): PANEL-41, PANEL-42, PANEL-43 and FOREVER-13, new, each with an empty
 `Result:` line, and PANEL-22, reopened with an empty `Result:` line, because the width slider it named
 now follows the drag; it now names the sliders that still apply on release.
+
+Owed by the panel text label (PM-2, PanelMaster#2, Ka0sAddonsCommonTasks
+`docs/2026-12-13-ISSUE_BATCH/`): LABEL-1 to LABEL-11 and FOREVER-14, new, each with an empty `Result:`
+line, and PANEL-10 and PANEL-39, reopened with empty `Result:` lines, because the Panels strip they
+describe is six tabs now, **Label** last (PANEL-37, which also names the count, was already owed).

@@ -1,6 +1,6 @@
 local _, NS = ...
 
--- settings/PanelEditorTabs.lua — the Panels editor's five tabs and buildPanelEditor, which draws the active one.
+-- settings/PanelEditorTabs.lua — the Panels editor's six tabs (the Label tab's body in PanelEditorLabel.lua) and buildPanelEditor, which draws the active one.
 
 NS.PanelEditor = NS.PanelEditor or {}
 local E = NS.PanelEditor
@@ -25,7 +25,7 @@ end
 local ELLIPSIS = "\226\128\166"
 
 -- ── The Panels page's editor tabs ───────────────────────────────────────────────
--- What is ON each of the editor's five tabs, for one panel: the tab names and their strip order,
+-- What is ON each of the editor's six tabs, for one panel: the tab names and their strip order,
 -- the editor's vertical rhythm, and buildPanelEditor, which draws the active tab's controls.
 --
 -- Peeled out of settings/PanelEditor.lua (layout-§1, PanelMaster#47), which keeps the page: the
@@ -87,6 +87,8 @@ local TAB_POSITION = "Size and position"
 local TAB_SURFACE  = "Background and border"
 local TAB_ACCENT   = "Accent bar"
 local TAB_ARTWORK  = "Artwork"
+-- The panel's text label (#2), drawn by settings/PanelEditorLabel.lua with this file's makers.
+local TAB_LABEL    = "Label"
 
 -- A word a tooltip body picks out (cause L5): the skin's gtip.emphasis with the Scope cleared, the
 -- yellow it was typed as while the settings panel is ignored. Text is read at the build, and the
@@ -96,9 +98,10 @@ local function emphasis(text)
 end
 
 -- Strip order: the panel whole and whether it is shown (the tab the page opens on), where it sits,
--- the two surface tabs read together, then the artwork drawn into it.
+-- the two surface tabs read together, then the artwork drawn into it, then the label drawn over
+-- all of it (it sits on the top rung of the panel's ladder, C.LAYERS.LEVEL.LABEL).
 local EDITOR_TABS = {
-  TAB_GENERAL, TAB_POSITION, TAB_SURFACE, TAB_ACCENT, TAB_ARTWORK,
+  TAB_GENERAL, TAB_POSITION, TAB_SURFACE, TAB_ACCENT, TAB_ARTWORK, TAB_LABEL,
 }
 
 -- Published for the partition case in tests/test_schema.lua, which is the only reader outside this
@@ -124,7 +127,7 @@ for _, name in ipairs(EDITOR_TABS) do IS_EDITOR_TAB[name] = true end
 --
 -- The middle size came back, and with it a heading. The editor's four appearance SUBJECTS are tabs
 -- and are announced by the strip -- that has not changed -- but a tab that covers more than one
--- subject has to say where one stops and the next starts (options-ui-§7), and all five do.
+-- subject has to say where one stops and the next starts (options-ui-§7), and all six do.
 --
 -- EDITOR_HEADING_GAP is the gap above General's unheaded acts line, the size of the library's gap
 -- above a subsection heading (O.Section's `gapAbove`, which every heading below draws itself). The
@@ -459,7 +462,7 @@ local function buildPanelEditor(ctx, parent, rec)
         and "Make another panel first, then you can copy its settings onto this one."
         or ("Copy everything from another panel except its name and its position (anchor and "
             .. "offsets): size and scale, layer, opacity and fade, background, border, accent bar, "
-            .. "artwork, and whether it is enabled. This panel stays where it is."))
+            .. "artwork, label, and whether it is enabled. This panel stays where it is."))
     identityRow:AddChild(copyFrom)
 
     local toggleRow = editorRow(group)
@@ -939,6 +942,18 @@ local function buildPanelEditor(ctx, parent, rec)
       .. "means the tint comes back as a clean blue.")
 
     editorSpacer(group, EDITOR_ROW_GAP)
+  end
+
+  -- The text label (#2): its own file, drawn with this function's makers, handed over in one table.
+  sections[TAB_LABEL] = function()
+    E.__labelTab({
+      ctx = ctx, rec = rec, group = group, O = O, acquire = acquire,
+      attachTooltip = attachTooltip, addRefresher = addRefresher,
+      editorRow = editorRow, editorSpacer = editorSpacer, ROW_GAP = EDITOR_ROW_GAP,
+      heading = heading, numberField = numberField, tokenDropdown = tokenDropdown,
+      boolField = boolField, renderBlock = renderBlock, retune = retune, bind = bind,
+      mediaValues = mediaValues, SWATCH_TIP = SWATCH_TIP, companionTip = companionTip,
+    })
   end
 
   -- A stale pointer heals to the first tab rather than leaving the editor blank, the same
