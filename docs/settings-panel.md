@@ -104,7 +104,11 @@ the same size whether you have two panels or twenty. The controls, in full:
 | Panel opacity | How visible the whole panel is: background, border, accent bars and artwork together, under the *General* tab's **Visibility** heading. Multiplies with the opacity in each color, and **Master opacity** on the General page > Master controls multiplies it in turn. |
 | Faded opacity | How visible it is the rest of the time. 0 hides it completely. Sits beside *Panel opacity*, because you choose one against the other. Needs *Fade unless hovered*. |
 | Fade unless hovered | Keep the panel faded until your cursor is over it. Alone on the line under the two sliders. |
-| Width, Height | The panel's size, under the *Size and position* tab's **Size** heading. |
+| Target frame | The global name of a frame for the panel to sit behind (#13). While that frame exists the panel is pinned to its corners, follows it when it moves or resizes, and hides while it is hidden. Enter applies; an empty box detaches. A frame that does not exist yet (its addon not loaded, or a typo) leaves the panel on its own size and position, and it looks again whenever an addon loads. A panel cannot be attached to itself or to a panel attached to it. Same field as `/pm panel <name> attachTo <frame>` (`none` detaches). |
+| Pick a frame | Starts the LibKa0s frame picker: point at a frame and left-click it; right-click or Escape cancels. It picks the nearest *named* frame. Another panel is pickable only while unlocked (a locked panel never takes the mouse). Refused in combat. Same as `/pm panel <name> pickframe`. |
+| Detach | Clears *Target frame*. Disabled while there is nothing to detach. |
+| Left / Right / Top / Bottom padding | How far that side of the panel reaches past the target's same side, -256 to 256, in the panel's own scaled units: positive is a margin, negative pulls the side in. They preview live while dragged. |
+| Width, Height | The panel's size, under the *Size and position* tab's **Size** heading. Disabled while the panel is attached. |
 | Screen anchor point | Which corner or edge of the screen the offsets are measured from. Alone on its line under **Position**, above the offsets it is the origin of. |
 | X offset, Y offset | Where the panel sits, measured from the screen anchor point. |
 | Frame strata | Which layer the panel sits in, beside **Frame level** under the **Layer** heading. Its tooltip is the library's `O.StrataTooltip(C.STRATA)`: the tiers, and what `DIALOG` and above cover (confirmation popups, the debug console, the Settings window) and what `FULLSCREEN_DIALOG` and `TOOLTIP` cover (dropdowns and tooltips). |
@@ -191,7 +195,7 @@ addon's adoption. `tests/test_panels_page.lua` holds the group, its `Show` under
 | Page | Tabs | Rows per tab |
 |---|---|---|
 | General | **Master controls**, **Moving panels**, **New panels**, **Skin** | 7, 4, 4, 8 — 23 schema rows; the Skin tab's 8 are `skipRender` and drawn by the library's tab |
-| Panels | **General**, **Size and position**, **Background and border**, **Accent bar**, **Artwork**, **Label** | 9, 8, 6, 11, 16, 10 — bespoke controls, not schema rows. `General` carries the six page-wide acts and the three **Visibility** controls, and is **first**, which is what `options-ui-§14` requires of the escape it grants (standard v2.40.0); the chrome band keeps the picker and the create box, one row. |
+| Panels | **General**, **Size and position**, **Background and border**, **Accent bar**, **Artwork**, **Label** | 9, 15, 6, 11, 16, 10 — bespoke controls, not schema rows. `General` carries the six page-wide acts and the three **Visibility** controls, and is **first**, which is what `options-ui-§14` requires of the escape it grants (standard v2.40.0); the chrome band keeps the picker and the create box, one row. |
 | Profiles | none | AceDBOptions' own page |
 
 A **color** is one control in those counts even though it emits two widgets (the swatch and its
@@ -307,7 +311,7 @@ spacer under the heading and, above every heading but a tab's first, its 10 px g
 | Tab | Headings |
 |---|---|
 | General | **Panel**, **Visibility**, then the acts unheaded |
-| Size and position | **Size**, **Position**, **Layer** |
+| Size and position | **Attach to a frame**, **Size**, **Position**, **Layer** |
 | Background and border | **Background**, **Border** |
 | Accent bar | *Enable accent bar* unheaded, then **Edges**, **Fill**, **Border** |
 | Artwork | **Image**, **Layout**, **Orientation**, **Color and blending** |
@@ -321,7 +325,12 @@ What sits under each, line by line:
   set off from *Visibility* by the same gap that sits above a heading, so the acts do not read as
   part of it. *Panel* is the band picker's own noun; the identity block cannot sit unheaded,
   because only a single leading master switch may.
-- **Size and position.** *Size*: [Width][Height], then *Panel scale* full width directly below the
+- **Size and position.** *Attach to a frame* (#13) first, because while the panel is attached it
+  decides everything below: *Target frame* full width, then [Pick a frame][Detach], a status line
+  (attached, waiting for the frame, or not attached), then [Left padding][Right padding] / [Top
+  padding][Bottom padding]. While the panel is attached, Width, Height, Screen anchor point and the
+  two offsets are disabled: they are kept, untouched, as what draws the panel once it is detached or
+  its target goes missing. *Size*: [Width][Height], then *Panel scale* full width directly below the
   two it is contrasted with. *Position*: *Screen anchor point* alone on its line, then [X offset][Y
   offset] — the origin first, then the nudge from it. *Layer*: [Frame strata][Frame level] on one
   line, because they are one subject.

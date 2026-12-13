@@ -112,7 +112,9 @@ E.TABS = EDITOR_TABS
 -- The slider fields whose drag paints the panel live (#5): the geometry ones, the five that move or
 -- resize the frame. The other sliders (opacity, frame level, the artwork's) still commit once per
 -- gesture, but show their change on release. Published for tests/test_panels_page.lua.
-local PREVIEW_FIELDS = { width = true, height = true, x = true, y = true, scale = true }
+local PREVIEW_FIELDS = { width = true, height = true, x = true, y = true, scale = true,
+  -- The four attach paddings (#13) move the panel's sides too.
+  padLeft = true, padRight = true, padTop = true, padBottom = true }
 E.PREVIEW_FIELDS = PREVIEW_FIELDS
 
 -- Membership, so a stale `ctx.activeTab` -- one left over from a build before a tab was renamed --
@@ -562,11 +564,23 @@ local function buildPanelEditor(ctx, parent, rec)
   -- How big the panel is, where it sits, and which layer it draws in: three subjects, so three
   -- headings (options-ui-§7), in the order every Size and position tab in the collection uses.
   sections[TAB_POSITION] = function()
-    heading("Size")
+    -- Attach to a frame (#13) FIRST: while the panel is attached it decides the size and the
+    -- position below, which gray out (lockGeometry) and stay as the fallback. Drawn by
+    -- settings/PanelEditorAttach.lua with this function's makers.
+    E.__attachSection({
+      ctx = ctx, rec = rec, group = group, acquire = acquire,
+      attachTooltip = attachTooltip, addRefresher = addRefresher,
+      editorRow = editorRow, editorSpacer = editorSpacer, ROW_GAP = EDITOR_ROW_GAP,
+      heading = heading, numberField = numberField, makePairButton = makePairButton,
+    })
+    local geometry = {}
+    local function geo(w) geometry[#geometry + 1] = w; return w end
+
+    heading("Size", true)
 
     local sizeRow = editorRow(group)
-    numberField(sizeRow, "Width", "width", C.MIN_SIZE, C.MAX_SIZE)
-    numberField(sizeRow, "Height", "height", C.MIN_SIZE, C.MAX_SIZE)
+    geo(numberField(sizeRow, "Width", "width", C.MIN_SIZE, C.MAX_SIZE))
+    geo(numberField(sizeRow, "Height", "height", C.MIN_SIZE, C.MAX_SIZE))
 
     editorSpacer(group, EDITOR_ROW_GAP)
     -- Full width, spanning both columns, directly under the Width and Height its tooltip contrasts
@@ -592,13 +606,22 @@ local function buildPanelEditor(ctx, parent, rec)
     -- is the origin of. "Screen anchor point" names what it anchors to (one screen point, the
     -- collection's form for a single anchor); the stored `point` and its values are unchanged.
     local anchorRow = editorRow(group)
-    tokenDropdown(anchorRow, "Screen anchor point", "point", C.POINTS,
-      "Which corner or edge of the screen the offsets are measured from.")
+    geo(tokenDropdown(anchorRow, "Screen anchor point", "point", C.POINTS,
+      "Which corner or edge of the screen the offsets are measured from."))
 
     editorSpacer(group, EDITOR_ROW_GAP)
     local offsetRow = editorRow(group)
-    numberField(offsetRow, "X offset", "x", -C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE)
-    numberField(offsetRow, "Y offset", "y", -C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE)
+    geo(numberField(offsetRow, "X offset", "x", -C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE))
+    geo(numberField(offsetRow, "Y offset", "y", -C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE))
+
+    -- Grayed out while the panel is attached (#13): the target decides its size and place then, and
+    -- these are kept, untouched, as what draws it once it is detached or the target goes missing.
+    local function lockGeometry(live)
+      local attached = E.IsAttached(live.id)
+      for _, w in ipairs(geometry) do w:SetDisabled(attached) end
+    end
+    lockGeometry(rec)
+    addRefresher(ctx, rec, lockGeometry)
 
     heading("Layer", true)
 

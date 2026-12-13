@@ -22,6 +22,7 @@ client and is run when one is available, not per release.
 | LOOK-1 to 32 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade |
 | ACCENT-1 to 14 | Accent bar | The BenikUI-style strip: edges, size, color, texture, its border, opacity |
 | LABEL-1 to 11 | Text label | A panel's own line of text (#2): the Label tab, font block, color, position, truncation, layering, click-through, the CLI, copy and delete, a missing font |
+| ATTACH-1 to 13 | Attach to a frame | A panel sized and placed by a target frame with per-side padding (#13): by name and by picker, padding, following moves and resizes, hiding with the target, a missing target found later, detach, panel-to-panel and the loop guard, the drag refusal, chat, combat, reload, diagnostics, copy and disable, a frame that refuses the anchor |
 | ART-1 to 30 | Artwork | The bundled catalog, fills, layers, color, custom paths, Sunn Viewport Art packs |
 | PANEL-1 to 43 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library, the geometry sliders' live preview and its one write per gesture |
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
@@ -32,7 +33,7 @@ client and is run when one is available, not per release.
 | DEGRADED-1 to 14 | Library-absent install | What still works and what explains itself without `libs/LibKa0s` |
 | LOC-1 to 5 | Non-English client | Panel names with non-ASCII letters: slugs, case folding, sort, round trip |
 | NUM-1 to 3 | Non-finite numbers | `nan`, `inf` and `1e999` refused by the panel CLI; one `/pm recover` repairs a stored one |
-| FOREVER-1 to 14 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, creating, moving and resizing panels, colors, artwork, strata locked and unlocked (the strata guard), profiles across a full restart, the default skin per client, the launcher, diagnostics, enable and disable, the live geometry preview, the text label |
+| FOREVER-1 to 15 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, creating, moving and resizing panels, colors, artwork, strata locked and unlocked (the strata guard), profiles across a full restart, the default skin per client, the launcher, diagnostics, enable and disable, the live geometry preview, the text label, attaching to a frame |
 | SKIN-1 to 48 | Skins | The skinning rollout's checks: Ka0s Default as before (no HUD reset here), the Skin tab, each skin live on the settings pages, the Scope, the panels left the player's, the unlock overlay, fonts and the overrides, the console, EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker, tooltips, popups and chat; then LibKa0s v1.82.0's: the Font outline, no font settings of the addon's own, `/pm skin`, the new faces, equal widths across skins, and the overrides reset on a skin change; the picker's rows, and a clean load after the dead-export removal; then a clean load on LibKa0s v1.84.0, and the one media picker; then a clean load on LibKa0s v1.85.0, tooltip emphasis, editor headings and the delete profile confirmation; a stored pick of the deleted Friz; then LibKa0s v1.108.0: no skin companion in the panel editor, and the panels kept through a skin switch; then the one-time skin notice, account-wide, and its combat retry on LibKa0s v1.129.0 |
 
 ## Before you start
@@ -495,6 +496,73 @@ shipped look, and a second panel for LABEL-10.
   `/pm debug` shows one line naming the missing font. The **Font** picker still names the stored
   font. Result:
 
+## ATTACH
+
+Attaching a panel to a target frame, on the **Size and position** tab of the Panels page (#13). Use a
+panel with the shipped look, the chat window (`ChatFrame1`) as the main target, and a second panel
+for ATTACH-9. Have `/pm debug` open for ATTACH-11.
+
+- **ATTACH-1. The block and its defaults.** On **Panels ▸ Size and position** → the first heading is
+  **Attach to a frame**: *Target frame* (empty, full width), *Pick a frame | Detach* (Detach
+  disabled), a status line *Not attached: the panel uses the size and position below.*, then *Left
+  padding | Right padding* and *Top padding | Bottom padding*, all 0. Below it **Size**, **Position**
+  and **Layer** are as before and enabled. Result:
+- **ATTACH-2. Attach by name.** Type `ChatFrame1` into **Target frame** and press Enter → the panel
+  jumps to exactly cover the chat window; the status line reads *Attached to ChatFrame1 ...*;
+  **Width**, **Height**, **Screen anchor point** and **X / Y offset** are disabled; **Detach** is
+  enabled. No Lua error. Result:
+- **ATTACH-3. Padding.** Drag **Left padding** to 10 → the panel's left edge moves out 10 while you
+  drag (live), and one `[Set]` line is written on release. Set Right 10, Top 20, Bottom 5 → each side
+  reaches past the chat window by that much. Set Top to -20 → the top edge pulls inside the window.
+  Result:
+- **ATTACH-4. It follows the target.** Unlock the chat window (right-click its tab) and drag it
+  somewhere else, then resize it from its corner → the panel moves and resizes with it at once, with
+  the paddings kept. Result:
+- **ATTACH-5. It hides with the target.** Attach a panel to a frame you can close, for example
+  `CharacterFrame` (open it with C first, then type the name). Close the character window → the panel
+  hides; open it → the panel comes back. Result:
+- **ATTACH-6. Pick a frame.** Detach, then press **Pick a frame** → an outline follows the frame
+  under the cursor with its name beside it and the hint *Left-click to pick, right-click to cancel*.
+  Left-click the chat window → the panel attaches and chat prints *'<panel>' is attached to
+  ChatFrame1.* (or the name of the chat frame you clicked). Press **Pick a frame** again and
+  right-click → it cancels with nothing changed; again with Escape → same, and Escape does not also
+  close the settings window. Result:
+- **ATTACH-7. A missing target, then found.** `/pm panel <name> attachTo NoSuchFrame` → the panel
+  stays at its own size and position (not hidden), and the status line reads *Waiting for
+  NoSuchFrame: ...*. Then attach to the frame of an addon that is installed but **load on demand**
+  and not loaded yet (for example `/pm panel <name> attachTo EncounterJournal` before opening the
+  Adventure Guide), and open it (Shift-J) → the panel attaches as soon as the addon loads, with no
+  `/reload`. Result:
+- **ATTACH-8. Detach.** Press **Detach** (or `/pm panel <name> attachTo none`) → the panel goes back
+  to exactly where it was before ATTACH-2, at its old size; the geometry controls are enabled again.
+  Result:
+- **ATTACH-9. Another panel, and the loop guard.** Attach panel A to panel B by B's frame name (its
+  **Panel name** tooltip shows it, `PanelMaster_Panel_<name>`) → A covers B, with the paddings. Move
+  B (unlock and drag it) → A follows. Untick B's **Enable this panel** → A hides too. Now try to
+  attach B to A → refused in chat: *'A' is attached to this panel, so this panel cannot be attached to
+  it*. Try to attach A to its own frame name → refused: *a panel cannot be attached to itself*. With
+  the panels unlocked, **Pick a frame** on B and point at A → A is not offered (the outline skips to
+  a frame behind it). Result:
+- **ATTACH-10. Unlocked, it cannot be dragged.** With A attached, `/pm unlock` → A shows its outline
+  and name; try to drag it → it does not move, and chat explains it is attached and how to detach.
+  `/pm lock` → A is still click-through: a click on it lands on whatever is behind it. Result:
+- **ATTACH-11. From chat, combat, reload and diagnostics.** `/pm panel <name> pickframe` → the
+  picker starts. In combat, press **Pick a frame** → refused with *Can't pick a frame in combat.*; a
+  pick in progress when a pull starts ends by itself. While attached, enter combat and close/open the
+  target (for example a bag) → the panel still hides and shows with it, with no taint warning.
+  `/reload` → the panel is attached again with its paddings. `/pm diagnostics` → the panel's block
+  has an `attach:` line naming the target with `found=yes attached=yes`. `/pm panel <name>` → the
+  dump lists `attachTo` and the four paddings after `y`. Result:
+- **ATTACH-12. Copy settings and disable.** On a third panel, **Copy settings from panel** A → it
+  gains A's paddings but is **not** attached (the target is position, which a copy keeps). `/pm
+  disable` → every panel goes, attached ones included, and closing or opening a target brings none
+  back; `/pm enable` → they return, attached. Result:
+- **ATTACH-13. A frame that will not take the anchor (Retail).** Try to attach to a frame that only
+  accepts trusted anchors, for example an aura container from another addon, or Blizzard's
+  `BuffFrame` → either it attaches, or the panel stays at its own size and position with the status
+  line *Waiting for ...* and `/pm diagnostics` shows `found=yes attached=NO`; either way no Lua error.
+  Note which happened. Result:
+
 ## ART
 
 Run ART-1 first: a malformed `.tga` renders as nothing with no Lua error, which looks the same as
@@ -776,7 +844,9 @@ and at least one art pack; skip those without it.
   line by line: **General** — **Panel**: *Panel name | Copy settings from panel*, *Enable this
   panel | Unlock this panel*; **Visibility**: *Panel opacity | Faded opacity*, *Fade unless
   hovered*; then, with no heading and a clear gap above it so it does not read as part of
-  Visibility, *Reset panel… | Delete panel…*; **Size and position** — **Size**:
+  Visibility, *Reset panel… | Delete panel…*; **Size and position** — **Attach to a frame** (#13):
+  *Target frame*, *Pick a frame | Detach*, the status line, *Left padding | Right padding*, *Top
+  padding | Bottom padding*; **Size**:
   *Width | Height*, *Panel scale* (full width); **Position**: *Screen anchor point* (alone), *X offset
   | Y offset*; **Layer**: *Frame strata | Frame level*; **Background and border** — unchanged;
   **Accent bar** — *Enable accent bar* (unheaded), **Edges**: the four edge ticks, **Fill**: *Bar
@@ -793,7 +863,7 @@ and at least one art pack; skip those without it.
   *"How visible the whole panel is: background, border, accent bars and artwork together."* and ends
   *"Multiplied by Master opacity on the General page > Master controls."*; **Faded opacity** ends
   *"Needs Fade unless hovered."* Change one control on each tab, `/reload` → every change is still
-  there, and every other value is what it was before the pass. Result: pass (owner-marked 2026-12-10)
+  there, and every other value is what it was before the pass. Result:
 - **PANEL-38. Master controls words (settings rework 2026-12-09, S1).** On **General › Master
   controls**, hover each row. **Lock frame** opens *"Stop the frame being dragged. While it is
   unlocked the display shows placeholder content, or your own content, so it can be seen and placed;
@@ -1631,6 +1701,10 @@ Forever's SavedVariables are `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/Pan
 - **FOREVER-14. The text label (#2).** On the Forever client, run LABEL-2, LABEL-3 and LABEL-5 on
   one panel → the label draws, every font in the **Font** picker renders (none draws blank), the
   outline and shadow show, and the nine positions pin as on Retail, with no Lua error. Result:
+- **FOREVER-15. Attach to a frame (#13).** On the Forever client, run ATTACH-2, ATTACH-3, ATTACH-5,
+  ATTACH-6 and ATTACH-8 on one panel, with `ChatFrame1` and, for ATTACH-5, the first bag
+  (`ContainerFrame1`, opened with B before typing the name) → the panel covers, follows and hides with its target, the picker outlines and picks, and
+  detach restores it, with no Lua error and no secret-value error. Result:
 
 ## Pending sign-off
 
@@ -1731,3 +1805,8 @@ Owed by the panel text label (PM-2, PanelMaster#2, Ka0sAddonsCommonTasks
 `docs/2026-12-13-ISSUE_BATCH/`): LABEL-1 to LABEL-11 and FOREVER-14, new, each with an empty `Result:`
 line, and PANEL-10 and PANEL-39, reopened with empty `Result:` lines, because the Panels strip they
 describe is six tabs now, **Label** last (PANEL-37, which also names the count, was already owed).
+
+Owed by attaching a panel to a frame (PM-13, PanelMaster#13, Ka0sAddonsCommonTasks
+`docs/2026-12-13-ISSUE_BATCH/`): ATTACH-1 to ATTACH-13 and FOREVER-15, new, each with an empty
+`Result:` line, and PANEL-37, reopened with an empty `Result:` line, because the **Size and
+position** tab it walks line by line now opens with the **Attach to a frame** block.

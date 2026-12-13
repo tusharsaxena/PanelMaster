@@ -146,7 +146,14 @@ test("Layout: the Panels page's tabs draw their designed lines and headings", fu
         "Fade unless hovered",
         "[Reset panel" .. ELLIPSIS .. "] | [Delete panel" .. ELLIPSIS .. "]",
       } },
+      -- Attach to a frame (#13) first: while attached it decides the size and position below.
       { "Size and position", {
+        "# Attach to a frame",
+        "Target frame",
+        "[Pick a frame] | [Detach]",
+        "<Label>",
+        "Left padding | Right padding",
+        "Top padding | Bottom padding",
         "# Size",
         "Width | Height",
         "Panel scale",
@@ -258,7 +265,7 @@ test("Layout: every editor heading is the library's Section, drawn into the edit
         assertTrue(c.type ~= "Heading", tab .. ": a heading was drawn into the page scroll")
       end
     end
-    assertEqual(headings, 17, "the editor's seventeen subsection headings")
+    assertEqual(headings, 18, "the editor's eighteen subsection headings")
   end)
 end)
 

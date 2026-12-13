@@ -75,6 +75,9 @@ local STAND_UP_EVENTS = {
   { "PLAYER_ENTERING_WORLD", "OnEnterWorld" },
   { "PLAYER_REGEN_ENABLED",  "OnRegenEnabled" },
   { "PLAYER_REGEN_DISABLED", "OnRegenDisabled" },
+  -- A panel attached to a frame that does not exist yet (#13) re-resolves its target when another
+  -- addon loads: the frame it names may be that addon's.
+  { "ADDON_LOADED",          "OnAddonLoaded" },
 }
 
 --- Is the addon's own master switch ON? Read from the SCHEMA, never from a flag of this file's
@@ -117,7 +120,11 @@ function NS.StandDown()
     NS.addon:UnregisterEvent("PLAYER_ENTERING_WORLD")
     NS.addon:UnregisterEvent("PLAYER_REGEN_ENABLED")
     NS.addon:UnregisterEvent("PLAYER_REGEN_DISABLED")
+    NS.addon:UnregisterEvent("ADDON_LOADED")
   end
+  -- A frame pick in progress (#13) goes down with the addon: its OnUpdate is the library's, and a
+  -- pick that ended in a write would be the addon acting while it claims to be off.
+  if NS.Compat and NS.Compat.StopFramePick then NS.Compat.StopFramePick() end
   -- No `[Lifecycle]` line here: the latch writes the edge itself, with the hold that caused it and
   -- the resulting set, through the descriptor's `debug` (Lifecycle minor 3), and a second line from
   -- the callback would put every edge in the log twice.

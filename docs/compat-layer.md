@@ -47,6 +47,9 @@ Retail and WoW Forever with no `WOW_PROJECT_ID` branching, and `tests/test_compa
 | `MediaList` | `Compat.MediaList` | LSM names for a settings dropdown | `None` and `Solid` only; for `font`, the fallback face only |
 | `MouseIsOver` | `Compat.MouseIsOver` | Is the cursor over this frame | `false` |
 | `IsSecret` | `Compat.IsSecret` | Is this value secret (`LibKa0s-Compat-1.0`'s guard) | the stub arm: `issecretvalue`, else `false` |
+| `ResolveFrame` | `Compat.ResolveFrame` | The frame a global name names now (`LibKa0s-Widgets-1.0`'s `ResolveFrame`, #13) | the stub arm: `_G[name]` when it is a non-forbidden frame, else `nil` |
+| `PickFrame` | `Compat.PickFrame` | Start the LibKa0s frame picker (`FramePick`, #13) | `false`: the player types the name instead |
+| `StopFramePick` | `Compat.StopFramePick` | End a pick with no callback (`FramePickStop`), for the stand-down | no-op |
 
 ## `AddOnFolders` — `core/Compat.lua`
 

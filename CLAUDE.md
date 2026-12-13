@@ -43,9 +43,9 @@ addon serves Retail and WoW Forever, so the suite runs under both kit profiles, 
 never bump the version without an explicit instruction.
 
 This addon vendors **[LibKa0s](https://github.com/tusharsaxena/LibKa0s)** — the Ka0s shared library
-— into `libs/LibKa0s/`, and its test kit into `tests/_kit/`. Twelve of the thirty-one majors in the vendored v1.132.0 payload are adopted
+— into `libs/LibKa0s/`, and its test kit into `tests/_kit/`. Thirteen of the thirty-one majors in the vendored v1.132.0 payload are adopted
 (`Core`, `Env`, `Media`, `DebugLog`, `Slash`, `Options`, `Launcher`, `Lifecycle`, `Schema`, `Skin`,
-`Bus` for its `Catalog` alone, and `Compat` for its `IsSecret` guard alone); `Perf` is declined, and `Widgets`, `Pool`, `Item`, `Glow`,
+`Bus` for its `Catalog` alone, `Compat` for its `IsSecret` guard alone, and `Widgets` for its frame picker alone, #13); `Perf` is declined, and `Pool`, `Item`, `Glow`,
 `Sim`, `Toast`, `Charts`, `IconBrowser`, `Role`, `Callout`, `WaypointArrow`, `Tooltip`, `TooltipBlock`, `Feed`, `ForeverDB`, `Verdict`, `Recipes` and `Export` are vendored but not consumed. **The look is the skin's** (`skinning`,
 `docs/ARCHITECTURE.md` → *Skins*): every color, face and texture on a surface of this addon's own
 (the unlock overlay, the console, and the settings pages unless the Scope leaves them the

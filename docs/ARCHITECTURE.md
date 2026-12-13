@@ -219,12 +219,13 @@ the `tests/test_launcher.lua` cases that hold it, are in [schema.md](schema.md).
 | `PLAYER_ENTERING_WORLD` | `Canvas:RenderAll()`, then `NS.ArmSkinPicker()` | Panels are drawn here, not at `OnEnable`: every panel is anchored to `UIParent`, and `UIParent`'s final size and the frame anchors are settled by this event, not that early. (Off-screen recovery is on demand only, `/pm recover`.) The first-run skin picker's login start is armed here, once per session, two seconds in (`core/SkinSetup.lua`). |
 | `PLAYER_REGEN_ENABLED` | `Unlock:ResumePending()`, then `Canvas:RenderForCombat(false)` | Replays a combat-deferred unlock (one requested in combat, or one put away at the pull), and repaints if `settings.visibility` is one of the two modes that depend on the combat state. |
 | `PLAYER_REGEN_DISABLED` | `Unlock:LockForCombat()`, then `Canvas:RenderForCombat(true)` | Puts away an unlock made before the pull, onto the queue `PLAYER_REGEN_ENABLED` replays, so no panel is draggable in combat. Then the other half of the general-visibility rule (`options-ui-§15`). Panels are non-secure, so showing or hiding one at the start of a pull needs no gate. |
+| `ADDON_LOADED` | `PanelAttach.Settle()` | A panel attached to a frame that did not exist yet ([#13](https://github.com/tusharsaxena/PanelMaster/issues/13)) looks again: the frame may belong to the addon that just loaded. Only panels already drawn are retried, so nothing paints before the first `PLAYER_ENTERING_WORLD`. |
 | `PLAYER_LOGIN` | `Panel:Register()` | A second **eager** attempt at settings-category registration. Subscribed from `OnInitialize`, not `OnEnable`: AceAddon runs `OnEnable` from inside its own `PLAYER_LOGIN` handler, and subscribing mid-dispatch misses that firing. |
 
 The render pipeline these drive, and the combat gating around unlock and the options panel, are in
 **[data-flow.md](data-flow.md)**.
 
-**The first three are registered by `NS.StandUp` and unregistered by `NS.StandDown`, not by
+**The first four are registered by `NS.StandUp` and unregistered by `NS.StandDown`, not by
 `OnEnable`** — see the next section. `PLAYER_LOGIN` is the exception, because it is setup.
 
 **Every registration is pcalled through Core** (`events-frames-taint-§1`): all four go through
@@ -238,7 +239,7 @@ the `/pm diagnostics` report ([debug.md](debug.md)). `NS.StandDown` keeps its ba
 **Disabled means the addon is not running**, not hidden. `core/LifecycleSetup.lua` publishes
 `NS.Lifecycle` (one `LibKa0s-Lifecycle-1.0` instance, two named holds, `disabled` and `perf`, on one
 latch) plus `NS.StandDown`, `NS.StandUp`, `NS.IsAddonEnabled` and `NS.RefreshEnabled`. The stand-down
-drops the renderer's bus subscriptions, the three game events above, the mouseover `OnUpdate` and
+drops the renderer's bus subscriptions, the four game events above, the mouseover `OnUpdate` and
 every panel frame at the source; the chat command, the settings registration, the AceDB handle with
 its profile callbacks and the launcher survive, because they are setup. There is no secure work, so
 nothing is held for a pending completion, and restoration is from current state. The tables, the
@@ -279,9 +280,21 @@ reads that table, and `tests/test_layers.lua` pins it. The addon's tiers:
 ## Taint Notes
 
 There is none to speak of, and that is a design property rather than luck: the addon creates only
-non-secure frames of its own, never touches a Blizzard frame, never reparents anything, and never
-calls a protected API. The single protected call anywhere near it is `Settings.OpenToCategory`, which
-is refused under lockdown.
+non-secure frames of its own, never reparents anything, and never calls a protected API. The single
+protected call anywhere near it is `Settings.OpenToCategory`, which is refused under lockdown.
+
+The one place it reaches another frame is attaching a panel to a target frame
+([#13](https://github.com/tusharsaxena/PanelMaster/issues/13), `modules/PanelAttach.lua`), which the
+player names. It anchors its **own** panel to the target (`SetPoint` on the panel, never on the
+target; anchoring a non-secure frame to a secure one is allowed in and out of combat) and post-hooks
+the target's `OnShow`, `OnHide` and `OnSizeChanged` with `HookScript`, which is taint-safe on a
+Blizzard secure frame. The hook body writes nothing but this addon's own panel (`events-frames-taint-§10`).
+It never reads the target's position, and its size only through a pcall that treats a secret answer
+as unreadable. A target the client will not anchor to (an anchor loop through another addon's frame,
+or a frame that accepts only trusted anchors) makes the pcalled `SetPoint` fail, and the panel falls
+back to its own geometry. `HookScript` has no unhook, so the hook body is gated on the stand-down
+latch (`slash-commands-§7`'s carve-out for a one-way registration), and `NS.StandUp`'s repaint
+re-applies what it skipped.
 
 ## Known Limitations
 

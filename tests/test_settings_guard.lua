@@ -148,6 +148,9 @@ local PANEL_PIN = {
   artTexture = "\"None\"",
   artX = "0",
   artY = "0",
+  -- Attach to a frame (#13): additive, filled by Registry.Sanitize, unattached and unpadded, so no
+  -- stored record moves.
+  attachTo = "\"\"",
   bgClassColor = "false",
   bgColor = "{1=0.050000000000000003,2=0.050000000000000003,3=0.070000000000000007,4=0.84999999999999998}",
   bgTexture = "\"Solid\"",
@@ -175,6 +178,10 @@ local PANEL_PIN = {
   mouseover = "false",
   mouseoverAlpha = "0",
   name = "\"Panel\"",
+  padBottom = "0",
+  padLeft = "0",
+  padRight = "0",
+  padTop = "0",
   point = "\"CENTER\"",
   relPoint = "\"CENTER\"",
   scale = "1",

@@ -585,6 +585,26 @@ Total.
 - Label paint: a released frame keeps no label for the next panel to show
 - Label paint: a face the client cannot load falls back to its own
 
+### test_attach.lua (17)
+
+- Attach: every field is in the template, typed, and in the dump order
+- Attach: unattached and unpadded by default, so no existing panel moves on upgrade
+- Attach: Sanitize clamps the paddings, trims the name and drops one too long
+- Attach: the CLI sets a name, 'none' detaches, and a name with a space is refused
+- Attach: a panel cannot be attached to itself, nor to a panel attached to it
+- Attach: an attached panel is pinned to its target's corners, pushed out by each padding
+- Attach: a missing target falls back to the manual geometry and is found on ADDON_LOADED
+- Attach: the panel hides with its target and comes back with it
+- Attach: a target resize repaints only a panel whose art or label is sized by it
+- Attach: a panel can back another panel, whichever is drawn first
+- Attach: a target the client will not anchor to falls back instead of raising
+- Attach: an attached panel refuses the unlock drag, and says why
+- Attach: the picker offers other panels but never the addon's other frames or a loop
+- Attach: a pick writes the picked name, from the editor's seam and from /pm
+- Attach: the stand-down stops a pick and the target hooks go inert
+- Attach: Copy settings carries the paddings but not the target, which is position
+- Attach: the editor's attached answer is the render's resolve, not a frame read
+
 ### test_database.lua (25)
 
 - Database: InitDB opened both scopes
@@ -1487,6 +1507,7 @@ Total.
 | test_artwork.lua | 46 |
 | test_artwork_geometry.lua | 52 |
 | test_label.lua | 28 |
+| test_attach.lua | 17 |
 | test_database.lua | 25 |
 | test_debuglog.lua | 52 |
 | test_library_debug.lua | 11 |
@@ -1532,4 +1553,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1282** |
+| **Total** | **1299** |

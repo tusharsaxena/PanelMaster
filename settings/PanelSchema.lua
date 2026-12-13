@@ -146,6 +146,21 @@ function COERCE.artwork(value)
   return matched
 end
 
+-- The frame a panel backs (#13): a global frame name, trimmed. `none` (any case) clears it, because
+-- an empty value is the off state and nobody can type one at the CLI. The name is NOT checked
+-- against the live globals: the frame may belong to an addon that has not loaded yet, and the
+-- renderer re-resolves it when one does (modules/PanelAttach.lua). A name with a space inside it is
+-- refused, since the CLI's own word split could never have meant one.
+function COERCE.frame(value)
+  value = tostring(value):match("^%s*(.-)%s*$")
+  if value:lower() == "none" then return "" end
+  if value:find("%s") then return nil, "expected one frame name (or 'none' to detach)" end
+  if #value > C.MAX_ATTACH_NAME then
+    return nil, ("a frame name is at most %d characters"):format(C.MAX_ATTACH_NAME)
+  end
+  return value
+end
+
 
 --- Parse one value a player typed for `field` into what the field stores: the value, or nil plus
 --- the sentence to show. A field whose kind has no coercer (a free string) passes through.

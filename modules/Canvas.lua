@@ -573,9 +573,13 @@ local function applySpec(f, spec)
   -- panel one repaint behind: sized and placed in the old scale's units, corrected only on the next
   -- unrelated write. Guarded because a headless stub frame has no real scale.
   if type(f.SetScale) == "function" then f:SetScale(spec.scale) end
-  f:SetSize(spec.width, spec.height)
-  f:ClearAllPoints()
-  f:SetPoint(spec.point, UIParent, spec.relPoint, spec.x, spec.y)
+  -- An attached panel (#13) was already pinned to its target by modules/PanelAttach.lua's Prepare,
+  -- whose two anchors decide its size as well as its place, so neither is written here.
+  if not spec.attached then
+    f:SetSize(spec.width, spec.height)
+    f:ClearAllPoints()
+    f:SetPoint(spec.point, UIParent, spec.relPoint, spec.x, spec.y)
+  end
   -- The player's strata (T1b in C.LAYERS' header): a stored, validated token, never a literal.
   f:SetFrameStrata(spec.strata)
   -- Multiplied by the stride, so each panel's whole stack gets a band of its own rather than
@@ -826,6 +830,7 @@ local function release(f)
   f:EnableMouse(false)
   f.__spec = nil
   f.__fadeAlpha = nil
+  f.__attached = nil
   if f.panelID then Canvas.SetMouseoverTracked(f.panelID, nil, false) end
   -- Cleared only after the untrack above, which reads it. A pooled frame that kept `panelID` would
   -- name a record it no longer draws — harmless (Canvas:Render reassigns it) but misleading in a
@@ -924,6 +929,10 @@ function paint(rec, inCombat)
     active[id] = f
   end
   f.panelID = rec.id
+  -- Attach to the target frame, if the record names one that exists (#13). After the stand-down
+  -- rung, so a stood-down panel stays hidden whatever its target does, and before applySpec, which
+  -- leaves an attached panel's size and anchors to it.
+  if NS.PanelAttach then NS.PanelAttach.Prepare(f, spec, rec) end
   applySpec(f, spec)
   if down then
     if NS.Unlock and NS.Unlock.StripOverlay then NS.Unlock:StripOverlay(f) end
@@ -999,6 +1008,9 @@ function Canvas:RenderAll(inCombat)
   fillWant(records)
   releaseMismatched()
   for _, rec in ipairs(records) do Canvas:Render(rec.id, inCombat) end
+  -- A panel attached to another panel drawn after it found no frame on its own turn (#13): one
+  -- more look, for those panels alone, now that every frame exists.
+  if NS.PanelAttach then NS.PanelAttach.Settle() end
   NS.DebugBuild("Canvas", "rendered %s panels, %s shown", renderCounts)
 end
 

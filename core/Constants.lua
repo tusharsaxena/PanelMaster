@@ -111,6 +111,17 @@ C.MAX_LABEL_FONT_SIZE = 48
 C.MIN_LABEL_OFFSET = -512
 C.MAX_LABEL_OFFSET = 512
 C.MAX_LABEL_TEXT = 128
+-- Attach-to-a-frame bounds (#13). The four paddings are how far each side of the panel sits OUTSIDE
+-- its target frame's matching side; a negative one pulls that side inside. Wide enough for a
+-- backdrop with a generous margin round a large frame, narrow enough that a stray typo cannot send a
+-- side of the panel across the screen from the frame it is meant to back. The name cap is far past
+-- any real global frame name and keeps a pasted paragraph out of the record.
+C.MIN_ATTACH_PAD = -256
+C.MAX_ATTACH_PAD = 256
+C.MAX_ATTACH_NAME = 128
+-- The prefix every panel's own frame name starts with (Registry.FrameName stamps it), so the frame
+-- picker can offer another panel as a target while refusing the addon's other named frames.
+C.PANEL_FRAME_PREFIX = "PanelMaster_Panel_"
 C.MIN_GRID = 1
 -- One grid maximum, read by the Grid size slider (settings/Schema.lua), its validate at the write
 -- seam, and the drag clamp in modules/Unlock.lua, so the three cannot disagree again. It was 128 while
@@ -538,6 +549,25 @@ C.PANEL_TEMPLATE = {
   labelPoint      = "CENTER",
   labelX          = 0,
   labelY          = 0,
+
+  -- ── Attach to a frame (#13) ──
+  -- The global name of a frame this panel backs. While it names a frame that exists, the panel is
+  -- sized AND placed by that frame: its top-left corner is pinned to the target's top-left and its
+  -- bottom-right to the target's bottom-right, each pushed out by its side's padding, so the panel
+  -- follows the target's moves and resizes with no polling and hides while the target is hidden.
+  -- width, height, point, relPoint, x and y are kept, untouched, and are what draws the panel
+  -- whenever the target does not exist (an addon that has not loaded yet, or a typo), so detaching
+  -- puts the panel back exactly where it was.
+  --
+  -- EMPTY by default, and that is load-bearing for the reason labelEnabled's false is: every panel
+  -- that predates the field gains it on its next Sanitize and must draw exactly as it did.
+  attachTo  = "",
+  -- How far each side of the panel reaches past the target's matching side, in the panel's own
+  -- (scaled) units. Positive is outward, a margin round the frame; negative is inward.
+  padLeft   = 0,
+  padRight  = 0,
+  padTop    = 0,
+  padBottom = 0,
 }
 
 -- Color field → the boolean field that class-colors it.
@@ -615,6 +645,10 @@ C.PANEL_FIELD_TYPE = {
   labelFontSize = "number", labelOutline = "enum", labelShadow = "boolean",
   labelColor = "color", labelClassColor = "boolean",
   labelPoint = "point", labelX = "number", labelY = "number",
+  -- Attach to a frame (#13). attachTo is its own kind, "frame": a typed global name, trimmed, with
+  -- `none` clearing it, because the CLI cannot type an empty string (settings/PanelSchema.lua).
+  attachTo = "frame",
+  padLeft = "number", padRight = "number", padTop = "number", padBottom = "number",
 }
 
 -- Fitting a panel to its artwork is an ACTION, not a stored mode, so there is no field for it here
@@ -650,6 +684,7 @@ C.PANEL_FIELD_MEDIA = {
 -- than pairs() order (which is arbitrary and changes between runs).
 C.PANEL_FIELD_ORDER = {
   "name", "enabled", "width", "height", "point", "relPoint", "x", "y",
+  "attachTo", "padLeft", "padRight", "padTop", "padBottom",
   "strata", "level", "scale", "alpha",
   "bgTexture", "bgColor", "bgClassColor",
   "borderTexture", "borderSize", "borderOffset", "borderColor", "borderClassColor",

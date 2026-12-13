@@ -129,6 +129,13 @@ METHOD.HookScript = function(f)
       f.__onHide = f.__onHide or {}
       f.__onHide[#f.__onHide + 1] = handler
     end
+    -- Every hook is also RECORDED by script (#13's target hooks), so a case can fire an OnShow or an
+    -- OnSizeChanged by hand. Only Hide fires its hooks by itself, as it always has: firing OnShow
+    -- from Show would run every library OnShow hook in every suite.
+    f.__hooks = f.__hooks or {}
+    f.__hooks[script] = f.__hooks[script] or {}
+    local list = f.__hooks[script]
+    list[#list + 1] = handler
     return f
   end
 end

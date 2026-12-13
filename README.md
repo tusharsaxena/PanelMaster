@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1282%2F1282_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1299%2F1299_passing-green)
 
 ![Panel Master: Plain backdrop panels behind your UI](https://media.forgecdn.net/attachments/2387/41/panelmaster-showcase-gif.gif)
 
@@ -73,6 +73,12 @@ Setting up a panel takes four steps, in this order.
    and a fade that keeps the panel dim until you hover it, sit on the General tab under
    Visibility. Any of the colors can follow your class color. Small changes are quicker from chat:
    `/pm panel ChatBG width 420`, or `/pm panel ChatBG labelText Damage Meter` for the label.
+- Sit it behind a frame, if you want it to follow one. On the Size and position tab, type a frame's
+   name into **Target frame** (or press **Pick a frame** and click it), and the panel takes that
+   frame's size and place, follows it when it moves or resizes, and hides when it hides. The four
+   paddings set how far each side reaches past the frame. From chat: `/pm panel ChatBG attachTo
+   ChatFrame1`, and `attachTo none` to let go. If the frame doesn't exist yet, the panel stays where
+   you put it until it does.
 - Add artwork, if you want it. The Artwork tab puts a picture inside the panel: one of the bundled
    pieces, a Sunn art pack you already have, or a texture of your own. [Panel
    artwork](#panel-artwork) below goes through every setting.

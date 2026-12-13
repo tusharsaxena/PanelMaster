@@ -31,6 +31,42 @@ function Compat.IsSecret(v)
   return isSecretStub(v)
 end
 
+-- ── Frames by name, and the frame picker (#13) ──────────────────────────────────
+
+-- LibKa0s-Widgets-1.0, for its frame picker alone (WidgetsFramePick.lua, LibKa0s v1.132.0): the
+-- overlay that lets a player point at a frame and click it, and the safe name-to-frame read. Nothing
+-- else in the major has a caller here, so it is reached through this seam, as IsSecret above is,
+-- rather than through a setup file of its own.
+local WidgetsLib = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
+
+-- The frame a global name names now, or nil: a table with GetObjectType that is not forbidden. The
+-- library-absent arm is the library's own three checks, for the reason isSecretStub duplicates its
+-- body: "no library" must still never hand a forbidden frame or a stray global to SetPoint.
+function Compat.ResolveFrame(name)
+  if WidgetsLib and WidgetsLib.ResolveFrame then return WidgetsLib.ResolveFrame(name) end
+  if type(name) ~= "string" or name == "" then return nil end
+  local f = _G[name]
+  if type(f) ~= "table" or type(f.GetObjectType) ~= "function" then return nil end
+  if type(f.IsForbidden) == "function" then
+    local ok, forbidden = pcall(f.IsForbidden, f)
+    if not ok or forbidden == true then return nil end
+  end
+  return f
+end
+
+-- Start a frame pick (the library's spec: onPick, onCancel, onRefuse, owner, rejectPrefix, reject).
+-- False when it did not start: no library to draw the picker, no onPick, or combat lockdown. A
+-- player without the library still types the name.
+function Compat.PickFrame(spec)
+  if not (WidgetsLib and WidgetsLib.FramePick) then return false end
+  return WidgetsLib.FramePick(spec) and true or false
+end
+
+-- Stop a pick in progress with no callback (the stand-down, and an editor closed mid-pick).
+function Compat.StopFramePick()
+  if WidgetsLib and WidgetsLib.FramePickStop then WidgetsLib.FramePickStop() end
+end
+
 -- ── Addon roster ────────────────────────────────────────────────────────────────
 
 -- NOTE: the TOC-metadata reader that used to head this file is gone. It now lives in

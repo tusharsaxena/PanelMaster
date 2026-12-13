@@ -810,7 +810,8 @@ local function cleanupPreview()
 end
 
 test("Panels page: the geometry sliders are the preview set, and only they", function()
-  local want = { "height", "scale", "width", "x", "y" }
+  -- The four attach paddings (#13) move the panel's sides, so they preview too.
+  local want = { "height", "padBottom", "padLeft", "padRight", "padTop", "scale", "width", "x", "y" }
   local got = {}
   for field in pairs(E.PREVIEW_FIELDS) do got[#got + 1] = field end
   table.sort(got)
