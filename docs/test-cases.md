@@ -231,7 +231,7 @@ Total.
 - Canvas: leaving and entering combat both reach the renderer
 - Canvas: an Only-in-combat panel appears at the combat-start event, not a repaint later
 
-### test_unlock.lua (29)
+### test_unlock.lua (30)
 
 - Unlock.SnapPosition: snapping off just rounds
 - Unlock.SnapPosition: snaps to the configured grid
@@ -262,6 +262,7 @@ Total.
 - Unlock: unlocking with no panels says how to make one
 - Unlock: a panel General visibility hides is shown while unlocked and hidden again on lock
 - Unlock: Show names off hides the overlay label, on shows the panel's name
+- Unlock: test mode (unlocked) never shows the player's real name
 
 ### test_layers.lua (21)
 
@@ -1436,7 +1437,7 @@ Total.
 | test_registry.lua | 54 |
 | test_panel_schema.lua | 21 |
 | test_canvas.lua | 37 |
-| test_unlock.lua | 29 |
+| test_unlock.lua | 30 |
 | test_layers.lua | 21 |
 | test_media.lua | 84 |
 | test_accent.lua | 65 |
@@ -1487,4 +1488,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1241** |
+| **Total** | **1242** |

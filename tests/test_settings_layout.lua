@@ -462,7 +462,8 @@ end
 -- red under: a `tooltip` key back in any wire() call in settings/Schema.lua, or dropping
 -- `lockIsPreview = true` from the MasterControls spec.
 local LOCK_PREVIEW_TIP = "Stop the frame being dragged. While it is unlocked the display shows "
-  .. "placeholder content, so it can be seen and placed; this is the addon's test mode."
+  .. "placeholder content, or your own content, so it can be seen and placed; this is the addon's test "
+  .. "mode."
 
 test("Layout: Master controls carries the composer's words, this addon's only as notes", function()
   local CANONICAL = {

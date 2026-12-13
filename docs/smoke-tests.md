@@ -736,13 +736,13 @@ and at least one art pack; skip those without it.
   there, and every other value is what it was before the pass. Result: pass (owner-marked 2026-12-10)
 - **PANEL-38. Master controls words (settings rework 2026-12-09, S1).** On **General › Master
   controls**, hover each row. **Lock frame** opens *"Stop the frame being dragged. While it is
-  unlocked the display shows placeholder content, so it can be seen and placed; this is the addon's
-  test mode."* and ends on the session-only and combat note. **Enable Ka0s Panel Master** opens *"Turn
+  unlocked the display shows placeholder content, or your own content, so it can be seen and placed;
+  this is the addon's test mode."* (LibKa0s v1.132.0's sentence, LibKa0s#135 S-2) and ends on the session-only and combat note. **Enable Ka0s Panel Master** opens *"Turn
   the addon off without unloading it."* and then says it stands the addon down. **Master scale** and
   **Master opacity** each end by saying they multiply each panel's own value. **General visibility**
   and **Debug console** show the library's sentence alone. **Reset position** reads *"Move every
   panel back to the middle of the screen."* On **Panels › Background and border** and **Accent bar**,
-  every border and bar control's tooltip reads as before. Result: pass (owner-marked 2026-12-10)
+  every border and bar control's tooltip reads as before. Result:
 - **PANEL-39. The editor's headings are the library's (LibKa0s v1.130.0, `O.Section`).** Open
   **Panels** with a panel selected and visit each of the five tabs. Every subsection heading
   (*Panel*, *Visibility*, *Size*, *Position*, *Layer*, *Background*, *Border*, *Edges*, *Fill*,
@@ -1630,3 +1630,8 @@ FRAME-37, new, each with an empty `Result:` line.
 Owed by the re-vendor of LibKa0s v1.130.0 (`docs/revendor/2026-12-09-v1.130.0/`): COMBAT-9
 (`O.RefuseInCombat`), PANEL-39 (`O.Section`) and PANEL-40 (`O.PageHeader{ layout }`), new, each with
 an empty `Result:` line.
+
+Owed by the re-vendor of LibKa0s v1.132.0 (RV-PM, Ka0sAddonsCommonTasks
+`docs/2026-12-13-ISSUE_BATCH/`, `docs/revendor/2026-12-13-v1.132.0/`): PANEL-38, reopened with an empty
+`Result:` line, because the Lock frame tooltip it quotes now says "placeholder content, or your own
+content" (LibKa0s#135, PanelMaster S-2). Its 2026-12-10 pass covered the old sentence.

@@ -440,3 +440,25 @@ test("Unlock: Show names off hides the overlay label, on shows the panel's name"
   U:SetUnlocked(false)
   fresh()
 end)
+
+-- LibKa0s#138 (kit revision 75): unlocking IS this addon's test mode, and what it draws is the
+-- player's own panels by the names the player typed, never the character. The guard puts a sentinel
+-- name and realm behind every name reader the mocks have and records what the overlay is told to
+-- show, so a future label that reaches for UnitName("player") goes red here. Nothing in this addon
+-- reads the player's name (docs/revendor/2026-12-13-v1.132.0/02_CANDIDATES.md), so there is no
+-- SampleYou swap to make; this case keeps it that way.
+test("Unlock: test mode (unlocked) never shows the player's real name", function()
+  fresh()
+  T.assertNoRealName(T.mocks, function(guard)
+    local rec = R:New("Named")
+    local frame = Canvas:FrameFor(rec.id)
+    guard:watch(frame)
+    U:SetUnlocked(true)
+    local label = frame.overlay and frame.overlay.label
+    assertTrue(label ~= nil, "the unlocked panel has no overlay label")
+    guard:note("overlay label", label:GetText() or "")
+    assertEqual(label:GetText(), "Named", "the overlay label is not the panel's name")
+    U:SetUnlocked(false)
+  end)
+  fresh()
+end)
