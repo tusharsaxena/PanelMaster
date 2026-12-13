@@ -348,6 +348,7 @@ revision 73.
 | `media.md` | What ships under `media/`, and why each asset is there |
 | `skins.md` | How the addon wears the collection's skins: the seam, what follows and what does not, the first-run picker, the font outline, the gates |
 | `lifecycle.md` | The disabled state: what the stand-down tears down, what survives as setup, and restoration from current state |
+| `curseforge.json` | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |
 
 ## Documented deviations
 
