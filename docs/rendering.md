@@ -1,7 +1,8 @@
 # Rendering detail
 
 The drawing decisions behind a rendered panel: the mouseover fade ticker, the four accent bars, the
-text label, the artwork pipeline, and the Sunn composite adapter. The frame ladder and pool that host all of this are
+text label, an attached panel under the unlock view, the artwork pipeline, and the Sunn composite
+adapter. The frame ladder and pool that host all of this are
 [data-flow.md](data-flow.md); authoring artwork for the addon is
 [artwork-spec.md](artwork-spec.md).
 
@@ -27,7 +28,9 @@ take mouse input — and a panel that takes the mouse stops being click-through,
 guarantee a backdrop must never break. Polling reads the cursor without claiming it.
 
 While a panel is unlocked (globally or on its own) the fade is suspended and it is held at full
-alpha: a panel resting at 0 alpha would be impossible to find and drag.
+alpha: a panel resting at 0 alpha would be impossible to find and drag. The driver records that held
+alpha as the alpha the fade has reached, so on lock the panel **fades down from full** over
+`C.MOUSEOVER_FADE_OUT` rather than snapping to its faded alpha (`tests/test_media.lua`, LOOK-33).
 
 #### Accent bars
 
@@ -106,6 +109,31 @@ calls it for `spec.label`; `PanelLabel.Apply` paints it last in `applySpec`, and
 - **Not interactive, not skinned, not named.** The frame is mouse-off and a FontString takes no
   mouse, so the panel stays click-through. Its face, color and shadow are the record's alone. It
   has no global name: the panel frame's name is the anchor contract.
+
+#### Attached panels under the unlock view
+
+A panel attached to a target frame ([#13](https://github.com/tusharsaxena/PanelMaster/issues/13),
+`modules/PanelAttach.lua`) is placed and sized by its target, and the unlock view, this addon's
+preview, draws it with its outline like any other panel. What differs:
+
+- **Shown though its target is hidden, hidden again on lock.** The unlock outranks the hide with the
+  target (preview-mode's *Placement outranks a visibility rule*), so a panel whose target is closed
+  shows where the target sits. The lock re-renders, and the hide applies again
+  (`tests/test_attach.lua`, ATTACH-14).
+- **The overlay name says the attach state** (`U.OverlayName`, `modules/Unlock.lua`): `<name>
+  (attached to <target>)`; `<name> (attached to <target>, which is hidden)` when only the unlock is
+  showing it, updated by the target's `OnShow` / `OnHide` hook while unlocked; and `<name> (waiting
+  for <target>)` when the target is missing, would close a loop, or refused the anchor. A free panel
+  reads its bare name. The words go with the name when *Show names while unlocked* is off
+  (ATTACH-15).
+- **The drag is refused** for an attached panel, with a chat line saying how to detach it: its place
+  is its target's. A **waiting** panel is not attached, so it drags, and the drop writes the manual
+  geometry it falls back to (`tests/test_attach.lua`, ATTACH-15).
+- **The live slider preview** of a padding re-anchors the panel through `PanelAttach.Prepare` from the
+  previewed record copy, and an unlocked panel keeps its outline and drag through any preview
+  (`tests/test_panels_page.lua`, PANEL-41, ATTACH-3).
+- **A secret answer** from the client for the target's visibility counts as visible, and one for its
+  size leaves the art and the label at the panel's stored size (`tests/test_attach.lua`).
 
 #### Artwork
 

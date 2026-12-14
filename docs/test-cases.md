@@ -288,7 +288,7 @@ Total.
 - the panel editor's Frame strata row reads O.StrataTooltip, and Frame level says panels interleave
 - every strata and level write in the addon reads LAYERS
 
-### test_media.lua (91)
+### test_media.lua (92)
 
 - Util.Slugify: keeps alphanumerics and collapses everything else
 - Util.Slugify: trims leading and trailing separators
@@ -372,6 +372,7 @@ Total.
 - Canvas: a re-render under the cursor keeps the alpha the fade had reached
 - Canvas: a render does not reset the running driver's clock
 - Canvas: a released frame forgets the alpha its fade reached
+- Canvas: locking a faded panel fades it down from full instead of snapping
 - Unlock.IsPanelUnlocked: false by default
 - Unlock.SetPanelUnlocked: unlocks just that panel
 - Unlock.IsPanelUnlocked: the global unlock covers every panel
@@ -587,7 +588,7 @@ Total.
 - Label paint: a SetFont that answers nothing keeps the picked face
 - Label paint: a SetFont that raises falls back instead of breaking the paint
 
-### test_attach.lua (17)
+### test_attach.lua (21)
 
 - Attach: every field is in the template, typed, and in the dump order
 - Attach: unattached and unpadded by default, so no existing panel moves on upgrade
@@ -597,10 +598,14 @@ Total.
 - Attach: an attached panel is pinned to its target's corners, pushed out by each padding
 - Attach: a missing target falls back to the manual geometry and is found on ADDON_LOADED
 - Attach: the panel hides with its target and comes back with it
+- Attach: a panel shown over its hidden target while unlocked hides again on lock
 - Attach: a target resize repaints only a panel whose art or label is sized by it
 - Attach: a panel can back another panel, whichever is drawn first
 - Attach: a target the client will not anchor to falls back instead of raising
+- Attach: a secret visibility or size from the client counts as visible and unmeasured
 - Attach: an attached panel refuses the unlock drag, and says why
+- Attach: a waiting panel stays draggable while unlocked, and its drop writes the fallback geometry
+- Attach: the unlock name says attached, hidden or waiting
 - Attach: the picker offers other panels but never the addon's other frames or a loop
 - Attach: a pick writes the picked name, from the editor's seam and from /pm
 - Attach: the stand-down stops a pick and the target hooks go inert
@@ -930,7 +935,7 @@ Total.
 - Panel scale: reaches the frame, and does not change the stored size
 - Panel scale: a junk value falls back rather than reaching SetScale
 
-### test_panels_page.lua (23)
+### test_panels_page.lua (25)
 
 - Panels page: only the active tab's controls are built
 - Panels page: the band's block is the library's PageHeader group, asked for as a List
@@ -951,6 +956,8 @@ Total.
 - Panels page: every color declares WHOSE class it means, and all five are the player's
 - Panels page: the per-panel Unlock tick tracks global, per-panel and deferred unlocks
 - Panels page: the geometry sliders are the preview set, and only they
+- Panels page: dragging Left padding re-anchors an attached panel live and writes once, on release
+- Panels page: a live preview of an unlocked panel keeps its outline and its drag
 - Panels page: dragging Width paints the frame live and writes once, on release
 - Panels page: a change with no release (the wheel) commits after the debounce
 - Panels page: the debounce waits while the button is held, and a repaint does not snap the slider
@@ -1504,12 +1511,12 @@ Total.
 | test_canvas.lua | 37 |
 | test_unlock.lua | 30 |
 | test_layers.lua | 21 |
-| test_media.lua | 91 |
+| test_media.lua | 92 |
 | test_accent.lua | 65 |
 | test_artwork.lua | 46 |
 | test_artwork_geometry.lua | 52 |
 | test_label.lua | 30 |
-| test_attach.lua | 17 |
+| test_attach.lua | 21 |
 | test_database.lua | 25 |
 | test_debuglog.lua | 52 |
 | test_library_debug.lua | 11 |
@@ -1517,7 +1524,7 @@ Total.
 | test_schema.lua | 50 |
 | test_slash.lua | 89 |
 | test_panel.lua | 53 |
-| test_panels_page.lua | 23 |
+| test_panels_page.lua | 25 |
 | test_confirm_combat.lua | 6 |
 | test_profiles.lua | 26 |
 | test_skinsetup.lua | 16 |
@@ -1555,4 +1562,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1301** |
+| **Total** | **1308** |

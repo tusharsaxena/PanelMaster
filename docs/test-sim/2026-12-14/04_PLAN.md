@@ -48,6 +48,13 @@ The run lead made 03's open decisions under the instruction; they stand as writt
   them. Each case's `-- red under:` comment names the mutation it catches, and each was seen red by
   applying that mutation locally and reverting it before the commit.
 - **Commits:** one per fix, `TS-<n>: ...`, each updating this ledger. This file rides with TS-1.
+- **TS-11's docs.** `docs/rendering.md` had no attach section, so it gains *Attached panels under
+  the unlock view* beside the fade paragraph's fade-down sentence. `docs/ARCHITECTURE.md`'s
+  Documentation map already names `docs/test-sim/` (2026-12-09), so it is unchanged. `docs/testing.md`
+  has no per-suite rows; its kit-simulator paragraph names the new secret case. The case count moves
+  1301 → 1308 (seven new cases), so `docs/test-cases.md` and the README badge are regenerated.
+- **Gate at the end:** `ka0s-bounded luacheck .` 0 / 0 in 95 files; `lua tests/run.lua` 1308
+  passed, 0 failed, 1 skipped (1309); `KA0S_KIT_CLIENT=forever` the same.
 
 ## Left for later
 
@@ -67,4 +74,4 @@ None at approval.
 | TS-8 | done | `TS-8: smoke LABEL-12, non-ASCII label text draws and truncates cleanly` |
 | TS-9 | done | `TS-9: smoke ATTACH-16, an attached panel's label follows a resized target` |
 | TS-10 | done | `TS-10: smoke FOREVER-16, the animated fade and the unlock name on Forever` |
-| TS-11 | pending | |
+| TS-11 | done | `TS-11: docs for the unlock view of the batch features, index ranges, case list` |

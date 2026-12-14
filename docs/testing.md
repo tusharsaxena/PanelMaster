@@ -343,7 +343,9 @@ override one by one; the *Mock fidelity that is load-bearing* list below is the 
   case under `pcall`, and exits non-zero on any failure. Since kit revision 73 `Kit.expose` also
   publishes the secret-value simulator on `PM_TEST`: `tests/test_layers.lua` takes `T.secret`,
   `T.installSecretValue(M)` and `T.installSecretType(M)` from it for the Forever secret strata read,
-  so the kit table itself is no longer passed through.
+  and `tests/test_attach.lua` for a secret visibility or size answer from an attach target (TS-7 of
+  `docs/test-sim/2026-12-14/`, with an `NS.Compat.IsSecret` spy, because a secret's truthiness
+  cannot be trapped), so the kit table itself is no longer passed through.
 
   **Never reproduce the lifecycle by hand here.** An earlier version of this harness listed the setup
   steps itself (`InitDB`, `Schema:Register`, `Slash:Register`, `Panel:Register`, `Canvas:Enable`),
