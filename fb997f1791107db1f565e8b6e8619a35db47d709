@@ -1,0 +1,8 @@
+TS review (independent, 2026-12-15): PASS
+- Gate re-run at fb997f1: retail 1308 passed/1 skipped/1309, forever 1308/1/1309, luacheck 0/0 in 95 files.
+- Mutation-checked all 7 new cases on both clients: each goes red under its stated fault (TS-1 Decorate bare name, TS-2 lock without RenderAll, TS-3 drag guard on TargetName, TS-4 Pads from stored record, TS-5 Preview without Decorate, TS-6 no __fadeAlpha on unlocked branch, TS-7 secret() removed from Visible and from number()).
+- New state reaches the live render path: U.OverlayName runs inside Decorate after PanelAttach.Prepare in paint; no bus/SV writes. No sim/sample data, so Sim.Sample, determinism and per-client id gating are not applicable; smoke frame names (ChatFrame1, CharacterFrame, ContainerFrame1 on Forever) exist on their clients.
+- Smoke rows LOOK-33, LABEL-12, ATTACH-14..16, FOREVER-16 have blank Results; index ranges, test-cases.md per-file counts and total (1308) and README badge match the run.
+- No edits under libs/ or tests/_kit/; eol i/lf w/crlf on every touched file; layoutcap test green.
+- nit: TS-3 and TS-6 cases restore snapToGrid / unlock state outside a pcall, so a failure leaks state to later cases (fresh() at their start limits it).
+- nit: docs/smoke-tests.md ATTACH-10's edited line is not rewrapped to the file's width.
