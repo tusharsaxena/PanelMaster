@@ -66,5 +66,5 @@ None at approval.
 | TS-7 | done | `TS-7: pin the secret guards on the attach visibility and size reads` |
 | TS-8 | done | `TS-8: smoke LABEL-12, non-ASCII label text draws and truncates cleanly` |
 | TS-9 | done | `TS-9: smoke ATTACH-16, an attached panel's label follows a resized target` |
-| TS-10 | pending | |
+| TS-10 | done | `TS-10: smoke FOREVER-16, the animated fade and the unlock name on Forever` |
 | TS-11 | pending | |

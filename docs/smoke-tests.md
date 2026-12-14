@@ -1742,6 +1742,11 @@ Forever's SavedVariables are `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/Pan
   ATTACH-6 and ATTACH-8 on one panel, with `ChatFrame1` and, for ATTACH-5, the first bag
   (`ContainerFrame1`, opened with B before typing the name) → the panel covers, follows and hides with its target, the picker outlines and picks, and
   detach restores it, with no Lua error and no secret-value error. Result:
+- **FOREVER-16. The fade and the unlock name (#8, #13).** On the Forever client, run LOOK-30, LOOK-31
+  and LOOK-33 on one panel, then ATTACH-15 with `ContainerFrame1` (the first bag, opened with B before
+  typing the name) in place of `CharacterFrame` → the fade ramps in and out smoothly, turns round
+  without a jump and fades down on lock, and the overlay names read the attach state as on Retail,
+  with no Lua error. Result:
 
 ## Pending sign-off
 
