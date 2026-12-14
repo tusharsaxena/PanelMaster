@@ -62,7 +62,7 @@ None at approval.
 | TS-3 | done | `TS-3: pin a waiting panel as draggable, its drop writing the fallback geometry` |
 | TS-4 | done | `TS-4: pin the live padding preview of an attached panel` |
 | TS-5 | done | `TS-5: pin the outline and drag kept through a live preview of an unlocked panel` |
-| TS-6 | pending | |
+| TS-6 | done | `TS-6: pin the fade down from full when a faded panel is locked` |
 | TS-7 | pending | |
 | TS-8 | pending | |
 | TS-9 | pending | |

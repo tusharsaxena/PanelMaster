@@ -406,6 +406,10 @@ client and is run when one is available, not per release.
 - **LOOK-32. A still cursor survives a re-render.** Hover a faded panel until it is fully visible,
   keep the cursor still and enter combat (or change zone) → it stays fully visible, with no flash
   out and back. With **Visibility** set so the panel stays shown through the change. Result:
+- **LOOK-33. Locking fades a faded panel down.** A panel with **Fade unless hovered** and **Faded
+  opacity** `0`. `/pm unlock` → it shows fully, with its outline. Move the cursor away from it, then
+  `/pm lock` → it fades out over about 0.3 s, as in LOOK-30, rather than vanishing at once.
+  **Fail:** it disappears in one step on lock. Result:
 
 ## ACCENT
 
