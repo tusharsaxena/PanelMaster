@@ -854,6 +854,38 @@ test("Panels page: dragging Left padding re-anchors an attached panel live and w
   if not ok then error(err, 0) end
 end)
 
+-- A preview repaints through paint, so an unlocked panel keeps its outline, its full opacity and
+-- its drag while a slider moves it (PANEL-41; TS-5 of docs/test-sim/2026-12-14/). A faded panel is
+-- used so the opacity half can fail: applySpec alone would leave it at its faded alpha.
+-- red under: Canvas:Preview painting without NS.Unlock:Decorate.
+test("Panels page: a live preview of an unlocked panel keeps its outline and its drag", function()
+  local rec, _, slider = positionTab("Unlocked preview")
+  NS.Registry:Set(rec.id, "mouseover", true)
+  NS.Registry:Set(rec.id, "mouseoverAlpha", 0)
+  NS.Unlock:SetPanelUnlocked(rec.id, true)
+  local f = assert(NS.Canvas:FrameFor(rec.id), "the panel has no frame to preview on")
+  local stored = NS.Registry:Get(rec.id).width
+  local movable
+  rawset(f, "SetMovable", function(_, on) movable = on end)
+  local ok, err = pcall(function()
+    slider("Width"):__fire("OnValueChanged", stored + 40)
+    assertEqual(f.__spec.width, stored + 40, "the preview did not paint the new width")
+    for side, tex in pairs(f.overlay.edges) do
+      assertTrue(tex:IsShown(), "the preview hid the outline's " .. side .. " edge")
+      local _, rel = tex:GetPoint(1)
+      assertTrue(rel == f, "the " .. side .. " edge is not on the previewed frame")
+    end
+    assertTrue(f.overlay.label:IsShown(), "the preview hid the panel's name")
+    assertEqual(f:GetAlpha(), 1, "the preview dropped the unlocked panel to its faded alpha")
+    assertTrue(f:IsMouseEnabled(), "the preview left the unlocked panel mouse-off")
+    assertTrue(movable == true, "the preview did not keep the panel movable")
+  end)
+  rawset(f, "SetMovable", nil)
+  NS.Unlock:SetPanelUnlocked(rec.id, false)
+  cleanupPreview()
+  if not ok then error(err, 0) end
+end)
+
 test("Panels page: dragging Width paints the frame live and writes once, on release", function()
   local rec, _, slider = positionTab("Drag preview")
   local width = slider("Width")
