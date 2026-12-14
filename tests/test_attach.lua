@@ -260,6 +260,37 @@ test("Attach: an attached panel refuses the unlock drag, and says why", function
   fresh()
 end)
 
+-- The unlock view draws each panel's attach state in its overlay name (TS-1 of
+-- docs/test-sim/2026-12-14/): the three states a player meets live, which the outline alone cannot
+-- tell apart from a free panel.
+-- red under: U:Decorate setting `rec.name` alone on the overlay label (no U.OverlayName).
+test("Attach: the unlock name says attached, hidden or waiting", function()
+  fresh()
+  local t = target("PMTestDock")
+  local docked, waiting, free = R:New("Docked"), R:New("Waiting"), R:New("Free")
+  R:Set(docked.id, "attachTo", "PMTestDock")
+  R:Set(waiting.id, "attachTo", "NoSuchFrame")
+  NS.Unlock:SetUnlocked(true)
+  local function name(rec) return Canvas:FrameFor(rec.id).overlay.label:GetText() end
+  assertEqual(name(docked), "Docked (attached to PMTestDock)")
+  assertEqual(name(waiting), "Waiting (waiting for NoSuchFrame)")
+  assertEqual(name(free), "Free", "a free panel's name grew words")
+  -- The target's OnHide hook repaints the panel while unlocked, and the words follow.
+  t:Hide()
+  assertEqual(name(docked), "Docked (attached to PMTestDock, which is hidden)")
+  t:Show()
+  fire(t, "OnShow")
+  assertEqual(name(docked), "Docked (attached to PMTestDock)")
+  -- The published reader answers the same words the overlay draws.
+  local f = Canvas:FrameFor(docked.id)
+  assertEqual(NS.Unlock.OverlayName(f, R:Get(docked.id)), "Docked (attached to PMTestDock)")
+  -- With Show names off the words go with the name: they are never a second marker.
+  NS.Schema:Set("settings.showLabels", false)
+  assertFalse(f.overlay.label:IsShown(), "the attach words stayed up with Show names off")
+  NS.Schema:Set("settings.showLabels", true)
+  fresh()
+end)
+
 -- ── The picker ───────────────────────────────────────────────────────────────────────────────
 
 test("Attach: the picker offers other panels but never the addon's other frames or a loop", function()

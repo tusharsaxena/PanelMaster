@@ -544,7 +544,7 @@ for ATTACH-9. Have `/pm debug` open for ATTACH-11.
   the panels unlocked, **Pick a frame** on B and point at A → A is not offered (the outline skips to
   a frame behind it). Result:
 - **ATTACH-10. Unlocked, it cannot be dragged.** With A attached, `/pm unlock` → A shows its outline
-  and name; try to drag it → it does not move, and chat explains it is attached and how to detach.
+  and its name followed by `(attached to <B's frame name>)` (ATTACH-15); try to drag it → it does not move, and chat explains it is attached and how to detach.
   `/pm lock` → A is still click-through: a click on it lands on whatever is behind it. Result:
 - **ATTACH-11. From chat, combat, reload and diagnostics.** `/pm panel <name> pickframe` → the
   picker starts. In combat, press **Pick a frame** → refused with *Can't pick a frame in combat.*; a
@@ -562,6 +562,16 @@ for ATTACH-9. Have `/pm debug` open for ATTACH-11.
   `BuffFrame` → either it attaches, or the panel stays at its own size and position with the status
   line *Waiting for ...* and `/pm diagnostics` shows `found=yes attached=NO`; either way no Lua error.
   Note which happened. Result:
+- **ATTACH-15. The unlock name says the attach state.** Attach panel A to `ChatFrame1`, panel B to
+  `CharacterFrame` (open it with C first, then type the name), and `/pm panel <C> attachTo
+  NoSuchFrame` on a third panel; keep a fourth panel free. Close the character window, then `/pm
+  unlock` → A's name reads `A (attached to ChatFrame1)`, B shows where the character window sits and
+  reads `B (attached to CharacterFrame, which is hidden)`, the third reads `<C> (waiting for
+  NoSuchFrame)`, and the free panel reads its bare name. Press C → B's words drop `, which is
+  hidden` at once; close it → they come back. Drag the waiting panel → it moves (a waiting panel is
+  not attached), and after `/pm lock` and `/reload` it is where you dropped it. Untick **Show names
+  while unlocked** → every name goes with its words. Note how the longer name reads over a small
+  panel or a CENTER label. Result:
 
 ## ART
 
