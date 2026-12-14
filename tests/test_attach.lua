@@ -1,6 +1,8 @@
 -- tests/test_attach.lua — attach a panel to a target frame, with per-side padding (#13): the fields
 -- and their repair, the CLI, the loop guard, the anchors and the measured size, the fallback while
--- the target is missing, hide-with-target, the unlock drag refusal and the frame picker.
+-- the target is missing, hide-with-target, a secret answer from the client, the unlock view (the drag
+-- refusal, the overlay name's attach state, a waiting panel's drag, the hide put back on lock) and
+-- the frame picker.
 
 local T = _G.PM_TEST
 local NS, mocks = T.NS, T.mocks
@@ -260,6 +262,49 @@ test("Attach: a target the client will not anchor to falls back instead of raisi
   assertTrue(ok, "a refused anchor raised out of the paint")
   assertNil(f.__attached, "a refused anchor still counts as attached")
   fresh()
+end)
+
+-- ── Secret answers from the client ───────────────────────────────────────────────────────────
+
+-- A restricted frame on Retail can answer IsVisible or GetWidth with a secret (client-quirks-§2,
+-- forever-quirks-§3); A.Visible and A.Measure guard both with NS.Compat.IsSecret (TS-7 of
+-- docs/test-sim/2026-12-14/). On the kit's simulator (T.secret, T.installSecretValue), with the
+-- addon's environment answering `type` as the client does (T.installSecretType): otherwise a
+-- secret wrapper is a table, `type(v) ~= "number"` stops it in number() and the guard's removal
+-- passes. A secret's truthiness cannot be trapped, so the visibility half spies on IsSecret.
+-- red under: `secret(v)` removed from A.Visible or from number() (modules/PanelAttach.lua).
+test("Attach: a secret visibility or size from the client counts as visible and unmeasured", function()
+  fresh()
+  local SECRET_SHOWN, SECRET_W = T.secret(false), T.secret(300)
+  local restoreValue = T.installSecretValue(mocks)
+  local restoreType = T.installSecretType(mocks)
+  local realIsSecret = NS.Compat.IsSecret
+  local asked = {}
+  NS.Compat.IsSecret = function(v)
+    asked[v] = true
+    return realIsSecret(v)
+  end
+  local ok, err = pcall(function()
+    assertTrue(realIsSecret(SECRET_SHOWN), "the kit's issecretvalue did not reach NS.Compat.IsSecret")
+    local shy = { IsVisible = function() return SECRET_SHOWN end }
+    assertTrue(A.Visible(shy), "a secret visibility answer hid the panel")
+    assertTrue(asked[SECRET_SHOWN], "A.Visible did not ask NS.Compat.IsSecret about the answer")
+    local restricted = { GetWidth = function() return SECRET_W end, GetHeight = function() return 80 end }
+    assertNil(A.Measure(restricted, R.Sanitize({}), 1), "a secret width was measured")
+    -- Through a paint: the art and the label fit the panel's stored size instead.
+    local t = target("PMTestSecret", 300, 80)
+    rawset(t, "GetWidth", function() return SECRET_W end)
+    local rec = R:New("Restricted")
+    R:Set(rec.id, "attachTo", "PMTestSecret")
+    local f = Canvas:FrameFor(rec.id)
+    assertTrue(f.__attached == t, "a secret size stopped the attach itself")
+    assertEqual(f.__spec.width, R:Get(rec.id).width, "the art was not fitted to the stored width")
+  end)
+  NS.Compat.IsSecret = realIsSecret
+  restoreType()
+  restoreValue()
+  fresh()
+  if not ok then error(err, 0) end
 end)
 
 -- ── Unlock ───────────────────────────────────────────────────────────────────────────────────
