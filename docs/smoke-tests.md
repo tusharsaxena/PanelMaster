@@ -584,6 +584,11 @@ for ATTACH-9. Have `/pm debug` open for ATTACH-11.
   not attached), and after `/pm lock` and `/reload` it is where you dropped it. Untick **Show names
   while unlocked** → every name goes with its words. Note how the longer name reads over a small
   panel or a CENTER label. Result:
+- **ATTACH-16. The label follows a resized target (Retail).** Attach a panel to `ChatFrame1` and give
+  it a CENTER label longer than the chat window is wide. Unlock the chat window (right-click its tab)
+  and drag its corner narrower, then wider → the label stays centered on the panel and truncates at
+  the new width as you drag, and shows more of the text again as the window widens, with no
+  `/reload`. Result:
 
 ## ART
 
