@@ -283,6 +283,40 @@ test("Attach: an attached panel refuses the unlock drag, and says why", function
   fresh()
 end)
 
+-- A panel waiting for its target is not attached, so the unlock view lets it be dragged, and the
+-- drop writes the manual geometry it falls back to (TS-3 of docs/test-sim/2026-12-14/; PM-13 "it
+-- stays editable then"). Characterizes today's behavior.
+-- red under: the drag guard reading A.TargetName(rec) (the record names a target) in place of
+-- frame.__attached (a target was found and anchored).
+test("Attach: a waiting panel stays draggable while unlocked, and its drop writes the fallback geometry",
+  function()
+  fresh()
+  local settings = NS.db.profile.settings
+  local snap = settings.snapToGrid
+  settings.snapToGrid = false
+  local rec = R:New("Waiting")
+  R:Set(rec.id, "attachTo", "NoSuchFrame")
+  NS.Unlock:SetUnlocked(true)
+  local f = Canvas:FrameFor(rec.id)
+  assertNil(f.__attached, "a panel waiting for a missing frame counts as attached")
+  local moved = false
+  rawset(f, "StartMoving", function() moved = true end)
+  local out = capture(function() f:GetScript("OnDragStart")(f) end)
+  rawset(f, "StartMoving", nil)
+  assertTrue(moved, "a waiting panel refused the drag")
+  assertTrue(out:find("moves with it", 1, true) == nil, "a waiting panel printed the refusal: " .. out)
+  -- The drop: the frame ends up somewhere new, and OnDragStop reads it back into the record.
+  f:ClearAllPoints()
+  f:SetPoint("TOPLEFT", mocks.UIParent, "TOPLEFT", 103, -57)
+  f:GetScript("OnDragStop")(f)
+  local stored = R:Get(rec.id)
+  assertEqual(stored.point .. " " .. stored.x .. "," .. stored.y, "TOPLEFT 103,-57",
+    "the drop did not write the fallback geometry")
+  assertEqual(stored.attachTo, "NoSuchFrame", "the drop dropped the target the panel waits for")
+  settings.snapToGrid = snap
+  fresh()
+end)
+
 -- The unlock view draws each panel's attach state in its overlay name (TS-1 of
 -- docs/test-sim/2026-12-14/): the three states a player meets live, which the outline alone cannot
 -- tell apart from a free panel.
