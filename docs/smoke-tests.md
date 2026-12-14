@@ -562,6 +562,10 @@ for ATTACH-9. Have `/pm debug` open for ATTACH-11.
   `BuffFrame` → either it attaches, or the panel stays at its own size and position with the status
   line *Waiting for ...* and `/pm diagnostics` shows `found=yes attached=NO`; either way no Lua error.
   Note which happened. Result:
+- **ATTACH-14. Unlocked over a hidden target, hidden again on lock.** Attach a panel to
+  `CharacterFrame` (open it with C first, then type the name) and close the character window → the
+  panel hides (ATTACH-5). `/pm unlock` → the panel shows where the character window sits, with its
+  outline. `/pm lock` → it is gone. Press C → it is back with the window. Result:
 - **ATTACH-15. The unlock name says the attach state.** Attach panel A to `ChatFrame1`, panel B to
   `CharacterFrame` (open it with C first, then type the name), and `/pm panel <C> attachTo
   NoSuchFrame` on a third panel; keep a fourth panel free. Close the character window, then `/pm

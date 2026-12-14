@@ -194,6 +194,29 @@ test("Attach: the panel hides with its target and comes back with it", function(
   fresh()
 end)
 
+-- preview-mode's *Placement outranks a visibility rule*: the unlock shows a panel whose target is
+-- hidden, and the lock puts the hide back (TS-2 of docs/test-sim/2026-12-14/). Characterizes
+-- today's behavior.
+-- red under: the lock path not re-rendering (U:SetUnlocked(false) skipping its Canvas:RenderAll),
+-- or U:StripOverlay re-showing the frame.
+test("Attach: a panel shown over its hidden target while unlocked hides again on lock", function()
+  fresh()
+  local t = target("PMTestCloset")
+  local rec = R:New("Closet")
+  R:Set(rec.id, "attachTo", "PMTestCloset")
+  local f = Canvas:FrameFor(rec.id)
+  t:Hide()
+  assertFalse(f:IsShown(), "the panel did not hide with its target")
+  NS.Unlock:SetUnlocked(true)
+  assertTrue(f:IsShown(), "the unlock did not show the panel over its hidden target")
+  NS.Unlock:SetUnlocked(false)
+  assertFalse(f:IsShown(), "the lock left the panel on screen over its hidden target")
+  t:Show()
+  fire(t, "OnShow")
+  assertTrue(f:IsShown(), "the panel did not come back with its target after the lock")
+  fresh()
+end)
+
 test("Attach: a target resize repaints only a panel whose art or label is sized by it", function()
   fresh()
   local t = target("PMTestGrow", 200, 50)

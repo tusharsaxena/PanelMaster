@@ -58,7 +58,7 @@ None at approval.
 | Fix | Status | Commit |
 |---|---|---|
 | TS-1 | done | `TS-1: the unlock overlay name says attached, hidden or waiting` |
-| TS-2 | pending | |
+| TS-2 | done | `TS-2: pin the hide put back on lock over a hidden target` |
 | TS-3 | pending | |
 | TS-4 | pending | |
 | TS-5 | pending | |
