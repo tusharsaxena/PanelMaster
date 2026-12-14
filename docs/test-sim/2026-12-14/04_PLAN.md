@@ -64,7 +64,7 @@ None at approval.
 | TS-5 | done | `TS-5: pin the outline and drag kept through a live preview of an unlocked panel` |
 | TS-6 | done | `TS-6: pin the fade down from full when a faded panel is locked` |
 | TS-7 | done | `TS-7: pin the secret guards on the attach visibility and size reads` |
-| TS-8 | pending | |
+| TS-8 | done | `TS-8: smoke LABEL-12, non-ASCII label text draws and truncates cleanly` |
 | TS-9 | pending | |
 | TS-10 | pending | |
 | TS-11 | pending | |

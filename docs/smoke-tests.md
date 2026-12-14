@@ -499,6 +499,10 @@ shipped look, and a second panel for LABEL-10.
   that addon and `/reload` → the label draws in the game's standard face with no Lua error, and
   `/pm debug` shows one line naming the missing font. The **Font** picker still names the stored
   font. Result:
+- **LABEL-12. Non-ASCII text.** Set the label text to `Übersicht · Dégâts` with **Font** `Friz
+  Quadrata TT` → every letter draws, the accents and the middle dot included, with no `?` or empty
+  box. Narrow the panel (**Width**) until the text no longer fits → it ends in `...`, with no broken
+  or half-drawn character before it. Result:
 
 ## ATTACH
 
