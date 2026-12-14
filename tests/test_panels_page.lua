@@ -818,6 +818,42 @@ test("Panels page: the geometry sliders are the preview set, and only they", fun
   assertEqual(table.concat(got, ","), table.concat(want, ","), "the preview field set moved")
 end)
 
+-- The four attach paddings joined the preview set (#13), and an attached panel's preview goes
+-- through PanelAttach.Prepare, which re-anchors the frame from the record COPY it is handed (TS-4
+-- of docs/test-sim/2026-12-14/). The set-membership case above cannot see that path.
+-- red under: A.Prepare / A.Pads reading the stored record (NS.Registry:Get(rec.id)) in place of the
+-- record it is handed, which would leave the frame where the stored padding put it until release.
+test("Panels page: dragging Left padding re-anchors an attached panel live and writes once, on release",
+  function()
+  local dock = T.mocks.CreateFrame("Frame", "PMTestPadDock")
+  dock:SetSize(300, 120)
+  dock:Show()
+  rawset(_G, "PMTestPadDock", dock)
+  local ok, err = pcall(function()
+    local rec, _, slider = positionTab("Pad preview")
+    NS.Registry:Set(rec.id, "attachTo", "PMTestPadDock")
+    local f = assert(NS.Canvas:FrameFor(rec.id), "the panel has no frame to preview on")
+    assertTrue(f.__attached == dock, "the panel did not attach to its target")
+    local left = slider("Left padding")
+    local sets, msgs = countWrites(function()
+      for _, v in ipairs({ 4, 9, 15 }) do
+        left:__fire("OnValueChanged", v)
+        local p, rel, _, x = f:GetPoint(1)
+        assertTrue(p == "TOPLEFT" and rel == dock, "the preview lost the target's anchor at " .. v)
+        assertEqual(x, -v, "the left edge did not follow the drag to " .. v)
+      end
+    end)
+    assertEqual(sets + msgs, 0, "a padding drag step wrote the record or broadcast")
+    assertEqual(NS.Registry:Get(rec.id).padLeft, 0, "the record moved before the release")
+    sets = countWrites(function() left:__fire("OnMouseUp", 15) end)
+    assertEqual(sets, 1, "the release is not exactly one Registry:Set")
+    assertEqual(NS.Registry:Get(rec.id).padLeft, 15, "the release did not store the padding")
+  end)
+  rawset(_G, "PMTestPadDock", nil)
+  cleanupPreview()
+  if not ok then error(err, 0) end
+end)
+
 test("Panels page: dragging Width paints the frame live and writes once, on release", function()
   local rec, _, slider = positionTab("Drag preview")
   local width = slider("Width")

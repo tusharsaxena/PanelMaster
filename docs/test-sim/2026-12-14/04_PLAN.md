@@ -60,7 +60,7 @@ None at approval.
 | TS-1 | done | `TS-1: the unlock overlay name says attached, hidden or waiting` |
 | TS-2 | done | `TS-2: pin the hide put back on lock over a hidden target` |
 | TS-3 | done | `TS-3: pin a waiting panel as draggable, its drop writing the fallback geometry` |
-| TS-4 | pending | |
+| TS-4 | done | `TS-4: pin the live padding preview of an attached panel` |
 | TS-5 | pending | |
 | TS-6 | pending | |
 | TS-7 | pending | |
