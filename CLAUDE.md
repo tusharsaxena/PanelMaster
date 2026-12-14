@@ -43,7 +43,7 @@ addon serves Retail and WoW Forever, so the suite runs under both kit profiles, 
 never bump the version without an explicit instruction.
 
 This addon vendors **[LibKa0s](https://github.com/tusharsaxena/LibKa0s)** — the Ka0s shared library
-— into `libs/LibKa0s/`, and its test kit into `tests/_kit/`. Thirteen of the thirty-one majors in the vendored v1.132.0 payload are adopted
+— into `libs/LibKa0s/`, and its test kit into `tests/_kit/`. Thirteen of the thirty-one majors in the vendored v1.133.0 payload are adopted
 (`Core`, `Env`, `Media`, `DebugLog`, `Slash`, `Options`, `Launcher`, `Lifecycle`, `Schema`, `Skin`,
 `Bus` for its `Catalog` alone, `Compat` for its `IsSecret` guard alone, and `Widgets` for its frame picker alone, #13); `Perf` is declined, and `Pool`, `Item`, `Glow`,
 `Sim`, `Toast`, `Charts`, `IconBrowser`, `Role`, `Callout`, `WaypointArrow`, `Tooltip`, `TooltipBlock`, `Feed`, `ForeverDB`, `Verdict`, `Recipes` and `Export` are vendored but not consumed. **The look is the skin's** (`skinning`,
@@ -58,8 +58,8 @@ order they pin, and its `## Declined adoptions` table for every adoption this ad
 the date, the reason and the issue or `docs/revendor/` bundle that holds the reasoning. A re-vendor
 that declines a candidate appends a row there; it files no issue.
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.132.0 (MIT).
-LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, eye, info, move, reset, settings, volume-high.
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.133.0 (MIT).
+LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, expand, eye, info, minimise, move, reset, settings, volume-high.
 
 The first of those two lines is the **provenance line**, and it is an input rather than a note:
 `tests/test_vendor_sync.lua` greps this file for it and compares both vendored payloads —
@@ -70,8 +70,9 @@ it here, where the build facts already are, and there is no fallback to the old 
 second line is the **icon declaration** (kit revision 40, `library-stack-§7`): the same gate holds
 `libs/LibKa0s/media/icons/` to exactly the declared names plus Open Iconic's
 `LICENSE-open-iconic.txt`, the re-vendor prunes the folder to it with the tag's
-`tools/prune-icons.lua`, and both lines move in the same commit as the bytes. The twelve names are
-the marks the library draws for this addon: the debug console's copy and clear buttons and its
+`tools/prune-icons.lua`, and both lines move in the same commit as the bytes. The fourteen names are
+the marks the library draws for this addon: the debug console's copy and clear buttons, its
+minimize mark's two faces (`minimise` and `expand`, DebugLogWindow minor 6, LibKa0s v1.133.0) and its
 close button, the skin picker's settings gear and its `eye` (the preview is the unlock mode,
 `spec.preview`, since R6-PV of Ka0sAddonsCommonTasks `docs/2026-11-03-SMOKE_ROUND6/`, which
 overturned the old no-eye ruling X6), and the seven small

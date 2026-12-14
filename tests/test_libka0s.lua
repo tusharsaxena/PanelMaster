@@ -147,17 +147,18 @@ test("DebugLog seam: the frame globals are byte-for-byte the ones this addon shi
   NS.DebugLog:Hide()
 end)
 
-test("DebugLog seam: the console's title bar is four marks, at the icon pitch", function()
+test("DebugLog seam: the console's title bar is five marks, at the icon pitch", function()
   -- `makeCloseButton` is deliberately not passed (the Ka0s window edge and its close control are
   -- the library's — standalone-windows). The title-bar offsets are DERIVED from what was actually
   -- built, so they are the one readable evidence of WHICH controls got built: an anchor cannot be
   -- read back through the frame API and a texture path cannot be read back at all.
   --
-  -- 6 / 30 / 54 / 78 is the ICON pitch — four 18-wide controls at 6px padding (close, the settings
-  -- mark DebugLogWindow minor 5 added beside it, LibKa0s#86, then clear and copy), which is what
+  -- 6 / 30 / 54 / 78 / 102 is the ICON pitch — five 18-wide controls at 6px padding (close, the
+  -- settings mark DebugLogWindow minor 5 added beside it, LibKa0s#86, the minimize mark minor 6
+  -- put inward of settings, LibKa0s#139, then clear and copy), which is what
   -- the library draws once it has been told the addon FOLDER name and can resolve `clear` and
-  -- `copy` out of LibKa0s-Media. With the words, Copy lands at -102, past a 42-wide Clear button.
-  -- So this case is the headless half of smoke check DIAG-2: a -102 here means `addonName` stopped
+  -- `copy` out of LibKa0s-Media. With the words, Copy lands at -126, past a 42-wide Clear button.
+  -- So this case is the headless half of smoke check DIAG-2: a -126 here means `addonName` stopped
   -- reaching the descriptor and the console went back to words and a multiplication sign,
   -- silently, because a texture path that resolves to nothing draws nothing and raises nothing.
   NS.DebugLog:Show()
@@ -165,8 +166,9 @@ test("DebugLog seam: the console's title bar is four marks, at the icon pitch", 
   assertTrue(offsets ~= nil, "the library records no title-bar offsets")
   assertEqual(offsets.close, -6)
   assertEqual(offsets.settings, -30, "the settings mark is not at Core's 18-wide close-button offset")
-  assertEqual(offsets.clear, -54, "Clear is not one 18-wide mark past the settings mark")
-  assertEqual(offsets.copy, -78,
+  assertEqual(offsets.minimize, -54, "the minimize mark is not one 18-wide mark past settings")
+  assertEqual(offsets.clear, -78, "Clear is not one 18-wide mark past the minimize mark")
+  assertEqual(offsets.copy, -102,
     "Copy is at the text-button pitch — the descriptor is no longer passing addonName")
   NS.DebugLog:Hide()
 end)

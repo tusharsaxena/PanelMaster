@@ -28,7 +28,7 @@ client and is run when one is available, not per release.
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
 | STATE-1 to 7 | Enable and disable | The master switch, live and refused verbs while disabled, the total stand-down |
 | COMBAT-1 to 9 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it, a settings confirmation refused in combat |
-| DIAG-1 to 31 | Debug console and diagnostics | Console chrome, log lines, copy and clear, the diagnostics report, resizing the console and its copy window, the copy window's close-only title bar, the Diagnostics link, the report turning logging on, the library's own refusal, edge and at-enable lines |
+| DIAG-1 to 32 | Debug console and diagnostics | Console chrome, log lines, copy and clear, the minimize mark and fold, the diagnostics report, resizing the console and its copy window, the copy window's close-only title bar, the Diagnostics link, the report turning logging on, the library's own refusal, edge and at-enable lines |
 | LAUNCH-1 to 12 | Launcher | Minimap button, its menu and tooltip, the account-wide button state, broker rows |
 | DEGRADED-1 to 14 | Library-absent install | What still works and what explains itself without `libs/LibKa0s` |
 | LOC-1 to 5 | Non-English client | Panel names with non-ASCII letters: slugs, case folding, sort, round trip |
@@ -1166,6 +1166,16 @@ and at least one art pack; skip those without it.
   then its Copy mark → the copy window's title bar carries the close mark alone, no gear; the
   console behind it keeps its gear. The close mark closes the copy window and leaves the console
   up. Fail: a load error, a blank mark, or a gear on the copy window. Result:
+- **DIAG-32. The console folds to its title bar (LibKa0s#139, LibKa0s v1.133.0; standalone-windows,
+  standard v2.132.0).** `/pm debug` → the title bar's right end reads Copy, Clear, a minimize mark
+  (a dash), the settings gear and the close mark, left to right, one size, evenly spaced. Click the
+  minimize mark → the window folds to its title bar where it stands (the bar does not jump): the log,
+  the scrollbar, the footer and the resize grip hide, and the mark turns to an expand mark (a plus).
+  Click it again → the window comes back at the height it had, a size the grip set included, and
+  the width never moved. Fold it, close it with the close mark and `/pm debug` again → it reopens
+  folded; `/reload` → it opens expanded. Fail: a blank square where the minimize or expand mark
+  should be (the `LibKa0s icons:` line lost the mark's two icon names and the prune removed them), the
+  window jumping when it folds, or a height lost across a fold. Result:
 
 ## LAUNCH
 
@@ -1810,3 +1820,9 @@ Owed by attaching a panel to a frame (PM-13, PanelMaster#13, Ka0sAddonsCommonTas
 `docs/2026-12-13-ISSUE_BATCH/`): ATTACH-1 to ATTACH-13 and FOREVER-15, new, each with an empty
 `Result:` line, and PANEL-37, reopened with an empty `Result:` line, because the **Size and
 position** tab it walks line by line now opens with the **Attach to a frame** block.
+
+Owed by the re-vendor of LibKa0s v1.133.0 (RV133-PM, Ka0sAddonsCommonTasks
+`docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, `docs/revendor/2026-12-14-v1.133.0/`): DIAG-32,
+new, with an empty `Result:` line. The console's title bar now carries the minimize mark between Clear
+and settings, so DIAG-2's list of marks (written before the settings mark arrived) is short by two;
+DIAG-32 checks the whole row.
