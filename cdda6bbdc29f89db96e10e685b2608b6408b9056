@@ -1,0 +1,8 @@
+M6 independent review of cdda6bb RV133-PM: PASS, no PanelMaster defects, no fix commits.
+Payloads: libs/LibKa0s and tests/_kit are byte-identical to git archive v1.133.0 (3607ab4c) after the tag's tools/prune-icons.lua is run against this repo's CLAUDE.md (reproduced independently in a scratch dir; 362 Callout sounds pruned, sounds-none default).
+Rulings: D9 met (the console gets the stock mark via DebugLogWindow minor 6). The addon's own surfaces (panels, confirms) are carved out (D7, HUDs without a title band). The debug console is the only standalone window (module-map), so no MIN/TB item and no carve-out line is owed.
+Fold: session state, so no persistence and no saved geometry is written. The console has no secure children, so it folds in combat. coord() guards secret values. No migration is needed.
+Mutations (scratch copy): removing minimise.tga fails MediaSetup declaration; restoring the v1.132 DebugLogWindow fails the five-marks pin.
+Upstream finding (LibKa0s, not this repo): VendorSync.LIBRARY_MARKS and docs/releasing.md do not name minimise/expand, so a list-declaring consumer that omits them gets a blank mark with a green gate.
+Nit: the largest authored Lua file is tests/test_slash.lua at 1263 lines (not Canvas.lua at 1078); the cap still holds.
+Gate at HEAD: Retail 1301 passed / 0 failed / 1 skipped (1302); Forever the same; luacheck 0/0 in 95 files; 1500-line cap holds; tree clean.
