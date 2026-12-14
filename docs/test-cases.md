@@ -231,7 +231,7 @@ Total.
 - Canvas: leaving and entering combat both reach the renderer
 - Canvas: an Only-in-combat panel appears at the combat-start event, not a repaint later
 
-### test_unlock.lua (29)
+### test_unlock.lua (30)
 
 - Unlock.SnapPosition: snapping off just rounds
 - Unlock.SnapPosition: snaps to the configured grid
@@ -262,6 +262,7 @@ Total.
 - Unlock: unlocking with no panels says how to make one
 - Unlock: a panel General visibility hides is shown while unlocked and hidden again on lock
 - Unlock: Show names off hides the overlay label, on shows the panel's name
+- Unlock: test mode (unlocked) never shows the player's real name
 
 ### test_layers.lua (21)
 
@@ -270,7 +271,7 @@ Total.
 - LAYERS: the highest panel level's whole stack fits the client's level ceiling
 - a new panel frame states the backdrop strata at creation, then takes its own (PAN-Z07)
 - a panel root is not toplevel, not clamped, and sits at level x stride
-- every child frame takes an explicit rung of the ladder, accent bars and their border included (PAN-Z02, Z08)
+- every child frame takes an explicit rung of the ladder, accent bars, their border and the label included (PAN-Z02, Z08)
 - the accent rungs follow the panel when its level changes
 - U.ChromeStrata lifts to HIGH and never below the panel (PAN-Z04)
 - U.PanelStrata: the panel's own stored strata wins over the live read
@@ -287,7 +288,7 @@ Total.
 - the panel editor's Frame strata row reads O.StrataTooltip, and Frame level says panels interleave
 - every strata and level write in the addon reads LAYERS
 
-### test_media.lua (84)
+### test_media.lua (91)
 
 - Util.Slugify: keeps alphanumerics and collapses everything else
 - Util.Slugify: trims leading and trailing separators
@@ -364,6 +365,13 @@ Total.
 - Canvas: the ticker unhooks when the last tracked panel leaves, and comes back
 - Canvas: an unlocked mouseover panel is held fully visible
 - Canvas: a panel unlocked ON ITS OWN also suspends the fade
+- Canvas: the fade rises over C.MOUSEOVER_FADE_IN instead of snapping
+- Canvas: the fade falls over C.MOUSEOVER_FADE_OUT, slower than it rises
+- Canvas: a reversal mid-fade turns round from where it is, with no jump
+- Canvas: the driver polls at 10Hz when settled and runs every frame while fading
+- Canvas: a re-render under the cursor keeps the alpha the fade had reached
+- Canvas: a render does not reset the running driver's clock
+- Canvas: a released frame forgets the alpha its fade reached
 - Unlock.IsPanelUnlocked: false by default
 - Unlock.SetPanelUnlocked: unlocks just that panel
 - Unlock.IsPanelUnlocked: the global unlock covers every panel
@@ -545,6 +553,59 @@ Total.
 - Artwork.BuildArtSpec: a non-table record is nil, not a crash
 - Artwork.BuildArtSpec: an unknown fill or layer falls back to the template
 - Artwork.BuildArtSpec: the layer resolves to the frame level the renderer must use
+
+### test_label.lua (30)
+
+- Label: every field is in the template, typed, and in the dump order
+- Label: OFF and empty by default, so no existing panel changes on upgrade
+- Label: class color is one C.COLOR_FIELDS row, declared as the player's
+- Label: the face is a LibSharedMedia font, with a fallback name and a fallback path
+- Label: Sanitize clamps the size and offsets to the named bounds
+- Label: Sanitize snaps junk outline, point and font back to the template
+- Label: the text keeps an empty string and folds line breaks to spaces
+- Label: the text is held to C.MAX_LABEL_TEXT without cutting a character in half
+- Label CLI: labelText takes the rest of the line as its value, no quoting
+- Label CLI: the switch, the outline and the point coerce like every other field
+- Label CLI: an unknown font is refused naming the live font list
+- Label CLI: copy-settings carries the label to another panel
+- Compat.FetchFont: no LibSharedMedia draws in the client's own face
+- Compat.FetchFont: a name that no longer resolves falls to the fallback face, never nil
+- Compat.MediaList: a font list carries no None and no Solid, and always the fallback face
+- Label spec: hidden while off, and while on with no text
+- Label spec: the outline token maps to the client's flags, NONE to the empty string
+- Label spec: justification follows the anchor point
+- Label spec: the one-line box is the panel's width less the offset, never below 1
+- Label spec: the color resolves through the shared resolver, class color included
+- Label paint: a panel with no label builds no label frame
+- Label paint: draws the text with its face, size, outline, color and anchor
+- Label paint: the label never takes the mouse, so the panel stays click-through
+- Label paint: the shadow toggle draws a one-pixel shadow, and off clears it
+- Label paint: the label sits on its own rung, above the art and under the unlock overlay
+- Label paint: switching it off hides the frame and drops the text
+- Label paint: a released frame keeps no label for the next panel to show
+- Label paint: a face the client cannot load falls back to its own
+- Label paint: a SetFont that answers nothing keeps the picked face
+- Label paint: a SetFont that raises falls back instead of breaking the paint
+
+### test_attach.lua (17)
+
+- Attach: every field is in the template, typed, and in the dump order
+- Attach: unattached and unpadded by default, so no existing panel moves on upgrade
+- Attach: Sanitize clamps the paddings, trims the name and drops one too long
+- Attach: the CLI sets a name, 'none' detaches, and a name with a space is refused
+- Attach: a panel cannot be attached to itself, nor to a panel attached to it
+- Attach: an attached panel is pinned to its target's corners, pushed out by each padding
+- Attach: a missing target falls back to the manual geometry and is found on ADDON_LOADED
+- Attach: the panel hides with its target and comes back with it
+- Attach: a target resize repaints only a panel whose art or label is sized by it
+- Attach: a panel can back another panel, whichever is drawn first
+- Attach: a target the client will not anchor to falls back instead of raising
+- Attach: an attached panel refuses the unlock drag, and says why
+- Attach: the picker offers other panels but never the addon's other frames or a loop
+- Attach: a pick writes the picked name, from the editor's seam and from /pm
+- Attach: the stand-down stops a pick and the target hooks go inert
+- Attach: Copy settings carries the paddings but not the target, which is position
+- Attach: the editor's attached answer is the render's resolve, not a frame read
 
 ### test_database.lua (25)
 
@@ -869,7 +930,7 @@ Total.
 - Panel scale: reaches the frame, and does not change the stored size
 - Panel scale: a junk value falls back rather than reaching SetScale
 
-### test_panels_page.lua (18)
+### test_panels_page.lua (23)
 
 - Panels page: only the active tab's controls are built
 - Panels page: the band's block is the library's PageHeader group, asked for as a List
@@ -889,6 +950,11 @@ Total.
 - Panels page: no swatch label carries '(opacity)', class color on or off
 - Panels page: every color declares WHOSE class it means, and all five are the player's
 - Panels page: the per-panel Unlock tick tracks global, per-panel and deferred unlocks
+- Panels page: the geometry sliders are the preview set, and only they
+- Panels page: dragging Width paints the frame live and writes once, on release
+- Panels page: a change with no release (the wheel) commits after the debounce
+- Panels page: the debounce waits while the button is held, and a repaint does not snap the slider
+- Panels page: a non-geometry slider does not preview, and still commits once
 
 ### test_confirm_combat.lua (6)
 
@@ -1181,7 +1247,7 @@ Total.
 - DebugLog seam: the console is the library's instance, not a host re-implementation
 - DebugLog seam: the survivors kept their names and their shapes
 - DebugLog seam: the frame globals are byte-for-byte the ones this addon shipped
-- DebugLog seam: the console's title bar is four marks, at the icon pitch
+- DebugLog seam: the console's title bar is five marks, at the icon pitch
 - DebugLog seam: the library is told the FOLDER name, not just the frame name
 - Options seam: the descriptor is told the FOLDER name, so IdList help art can resolve
 - Options seam: info is declared, and no page here builds an IdList
@@ -1332,7 +1398,7 @@ Total.
 
 - Layout: the Panels page's tabs draw their designed lines and headings
 - Layout: every editor heading is the library's Section, drawn into the editor, never the page scroll
-- Layout: the Panels strip is five tabs, General first and no Opacity and fade
+- Layout: the Panels strip is six tabs, General first and no Opacity and fade
 - Layout: General's acts line sits a subsection gap below the Visibility block
 - Layout: the band's create box is labeled New panel and says where new panels start
 - Layout: the General tab's reworded labels and tooltips
@@ -1436,12 +1502,14 @@ Total.
 | test_registry.lua | 54 |
 | test_panel_schema.lua | 21 |
 | test_canvas.lua | 37 |
-| test_unlock.lua | 29 |
+| test_unlock.lua | 30 |
 | test_layers.lua | 21 |
-| test_media.lua | 84 |
+| test_media.lua | 91 |
 | test_accent.lua | 65 |
 | test_artwork.lua | 46 |
 | test_artwork_geometry.lua | 52 |
+| test_label.lua | 30 |
+| test_attach.lua | 17 |
 | test_database.lua | 25 |
 | test_debuglog.lua | 52 |
 | test_library_debug.lua | 11 |
@@ -1449,7 +1517,7 @@ Total.
 | test_schema.lua | 50 |
 | test_slash.lua | 89 |
 | test_panel.lua | 53 |
-| test_panels_page.lua | 18 |
+| test_panels_page.lua | 23 |
 | test_confirm_combat.lua | 6 |
 | test_profiles.lua | 26 |
 | test_skinsetup.lua | 16 |
@@ -1487,4 +1555,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1241** |
+| **Total** | **1301** |

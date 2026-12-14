@@ -101,6 +101,27 @@ C.MIN_ACCENT_THICKNESS = 1
 C.MAX_ACCENT_THICKNESS = 32
 C.MIN_ACCENT_OFFSET = -32
 C.MAX_ACCENT_OFFSET = 32
+-- Panel label bounds (#2). The font size floor is the smallest size the client draws legibly; the
+-- ceiling is a heading's size, generous because a label is often a large panel's title. The offsets
+-- reach well past any one edge of an ordinary panel without inviting a label parked on the far side
+-- of the screen from the panel it names. The text cap keeps a pasted paragraph out of the record:
+-- the label is one line and truncates, so anything past this would never be seen.
+C.MIN_LABEL_FONT_SIZE = 6
+C.MAX_LABEL_FONT_SIZE = 48
+C.MIN_LABEL_OFFSET = -512
+C.MAX_LABEL_OFFSET = 512
+C.MAX_LABEL_TEXT = 128
+-- Attach-to-a-frame bounds (#13). The four paddings are how far each side of the panel sits OUTSIDE
+-- its target frame's matching side; a negative one pulls that side inside. Wide enough for a
+-- backdrop with a generous margin around a large frame, narrow enough that a stray typo cannot send a
+-- side of the panel across the screen from the frame it is meant to back. The name cap is far past
+-- any real global frame name and keeps a pasted paragraph out of the record.
+C.MIN_ATTACH_PAD = -256
+C.MAX_ATTACH_PAD = 256
+C.MAX_ATTACH_NAME = 128
+-- The prefix every panel's own frame name starts with (Registry.FrameName stamps it), so the frame
+-- picker can offer another panel as a target while refusing the addon's other named frames.
+C.PANEL_FRAME_PREFIX = "PanelMaster_Panel_"
 C.MIN_GRID = 1
 -- One grid maximum, read by the Grid size slider (settings/Schema.lua), its validate at the write
 -- seam, and the drag clamp in modules/Unlock.lua, so the three cannot disagree again. It was 128 while
@@ -122,6 +143,18 @@ C.MAX_PANEL_SCALE = 4.0
 -- bound offsets (a multi-monitor layout legitimately carries large ones), so this is only how far
 -- the slider can reach, and it is named here so the panel cannot invent its own number.
 C.EDITOR_OFFSET_RANGE = 2000
+-- How long after a slider's last change, with no release to commit it, the panel editor stores the
+-- value (#5). A drag commits on its release; a mouse-wheel nudge has no release at all, so this is
+-- what stores it (before #5 a wheel change moved the slider and never reached the record). Short
+-- enough that a wheel nudge lands while the player is still looking, long enough that a run of
+-- wheel clicks is one write rather than one per click.
+C.EDITOR_COMMIT_DELAY = 0.3
+-- How long the mouseover fade takes to cross the whole way between a panel's faded and hover
+-- opacity, in seconds (#8). A fast reveal and a slower hide: the panel is there the moment you
+-- look for it, and leaving it does not make it blink out. A partial crossing (a reversal halfway)
+-- takes the matching share of the time, because the fade moves at a fixed rate, not a fixed length.
+C.MOUSEOVER_FADE_IN  = 0.15
+C.MOUSEOVER_FADE_OUT = 0.3
 
 -- ── Artwork ─────────────────────────────────────────────────────────────────────
 -- There is deliberately no fixed category list here any more.
@@ -225,6 +258,21 @@ C.ART_BLEND_SET, C.ART_BLEND_OPTIONS = enumTables(C.ART_BLEND, {
 C.MIN_ART_SCALE = 0.1
 C.MAX_ART_SCALE = 4.0
 
+-- ── Panel label (#2) ────────────────────────────────────────────────────────────
+-- The label's outline, as stored tokens. Tokens rather than the client's flag strings because the
+-- client's "no outline" is the empty string, which nobody can type at the CLI; NONE maps onto it in
+-- C.LABEL_OUTLINE_FLAGS. MONOCHROME is deliberately not offered (the owner's batch ruling of
+-- 2026-12-13: the extra fields the issue listed are skipped).
+C.LABEL_OUTLINES = { "NONE", "OUTLINE", "THICKOUTLINE" }
+C.LABEL_OUTLINE_FLAGS = { NONE = "", OUTLINE = "OUTLINE", THICKOUTLINE = "THICKOUTLINE" }
+-- The editor's words for each token, in the options-ui-§16 font block's own wording.
+C.LABEL_OUTLINE_LABELS = { NONE = "None", OUTLINE = "Outline", THICKOUTLINE = "Thick outline" }
+
+-- The Font shadow toggle's shadow: one pixel down and right, in black. Named here rather than at the
+-- paint so the renderer holds no literal; a panel is the player's content, so no skin restyles it.
+C.LABEL_SHADOW_OFFSET = 1
+C.LABEL_SHADOW_COLOR = { 0, 0, 0, 1 }
+
 -- ── Frame layering (frame-layering-§5) ─────────────────────────────────────────
 -- THE ONE LAYERS TABLE. Every SetFrameStrata and SetFrameLevel in the addon reads it; nothing else
 -- names a strata or a level. The addon's whole stack, bottom to top:
@@ -235,7 +283,8 @@ C.MAX_ART_SCALE = 4.0
 --        Inside one panel, offsets from the panel's OWN GetFrameLevel() (LEVEL below):
 --          +1 artwork BELOW_BG   +4 border            +7 accent bar border   (lazy, built at size>0)
 --          +2 background fill    +5 accent container  +8 artwork ABOVE_ALL
---          +3 artwork ABOVE_BG   +6 accent bars       +9 unlock overlay (modules/Unlock.lua)
+--          +3 artwork ABOVE_BG   +6 accent bars       +9 text label (modules/PanelLabel.lua)
+--                                                     +10 unlock overlay (modules/Unlock.lua)
 --   T2   unlock overlay (edit chrome)        its own strata while unlocked: max(panel, CHROME).
 --        The floor is HIGH ONLY BECAUSE the overlay takes no mouse (the panel takes the drag);
 --        frame-layering-§2 floors mouse-enabled chrome at MEDIUM, so an overlay that is ever made
@@ -279,9 +328,13 @@ C.LAYERS = {
     ACCENT_BAR        = 6,
     ACCENT_BAR_BORDER = 7,
     ART_ABOVE_ALL     = 8,
+    -- The panel's text label (#2): above everything the panel draws, artwork over everything
+    -- included, because a label hidden under its own panel's art names nothing.
+    LABEL             = 9,
     -- The top of the stack by definition: its whole job is to be findable on a panel you would
-    -- otherwise not be able to see, so anything that could cover it defeats it.
-    UNLOCK            = 9,
+    -- otherwise not be able to see, so anything that could cover it defeats it. It draws over the
+    -- label too, on purpose: the gold name is temporary edit chrome and the label is the panel's.
+    UNLOCK            = 10,
   },
 }
 
@@ -299,7 +352,7 @@ C.LAYERS = {
 -- The player's level is a BASE (frame-layering-§3), not an absolute level the addon picks. Bounded
 -- safely: a panel's level is clamped to C.MIN_PANEL_LEVEL .. C.MAX_PANEL_LEVEL (Registry.Sanitize,
 -- Canvas.BuildSpec, the editor's Frame level slider), so the highest frame level this can produce is
--- 1 000 + 9 — far under the client's per-strata ceiling of 10 000.
+-- 1 000 + 10 — far under the client's per-strata ceiling of 10 000.
 C.LAYERS.PANEL_STRIDE = C.LAYERS.LEVEL.UNLOCK + 1
 
 -- The stored `artLayer` token → its rung. A token, not a number, is what a record stores, so the
@@ -466,6 +519,55 @@ C.PANEL_TEMPLATE = {
   -- Above the background but under the border and the accent bar: the panel's own framing stays
   -- legible and the artwork reads as part of the fill rather than as something laid on top of it.
   artLayer       = "ABOVE_BG",
+
+  -- ── Text label (#2) ──
+  -- One line of text drawn inside the panel, styled and placed on its own. Shaped like the accent
+  -- bar: an enable switch, then the canonical font block (options-ui-§16), then where it sits. It is
+  -- a child of the panel, so it inherits the panel's strata, level and alpha (no labelAlpha: the
+  -- color's own alpha and the panel's opacity are the two that decide), and it is as click-through
+  -- as everything else here.
+  --
+  -- OFF by default, and that default is load-bearing for the same reason artTexture's "None" is:
+  -- every panel that predates the label gains these fields on its next Sanitize and must look exactly
+  -- as it did. The text starts EMPTY rather than as the panel's name: the switch is what says "show a
+  -- label", and a name copied in at create would go stale on the first rename.
+  labelEnabled    = false,
+  labelText       = "",
+  -- A LibSharedMedia FONT name, stored as a name for the reason bgTexture is. "Friz Quadrata TT" is
+  -- LibSharedMedia's own registration of the client's standard face, so it resolves on any install;
+  -- C.MEDIA_FALLBACK.font is the same face for a name that no longer resolves.
+  labelFont       = "Friz Quadrata TT",
+  labelFontSize   = 14,
+  -- An outline by default: a label sits over a panel's fill and often over its artwork, and the
+  -- outline is what keeps it legible over both. One of C.LABEL_OUTLINES.
+  labelOutline    = "OUTLINE",
+  labelShadow     = false,
+  labelColor      = { 1.00, 1.00, 1.00, 1.00 },
+  labelClassColor = false,
+  -- One of the nine C.POINTS, read as both the label's own point and the panel's: TOPLEFT pins the
+  -- label's top-left corner to the panel's, so the offsets below are an inset.
+  labelPoint      = "CENTER",
+  labelX          = 0,
+  labelY          = 0,
+
+  -- ── Attach to a frame (#13) ──
+  -- The global name of a frame this panel backs. While it names a frame that exists, the panel is
+  -- sized AND placed by that frame: its top-left corner is pinned to the target's top-left and its
+  -- bottom-right to the target's bottom-right, each pushed out by its side's padding, so the panel
+  -- follows the target's moves and resizes with no polling and hides while the target is hidden.
+  -- width, height, point, relPoint, x and y are kept, untouched, and are what draws the panel
+  -- whenever the target does not exist (an addon that has not loaded yet, or a typo), so detaching
+  -- puts the panel back exactly where it was.
+  --
+  -- EMPTY by default, and that is load-bearing for the reason labelEnabled's false is: every panel
+  -- that predates the field gains it on its next Sanitize and must draw exactly as it did.
+  attachTo  = "",
+  -- How far each side of the panel reaches past the target's matching side, in the panel's own
+  -- (scaled) units. Positive is outward, a margin around the frame; negative is inward.
+  padLeft   = 0,
+  padRight  = 0,
+  padTop    = 0,
+  padBottom = 0,
 }
 
 -- Color field → the boolean field that class-colors it.
@@ -483,6 +585,8 @@ C.COLOR_FIELDS = {
   -- the shared resolver, so the renderer, the CLI, the settings page and the field dump all pick it
   -- up without a line of new code anywhere.
   artColor    = "artClassColor",
+  -- The text label (#2): the same one row.
+  labelColor  = "labelClassColor",
 }
 
 -- Color field → WHOSE class the class color means (options-ui-§17).
@@ -502,6 +606,7 @@ C.COLOR_CLASS_SOURCE = {
   accentColor       = "player",
   accentBorderColor = "player",
   artColor          = "player",
+  labelColor        = "player",
 }
 
 -- Field → type, for the CLI's `/pm panel set <name> <field> <value>` coercion and for validation.
@@ -533,6 +638,17 @@ C.PANEL_FIELD_TYPE = {
   artScale = "number", artRotation = "enum",
   artFlipH = "boolean", artFlipV = "boolean",
   artLayer = "enum", artDesaturate = "boolean", artBlend = "enum",
+  -- The text label (#2). labelText is a free string: the CLI takes the rest of the line as its
+  -- value (settings/Slash.lua's parseFieldValue), so `/pm panel Chat labelText Damage Meter` stores
+  -- "Damage Meter" with no quoting.
+  labelEnabled = "boolean", labelText = "string", labelFont = "media",
+  labelFontSize = "number", labelOutline = "enum", labelShadow = "boolean",
+  labelColor = "color", labelClassColor = "boolean",
+  labelPoint = "point", labelX = "number", labelY = "number",
+  -- Attach to a frame (#13). attachTo is its own kind, "frame": a typed global name, trimmed, with
+  -- `none` clearing it, because the CLI cannot type an empty string (settings/PanelSchema.lua).
+  attachTo = "frame",
+  padLeft = "number", padRight = "number", padTop = "number", padBottom = "number",
 }
 
 -- Fitting a panel to its artwork is an ACTION, not a stored mode, so there is no field for it here
@@ -551,6 +667,7 @@ C.PANEL_FIELD_ENUM = {
   artRotation = C.ART_ROTATION,
   artLayer    = C.ART_LAYER,
   artBlend    = C.ART_BLEND,
+  labelOutline = C.LABEL_OUTLINES,
 }
 
 -- Media field → the LibSharedMedia media type it selects from. Drives both the CLI's validation and
@@ -560,12 +677,14 @@ C.PANEL_FIELD_MEDIA = {
   borderTexture = "border",
   accentTexture = "statusbar",
   accentBorderTexture = "border",
+  labelFont     = "font",
 }
 
 -- Ordered field list for `/pm panel <name>`, so the dump reads in a stable, sensible order rather
 -- than pairs() order (which is arbitrary and changes between runs).
 C.PANEL_FIELD_ORDER = {
   "name", "enabled", "width", "height", "point", "relPoint", "x", "y",
+  "attachTo", "padLeft", "padRight", "padTop", "padBottom",
   "strata", "level", "scale", "alpha",
   "bgTexture", "bgColor", "bgClassColor",
   "borderTexture", "borderSize", "borderOffset", "borderColor", "borderClassColor",
@@ -579,6 +698,9 @@ C.PANEL_FIELD_ORDER = {
   "artDesaturate", "artBlend",
   "artFill", "artPoint", "artX", "artY", "artScale",
   "artRotation", "artFlipH", "artFlipV", "artLayer",
+  "labelEnabled", "labelText", "labelFont", "labelFontSize",
+  "labelColor", "labelClassColor", "labelOutline", "labelShadow",
+  "labelPoint", "labelX", "labelY",
 }
 
 -- ── Shared media ────────────────────────────────────────────────────────────────
@@ -599,7 +721,14 @@ C.MEDIA_FALLBACK = {
   background = C.SOLID_MEDIA_NAME,
   border     = C.SOLID_MEDIA_NAME,
   statusbar  = C.SOLID_MEDIA_NAME,
+  -- LibSharedMedia's own name for the client's standard face, the panel label's default (#2).
+  font       = "Friz Quadrata TT",
 }
+
+-- The font a label falls back to when even C.MEDIA_FALLBACK.font does not resolve: LibSharedMedia
+-- absent, or a client that registered no fonts. A real client font, for the reason C.FONT_MONO's
+-- fallback below is one: SetFont on a path that is not there draws nothing at all.
+C.FONT_FALLBACK = _G.STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
 
 -- ── Preview marker (legacy) ─────────────────────────────────────────────────────
 -- The field an older build's sample panels carried in the registry. Test mode and its samples are

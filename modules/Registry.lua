@@ -181,6 +181,14 @@ local CLAMPED = {
   { "accentBorderOffset", C.MIN_BORDER_OFFSET,    C.MAX_BORDER_OFFSET },
   { "artAlpha",           0,                      1 },
   { "artScale",           C.MIN_ART_SCALE,        C.MAX_ART_SCALE },
+  { "labelFontSize",      C.MIN_LABEL_FONT_SIZE,  C.MAX_LABEL_FONT_SIZE },
+  { "labelX",             C.MIN_LABEL_OFFSET,     C.MAX_LABEL_OFFSET },
+  { "labelY",             C.MIN_LABEL_OFFSET,     C.MAX_LABEL_OFFSET },
+  -- Attach to a frame (#13): the four sides' paddings share one bound.
+  { "padLeft",            C.MIN_ATTACH_PAD,       C.MAX_ATTACH_PAD },
+  { "padRight",           C.MIN_ATTACH_PAD,       C.MAX_ATTACH_PAD },
+  { "padTop",             C.MIN_ATTACH_PAD,       C.MAX_ATTACH_PAD },
+  { "padBottom",          C.MIN_ATTACH_PAD,       C.MAX_ATTACH_PAD },
 }
 
 -- Numbers deliberately left UNBOUNDED. The panel's own offsets are not clamped to the screen: a
@@ -206,10 +214,10 @@ local FREE_NUMBERS = { "x", "y", "artX", "artY" }
 -- permanently to fix a problem that fixes itself. R:Set still refuses a typo up front, which is when
 -- there is somebody to tell. artCustomPath is NOT on this list — see REPAIR.artCustomPath.
 local NONEMPTY_STRINGS = {
-  "bgTexture", "borderTexture", "accentTexture", "accentBorderTexture", "artTexture",
+  "bgTexture", "borderTexture", "accentTexture", "accentBorderTexture", "artTexture", "labelFont",
 }
 
-local POINT_FIELDS = { "point", "relPoint", "artPoint" }
+local POINT_FIELDS = { "point", "relPoint", "artPoint", "labelPoint" }
 
 -- The closed lists snap back to their template default when what is stored is not a member.
 -- A hand-edited SavedVariables file carrying artFill = "COVER" must not reach the renderer: every
@@ -222,11 +230,12 @@ local POINT_FIELDS = { "point", "relPoint", "artPoint" }
 -- enumMatch also normalizes case, so a lower-case token typed straight into the file is repaired
 -- rather than discarded. artBlend is one of them: BuildArtSpec also guards it, but the stored value
 -- must be a member too, or CopyFrom carries the junk on to the next panel.
-local ENUM_FIELDS = { "artFill", "artRotation", "artLayer", "artBlend" }
+local ENUM_FIELDS = { "artFill", "artRotation", "artLayer", "artBlend", "labelOutline" }
 
 -- Flags coerced to a real boolean. `enabled` is NOT one of them — nil means enabled there, which is
 -- the opposite default and is written out as REPAIR.enabled below.
-local BOOL_FIELDS = { "mouseover", "accentEnabled", "artFlipH", "artFlipV", "artDesaturate" }
+local BOOL_FIELDS = { "mouseover", "accentEnabled", "artFlipH", "artFlipV", "artDesaturate",
+                      "labelEnabled", "labelShadow" }
 
 -- field -> repair(value, templateValue) -> the value to store. Built ONCE from the rule lists above,
 -- plus the handful of fields whose repair is a decision of its own, so the whole-record repair
@@ -277,6 +286,7 @@ end
 
 REPAIR.bgColor, REPAIR.borderColor, REPAIR.artColor = color, color, color
 REPAIR.accentColor, REPAIR.accentBorderColor = color, color
+REPAIR.labelColor = color
 
 -- The accent edge set is normalized rather than defaulted: an EMPTY set is a legitimate state
 -- (the user unticked every edge) and must not be quietly repopulated with TOP, so only a
@@ -287,6 +297,41 @@ function REPAIR.accentEdges(v, t) return Util.EdgeSet(type(v) == "table" and v o
 -- path yet — so only a non-string falls back, the same distinction the accent edge set makes.
 function REPAIR.artCustomPath(v, t)
   if type(v) ~= "string" then return t end
+  return v
+end
+
+-- The label's text (#2). An EMPTY string is a legitimate state, as artCustomPath's is: the switch
+-- is what turns the label off, and a player who has ticked it and not typed yet holds "". A
+-- non-string falls back. The label is one line, so a line break or a tab (pasted, or written into
+-- the file) becomes a space rather than wrapping the text past the panel, and the text is held to
+-- C.MAX_LABEL_TEXT bytes, cut back to the last whole UTF-8 character so a multi-byte name is never
+-- left with half a character at the end.
+function REPAIR.labelText(v, t)
+  if type(v) ~= "string" then return t end
+  v = v:gsub("[%c]", " ")
+  if #v <= C.MAX_LABEL_TEXT then return v end
+  v = v:sub(1, C.MAX_LABEL_TEXT)
+  -- Drop a trailing partial sequence: continuation bytes (0x80-0xBF) after a lead byte whose
+  -- sequence the cut ended early.
+  local i = #v
+  while i > 0 and v:byte(i) >= 0x80 and v:byte(i) < 0xC0 do i = i - 1 end
+  if i > 0 and v:byte(i) >= 0xC0 then
+    local lead = v:byte(i)
+    local need = lead >= 0xF0 and 4 or lead >= 0xE0 and 3 or 2
+    if #v - i + 1 < need then v = v:sub(1, i - 1) end
+  end
+  return v
+end
+
+-- The target frame's name (#13). EMPTY is the off state, as labelText's is, so only a non-string
+-- falls back. Whitespace round it is trimmed (a global name never carries any, and a pasted name
+-- often does), and a name past C.MAX_ATTACH_NAME bytes is no frame's name, so it is dropped rather
+-- than cut into a different one. Not checked against the live globals here: the frame may belong to
+-- an addon that has not loaded yet, and modules/PanelAttach.lua re-resolves the name when one does.
+function REPAIR.attachTo(v, t)
+  if type(v) ~= "string" then return t end
+  v = v:match("^%s*(.-)%s*$")
+  if #v > C.MAX_ATTACH_NAME then return t end
   return v
 end
 
@@ -566,9 +611,13 @@ end
 -- while staying where it is; a copy that also moved it would land the two exactly on top of each
 -- other, which is never what was wanted. Size IS copied: two panels of matching appearance usually
 -- want matching dimensions, and unlike position that does not make one of them disappear.
+--
+-- `attachTo` (#13) is position too, for the same reason: two panels attached to one frame land
+-- exactly on top of each other. Its four paddings ARE copied, because they are how the panel looks
+-- round a frame and they do nothing until this panel is attached to one of its own.
 local COPY_EXCLUDED = {
   id = true, name = true, frameName = true,
-  point = true, relPoint = true, x = true, y = true,
+  point = true, relPoint = true, x = true, y = true, attachTo = true,
 }
 
 -- Copy every appearance setting from one panel onto another.
@@ -808,6 +857,16 @@ function R:Set(key, field, value)
   -- constraint, and it is identity rather than a setting, so it has no schema row at all.
   if field == "name" then return R:Rename(rec.id, value) end
 
+  -- A panel cannot back itself, nor a panel that (through its own target, and so on) backs it: the
+  -- two frames' anchors would depend on each other, which the client refuses. Asked here, where the
+  -- panel is known, rather than in the row's normalize, which sees the value alone. The render
+  -- re-asks (modules/PanelAttach.lua), for a loop a profile copy or a hand edit built.
+  if field == "attachTo" and NS.PanelAttach then
+    local why = NS.PanelAttach.CycleReason(rec, NS.PanelSchema and NS.PanelSchema.Coerce(field, value)
+      or value)
+    if why then return refuse("set", false, why) end
+  end
+
   -- The row's refusal is `false, "invalid value", why`; the coercer's sentence is the `why`, and it
   -- is what the player is shown.
   local ok, err, why = seam().Set("panel." .. field, value, rec.id)
@@ -850,6 +909,8 @@ function R.FormatValue(field, v)
   local kind = C.PANEL_FIELD_TYPE[field]
   if kind == "color" then return Util.FormatColor(v) end
   if kind == "edges" then return Util.FormatEdges(v) end
+  -- An unattached panel reads `none`, the word that detaches one at the CLI (#13).
+  if kind == "frame" and v == "" then return "none" end
   if type(v) == "boolean" then return v and "true" or "false" end
   if type(v) == "number" then
     -- Alpha is fractional; everything else is a whole UI unit and reads better without ".00".

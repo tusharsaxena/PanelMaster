@@ -322,7 +322,7 @@ test("Schema: the Panels page's tab strip is the designed one, in strip order", 
   -- file. It is pinned here anyway, because "which tabs does the settings panel have" is one
   -- question and answering half of it in a different suite is how the other half goes stale.
   --
-  -- FIVE, and `General` is FIRST. It holds the name box, the copy-from dropdown, Enabled, Unlock,
+  -- SIX, and `General` is FIRST (the sixth, Label, arrived with #2). It holds the name box, the copy-from dropdown, Enabled, Unlock,
   -- Reset and Delete — every one an act on the panel WHOLE — and the Visibility block that was the
   -- sixth tab, Opacity and fade, until docs/settings-rework/2026-12-09 (options-ui-§21). That made them page-wide controls under
   -- a tab, which options-ui-§14 forbade outright until v2.40.0 of the standard bounded the chrome
@@ -332,7 +332,7 @@ test("Schema: the Panels page's tab strip is the designed one, in strip order", 
   -- Position matters more than membership here: the escape rests entirely on the page OPENING on
   -- this tab, so a `General` anywhere but first is the finding, not `General` existing.
   local EXPECTED = {
-    "General", "Size and position", "Background and border", "Accent bar", "Artwork",
+    "General", "Size and position", "Background and border", "Accent bar", "Artwork", "Label",
   }
   local actual = NS.PanelEditor.TABS
   assertEqual(actual[1], "General",

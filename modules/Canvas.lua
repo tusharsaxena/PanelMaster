@@ -216,6 +216,9 @@ function Canvas.BuildSpec(rec, settings, inCombat)
   -- Guarded on the module existing so a partial load (or a test harness that skips it) yields a
   -- panel with no art rather than an error out of the spec builder, which every render path calls.
   spec.art = NS.Artwork and NS.Artwork.BuildArtSpec(rec, spec.width, spec.height) or nil
+  -- The text label (#2), resolved by modules/PanelLabel.lua on the same terms: fed the width the
+  -- panel is drawn at, so its one-line box truncates at the panel's edge, and guarded the same way.
+  spec.label = NS.PanelLabel and NS.PanelLabel.BuildSpec(rec, spec.width) or nil
   return spec
 end
 
@@ -570,9 +573,13 @@ local function applySpec(f, spec)
   -- panel one repaint behind: sized and placed in the old scale's units, corrected only on the next
   -- unrelated write. Guarded because a headless stub frame has no real scale.
   if type(f.SetScale) == "function" then f:SetScale(spec.scale) end
-  f:SetSize(spec.width, spec.height)
-  f:ClearAllPoints()
-  f:SetPoint(spec.point, UIParent, spec.relPoint, spec.x, spec.y)
+  -- An attached panel (#13) was already pinned to its target by modules/PanelAttach.lua's Prepare,
+  -- whose two anchors decide its size as well as its place, so neither is written here.
+  if not spec.attached then
+    f:SetSize(spec.width, spec.height)
+    f:ClearAllPoints()
+    f:SetPoint(spec.point, UIParent, spec.relPoint, spec.x, spec.y)
+  end
   -- The player's strata (T1b in C.LAYERS' header): a stored, validated token, never a literal.
   f:SetFrameStrata(spec.strata)
   -- Multiplied by the stride, so each panel's whole stack gets a band of its own rather than
@@ -584,9 +591,10 @@ local function applySpec(f, spec)
   -- Explicit child levels, every rung of the ladder C.LAYERS.LEVEL states (core/Constants.lua has
   -- the picture). Left to itself every child frame merely defaults to parent + 1, which would pile
   -- the fill, the border and the accent onto one level and leave their order to creation sequence.
-  -- Three rungs are not set here: the art frame's (applyArtwork, per layer), the accent bar
-  -- border's (applyAccentBorder, which may build it on this paint) and the unlock overlay's
-  -- (modules/Unlock.lua, which builds it lazily). Re-asserted on every paint, because the base
+  -- Four rungs are not set here: the art frame's (applyArtwork, per layer), the accent bar
+  -- border's (applyAccentBorder, which may build it on this paint), the label's
+  -- (modules/PanelLabel.lua, likewise) and the unlock overlay's (modules/Unlock.lua, which builds it
+  -- lazily). Re-asserted on every paint, because the base
   -- moves whenever the player changes the level.
   --
   -- Read back with GetFrameLevel rather than reusing spec.level, because the client clamps a frame's
@@ -607,11 +615,14 @@ local function applySpec(f, spec)
   applyBorder(f, spec)
   applyAccents(f, spec)
   applyArtwork(f, spec)
+  -- Last, and on its own rung above the art (C.LAYERS.LEVEL.LABEL), which it sets itself because
+  -- it may build its frame on this paint, as the accent bar border does.
+  NS.PanelLabel.Apply(f, spec)
 
   -- The resting alpha. While unlocked this is overridden to full opacity by Unlock:Decorate — you
   -- cannot place a panel you cannot see — so the mouseover fade is an editing-mode-off behavior.
   f.__spec = spec
-  f:SetAlpha(spec.mouseover and spec.mouseoverAlpha or spec.alpha)
+  f:SetAlpha(Canvas.RenderAlpha(f, spec))
   -- `spec.shown and` is the stand-down half (slash-commands-§7), and it is not a tidy-up. A panel
   -- that is not drawn has no mouseover to fade, so tracking one is a per-frame cursor test over a
   -- frame nobody can see -- and because this is the ONLY caller that adds to the tracked set, the
@@ -633,30 +644,88 @@ end
 -- guarantee a backdrop must never break. Polling reads the cursor without claiming it.
 local MOUSEOVER_INTERVAL = 0.1   -- 10Hz; well under a frame budget and imperceptible as a delay
 
-local function updateMouseover()
+-- The fade is animated (#8), and it is done by the same driver, not a second timer. Each panel
+-- carries the alpha the fade has reached (`f.__fadeAlpha`), and every visit moves it toward the
+-- target at a fixed rate: the whole way between the faded and the hover alpha takes
+-- C.MOUSEOVER_FADE_IN rising and C.MOUSEOVER_FADE_OUT falling. Because a visit only ever steps from
+-- the alpha already reached, a cursor that leaves halfway through a fade-in turns it round from
+-- where it is: no restart, no jump. While any panel is between its two alphas the driver visits
+-- every frame, so the fade is smooth; once all have settled it drops back to the 10Hz hover poll.
+
+-- The alpha a render leaves the panel at. A panel without the fade rests at its alpha. A fading
+-- panel keeps the alpha its fade had reached, pulled into its (possibly new) range: a re-render
+-- while the cursor sits on it -- entering combat, a zone change, a settings drag -- would otherwise
+-- drop it to the faded alpha and fade it back in. A panel that is not drawn starts over from rest.
+function Canvas.RenderAlpha(f, spec)
+  if not spec.mouseover then
+    f.__fadeAlpha = nil
+    return spec.alpha
+  end
+  local cur = spec.shown and f.__fadeAlpha or nil
+  if cur == nil or cur < spec.mouseoverAlpha then
+    cur = spec.mouseoverAlpha
+  elseif cur > spec.alpha then
+    cur = spec.alpha
+  end
+  f.__fadeAlpha = cur
+  return cur
+end
+
+-- One visit of one panel: step its alpha toward the target and report whether it is still moving.
+-- A nil `dt` settles at once (the headless seam, which has no frame clock). Allocation-free.
+local function stepFade(f, spec, hovered, dt)
+  local target = hovered and spec.alpha or spec.mouseoverAlpha
+  local cur = f.__fadeAlpha or target
+  if dt == nil then
+    cur = target
+  elseif cur < target then
+    cur = math.min(target, cur + (spec.alpha - spec.mouseoverAlpha) * dt / C.MOUSEOVER_FADE_IN)
+  elseif cur > target then
+    cur = math.max(target, cur - (spec.alpha - spec.mouseoverAlpha) * dt / C.MOUSEOVER_FADE_OUT)
+  end
+  f.__fadeAlpha = cur
+  f:SetAlpha(cur)
+  return cur ~= target
+end
+
+-- Visit every tracked panel once, `dt` seconds after the last visit. Returns true while any panel
+-- is still between its two alphas, which is what keeps the driver on every frame.
+local function updateMouseover(dt)
   local unlocked = NS.State.unlocked
+  local moving = false
   for id, f in pairs(mouseoverPanels) do
     local spec = f.__spec
     if not spec then
       mouseoverPanels[id] = nil
     elseif unlocked or NS.Unlock:IsPanelUnlocked(id) then
-      -- Editing this panel: hold it fully visible so it can be found and dragged.
+      -- Editing this panel: hold it fully visible so it can be found and dragged. On lock it fades
+      -- down from here rather than snapping.
+      f.__fadeAlpha = spec.alpha
       f:SetAlpha(spec.alpha)
-    else
-      f:SetAlpha(NS.Compat.MouseIsOver(f) and spec.alpha or spec.mouseoverAlpha)
+    elseif stepFade(f, spec, NS.Compat.MouseIsOver(f), dt) then
+      moving = true
     end
   end
+  return moving
 end
 Canvas.__updateMouseover = updateMouseover   -- test seam: the headless build has no OnUpdate
 
 -- The tick itself, built once at file scope rather than per install: SetMouseoverTracked takes the
 -- script off again when the tracked set empties, so this is assigned more than once per session.
+-- Settled, it polls at 10Hz; while a fade runs, it visits every frame with that frame's delta. A
+-- poll that finds a new hover state also steps by the one frame's delta, not the 0.1 s it waited,
+-- so a fade never opens with a jump.
 local mouseoverElapsed = 0
+local mouseoverFading = false
+local mouseoverRunning = false
 local function mouseoverTick(_, delta)
-  mouseoverElapsed = mouseoverElapsed + (delta or 0)
-  if mouseoverElapsed < MOUSEOVER_INTERVAL then return end
-  mouseoverElapsed = 0
-  updateMouseover()
+  delta = delta or 0
+  if not mouseoverFading then
+    mouseoverElapsed = mouseoverElapsed + delta
+    if mouseoverElapsed < MOUSEOVER_INTERVAL then return end
+    mouseoverElapsed = 0
+  end
+  mouseoverFading = updateMouseover(delta)
 end
 
 local function ensureMouseoverDriver()
@@ -664,10 +733,14 @@ local function ensureMouseoverDriver()
     mouseoverDriver = CreateFrame("Frame")
     Canvas.__mouseoverDriver = mouseoverDriver   -- test seam: created once, so never stale
   end
-  -- Assigned every time, not only on creation. The frame outlives the tracked set but its script
-  -- does not, so a driver that already exists may well be sitting there scriptless.
-  mouseoverElapsed = 0
-  mouseoverDriver:SetScript("OnUpdate", mouseoverTick)
+  -- Installed whenever it is not running, not only on creation: the frame outlives the tracked set
+  -- but its script does not, so a driver that already exists may well be sitting there scriptless.
+  -- It is NOT re-installed while it runs: every render calls this, and resetting the clock on each
+  -- one would stall a fade that a settings drag happens to be re-rendering through.
+  if not mouseoverRunning then
+    mouseoverElapsed, mouseoverFading, mouseoverRunning = 0, false, true
+    mouseoverDriver:SetScript("OnUpdate", mouseoverTick)
+  end
   return mouseoverDriver
 end
 
@@ -686,6 +759,7 @@ function Canvas.SetMouseoverTracked(id, frame, tracked)
     mouseoverPanels[id] = nil
     if mouseoverDriver and next(mouseoverPanels) == nil then
       mouseoverDriver:SetScript("OnUpdate", nil)
+      mouseoverRunning, mouseoverFading = false, false
     end
   end
 end
@@ -755,6 +829,8 @@ local function release(f)
   f:ClearAllPoints()
   f:EnableMouse(false)
   f.__spec = nil
+  f.__fadeAlpha = nil
+  f.__attached = nil
   if f.panelID then Canvas.SetMouseoverTracked(f.panelID, nil, false) end
   -- Cleared only after the untrack above, which reads it. A pooled frame that kept `panelID` would
   -- name a record it no longer draws — harmless (Canvas:Render reassigns it) but misleading in a
@@ -763,6 +839,7 @@ local function release(f)
   clearBackdrop(f)
   releaseAccents(f)
   releaseArt(f)
+  NS.PanelLabel.Release(f)
   if NS.Unlock and NS.Unlock.StripOverlay then NS.Unlock:StripOverlay(f) end
   local name = poolName(f)
   if name then pool[name] = f end
@@ -778,6 +855,8 @@ end
 
 -- ── Render ──────────────────────────────────────────────────────────────────────
 
+local paint   -- defined below Canvas:Render, which is its first caller
+
 -- Repaint one panel by id. Cheap and targeted: the drag path and every single-field edit come
 -- through here, so moving a panel does not touch the other twenty-nine.
 --
@@ -791,6 +870,16 @@ function Canvas:Render(id, inCombat)
     if active[id] then release(active[id]); active[id] = nil end
     return nil
   end
+  return paint(rec, inCombat)
+end
+
+-- The body of a render, for a record that has already been looked up. Split out of Canvas:Render
+-- so Canvas:Preview can paint a record that is not the stored one through the very same path: the
+-- show ladder, the stand-down rung, the frame-name check and the unlock overlay all apply to a
+-- preview exactly as they do to a render, so a previewed panel cannot look different from the one
+-- the commit will draw.
+function paint(rec, inCombat)
+  local id = rec.id
   if inCombat == nil then inCombat = NS.Compat.InCombat() end
   local spec = Canvas.BuildSpec(rec, currentSettings(), inCombat)
   -- THE STAND-DOWN RUNG (slash-commands-§7). Hiding while the addon is stood down is enforced HERE,
@@ -840,6 +929,10 @@ function Canvas:Render(id, inCombat)
     active[id] = f
   end
   f.panelID = rec.id
+  -- Attach to the target frame, if the record names one that exists (#13). After the stand-down
+  -- rung, so a stood-down panel stays hidden whatever its target does, and before applySpec, which
+  -- leaves an attached panel's size and anchors to it.
+  if NS.PanelAttach then NS.PanelAttach.Prepare(f, spec, rec) end
   applySpec(f, spec)
   if down then
     if NS.Unlock and NS.Unlock.StripOverlay then NS.Unlock:StripOverlay(f) end
@@ -847,6 +940,27 @@ function Canvas:Render(id, inCombat)
     NS.Unlock:Decorate(f, rec)
   end
   return f
+end
+
+-- Paint one panel as if `field` held `value`, WITHOUT storing it or saying so on the bus (#5). The
+-- panel editor's sliders call this on every OnValueChanged of a drag, so the panel follows the
+-- slider live; the one real write is NS.Registry:Set on release, and that write's MSG.PANEL repaints
+-- from the record again. Nothing here is remembered: the next render of this id from any path draws
+-- the stored record, which is the whole of the "revert" a preview needs.
+--
+-- The value is repaired by the field's own rule (NS.Registry.SanitizeField) first, and the copy is
+-- built through Canvas.BuildSpec like any render, so the artwork fit, the accent bars and the border
+-- follow a previewed size exactly as they will follow the committed one. A fresh shallow copy per
+-- call rather than a reused scratch table, because the spec keeps references into the record it was
+-- built from (f.__spec) and a scratch table rewritten under it would change a drawn panel's spec.
+-- Returns the painted frame, or nil for an unknown id.
+function Canvas:Preview(id, field, value)
+  local rec = NS.Registry:Get(id)
+  if not rec then return nil end
+  local copy = {}
+  for k, v in pairs(rec) do copy[k] = v end
+  copy[field] = NS.Registry.SanitizeField(field, value)
+  return paint(copy)
 end
 
 -- Rebuild the whole set: render every record, and retire any frame whose record no longer exists.
@@ -894,6 +1008,9 @@ function Canvas:RenderAll(inCombat)
   fillWant(records)
   releaseMismatched()
   for _, rec in ipairs(records) do Canvas:Render(rec.id, inCombat) end
+  -- A panel attached to another panel drawn after it found no frame on its own turn (#13): one
+  -- more look, for those panels alone, now that every frame exists.
+  if NS.PanelAttach then NS.PanelAttach.Settle() end
   NS.DebugBuild("Canvas", "rendered %s panels, %s shown", renderCounts)
 end
 

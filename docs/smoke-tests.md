@@ -19,19 +19,21 @@ client and is run when one is available, not per release.
 | INSTALL-1 to 9 | Install and load | First login, version, standalone, raw string keys, the old test-mode sweep, the `[Init]` version, a clean load with the LibKa0s v1.75.0 majors |
 | SLASH-1 to 10 | Slash commands | Bare `/pm`, help and the landing list, unknown verbs, `set` clamps and refusals, `/pm list`, the `/pm panels` and `/pm panel <name>` reports in the debug console |
 | FRAME-1 to 37 | Panels | Create, drag, lock, click-through, snapping, default sizes, master scale, recovery, frame names, rename, copy, reset, delete, layering (unlock outline, popups over high panels, above-all art) |
-| LOOK-1 to 29 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade |
+| LOOK-1 to 32 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade |
 | ACCENT-1 to 14 | Accent bar | The BenikUI-style strip: edges, size, color, texture, its border, opacity |
+| LABEL-1 to 11 | Text label | A panel's own line of text (#2): the Label tab, font block, color, position, truncation, layering, click-through, the CLI, copy and delete, a missing font |
+| ATTACH-1 to 13 | Attach to a frame | A panel sized and placed by a target frame with per-side padding (#13): by name and by picker, padding, following moves and resizes, hiding with the target, a missing target found later, detach, panel-to-panel and the loop guard, the drag refusal, chat, combat, reload, diagnostics, copy and disable, a frame that refuses the anchor |
 | ART-1 to 30 | Artwork | The bundled catalog, fills, layers, color, custom paths, Sunn Viewport Art packs |
-| PANEL-1 to 40 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library |
+| PANEL-1 to 43 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library, the geometry sliders' live preview and its one write per gesture |
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
 | STATE-1 to 7 | Enable and disable | The master switch, live and refused verbs while disabled, the total stand-down |
 | COMBAT-1 to 9 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it, a settings confirmation refused in combat |
-| DIAG-1 to 31 | Debug console and diagnostics | Console chrome, log lines, copy and clear, the diagnostics report, resizing the console and its copy window, the copy window's close-only title bar, the Diagnostics link, the report turning logging on, the library's own refusal, edge and at-enable lines |
+| DIAG-1 to 32 | Debug console and diagnostics | Console chrome, log lines, copy and clear, the minimize mark and fold, the diagnostics report, resizing the console and its copy window, the copy window's close-only title bar, the Diagnostics link, the report turning logging on, the library's own refusal, edge and at-enable lines |
 | LAUNCH-1 to 12 | Launcher | Minimap button, its menu and tooltip, the account-wide button state, broker rows |
 | DEGRADED-1 to 14 | Library-absent install | What still works and what explains itself without `libs/LibKa0s` |
 | LOC-1 to 5 | Non-English client | Panel names with non-ASCII letters: slugs, case folding, sort, round trip |
 | NUM-1 to 3 | Non-finite numbers | `nan`, `inf` and `1e999` refused by the panel CLI; one `/pm recover` repairs a stored one |
-| FOREVER-1 to 12 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, creating, moving and resizing panels, colors, artwork, strata locked and unlocked (the strata guard), profiles across a full restart, the default skin per client, the launcher, diagnostics, enable and disable |
+| FOREVER-1 to 15 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, creating, moving and resizing panels, colors, artwork, strata locked and unlocked (the strata guard), profiles across a full restart, the default skin per client, the launcher, diagnostics, enable and disable, the live geometry preview, the text label, attaching to a frame |
 | SKIN-1 to 48 | Skins | The skinning rollout's checks: Ka0s Default as before (no HUD reset here), the Skin tab, each skin live on the settings pages, the Scope, the panels left the player's, the unlock overlay, fonts and the overrides, the console, EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker, tooltips, popups and chat; then LibKa0s v1.82.0's: the Font outline, no font settings of the addon's own, `/pm skin`, the new faces, equal widths across skins, and the overrides reset on a skin change; the picker's rows, and a clean load after the dead-export removal; then a clean load on LibKa0s v1.84.0, and the one media picker; then a clean load on LibKa0s v1.85.0, tooltip emphasis, editor headings and the delete profile confirmation; a stored pick of the deleted Friz; then LibKa0s v1.108.0: no skin companion in the panel editor, and the panels kept through a skin switch; then the one-time skin notice, account-wide, and its combat retry on LibKa0s v1.129.0 |
 
 ## Before you start
@@ -393,6 +395,17 @@ client and is run when one is available, not per release.
   hover → the fade works as in LOOK-24. **Fail:** the panel stays at one opacity for the rest of the
   session. Headless cases call `Canvas.__updateMouseover` directly and never go through the script
   slot, so only the client sees this. Result: pass (owner-marked 2026-10-10)
+- **LOOK-30. The fade is animated (#8).** A panel with **Fade unless hovered** and **Faded opacity**
+  `0`. Move the cursor onto it → it fades in over about 0.15 s; move off → it fades out over about
+  0.3 s, slower than it came in. **Fail:** it pops in or out in one step, or stutters (visible
+  steps rather than a smooth ramp). Result:
+- **LOOK-31. A reversal does not jump.** Move onto the faded panel and straight off again before it
+  has fully appeared → it turns round from the opacity it had reached and fades back out. Do the
+  same the other way (leave, then return mid fade-out). **Fail:** a flash to full or to nothing, or
+  the fade restarting from one end. Result:
+- **LOOK-32. A still cursor survives a re-render.** Hover a faded panel until it is fully visible,
+  keep the cursor still and enter combat (or change zone) → it stays fully visible, with no flash
+  out and back. With **Visibility** set so the panel stays shown through the change. Result:
 
 ## ACCENT
 
@@ -435,6 +448,120 @@ All per panel, on the **Accent bar** tab of the Panels page.
 - **ACCENT-14. Edges from the command line.** `/pm panel <name> accentEdges top,left`, then
   `accentEdges none`, then `accentEdges middle` → the first two apply; the third is refused with
   the valid list. Result: pass (owner-marked 2026-10-10)
+
+## LABEL
+
+All per panel, on the **Label** tab of the Panels page (#2). Use one panel of about 240x120 with the
+shipped look, and a second panel for LABEL-10.
+
+- **LABEL-1. The tab and its defaults.** Open **Panels** → the strip has six tabs, **Label** last.
+  On **Label** → *Enable label* leads unticked with no heading; then **Text** (*Label text*, empty,
+  full width), **Font** (*Font | Font size*, *Font color | Use class color*, *Font outline | Font
+  shadow*: Friz Quadrata TT, 14, white, Outline, shadow off) and **Position** (*Label position*
+  CENTER, then *Label X offset | Label Y offset* at 0). No *Use the skin's* row anywhere on the tab.
+  The panel shows no text. Result:
+- **LABEL-2. Switching it on.** Tick **Enable label** with the text still empty → nothing draws.
+  Type `Damage Meter` in **Label text** and press Enter → white, outlined text appears centered on the
+  panel. Untick **Enable label** → it goes; tick it → it is back, unchanged. Result:
+- **LABEL-3. The font block.** Pick another font in **Font** (the picker previews each face) → the
+  label redraws in it. Drag **Font size** to 6 and to 48 → it shrinks and grows. Set **Font outline**
+  to None, Outline and Thick outline in turn, and tick **Font shadow** → each shows at once. Result:
+- **LABEL-4. Color and class color.** Pick a red at half opacity → the label turns half-transparent
+  red. Tick **Use class color** → your class color at the same half opacity. Untick it → the red is
+  back. Result:
+- **LABEL-5. Position.** Step **Label position** through all nine points → the text pins to that
+  corner, edge or the middle, reading from the left edge at the left points and ending on the right
+  edge at the right points. At TOPLEFT, set X 8 and Y -6 → the text sits 8 in and 6 down from the
+  corner. Result:
+- **LABEL-6. Long text stays on one line.** Type a label far wider than the panel → it stays on one
+  line and ends in `...` at the panel's edge rather than wrapping or running past it. Narrow the panel
+  on **Size and position** → it truncates earlier. Result:
+- **LABEL-7. Layering.** Set the panel's artwork to a bundled piece with **Draw layer** *Above border
+  and accent*, and an accent bar under the text → the label draws over both. `/pm unlock` → the gold
+  unlock name draws over the label (temporary chrome); `/pm lock` → the label is back on top. Tick
+  **Fade unless hovered** with **Faded opacity** 0 → the label fades with the panel and returns on
+  hover. Result:
+- **LABEL-8. Click-through.** With the panels locked, click on the label's text → the click lands on
+  whatever is behind the panel. Result:
+- **LABEL-9. From chat.** `/pm panel <name> labelText Raid Frames` → the label reads `Raid Frames`
+  (everything after the field name, no quotes). `/pm panel <name> labelOutline thickoutline` and
+  `labelPoint topleft` → both apply. `/pm panel <name> labelFont Comic Sans` → refused, naming the
+  fonts that exist. `/pm panel <name>` → the dump lists the eleven `label*` fields after the artwork
+  fields. Result:
+- **LABEL-10. Copy, delete and profiles.** On a second panel, **Copy settings from panel** the first
+  → it gains the same label. Delete the first panel → no text is left floating where it was.
+  `/reload` → the second panel's label is unchanged. Result:
+- **LABEL-11. A font that is no longer installed.** Pick a font another addon supplies, then disable
+  that addon and `/reload` → the label draws in the game's standard face with no Lua error, and
+  `/pm debug` shows one line naming the missing font. The **Font** picker still names the stored
+  font. Result:
+
+## ATTACH
+
+Attaching a panel to a target frame, on the **Size and position** tab of the Panels page (#13). Use a
+panel with the shipped look, the chat window (`ChatFrame1`) as the main target, and a second panel
+for ATTACH-9. Have `/pm debug` open for ATTACH-11.
+
+- **ATTACH-1. The block and its defaults.** On **Panels ▸ Size and position** → the first heading is
+  **Attach to a frame**: *Target frame* (empty, full width), *Pick a frame | Detach* (Detach
+  disabled), a status line *Not attached: the panel uses the size and position below.*, then *Left
+  padding | Right padding* and *Top padding | Bottom padding*, all 0. Below it **Size**, **Position**
+  and **Layer** are as before and enabled. Result:
+- **ATTACH-2. Attach by name.** Type `ChatFrame1` into **Target frame** and press Enter → the panel
+  jumps to exactly cover the chat window; the status line reads *Attached to ChatFrame1 ...*;
+  **Width**, **Height**, **Screen anchor point** and **X / Y offset** are disabled; **Detach** is
+  enabled. No Lua error. Result:
+- **ATTACH-3. Padding.** Drag **Left padding** to 10 → the panel's left edge moves out 10 while you
+  drag (live), and one `[Set]` line is written on release. Set Right 10, Top 20, Bottom 5 → each side
+  reaches past the chat window by that much. Set Top to -20 → the top edge pulls inside the window.
+  Result:
+- **ATTACH-4. It follows the target.** Unlock the chat window (right-click its tab) and drag it
+  somewhere else, then resize it from its corner → the panel moves and resizes with it at once, with
+  the paddings kept. Result:
+- **ATTACH-5. It hides with the target.** Attach a panel to a frame you can close, for example
+  `CharacterFrame` (open it with C first, then type the name). Close the character window → the panel
+  hides; open it → the panel comes back. Result:
+- **ATTACH-6. Pick a frame.** Detach, then press **Pick a frame** → an outline follows the frame
+  under the cursor with its name beside it and the hint *Left-click to pick, right-click to cancel*.
+  Left-click the chat window → the panel attaches and chat prints *'<panel>' is attached to
+  ChatFrame1.* (or the name of the chat frame you clicked). Press **Pick a frame** again and
+  right-click → it cancels with nothing changed; again with Escape → same, and Escape does not also
+  close the settings window. Result:
+- **ATTACH-7. A missing target, then found.** `/pm panel <name> attachTo NoSuchFrame` → the panel
+  stays at its own size and position (not hidden), and the status line reads *Waiting for
+  NoSuchFrame: ...*. Then attach to the frame of an addon that is installed but **load on demand**
+  and not loaded yet (for example `/pm panel <name> attachTo EncounterJournal` before opening the
+  Adventure Guide), and open it (Shift-J) → the panel attaches as soon as the addon loads, with no
+  `/reload`. Result:
+- **ATTACH-8. Detach.** Press **Detach** (or `/pm panel <name> attachTo none`) → the panel goes back
+  to exactly where it was before ATTACH-2, at its old size; the geometry controls are enabled again.
+  Result:
+- **ATTACH-9. Another panel, and the loop guard.** Attach panel A to panel B by B's frame name (its
+  **Panel name** tooltip shows it, `PanelMaster_Panel_<name>`) → A covers B, with the paddings. Move
+  B (unlock and drag it) → A follows. Untick B's **Enable this panel** → A hides too. Now try to
+  attach B to A → refused in chat: *'A' is attached to this panel, so this panel cannot be attached to
+  it*. Try to attach A to its own frame name → refused: *a panel cannot be attached to itself*. With
+  the panels unlocked, **Pick a frame** on B and point at A → A is not offered (the outline skips to
+  a frame behind it). Result:
+- **ATTACH-10. Unlocked, it cannot be dragged.** With A attached, `/pm unlock` → A shows its outline
+  and name; try to drag it → it does not move, and chat explains it is attached and how to detach.
+  `/pm lock` → A is still click-through: a click on it lands on whatever is behind it. Result:
+- **ATTACH-11. From chat, combat, reload and diagnostics.** `/pm panel <name> pickframe` → the
+  picker starts. In combat, press **Pick a frame** → refused with *Can't pick a frame in combat.*; a
+  pick in progress when a pull starts ends by itself. While attached, enter combat and close/open the
+  target (for example a bag) → the panel still hides and shows with it, with no taint warning.
+  `/reload` → the panel is attached again with its paddings. `/pm diagnostics` → the panel's block
+  has an `attach:` line naming the target with `found=yes attached=yes`. `/pm panel <name>` → the
+  dump lists `attachTo` and the four paddings after `y`. Result:
+- **ATTACH-12. Copy settings and disable.** On a third panel, **Copy settings from panel** A → it
+  gains A's paddings but is **not** attached (the target is position, which a copy keeps). `/pm
+  disable` → every panel goes, attached ones included, and closing or opening a target brings none
+  back; `/pm enable` → they return, attached. Result:
+- **ATTACH-13. A frame that will not take the anchor (Retail).** Try to attach to a frame that only
+  accepts trusted anchors, for example an aura container from another addon, or Blizzard's
+  `BuffFrame` → either it attaches, or the panel stays at its own size and position with the status
+  line *Waiting for ...* and `/pm diagnostics` shows `found=yes attached=NO`; either way no Lua error.
+  Note which happened. Result:
 
 ## ART
 
@@ -569,12 +696,12 @@ and at least one art pack; skip those without it.
   **Reset all settings** on Master controls shows, *Reset the current profile to its defaults — the
   same thing Profiles -> Reset Profile does. Your other profiles are not affected.* On **Panels** →
   *Delete every panel. This cannot be undone.* Result: pass (owner-marked 2026-12-10)
-- **PANEL-10. The Panels page band.** Click **Panels** → a five-tab strip (**General | Size and
-  position | Background and border | Accent bar | Artwork**) with **General**
+- **PANEL-10. The Panels page band.** Click **Panels** → a six-tab strip (**General | Size and
+  position | Background and border | Accent bar | Artwork | Label**) with **General**
   active, and above it, in the page's chrome band, a **single row**: the **Panel** picker on the left
   and **New panel** on the right, separated from the strip by a hairline rule. Neither is a tab or
   in the scroll area, they stay put on every tab, and no second box is drawn around them. **Fail:** a
-  band two or three rows deep (`options-ui-§14`). Result: pass (owner, 2026-10-24)
+  band two or three rows deep (`options-ui-§14`). Result:
 - **PANEL-11. Panels opened first.** On a fresh login, `/pm config` and click **Panels** before any
   other page → the band holds its one row, and the picker and the create box each take **half the
   band's width**, not a fixed 150 pixels. Resize the Settings window → both follow. Result: pass (owner-marked 2026-10-10)
@@ -622,8 +749,9 @@ and at least one art pack; skip those without it.
   one editor shows, and the page does not grow as panels are added. Result: pass (owner-marked 2026-10-10)
 - **PANEL-21. Disabled panels in the picker.** Disable a panel, reopen the picker → it reads
   `<name> (disabled)`. Result: pass (owner-marked 2026-10-10)
-- **PANEL-22. Controls apply on release.** Drag a panel's width slider and pick a color → the panel
-  updates as you release. Result: pass (owner-marked 2026-10-10)
+- **PANEL-22. Controls apply on release.** Drag a panel's **Frame level** or **Panel opacity** slider
+  and pick a color → the panel updates as you release. (The geometry sliders follow the drag instead
+  since #5: PANEL-41.) Result:
 - **PANEL-23. Per-panel Unlock.** Tick **Unlock** on the selected panel → only that panel grows an
   outline and drag handle; drag it, untick. With a panel open on **Panels**, untick **General ▸ Lock
   frame** → back on **Panels**, **Unlock** shows ticked and grayed; tick **Lock frame** → unticked and
@@ -712,11 +840,13 @@ and at least one art pack; skip those without it.
 - **PANEL-37. The Panels page after item 020 (SM-PM-LY) and the 2026-12-09 settings rework.**
   `/pm config` → **Panels**, with two panels. The band reads **Panel | New panel**; hover **New
   panel** → the tooltip ends *"New panels start at the size, layer and opacity set on the General
-  page > New panels."* The strip is five tabs, with no *Opacity and fade*. Walk them and compare,
+  page > New panels."* The strip is six tabs (**Label** last, since #2), with no *Opacity and fade*. Walk them and compare,
   line by line: **General** — **Panel**: *Panel name | Copy settings from panel*, *Enable this
   panel | Unlock this panel*; **Visibility**: *Panel opacity | Faded opacity*, *Fade unless
   hovered*; then, with no heading and a clear gap above it so it does not read as part of
-  Visibility, *Reset panel… | Delete panel…*; **Size and position** — **Size**:
+  Visibility, *Reset panel… | Delete panel…*; **Size and position** — **Attach to a frame** (#13):
+  *Target frame*, *Pick a frame | Detach*, the status line, *Left padding | Right padding*, *Top
+  padding | Bottom padding*; **Size**:
   *Width | Height*, *Panel scale* (full width); **Position**: *Screen anchor point* (alone), *X offset
   | Y offset*; **Layer**: *Frame strata | Frame level*; **Background and border** — unchanged;
   **Accent bar** — *Enable accent bar* (unheaded), **Edges**: the four edge ticks, **Fill**: *Bar
@@ -733,30 +863,50 @@ and at least one art pack; skip those without it.
   *"How visible the whole panel is: background, border, accent bars and artwork together."* and ends
   *"Multiplied by Master opacity on the General page > Master controls."*; **Faded opacity** ends
   *"Needs Fade unless hovered."* Change one control on each tab, `/reload` → every change is still
-  there, and every other value is what it was before the pass. Result: pass (owner-marked 2026-12-10)
+  there, and every other value is what it was before the pass. Result:
 - **PANEL-38. Master controls words (settings rework 2026-12-09, S1).** On **General › Master
   controls**, hover each row. **Lock frame** opens *"Stop the frame being dragged. While it is
-  unlocked the display shows placeholder content, so it can be seen and placed; this is the addon's
-  test mode."* and ends on the session-only and combat note. **Enable Ka0s Panel Master** opens *"Turn
+  unlocked the display shows placeholder content, or your own content, so it can be seen and placed;
+  this is the addon's test mode."* (LibKa0s v1.132.0's sentence, LibKa0s#135 S-2) and ends on the session-only and combat note. **Enable Ka0s Panel Master** opens *"Turn
   the addon off without unloading it."* and then says it stands the addon down. **Master scale** and
   **Master opacity** each end by saying they multiply each panel's own value. **General visibility**
   and **Debug console** show the library's sentence alone. **Reset position** reads *"Move every
   panel back to the middle of the screen."* On **Panels › Background and border** and **Accent bar**,
-  every border and bar control's tooltip reads as before. Result: pass (owner-marked 2026-12-10)
+  every border and bar control's tooltip reads as before. Result:
 - **PANEL-39. The editor's headings are the library's (LibKa0s v1.130.0, `O.Section`).** Open
-  **Panels** with a panel selected and visit each of the five tabs. Every subsection heading
+  **Panels** with a panel selected and visit each of the six tabs. Every subsection heading
   (*Panel*, *Visibility*, *Size*, *Position*, *Layer*, *Background*, *Border*, *Edges*, *Fill*,
-  *Image*, *Layout*, *Orientation*, *Color and blending*) looks exactly like a heading on the
+  *Image*, *Layout*, *Orientation*, *Color and blending*, and on **Label** *Text*, *Font* and
+  *Position*) looks exactly like a heading on the
   **General** page: the same face, size and side rules, now with the General page's small gap under
   it before the first control. Switch skins on the **Skin** tab and look again → the headings follow
   the skin. Switch tabs and panels several times → no heading is doubled, lost or left behind on
-  another tab. Result: pass (owner-marked 2026-12-10)
+  another tab. Result:
 - **PANEL-40. The Panels band on the library's group (LibKa0s v1.130.0, `O.PageHeader{ layout }`).**
   `/reload`, open another addon's settings page with rows first (or switch General tabs a few times),
   then open **Panels** → the band above the tab strip shows the **Panel** picker and the **New panel**
   box side by side, each half the band's width. Drag the Settings window wider and narrower → the two
   controls stay half each. Type a name in **New panel** and press Enter → the panel is made, the picker
   selects it, and the box is still there and empty. Result: pass (owner-marked 2026-12-10)
+- **PANEL-41. The geometry sliders preview live (#5).** On **Panels ▸ Size and position**, drag
+  **Width** slowly back and forth → the panel resizes as the thumb moves, not on release, and its
+  border, accent bars and artwork follow the new size while you drag. Do the same with **Height**,
+  **Panel scale**, **X offset** and **Y offset** → each moves or resizes the panel live. Release → the
+  panel stays where the slider says, and `/pm panel <name>` reports the released value. Repeat once
+  with the panel unlocked (`/pm unlock`) → the outline and name label follow the drag too. **Fail:**
+  the panel only moves on release, jumps back to the old value during the drag, or the art or bars
+  lag behind the frame. Result:
+- **PANEL-42. One write per drag (#5).** `/pm debug on`, then drag **Width** across a wide range in
+  one gesture and release → the debug console shows exactly one `[Set]` line for `width`, printed on
+  release, and none while dragging. Hold the thumb still mid-drag for a second before releasing →
+  still one line, on release. **Fail:** a `[Set]` line per step, or one printed while the button is
+  still down. Result:
+- **PANEL-43. A mouse-wheel nudge is stored (#5).** Click once on the **X offset** slider (so it takes
+  the wheel), then roll the mouse wheel a few clicks over it without pressing a button → the panel
+  moves with each click, and a moment after the last one the debug console shows one `[Set]` line
+  for `x`. Switch to another tab and back, or `/reload` → the slider and the panel keep the nudged
+  value. **Fail:** the slider and the panel move but the value is lost on a rebuild or a reload (the
+  defect before #5). Result:
 
 ## PROFILE
 
@@ -1016,6 +1166,16 @@ and at least one art pack; skip those without it.
   then its Copy mark → the copy window's title bar carries the close mark alone, no gear; the
   console behind it keeps its gear. The close mark closes the copy window and leaves the console
   up. Fail: a load error, a blank mark, or a gear on the copy window. Result:
+- **DIAG-32. The console folds to its title bar (LibKa0s#139, LibKa0s v1.133.0; standalone-windows,
+  standard v2.132.0).** `/pm debug` → the title bar's right end reads Copy, Clear, a minimize mark
+  (a dash), the settings gear and the close mark, left to right, one size, evenly spaced. Click the
+  minimize mark → the window folds to its title bar where it stands (the bar does not jump): the log,
+  the scrollbar, the footer and the resize grip hide, and the mark turns to an expand mark (a plus).
+  Click it again → the window comes back at the height it had, a size the grip set included, and
+  the width never moved. Fold it, close it with the close mark and `/pm debug` again → it reopens
+  folded; `/reload` → it opens expanded. Fail: a blank square where the minimize or expand mark
+  should be (the `LibKa0s icons:` line lost the mark's two icon names and the prune removed them), the
+  window jumping when it folds, or a height lost across a fold. Result:
 
 ## LAUNCH
 
@@ -1545,6 +1705,16 @@ Forever's SavedVariables are `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/Pan
 - **FOREVER-10. The launcher.** The minimap button shows the logo; left-click → the settings open on the landing page and the panels stay locked (LAUNCH-2); right-click → the menu titled **Ka0s Panel Master** with **Enabled** and **Locked**, and **Locked** unlocks and locks the panels as `/pm unlock` and `/pm lock` do (LAUNCH-3). Result: passed (owner, 2026-11-08)
 - **FOREVER-11. Diagnostics.** `/pm debug` → the console opens (DIAG-1); `/pm debug on`, drag a panel → lines print. `/pm diagnostics` → no Lua error, and the report's `client:` line reads `version=1.60.1` and `interface=16001`. Result: passed (owner, 2026-11-08)
 - **FOREVER-12. Enable and disable.** `/pm disable` → every panel goes away; `/pm unlock` → the disabled line and the panels stay locked (STATE-4); `/pm enable` → they return, as on Retail (STATE-1). Result: passed (owner, 2026-11-08)
+- **FOREVER-13. The live geometry preview (#5).** On the Forever client, run PANEL-41 and PANEL-42 on
+  one panel → the panel follows the **Width** and **X offset** drags live, and a drag held still
+  before release writes one `[Set]` line, on release. Result:
+- **FOREVER-14. The text label (#2).** On the Forever client, run LABEL-2, LABEL-3 and LABEL-5 on
+  one panel → the label draws, every font in the **Font** picker renders (none draws blank), the
+  outline and shadow show, and the nine positions pin as on Retail, with no Lua error. Result:
+- **FOREVER-15. Attach to a frame (#13).** On the Forever client, run ATTACH-2, ATTACH-3, ATTACH-5,
+  ATTACH-6 and ATTACH-8 on one panel, with `ChatFrame1` and, for ATTACH-5, the first bag
+  (`ContainerFrame1`, opened with B before typing the name) → the panel covers, follows and hides with its target, the picker outlines and picks, and
+  detach restores it, with no Lua error and no secret-value error. Result:
 
 ## Pending sign-off
 
@@ -1630,3 +1800,29 @@ FRAME-37, new, each with an empty `Result:` line.
 Owed by the re-vendor of LibKa0s v1.130.0 (`docs/revendor/2026-12-09-v1.130.0/`): COMBAT-9
 (`O.RefuseInCombat`), PANEL-39 (`O.Section`) and PANEL-40 (`O.PageHeader{ layout }`), new, each with
 an empty `Result:` line.
+
+Owed by the re-vendor of LibKa0s v1.132.0 (RV-PM, Ka0sAddonsCommonTasks
+`docs/2026-12-13-ISSUE_BATCH/`, `docs/revendor/2026-12-13-v1.132.0/`): PANEL-38, reopened with an empty
+`Result:` line, because the Lock frame tooltip it quotes now says "placeholder content, or your own
+content" (LibKa0s#135, PanelMaster S-2). Its 2026-12-10 pass covered the old sentence.
+
+Owed by the live geometry preview (PM-5, PanelMaster#5, Ka0sAddonsCommonTasks
+`docs/2026-12-13-ISSUE_BATCH/`): PANEL-41, PANEL-42, PANEL-43 and FOREVER-13, new, each with an empty
+`Result:` line, and PANEL-22, reopened with an empty `Result:` line, because the width slider it named
+now follows the drag; it now names the sliders that still apply on release.
+
+Owed by the panel text label (PM-2, PanelMaster#2, Ka0sAddonsCommonTasks
+`docs/2026-12-13-ISSUE_BATCH/`): LABEL-1 to LABEL-11 and FOREVER-14, new, each with an empty `Result:`
+line, and PANEL-10 and PANEL-39, reopened with empty `Result:` lines, because the Panels strip they
+describe is six tabs now, **Label** last (PANEL-37, which also names the count, was already owed).
+
+Owed by attaching a panel to a frame (PM-13, PanelMaster#13, Ka0sAddonsCommonTasks
+`docs/2026-12-13-ISSUE_BATCH/`): ATTACH-1 to ATTACH-13 and FOREVER-15, new, each with an empty
+`Result:` line, and PANEL-37, reopened with an empty `Result:` line, because the **Size and
+position** tab it walks line by line now opens with the **Attach to a frame** block.
+
+Owed by the re-vendor of LibKa0s v1.133.0 (RV133-PM, Ka0sAddonsCommonTasks
+`docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, `docs/revendor/2026-12-14-v1.133.0/`): DIAG-32,
+new, with an empty `Result:` line. The console's title bar now carries the minimize mark between Clear
+and settings, so DIAG-2's list of marks (written before the settings mark arrived) is short by two;
+DIAG-32 checks the whole row.

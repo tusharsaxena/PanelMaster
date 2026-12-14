@@ -124,6 +124,14 @@ function addon:OnEnterWorld()
   if NS.ArmSkinPicker then NS.ArmSkinPicker() end
 end
 
+-- Another addon loaded (#13): a panel attached to a frame that did not exist yet may find it now.
+-- Only panels already drawn are retried (PanelAttach.Settle reads the live frames), so an
+-- ADDON_LOADED before the first PLAYER_ENTERING_WORLD paint draws nothing early; a profile with
+-- no unattached target costs one pass over the panel list.
+function addon:OnAddonLoaded()
+  if NS.PanelAttach and NS.PanelAttach.Settle then NS.PanelAttach.Settle() end
+end
+
 -- Panels are non-secure frames, so nothing here is combat-gated (standalone-windows) — but the
 -- UNLOCK overlay deliberately is: it makes panels mouse-interactive, and handing the user draggable
 -- frames mid-pull is a UX hazard rather than a taint one. Unlock refuses during combat and is

@@ -363,6 +363,15 @@ function Sl:CliPanel(arg)
   -- ambiguity to lose here — no field is called `fitart` and none can be, because the field names
   -- are the record's own keys.
   if field:lower() == "fitart" then return doFitArt(rec) end
+  -- `pickframe` is the other action in the field slot (#13): the CLI half of the editor's Pick a
+  -- frame button. Point at a frame and click it; the pick writes `attachTo` as a typed name would.
+  if field:lower() == "pickframe" then
+    if not NS.PanelAttach.Pick(rec.id) then
+      local why = NS.PanelAttach.PickRefusal()
+      if why then print(why) end
+    end
+    return
+  end
 
   if not C.PANEL_FIELD_TYPE[field] then
     local _, reason = NS.Registry.Refuse("panel", nil, ("unknown field '%s'"):format(field))
@@ -479,7 +488,8 @@ NS.COMMANDS = {
     function(a) NS.Slash:CliRename(a) end },
   { "panels",   "List your panels", function() NS.Slash:CliPanels() end },
   { "panel",    "Inspect or edit one: /pm panel <name> [field] [value]; "
-                            .. "'fitart' fits it to its artwork; 'deleteall' removes every panel",
+                            .. "'fitart' fits it to its artwork; 'pickframe' attaches it to a "
+                            .. "frame you click; 'deleteall' removes every panel",
     function(a) NS.Slash:CliPanel(a) end },
   -- THE RESERVED PAIR slash-commands-§8 makes a MAY, and this addon takes it: unlocking IS this
   -- addon's preview (options-ui-§15's exemption), so these two verbs are the chat route to the one

@@ -31,6 +31,42 @@ function Compat.IsSecret(v)
   return isSecretStub(v)
 end
 
+-- ── Frames by name, and the frame picker (#13) ──────────────────────────────────
+
+-- LibKa0s-Widgets-1.0, for its frame picker alone (WidgetsFramePick.lua, LibKa0s v1.132.0): the
+-- overlay that lets a player point at a frame and click it, and the safe name-to-frame read. Nothing
+-- else in the major has a caller here, so it is reached through this seam, as IsSecret above is,
+-- rather than through a setup file of its own.
+local WidgetsLib = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
+
+-- The frame a global name names now, or nil: a table with GetObjectType that is not forbidden. The
+-- library-absent arm is the library's own three checks, for the reason isSecretStub duplicates its
+-- body: "no library" must still never hand a forbidden frame or a stray global to SetPoint.
+function Compat.ResolveFrame(name)
+  if WidgetsLib and WidgetsLib.ResolveFrame then return WidgetsLib.ResolveFrame(name) end
+  if type(name) ~= "string" or name == "" then return nil end
+  local f = _G[name]
+  if type(f) ~= "table" or type(f.GetObjectType) ~= "function" then return nil end
+  if type(f.IsForbidden) == "function" then
+    local ok, forbidden = pcall(f.IsForbidden, f)
+    if not ok or forbidden == true then return nil end
+  end
+  return f
+end
+
+-- Start a frame pick (the library's spec: onPick, onCancel, onRefuse, owner, rejectPrefix, reject).
+-- False when it did not start: no library to draw the picker, no onPick, or combat lockdown. A
+-- player without the library still types the name.
+function Compat.PickFrame(spec)
+  if not (WidgetsLib and WidgetsLib.FramePick) then return false end
+  return WidgetsLib.FramePick(spec) and true or false
+end
+
+-- Stop a pick in progress with no callback (the stand-down, and an editor closed mid-pick).
+function Compat.StopFramePick()
+  if WidgetsLib and WidgetsLib.FramePickStop then WidgetsLib.FramePickStop() end
+end
+
 -- ── Addon roster ────────────────────────────────────────────────────────────────
 
 -- NOTE: the TOC-metadata reader that used to head this file is gone. It now lives in
@@ -156,7 +192,11 @@ end
 --
 -- `nil` is returned only for the explicit "None" entry, which is a real user choice meaning "draw
 -- nothing here".
+--
+-- A FONT (the panel label, #2) takes its own ladder, Compat.FetchFont below: a texture path is no
+-- answer to SetFont, and "no font" is not a choice a label's face can make.
 function Compat.FetchMedia(mediaType, name)
+  if mediaType == "font" then return Compat.FetchFont(name) end
   if name == NS.Constants.NONE_MEDIA_NAME then return nil end
   local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
   if not (LSM and LSM.Fetch) then return NS.Constants.SOLID_TEXTURE end
@@ -170,8 +210,28 @@ function Compat.FetchMedia(mediaType, name)
   return NS.Constants.SOLID_TEXTURE
 end
 
+-- A LibSharedMedia FONT name to a font path, never nil. The stored name first, then
+-- C.MEDIA_FALLBACK.font through LibSharedMedia, then C.FONT_FALLBACK, a path the client itself
+-- guarantees: SetFont on a path that is not there draws nothing and raises nothing, so every rung
+-- of this ladder ends on a face that draws (library-stack-§6).
+function Compat.FetchFont(name)
+  local C = NS.Constants
+  local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
+  if not (LSM and LSM.Fetch) then return C.FONT_FALLBACK end
+  local path = type(name) == "string" and LSM:Fetch("font", name, true)
+  if path then return path end
+  if NS.DebugOnce then
+    NS.DebugOnce("font", name, "Canvas", "font '%s' not found: drawn as %s", tostring(name),
+      C.MEDIA_FALLBACK.font)
+  end
+  return LSM:Fetch("font", C.MEDIA_FALLBACK.font, true) or C.FONT_FALLBACK
+end
+
 -- The names registered for a media type, for the settings dropdowns. Queried at click time rather
 -- than cached, because other addons register media throughout the session.
+--
+-- A FONT list is LibSharedMedia's alone, plus C.MEDIA_FALLBACK.font when the list lacks it: "None"
+-- and "Solid" are textures, and a label's face has no "draw nothing" choice.
 --
 -- "None" is guaranteed to be in the list. LibSharedMedia ships it for both media types today, but
 -- "draw no border" / "draw no fill" is a choice this addon's UI must always be able to offer, and
@@ -185,16 +245,18 @@ function Compat.MediaList(mediaType)
       out[#out + 1] = name
     end
   end
+  local isFont = mediaType == "font"
 
-  add(NS.Constants.NONE_MEDIA_NAME)
+  if not isFont then add(NS.Constants.NONE_MEDIA_NAME) end
 
   local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
   local list = (LSM and LSM.List) and LSM:List(mediaType) or nil
   if list then
     for _, name in ipairs(list) do add(name) end
   end
-  -- Without LSM there is still exactly one real texture to offer: the built-in flat fill.
-  add(NS.Constants.SOLID_MEDIA_NAME)
+  -- Without LSM there is still exactly one real texture to offer: the built-in flat fill, and for a
+  -- font the fallback face, which C.FONT_FALLBACK draws whatever LSM holds.
+  add(isFont and NS.Constants.MEDIA_FALLBACK.font or NS.Constants.SOLID_MEDIA_NAME)
   return out
 end
 

@@ -355,8 +355,22 @@ function U:ArmDrag(f)
 
   -- The handler's frame argument is named `frame`, not `self`: `self` here would shadow ArmDrag's
   -- own `f` upvalue and read as though the module were the frame.
-  f:SetScript("OnDragStart", function(frame) frame:StartMoving() end)
+  --
+  -- An ATTACHED panel (#13) refuses the drag, and says so: its place is its target frame's, and a
+  -- drag would only rewrite the manual offsets it falls back to, against the target's anchor. The
+  -- stop is refused as well, so no stray stop reads a target-relative point back into the record.
+  f:SetScript("OnDragStart", function(frame)
+    if frame.__attached then
+      local rec = NS.Registry:Get(frame.panelID)
+      print(("'%s' is attached to %s and moves with it. Detach it (Size and position > Attach to "
+        .. "a frame, or /pm panel <name> attachTo none) to drag it."):format(
+        tostring(rec and rec.name), tostring(rec and rec.attachTo)))
+      return
+    end
+    frame:StartMoving()
+  end)
   f:SetScript("OnDragStop", function(frame)
+    if frame.__attached then return end
     frame:StopMovingOrSizing()
     local rec = NS.Registry:Get(frame.panelID)
     if not rec then return end

@@ -60,7 +60,7 @@ end)
 test("LAYERS: the panel ladder is strictly increasing and ends under the stride (PAN-Z01, Z08)", function()
   local L = LAYERS.LEVEL
   local ladder = { "ART_BELOW_BG", "BG", "ART_ABOVE_BG", "BORDER", "ACCENT", "ACCENT_BAR",
-                   "ACCENT_BAR_BORDER", "ART_ABOVE_ALL", "UNLOCK" }
+                   "ACCENT_BAR_BORDER", "ART_ABOVE_ALL", "LABEL", "UNLOCK" }
   local prev = 0
   for _, k in ipairs(ladder) do
     assertEqual(type(L[k]), "number", "LAYERS.LEVEL." .. k .. " is not a number")
@@ -123,10 +123,11 @@ end)
 
 -- ── the ladder ───────────────────────────────────────────────────────────────────────────────
 
-test("every child frame takes an explicit rung of the ladder, accent bars and their border included (PAN-Z02, Z08)", function()
+test("every child frame takes an explicit rung of the ladder, accent bars, their border and the label included (PAN-Z02, Z08)", function()
   withLayers(function()
     local rec = probe({ artTexture = "class-warrior", artLayer = "ABOVE_ALL", borderSize = 4,
-                        accentEnabled = true, accentBorderSize = 1, accentOffset = -2, level = 2 })
+                        accentEnabled = true, accentBorderSize = 1, accentOffset = -2, level = 2,
+                        labelEnabled = true, labelText = "Rung" })
     local f = Canvas:FrameFor(rec.id)
     local L, base = LAYERS.LEVEL, f:GetFrameLevel()
     local want = {
@@ -134,6 +135,7 @@ test("every child frame takes an explicit rung of the ladder, accent bars and th
       { f.borderFrame, L.BORDER, "border" },
       { f.accentFrame, L.ACCENT, "accent container" },
       { f.artFrame, L.ART_ABOVE_ALL, "above-all artwork" },
+      { f.labelFrame, L.LABEL, "text label" },
     }
     for _, edge in ipairs(C.EDGES) do
       want[#want + 1] = { f.accents[edge], L.ACCENT_BAR, edge .. " accent bar" }

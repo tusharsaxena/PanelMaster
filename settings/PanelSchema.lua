@@ -104,7 +104,9 @@ function COERCE.media(value, field)
     if candidate:lower() == wanted then matched = candidate break end
   end
   if not matched then
-    return nil, ("unknown %s texture. Available: %s"):format(mediaType, table.concat(names, ", "))
+    -- A font is not a texture (the panel label's face, #2), so the sentence names what it is.
+    local what = mediaType == "font" and "font" or (mediaType .. " texture")
+    return nil, ("unknown %s. Available: %s"):format(what, table.concat(names, ", "))
   end
   return matched
 end
@@ -142,6 +144,21 @@ function COERCE.artwork(value)
     return nil, ("unknown artwork. Available: %s"):format(table.concat(ids, ", "))
   end
   return matched
+end
+
+-- The frame a panel backs (#13): a global frame name, trimmed. `none` (any case) clears it, because
+-- an empty value is the off state and nobody can type one at the CLI. The name is NOT checked
+-- against the live globals: the frame may belong to an addon that has not loaded yet, and the
+-- renderer re-resolves it when one does (modules/PanelAttach.lua). A name with a space inside it is
+-- refused, since the CLI's own word split could never have meant one.
+function COERCE.frame(value)
+  value = tostring(value):match("^%s*(.-)%s*$")
+  if value:lower() == "none" then return "" end
+  if value:find("%s") then return nil, "expected one frame name (or 'none' to detach)" end
+  if #value > C.MAX_ATTACH_NAME then
+    return nil, ("a frame name is at most %d characters"):format(C.MAX_ATTACH_NAME)
+  end
+  return value
 end
 
 

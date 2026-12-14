@@ -161,8 +161,8 @@ test("Disabled 1: enabled, the addon registers, draws and arms its ticker", func
   assertTrue(#R_on > 0, "the addon registers nothing at all when enabled -- every later assertion "
     .. "in this file would pass for the wrong reason")
   assertEqual(table.concat(R_on, ", "),
-    "event|PLAYER_ENTERING_WORLD, event|PLAYER_REGEN_DISABLED, event|PLAYER_REGEN_ENABLED, "
-    .. "message|Ka0s_PanelMaster_PanelChanged, message|Ka0s_PanelMaster_PanelsChanged, "
+    "event|ADDON_LOADED, event|PLAYER_ENTERING_WORLD, event|PLAYER_REGEN_DISABLED, "
+    .. "event|PLAYER_REGEN_ENABLED, message|Ka0s_PanelMaster_PanelChanged, message|Ka0s_PanelMaster_PanelsChanged, "
     .. "message|Ka0s_PanelMaster_SettingsChanged",
     "the enabled registration set has changed shape; this file's survivor list needs re-reading")
   assertEqual(#shownPanels(), 2, "the two seeded panels are not drawn")

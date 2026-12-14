@@ -12,7 +12,7 @@ three subcategories:
   strip to be a strip of.
 - **General** — the schema rows, in a two-column grid under a four-tab strip, the last tab the
   library's **Skin** tab.
-- **Panels** — create, edit and delete the panels themselves; the editor sits under a five-tab
+- **Panels** — create, edit and delete the panels themselves; the editor sits under a six-tab
   strip whose **General** first tab carries everything that acts on the panel as a whole, with the
   picker and the create box on the one row of band **above** it.
 - **Profiles** — AceDBOptions' own options table, rendered by AceConfigDialog into a container
@@ -29,7 +29,7 @@ game's own Settings ▸ AddOns list.
 |---|---|
 | Ka0s Panel Master | The landing page — the logo, one line on what the addon does, and the same slash-command list `/pm help` prints. Drawn by LibKa0s-Options' `O.BuildLandingPage`, which hides the logo when AceGUI recycles its frame. |
 | General | Every addon-wide setting, under four tabs: **Master controls**, **Moving panels**, **New panels** and **Skin**. |
-| Panels | The panels themselves — make one and choose which to edit from the band at the top, then rename, copy, reset, delete and style the selected one under five tabs: **General** (with a **Visibility** block for its opacity and mouseover fade), **Size and position**, **Background and border**, **Accent bar** and **Artwork**. |
+| Panels | The panels themselves — make one and choose which to edit from the band at the top, then rename, copy, reset, delete and style the selected one under six tabs: **General** (with a **Visibility** block for its opacity and mouseover fade), **Size and position**, **Background and border**, **Accent bar**, **Artwork** and **Label**. |
 | Profiles | Ace's standard profile management: create, switch between, copy and reset profiles, or bind one per character, class, realm or faction. |
 
 **General** carries these, a tab at a time:
@@ -100,11 +100,15 @@ the same size whether you have two panels or twenty. The controls, in full:
 | Reset panel… | Put the panel back to how a new one starts (the **General page > New panels** defaults). Its name and frame name are kept, so anything anchored to it stays anchored. It asks first, naming the panel: *Reset the panel "<name>" to how a new panel starts? Its size, position, textures and colors are lost; its name is kept.* |
 | Delete panel… | Remove the panel. It asks first, naming the panel: *Delete the panel "<name>"? This cannot be undone.* |
 | Panel name | Rename the panel. Press Enter, or click Okay. Its tooltip shows the frame name other addons can anchor to — renaming does not change it. |
-| Copy settings from panel | Copy everything from another panel except its name and its position (anchor and offsets): size and scale, layer, opacity and fade, background, border, accent bar, artwork, and whether it is enabled. This panel stays where it is. |
+| Copy settings from panel | Copy everything from another panel except its name and its position (anchor and offsets): size and scale, layer, opacity and fade, background, border, accent bar, artwork, label, and whether it is enabled. This panel stays where it is. |
 | Panel opacity | How visible the whole panel is: background, border, accent bars and artwork together, under the *General* tab's **Visibility** heading. Multiplies with the opacity in each color, and **Master opacity** on the General page > Master controls multiplies it in turn. |
 | Faded opacity | How visible it is the rest of the time. 0 hides it completely. Sits beside *Panel opacity*, because you choose one against the other. Needs *Fade unless hovered*. |
 | Fade unless hovered | Keep the panel faded until your cursor is over it. Alone on the line under the two sliders. |
-| Width, Height | The panel's size, under the *Size and position* tab's **Size** heading. |
+| Target frame | The global name of a frame for the panel to sit behind (#13). While that frame exists the panel is pinned to its corners, follows it when it moves or resizes, and hides while it is hidden. Enter applies; an empty box detaches. A frame that does not exist yet (its addon not loaded, or a typo) leaves the panel on its own size and position, and it looks again whenever an addon loads. A panel cannot be attached to itself or to a panel attached to it. Same field as `/pm panel <name> attachTo <frame>` (`none` detaches). |
+| Pick a frame | Starts the LibKa0s frame picker: point at a frame and left-click it; right-click or Escape cancels. It picks the nearest *named* frame. Another panel is pickable only while unlocked (a locked panel never takes the mouse). Refused in combat. Same as `/pm panel <name> pickframe`. |
+| Detach | Clears *Target frame*. Disabled while there is nothing to detach. |
+| Left / Right / Top / Bottom padding | How far that side of the panel reaches past the target's same side, -256 to 256, in the panel's own scaled units: positive is a margin, negative pulls the side in. They preview live while dragged. |
+| Width, Height | The panel's size, under the *Size and position* tab's **Size** heading. Disabled while the panel is attached. |
 | Screen anchor point | Which corner or edge of the screen the offsets are measured from. Alone on its line under **Position**, above the offsets it is the origin of. |
 | X offset, Y offset | Where the panel sits, measured from the screen anchor point. |
 | Frame strata | Which layer the panel sits in, beside **Frame level** under the **Layer** heading. Its tooltip is the library's `O.StrataTooltip(C.STRATA)`: the tiers, and what `DIALOG` and above cover (confirmation popups, the debug console, the Settings window) and what `FULLSCREEN_DIALOG` and `TOOLTIP` cover (dropdowns and tooltips). |
@@ -124,6 +128,11 @@ the same size whether you have two panels or twenty. The controls, in full:
 | Bar offset | How far the bar sits from the panel. 0 sits flush (the default), positive detaches it, negative overlaps the panel. |
 | Edges | Which edges get a bar — Top, Bottom, Left, Right, in any combination. Left and right bars turn the texture a quarter turn, so a bar reads the same way round whichever edge it is on. |
 | Border style, Border thickness (px), Border color / Use class color, Border offset (under the *Accent bar* tab's **Border** heading) | The bar's own outline, with the same four controls the panel's border has. Defaults to a 1px black hairline. |
+| Enable label | Draw a line of text inside the panel ([#2](https://github.com/tusharsaxena/PanelMaster/issues/2)). **Off** by default. It leads the *Label* tab with no heading, like *Enable accent bar*; nothing draws while the text below is empty. |
+| Label text | The words, one line. Text wider than the panel is cut short with an ellipsis rather than wrapped. Press Enter to apply. Held to 128 characters; a line break becomes a space. |
+| Font, Font size, Font color / Use class color, Font outline, Font shadow (under the *Label* tab's **Font** heading) | The canonical font block, composed by `O.FontGroup` with `fromSkin = false`: any LibSharedMedia font (a font that is no longer installed draws in the game's standard face), 6 to 48 points, the color or your class color, None / Outline / Thick outline (Outline by default), and a one-pixel black drop shadow. |
+| Label position | Which of the nine points of the panel the label is pinned to. The label's own matching point goes there, and the text justifies toward that edge. |
+| Label X offset, Label Y offset | Nudge the label from its position, -512 to 512. |
 | Defaults (the page's own button, not the editor's) | On the **Panels** page this means *delete every panel* — your settings are left alone. It asks first, and nothing goes until you say yes. |
 
 **Two opacities, and they do different things.** Each color carries its own opacity, which affects
@@ -186,7 +195,7 @@ addon's adoption. `tests/test_panels_page.lua` holds the group, its `Show` under
 | Page | Tabs | Rows per tab |
 |---|---|---|
 | General | **Master controls**, **Moving panels**, **New panels**, **Skin** | 7, 4, 4, 8 — 23 schema rows; the Skin tab's 8 are `skipRender` and drawn by the library's tab |
-| Panels | **General**, **Size and position**, **Background and border**, **Accent bar**, **Artwork** | 9, 8, 6, 11, 16 — bespoke controls, not schema rows. `General` carries the six page-wide acts and the three **Visibility** controls, and is **first**, which is what `options-ui-§14` requires of the escape it grants (standard v2.40.0); the chrome band keeps the picker and the create box, one row. |
+| Panels | **General**, **Size and position**, **Background and border**, **Accent bar**, **Artwork**, **Label** | 9, 15, 6, 11, 16, 10 — bespoke controls, not schema rows. `General` carries the six page-wide acts and the three **Visibility** controls, and is **first**, which is what `options-ui-§14` requires of the escape it grants (standard v2.40.0); the chrome band keeps the picker and the create box, one row. |
 | Profiles | none | AceDBOptions' own page |
 
 A **color** is one control in those counts even though it emits two widgets (the swatch and its
@@ -292,7 +301,7 @@ verb's own rule, so those popups refuse on accept only when the opener passed
 
 ### Subsection headings
 
-All five of the Panels page's tabs cover more than one subject, and each says where one stops and
+All six of the Panels page's tabs cover more than one subject, and each says where one stops and
 the next starts (`options-ui-§7`). Each heading is the library's `O.Section`, drawn into the
 editor's own container through its `parent` option (OptionsWidgets minor 48, LibKa0s v1.130.0), so a
 rebuild still releases the editor alone: the library's `Heading`, its height and font, its 6 px
@@ -302,10 +311,11 @@ spacer under the heading and, above every heading but a tab's first, its 10 px g
 | Tab | Headings |
 |---|---|
 | General | **Panel**, **Visibility**, then the acts unheaded |
-| Size and position | **Size**, **Position**, **Layer** |
+| Size and position | **Attach to a frame**, **Size**, **Position**, **Layer** |
 | Background and border | **Background**, **Border** |
 | Accent bar | *Enable accent bar* unheaded, then **Edges**, **Fill**, **Border** |
 | Artwork | **Image**, **Layout**, **Orientation**, **Color and blending** |
+| Label | *Enable label* unheaded, then **Text**, **Font**, **Position** |
 
 What sits under each, line by line:
 
@@ -315,7 +325,12 @@ What sits under each, line by line:
   set off from *Visibility* by the same gap that sits above a heading, so the acts do not read as
   part of it. *Panel* is the band picker's own noun; the identity block cannot sit unheaded,
   because only a single leading master switch may.
-- **Size and position.** *Size*: [Width][Height], then *Panel scale* full width directly below the
+- **Size and position.** *Attach to a frame* (#13) first, because while the panel is attached it
+  decides everything below: *Target frame* full width, then [Pick a frame][Detach], a status line
+  (attached, waiting for the frame, or not attached), then [Left padding][Right padding] / [Top
+  padding][Bottom padding]. While the panel is attached, Width, Height, Screen anchor point and the
+  two offsets are disabled: they are kept, untouched, as what draws the panel once it is detached or
+  its target goes missing. *Size*: [Width][Height], then *Panel scale* full width directly below the
   two it is contrasted with. *Position*: *Screen anchor point* alone on its line, then [X offset][Y
   offset] — the origin first, then the nudge from it. *Layer*: [Frame strata][Frame level] on one
   line, because they are one subject.
@@ -331,6 +346,11 @@ What sits under each, line by line:
   vertical] — the flips apply before the turn. *Color and blending*: [Artwork opacity][Blend mode] /
   [Artwork color][Use class color] / *Desaturate*, under the color it pre-conditions. It was
   *Appearance*, which named nothing on a tab that is all appearance.
+- **Label.** *Enable label* leads unheaded, as *Enable accent bar* does. *Text*: *Label text* full
+  width. *Font*: the composed font block, [Font][Font size] / [Font color][Use class color] / [Font
+  outline][Font shadow]; the flags row is named *Font outline* because it stores only the outline.
+  *Position*: *Label position* alone, then [Label X offset][Label Y offset]. Drawn by
+  `settings/PanelEditorLabel.lua` with `settings/PanelEditorTabs.lua`'s makers.
 
 The **Edges** one replaces a hand-rolled gold `|cffffd100Edges|r` Label that stood in for a heading,
 which is anti-pattern #71. The *Background and border* merge is not undone by the rule — it is
@@ -345,6 +365,14 @@ texture**, **Bar opacity**, **Bar color**, **Use class color**, then bar thickne
 **Bar opacity** is a stored field of its own (`accentAlpha`) multiplied into the bar color's alpha.
 The panel-wide opacity could not stand in for it, because that one fades background, border and bars
 together.
+
+The label's **Font** block is composed the same way, by `O.FontGroup` with `fromSkin = false`
+([#2](https://github.com/tusharsaxena/PanelMaster/issues/2)): **Font**, **Font size**, **Font
+color**, **Use class color**, **Font outline** and **Font shadow**. Its tune swaps the composer's
+flags list for the label's own three outline tokens (`C.LABEL_OUTLINES`: `NONE`, `OUTLINE`,
+`THICKOUTLINE`), because the composer's list carries Monochrome, which the batch ruled out, and stores
+the client's empty string for "none", which nobody can type at the CLI. There is no label opacity row:
+the label is a child of the panel, so the color's alpha and the panel's opacity decide it.
 
 The panel **background** is not a bar group and takes no opacity row of its own: a group over a
 background takes the swatch and its companion, and the alpha in the swatch plus the panel-wide
@@ -372,6 +400,8 @@ says the alpha still applies, in `O.CLASS_COLOR_NOTE`'s words. And a live color 
 the library's 50 ms throttle. The two swatches still drawn by hand, **Background color** and
 **Artwork color**, follow the composed ones: no swatch on the page carries the suffix (owner's
 decision, 2026-09-12), and every swatch's tooltip says the opacity still applies.
+
+**The editor's sliders write once per gesture, and the geometry ones preview live** ([#5](https://github.com/tusharsaxena/PanelMaster/issues/5)). `numberField` in `settings/PanelEditorTabs.lua` never writes from `OnValueChanged`, which fires on every step of a drag. For the five fields in `E.PREVIEW_FIELDS` (**Width**, **Height**, **Panel scale**, **X offset** and **Y offset**) each step paints the panel frame alone through `NS.Canvas:Preview`: a shallow copy of the record with the one field replaced (repaired by `Registry.SanitizeField`), drawn through `Canvas.BuildSpec` like any render, so the border, accent bars and artwork follow the previewed size. Nothing is stored and nothing goes on the bus. The release (`OnMouseUp`, which the edit box's Enter also fires) commits once: one `NS.Registry:Set` and one `MSG.PANEL`. A change with no release, a mouse-wheel nudge, is committed by a debounce `C.EDITOR_COMMIT_DELAY` (0.3 s) after the last change; before #5 a wheel change moved the slider and never reached the record. The debounce re-arms rather than commits while the left button is down, so a drag held still mid-gesture is not split into two writes. While a value is pending, the slider's `MSG.PANEL` refresher leaves it alone, so a repaint from elsewhere cannot snap it back under the cursor. A refused write sends no message, so the commit repaints the frame from the record itself. The other sliders (Frame level, Panel opacity, the artwork's) keep the same one-write rule but show their change on release. AceGUI has no cancel gesture, so a preview has no revert path: the next render of the panel from any path draws the stored record.
 
 The library-less stub in `settings/OptionsSetup.lua` answers `BorderGroup` and `BarGroup` with an
 empty row list, so a degraded install draws none of the three blocks rather than raising, which is

@@ -15,6 +15,11 @@ addon's frames are moved, and no Blizzard frame is touched. It is scenery — a 
 behind frames that stay exactly where their own addons put them. This constraint is why the addon
 needs no secure frames, no combat gating on its render path, and no taint story.
 
+Attaching a panel to a frame ([#13](https://github.com/tusharsaxena/PanelMaster/issues/13)) keeps
+to it: the PANEL is anchored to the target and follows it, and the target is only read (its size and
+visibility) and post-hooked (`HookScript`, `OnShow` / `OnHide` / `OnSizeChanged`), never moved,
+parented, resized or shown.
+
 ## Explicitly out of scope
 
 Each of these is a decision that would still hold tomorrow, not a gap waiting to be filled.
@@ -35,6 +40,10 @@ Each of these is a decision that would still hold tomorrow, not a gap waiting to
   panel called "Chat BG" can be created and renamed *to*, but not addressed by its full name from the
   command line. Inventing a quoting syntax for a job the settings UI already does well was judged the
   worse trade.
+- **Picking a locked panel as a target.** The frame picker finds what is under the cursor, and a
+  locked panel never takes the mouse (it is click-through by design), so another panel is picked
+  while it is unlocked or by typing its frame name. Making panels take the mouse to be pickable
+  would break the one guarantee a backdrop makes.
 - **Login-time off-screen recovery.** `/pm recover` is manual and never runs at login: a panel
   deliberately parked mostly off-screen is a legitimate layout, and a login-time sweep would silently
   rearrange it.
@@ -58,8 +67,6 @@ Each of these is a decision that would still hold tomorrow, not a gap waiting to
   "Alpha" fails while a panel created as "Alpha" and since renamed still carries
   `PanelMaster_Panel_Alpha`. The refusal names the holder. Refusing is correct — two frames cannot
   share a global — but the reason is not obvious from the panel list.
-- **The mouseover fade is a hard cut, not a smooth fade.** Alpha snaps between the two values at the
-  10Hz poll. An animated transition is a natural refinement.
 - **Class color is the player's own class only.** There is no "color by target's class" or
   per-panel class override; the flag resolves the player's class (LibKa0s-Core's `ResolveColor`).
 - **The Panels list sorts accented names by bytes.** The **Panel** picker orders names on

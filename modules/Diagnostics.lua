@@ -204,7 +204,10 @@ local function positionLine(out, rec, spec, f)
   local off = "unknown"
   if w and h then off = NS.Registry.IsOffScreen(rec, w, h, profileSettings()) and "yes" or "no" end
   local live = "no frame"
-  if f and not isDown() then
+  if f and f.__attached then
+    -- Its anchors are the target's (#13); attachLine below says where it is.
+    live = "attached"
+  elseif f and not isDown() then
     local point, _, relPoint, x, y = f:GetPoint(1)
     live = ("%s %s %s,%s"):format(out:str(point), out:str(relPoint), out:str(x), out:str(y))
   end
@@ -217,6 +220,12 @@ end
 local function rendererLines(out, spec, f)
   if not f then
     out:add(TAG, "  renderer: frame=NO (the record has no frame)")
+    return
+  end
+  -- An attached panel's size is its target's, which can read secret on Retail (#13): not read here.
+  if f.__attached then
+    out:add(TAG, "  renderer: frame=yes shown=%s want=%s attached (size follows the target)",
+      f:IsShown(), spec.shown)
     return
   end
   local w, h = f:GetWidth(), f:GetHeight()
@@ -233,6 +242,19 @@ local function rendererLines(out, spec, f)
     live, spec.alpha, spec.mouseoverAlpha, spec.mouseover, tracked, yesNo(alphaOk))
 end
 
+-- The target frame (#13): the name it asks for, whether that frame exists now, and whether the
+-- frame is attached to it. "found=yes attached=no" is the line that answers "it ignores my frame":
+-- a loop, or a frame the client would not anchor to.
+local function attachLine(out, rec, f)
+  local name = NS.PanelAttach.TargetName(rec)
+  if not name then return end
+  local found = NS.Compat.ResolveFrame(name) ~= nil
+  local why = NS.PanelAttach.CycleReason(rec, name)
+  local l, r, t, b = NS.PanelAttach.Pads(rec)
+  out:add(TAG, "  attach: %s found=%s attached=%s pad L%s R%s T%s B%s%s", name, yesNo(found),
+    yesNo(f ~= nil and f.__attached ~= nil), l, r, t, b, why and (" refused: " .. why) or "")
+end
+
 local function panelLines(out, rec)
   local spec = NS.Canvas.BuildSpec(rec, profileSettings(), NS.Compat.InCombat())
   local f = NS.Canvas:FrameFor(rec.id)
@@ -245,6 +267,7 @@ local function panelLines(out, rec)
     rendererLines(out, spec, f)
   end
   positionLine(out, rec, spec, f)
+  attachLine(out, rec, f)
   mediaLine(out, spec)
   artLine(out, rec, spec)
 end

@@ -146,7 +146,14 @@ test("Layout: the Panels page's tabs draw their designed lines and headings", fu
         "Fade unless hovered",
         "[Reset panel" .. ELLIPSIS .. "] | [Delete panel" .. ELLIPSIS .. "]",
       } },
+      -- Attach to a frame (#13) first: while attached it decides the size and position below.
       { "Size and position", {
+        "# Attach to a frame",
+        "Target frame",
+        "[Pick a frame] | [Detach]",
+        "<Label>",
+        "Left padding | Right padding",
+        "Top padding | Bottom padding",
         "# Size",
         "Width | Height",
         "Panel scale",
@@ -193,6 +200,20 @@ test("Layout: the Panels page's tabs draw their designed lines and headings", fu
         "Artwork opacity | Blend mode",
         "Artwork color | Use class color",
         "Desaturate",
+      } },
+      -- The text label (#2): the master switch unheaded, then three subjects; the font block is the
+      -- composed options-ui-§16 one, its flags row named for what it stores.
+      { "Label", {
+        "Enable label",
+        "# Text",
+        "Label text",
+        "# Font",
+        "Font | Font size",
+        "Font color | Use class color",
+        "Font outline | Font shadow",
+        "# Position",
+        "Label position",
+        "Label X offset | Label Y offset",
       } },
     }
     assertEqual(#E.TABS, #DESIGN, "the editor has a different number of tabs than designed")
@@ -244,13 +265,14 @@ test("Layout: every editor heading is the library's Section, drawn into the edit
         assertTrue(c.type ~= "Heading", tab .. ": a heading was drawn into the page scroll")
       end
     end
-    assertEqual(headings, 14, "the editor's fourteen subsection headings")
+    assertEqual(headings, 18, "the editor's eighteen subsection headings")
   end)
 end)
 
 -- red under: putting the Opacity and fade tab back, or moving General off the front of the strip.
-test("Layout: the Panels strip is five tabs, General first and no Opacity and fade", function()
-  local want = { "General", "Size and position", "Background and border", "Accent bar", "Artwork" }
+test("Layout: the Panels strip is six tabs, General first and no Opacity and fade", function()
+  local want = { "General", "Size and position", "Background and border", "Accent bar", "Artwork",
+                 "Label" }
   assertEqual(#E.TABS, #want, "the Panels strip has " .. #E.TABS .. " tabs: "
     .. table.concat(E.TABS, ", "))
   for i, name in ipairs(want) do
@@ -319,7 +341,7 @@ test("Layout: the General tab's reworded labels and tooltips", function()
     local _, copy = tooltipOf(assert(find(widgets, "Copy settings from panel")))
     assertEqual(copy, "Copy everything from another panel except its name and its position (anchor "
       .. "and offsets): size and scale, layer, opacity and fade, background, border, accent bar, "
-      .. "artwork, and whether it is enabled. This panel stays where it is.")
+      .. "artwork, label, and whether it is enabled. This panel stays where it is.")
 
     assertEqual((tooltipOf(assert(find(widgets, "Enable this panel")))), "Enable this panel")
     assertEqual((tooltipOf(assert(find(widgets, "Unlock this panel")))), "Unlock this panel")
@@ -462,7 +484,8 @@ end
 -- red under: a `tooltip` key back in any wire() call in settings/Schema.lua, or dropping
 -- `lockIsPreview = true` from the MasterControls spec.
 local LOCK_PREVIEW_TIP = "Stop the frame being dragged. While it is unlocked the display shows "
-  .. "placeholder content, so it can be seen and placed; this is the addon's test mode."
+  .. "placeholder content, or your own content, so it can be seen and placed; this is the addon's test "
+  .. "mode."
 
 test("Layout: Master controls carries the composer's words, this addon's only as notes", function()
   local CANONICAL = {

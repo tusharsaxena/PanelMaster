@@ -66,11 +66,12 @@ to white, so coloring first is silently undone. A test asserts the recorded colo
 
 #### The frame ladder
 
-Everything a panel draws sits on a child frame with an explicitly assigned level, nine slots deep,
+Everything a panel draws sits on a child frame with an explicitly assigned level, ten slots deep,
 stated once in `core/Constants.lua` (`C.LAYERS.LEVEL`; `C.ART_FRAME_LEVEL` maps the stored
 `artLayer` token onto it) and applied in `applySpec` — except the accent bar border, set in
-`applyAccentBorder` because that call can build it mid-render, and the unlock overlay, which
-`modules/Unlock.lua` builds lazily and sets itself:
+`applyAccentBorder` because that call can build it mid-render, the text label, set in
+`modules/PanelLabel.lua` for the same reason, and the unlock overlay, which `modules/Unlock.lua`
+builds lazily and sets itself:
 
 ```
 f                             base          the panel frame
@@ -82,7 +83,8 @@ f                             base          the panel frame
     accent bar ×4             base + 6
       bar.borderFrame         base + 7      the bar's own border (ships at size 1)
   f.artFrame        ABOVE_ALL base + 8
-  f.overlay.frame             base + 9      unlock outline and name label
+  f.labelFrame                base + 9      the panel's text label (#2, built when first shown)
+  f.overlay.frame             base + 10     unlock outline and name label
 ```
 
 The accent bars and their border are nested one level deeper than the other children, and they have
@@ -117,19 +119,19 @@ floor that exists to keep a panel findable and grabbable. One consequence worth 
 `SetPoint` offsets are in the frame's own scaled units, changing the scale also moves the panel
 relative to its anchor.
 
-A panel's own frame level is `level × C.LAYERS.PANEL_STRIDE`, not `level`. A panel occupies ten
+A panel's own frame level is `level × C.LAYERS.PANEL_STRIDE`, not `level`. A panel occupies eleven
 rungs, so consecutive raw levels would *interleave* — one panel's accent bar landing on the same
 frame level as the next panel's background fill, with the winner decided by frame creation order,
 which the name-keyed pool does not keep in panel order. The `level` setting means "higher draws in
 front"; the stride is what makes that true for every distinct value rather than only for values far
 enough apart to clear the footprint. `level` is bounded by `C.MIN_PANEL_LEVEL`/`C.MAX_PANEL_LEVEL`
 (0–100), named once and read by the Registry's clamp, `BuildSpec` and the editor's **Frame level**
-slider, so the highest stack ends at frame level 1 009. Panels on the **same** strata and level
+slider, so the highest stack ends at frame level 1 110 (100 × the stride of 11, plus the overlay's 10). Panels on the **same** strata and level
 still interleave rung by rung; the Frame level tooltip says so and tells the player to give
 overlapping panels different levels (`frame-layering-§3`).
 
 The levels are **spread out** rather than consecutive because the artwork has to *interleave* with
-the other rungs: three of the nine slots are the same single `f.artFrame`, whose level is reassigned
+the other rungs: three of the ten slots are the same single `f.artFrame`, whose level is reassigned
 per render from `C.ART_FRAME_LEVEL[art.layer]`. Frame levels are mutable at any time, so one frame
 covers all three choices — three art frames per panel would be two created to sit hidden forever.
 This is also the only arrangement in which "behind the background" and "above the accent bar" are
@@ -246,4 +248,5 @@ Two things are gated, in the two different shapes the standard defines:
 | `PLAYER_ENTERING_WORLD` | `Canvas:RenderAll()`, then `NS.ArmSkinPicker()` | Panels are drawn here, not at `OnEnable`: every panel is anchored to `UIParent`, and `UIParent`'s final size and the frame anchors are settled by this event, not that early. (Off-screen recovery is on demand only, `/pm recover`.) The first-run skin picker's login start is armed here, once per session, two seconds in (`core/SkinSetup.lua`). |
 | `PLAYER_REGEN_ENABLED` | `Unlock:ResumePending()`, then `Canvas:RenderForCombat(false)` | Replays a combat-deferred unlock, and repaints for the general-visibility rule. |
 | `PLAYER_REGEN_DISABLED` | `Unlock:LockForCombat()`, then `Canvas:RenderForCombat(true)` | Puts away an unlock made before the pull, held for the combat exit; then the entering-combat half of the same rule. |
+| `ADDON_LOADED` | `PanelAttach.Settle()` | A panel attached to a frame that did not exist yet ([#13](https://github.com/tusharsaxena/PanelMaster/issues/13)) looks again: the frame may belong to the addon that just loaded. Only panels already drawn are retried, so nothing paints before the first `PLAYER_ENTERING_WORLD`. |
 | `PLAYER_LOGIN` | `Panel:Register()` | A second **eager** attempt at settings-category registration, for the load order where `Settings`/AceGUI were not there yet in `OnInitialize`. `Register` is idempotent, so it is a no-op on a normal login. Not a deferral to first `/pm config` (anti-pattern #22). Subscribed from `OnInitialize`, not `OnEnable`: AceAddon runs `OnEnable` from inside its own `PLAYER_LOGIN` handler, and subscribing mid-dispatch misses that firing — the only one a non-LoD addon gets. |

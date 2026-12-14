@@ -1,6 +1,6 @@
 local _, NS = ...
 
--- settings/PanelEditorTabs.lua — the Panels editor's five tabs and buildPanelEditor, which draws the active one.
+-- settings/PanelEditorTabs.lua — the Panels editor's six tabs (the Label tab's body in PanelEditorLabel.lua) and buildPanelEditor, which draws the active one.
 
 NS.PanelEditor = NS.PanelEditor or {}
 local E = NS.PanelEditor
@@ -25,7 +25,7 @@ end
 local ELLIPSIS = "\226\128\166"
 
 -- ── The Panels page's editor tabs ───────────────────────────────────────────────
--- What is ON each of the editor's five tabs, for one panel: the tab names and their strip order,
+-- What is ON each of the editor's six tabs, for one panel: the tab names and their strip order,
 -- the editor's vertical rhythm, and buildPanelEditor, which draws the active tab's controls.
 --
 -- Peeled out of settings/PanelEditor.lua (layout-§1, PanelMaster#47), which keeps the page: the
@@ -87,6 +87,8 @@ local TAB_POSITION = "Size and position"
 local TAB_SURFACE  = "Background and border"
 local TAB_ACCENT   = "Accent bar"
 local TAB_ARTWORK  = "Artwork"
+-- The panel's text label (#2), drawn by settings/PanelEditorLabel.lua with this file's makers.
+local TAB_LABEL    = "Label"
 
 -- A word a tooltip body picks out (cause L5): the skin's gtip.emphasis with the Scope cleared, the
 -- yellow it was typed as while the settings panel is ignored. Text is read at the build, and the
@@ -96,15 +98,24 @@ local function emphasis(text)
 end
 
 -- Strip order: the panel whole and whether it is shown (the tab the page opens on), where it sits,
--- the two surface tabs read together, then the artwork drawn into it.
+-- the two surface tabs read together, then the artwork drawn into it, then the label drawn over
+-- all of it (it sits on the top rung of the panel's ladder, C.LAYERS.LEVEL.LABEL).
 local EDITOR_TABS = {
-  TAB_GENERAL, TAB_POSITION, TAB_SURFACE, TAB_ACCENT, TAB_ARTWORK,
+  TAB_GENERAL, TAB_POSITION, TAB_SURFACE, TAB_ACCENT, TAB_ARTWORK, TAB_LABEL,
 }
 
 -- Published for the partition case in tests/test_schema.lua, which is the only reader outside this
 -- file: AceGUI is stubbed in the harness, so the strip itself is not observable and the ORDER is
 -- the part a test can hold onto.
 E.TABS = EDITOR_TABS
+
+-- The slider fields whose drag paints the panel live (#5): the geometry ones, the five that move or
+-- resize the frame. The other sliders (opacity, frame level, the artwork's) still commit once per
+-- gesture, but show their change on release. Published for tests/test_panels_page.lua.
+local PREVIEW_FIELDS = { width = true, height = true, x = true, y = true, scale = true,
+  -- The four attach paddings (#13) move the panel's sides too.
+  padLeft = true, padRight = true, padTop = true, padBottom = true }
+E.PREVIEW_FIELDS = PREVIEW_FIELDS
 
 -- Membership, so a stale `ctx.activeTab` -- one left over from a build before a tab was renamed --
 -- heals to the first tab instead of drawing an editor with nothing in it.
@@ -118,7 +129,7 @@ for _, name in ipairs(EDITOR_TABS) do IS_EDITOR_TAB[name] = true end
 --
 -- The middle size came back, and with it a heading. The editor's four appearance SUBJECTS are tabs
 -- and are announced by the strip -- that has not changed -- but a tab that covers more than one
--- subject has to say where one stops and the next starts (options-ui-§7), and all five do.
+-- subject has to say where one stops and the next starts (options-ui-§7), and all six do.
 --
 -- EDITOR_HEADING_GAP is the gap above General's unheaded acts line, the size of the library's gap
 -- above a subsection heading (O.Section's `gapAbove`, which every heading below draws itself). The
@@ -166,6 +177,15 @@ local function buildPanelEditor(ctx, parent, rec)
 
   -- `rel` overrides the half-row default for a slider that has no partner on its line. Passed
   -- rather than inferred, because "is this row full" is not something a widget maker can see.
+  --
+  -- ONE write per gesture (#5). OnValueChanged fires on every step of a drag, so it never writes:
+  -- a geometry field (E.PREVIEW_FIELDS) paints the panel frame alone through NS.Canvas:Preview, with
+  -- no record write and no bus traffic, and every field arms the commit debounce. The release
+  -- (OnMouseUp, which the edit box's Enter also fires) commits once and disarms it. A change with no
+  -- release -- a mouse-wheel nudge -- is committed by the debounce C.EDITOR_COMMIT_DELAY after the
+  -- last one, which re-arms rather than commits while the left button is still down, so a drag held
+  -- still mid-gesture is not cut in two. While a value is pending the MSG.PANEL refresher leaves
+  -- this slider alone, so a repaint from elsewhere cannot snap it back under the player's cursor.
   local function numberField(row, label, field, minV, maxV, step, tooltip, rel)
     local s = acquire("Slider")
     s:SetLabel(label)
@@ -180,10 +200,44 @@ local function buildPanelEditor(ctx, parent, rec)
       s:SetValue(v)
     end
     apply(rec)
-    s:SetCallback("OnMouseUp", function(_, _, v) NS.Registry:Set(rec.id, field, v) end)
+    local pending, timer   -- the value shown but not yet stored, and its debounce handle
+    local function disarm()
+      if timer then NS.addon:CancelTimer(timer); timer = nil end
+    end
+    local function commit(v)
+      disarm()
+      pending = nil
+      -- Through the live record: an editor rebuilt, or a panel deleted, while a commit was pending.
+      if not NS.Registry:Get(rec.id) then return end
+      -- A refused write sends no MSG.PANEL, so the frame would keep the preview: repaint it from
+      -- the record, which is what the slider's refresher will show too.
+      if not NS.Registry:Set(rec.id, field, v) and PREVIEW_FIELDS[field] then
+        NS.Canvas:Render(rec.id)
+      end
+    end
+    local function arm()
+      disarm()
+      local addon = NS.addon
+      if not (addon and addon.ScheduleTimer) then return commit(pending) end
+      timer = addon:ScheduleTimer(function()
+        timer = nil
+        if pending == nil then return end
+        local down = _G.IsMouseButtonDown
+        if down and down("LeftButton") then return arm() end
+        commit(pending)
+      end, C.EDITOR_COMMIT_DELAY)
+    end
+    s:SetCallback("OnValueChanged", function(_, _, v)
+      pending = v
+      if PREVIEW_FIELDS[field] then NS.Canvas:Preview(rec.id, field, v) end
+      arm()
+    end)
+    s:SetCallback("OnMouseUp", function(_, _, v) commit(v) end)
     if tooltip then attachTooltip(s, label, tooltip) end
     row:AddChild(s)
-    addRefresher(ctx, rec, apply)
+    addRefresher(ctx, rec, function(live)
+      if pending == nil then apply(live) end
+    end)
     return s
   end
 
@@ -410,7 +464,7 @@ local function buildPanelEditor(ctx, parent, rec)
         and "Make another panel first, then you can copy its settings onto this one."
         or ("Copy everything from another panel except its name and its position (anchor and "
             .. "offsets): size and scale, layer, opacity and fade, background, border, accent bar, "
-            .. "artwork, and whether it is enabled. This panel stays where it is."))
+            .. "artwork, label, and whether it is enabled. This panel stays where it is."))
     identityRow:AddChild(copyFrom)
 
     local toggleRow = editorRow(group)
@@ -510,11 +564,23 @@ local function buildPanelEditor(ctx, parent, rec)
   -- How big the panel is, where it sits, and which layer it draws in: three subjects, so three
   -- headings (options-ui-§7), in the order every Size and position tab in the collection uses.
   sections[TAB_POSITION] = function()
-    heading("Size")
+    -- Attach to a frame (#13) FIRST: while the panel is attached it decides the size and the
+    -- position below, which gray out (lockGeometry) and stay as the fallback. Drawn by
+    -- settings/PanelEditorAttach.lua with this function's makers.
+    E.__attachSection({
+      ctx = ctx, rec = rec, group = group, acquire = acquire,
+      attachTooltip = attachTooltip, addRefresher = addRefresher,
+      editorRow = editorRow, editorSpacer = editorSpacer, ROW_GAP = EDITOR_ROW_GAP,
+      heading = heading, numberField = numberField, makePairButton = makePairButton,
+    })
+    local geometry = {}
+    local function geo(w) geometry[#geometry + 1] = w; return w end
+
+    heading("Size", true)
 
     local sizeRow = editorRow(group)
-    numberField(sizeRow, "Width", "width", C.MIN_SIZE, C.MAX_SIZE)
-    numberField(sizeRow, "Height", "height", C.MIN_SIZE, C.MAX_SIZE)
+    geo(numberField(sizeRow, "Width", "width", C.MIN_SIZE, C.MAX_SIZE))
+    geo(numberField(sizeRow, "Height", "height", C.MIN_SIZE, C.MAX_SIZE))
 
     editorSpacer(group, EDITOR_ROW_GAP)
     -- Full width, spanning both columns, directly under the Width and Height its tooltip contrasts
@@ -540,13 +606,22 @@ local function buildPanelEditor(ctx, parent, rec)
     -- is the origin of. "Screen anchor point" names what it anchors to (one screen point, the
     -- collection's form for a single anchor); the stored `point` and its values are unchanged.
     local anchorRow = editorRow(group)
-    tokenDropdown(anchorRow, "Screen anchor point", "point", C.POINTS,
-      "Which corner or edge of the screen the offsets are measured from.")
+    geo(tokenDropdown(anchorRow, "Screen anchor point", "point", C.POINTS,
+      "Which corner or edge of the screen the offsets are measured from."))
 
     editorSpacer(group, EDITOR_ROW_GAP)
     local offsetRow = editorRow(group)
-    numberField(offsetRow, "X offset", "x", -C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE)
-    numberField(offsetRow, "Y offset", "y", -C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE)
+    geo(numberField(offsetRow, "X offset", "x", -C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE))
+    geo(numberField(offsetRow, "Y offset", "y", -C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE))
+
+    -- Grayed out while the panel is attached (#13): the target decides its size and place then, and
+    -- these are kept, untouched, as what draws it once it is detached or the target goes missing.
+    local function lockGeometry(live)
+      local attached = E.IsAttached(live.id)
+      for _, w in ipairs(geometry) do w:SetDisabled(attached) end
+    end
+    lockGeometry(rec)
+    addRefresher(ctx, rec, lockGeometry)
 
     heading("Layer", true)
 
@@ -890,6 +965,18 @@ local function buildPanelEditor(ctx, parent, rec)
       .. "means the tint comes back as a clean blue.")
 
     editorSpacer(group, EDITOR_ROW_GAP)
+  end
+
+  -- The text label (#2): its own file, drawn with this function's makers, handed over in one table.
+  sections[TAB_LABEL] = function()
+    E.__labelTab({
+      ctx = ctx, rec = rec, group = group, O = O, acquire = acquire,
+      attachTooltip = attachTooltip, addRefresher = addRefresher,
+      editorRow = editorRow, editorSpacer = editorSpacer, ROW_GAP = EDITOR_ROW_GAP,
+      heading = heading, numberField = numberField, tokenDropdown = tokenDropdown,
+      boolField = boolField, renderBlock = renderBlock, retune = retune, bind = bind,
+      mediaValues = mediaValues, SWATCH_TIP = SWATCH_TIP, companionTip = companionTip,
+    })
   end
 
   -- A stale pointer heals to the first tab rather than leaving the editor blank, the same

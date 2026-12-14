@@ -197,7 +197,7 @@ test("Skin fonts: an editor heading is the library's Section, so the skin keeps 
       NS.Registry:DeleteAll()
       E.__setSelectedID(nil)
       assertTrue(ok, tostring(err))
-      assertEqual(seen, 3, "the Size and position tab's three headings did not go through O.Section")
+      assertEqual(seen, 4, "the Size and position tab's four headings did not go through O.Section")
       assertEqual(bare, 0, "an editor heading went to O.Section without its container")
     end)
   end)

@@ -1,11 +1,26 @@
 # Rendering detail
 
 The drawing decisions behind a rendered panel: the mouseover fade ticker, the four accent bars, the
-artwork pipeline, and the Sunn composite adapter. The frame ladder and pool that host all of this are
+text label, the artwork pipeline, and the Sunn composite adapter. The frame ladder and pool that host all of this are
 [data-flow.md](data-flow.md); authoring artwork for the addon is
 [artwork-spec.md](artwork-spec.md).
 
-One shared `OnUpdate` at 10Hz drives every mouseover panel, rather than a script per panel.
+One shared `OnUpdate` drives every mouseover panel, rather than a script per panel. Settled, it
+polls the cursor at 10Hz.
+
+The fade is **animated** ([#8](https://github.com/tusharsaxena/PanelMaster/issues/8)). Each panel
+carries the alpha its fade has reached (`f.__fadeAlpha`), and each visit moves it toward the target
+at a fixed rate: the whole way between **Faded opacity** and the panel's opacity takes
+`C.MOUSEOVER_FADE_IN` (0.15 s) rising and `C.MOUSEOVER_FADE_OUT` (0.3 s) falling, a fast reveal and
+a slower hide. A visit steps from where the fade already is, so a cursor that leaves halfway
+through a fade-in turns it round from there, with no restart and no jump. While any panel is
+between its two alphas the driver visits every frame with that frame's delta; once all have
+settled it drops back to the 10Hz poll. A poll that finds a new hover state steps by the one
+frame's delta, not the 0.1 s it waited, so a fade never opens with a jump. There is no second
+timer, and the step allocates nothing. A re-render (entering combat, a zone change, a settings
+drag) keeps the alpha the fade had reached, pulled into the panel's new range
+(`Canvas.RenderAlpha`), so a panel under a still cursor does not flash out and fade back in. The
+fade length is fixed rather than a per-panel setting.
 
 It **polls** `MouseIsOver` rather than using `OnEnter`/`OnLeave`, because those require the frame to
 take mouse input — and a panel that takes the mouse stops being click-through, which is the one
@@ -65,6 +80,32 @@ needs a frame to live on. The fill is a texture filling that frame, and the bar'
 further child frame so it can be offset — the same shape as the panel's border, built **lazily**
 since it ships at size 0 and most panels never use it. Without that laziness every panel would carry
 four more frames created for nothing.
+
+#### Text label
+
+One optional line of text inside the panel ([#2](https://github.com/tusharsaxena/PanelMaster/issues/2)),
+drawn by `modules/PanelLabel.lua`. `PanelLabel.BuildSpec` is pure, like `Canvas.BuildSpec`, which
+calls it for `spec.label`; `PanelLabel.Apply` paints it last in `applySpec`, and
+`PanelLabel.Release` empties it when the pool takes the frame back.
+
+- **Off and empty by default.** Nothing is built until a panel first shows a label, the same lazy
+  bargain as the accent bar's border, and a label whose text is empty draws nothing even when it is
+  switched on.
+- **Its own child frame, on its own rung** (`C.LAYERS.LEVEL.LABEL`, `+9`): above the artwork, so a
+  label is never hidden under its own panel's art, and under the unlock overlay, whose gold name draws
+  over it while unlocked because that is temporary chrome. A child of the panel, so it inherits the
+  strata and the alpha and fades with the mouseover fade; there is no separate label opacity.
+- **One line, truncated.** The FontString does not wrap, and its box is the panel's width less the
+  horizontal offset (both sides for a centered point), so long text ends in the client's ellipsis at
+  the panel's edge. The text justifies toward the anchor point's edge.
+- **The anchor is one point used twice.** `labelPoint` is both the label's point and the panel's,
+  so `TOPLEFT` puts the text's top-left corner on the panel's and the offsets read as an inset.
+- **The face degrades, never vanishes.** `NS.Compat.FetchFont` reads the stored LibSharedMedia name,
+  then `C.MEDIA_FALLBACK.font` ("Friz Quadrata TT"), then `C.FONT_FALLBACK`, the client's
+  `STANDARD_TEXT_FONT`; if `SetFont` still refuses the file, the paint retries with that last one.
+- **Not interactive, not skinned, not named.** The frame is mouse-off and a FontString takes no
+  mouse, so the panel stays click-through. Its face, color and shadow are the record's alone. It
+  has no global name: the panel frame's name is the anchor contract.
 
 #### Artwork
 

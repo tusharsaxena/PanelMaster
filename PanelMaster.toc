@@ -113,6 +113,13 @@ modules\SunnArtPacks.lua
 # Discovery only: it reads globals that user-installed pack addons leave behind and ships no art of
 # its own. Silent when nothing Sunn-shaped is installed.
 modules\SunnArt.lua
+# The panel label's spec and paint (#2), BEFORE Canvas by convention: Canvas reaches NS.PanelLabel
+# only at call time, and this file reaches Registry, Util and Compat at call time too.
+modules\PanelLabel.lua
+# Attach a panel to a target frame (#13), BEFORE Canvas by the same convention: Canvas reaches
+# NS.PanelAttach only at call time, and this file reaches Registry, Canvas, Compat, Artwork and
+# PanelLabel at call time too.
+modules\PanelAttach.lua
 modules\Canvas.lua
 modules\Unlock.lua
 modules\Diagnostics.lua
@@ -128,10 +135,17 @@ settings\PanelSchema.lua
 # members and PanelSchema's profile-row filter as VALUES at file load (settings/Slash.lua).
 settings\Slash.lua
 settings\PanelEditor.lua
-# The editor's five tabs, peeled out of PanelEditor.lua (layout-§1, PanelMaster#47). Either order
+# The editor's six tabs, peeled out of PanelEditor.lua (layout-§1, PanelMaster#47). Either order
 # relative to PanelEditor.lua: each publishes its half on NS.PanelEditor and binds the other's on
 # first use. Both must precede Panel.lua, which drives them.
 settings\PanelEditorTabs.lua
+# The editor's Label tab (#2), drawn with PanelEditorTabs.lua's makers. Either order relative to it:
+# it publishes E.__labelTab at file load and the editor reads it at build time. Before Panel.lua.
+settings\PanelEditorLabel.lua
+# The Size and position tab's Attach to a frame block (#13), drawn with PanelEditorTabs.lua's makers.
+# Either order relative to it: it publishes E.__attachSection at file load and the editor reads it at
+# build time. Before Panel.lua.
+settings\PanelEditorAttach.lua
 # The LibKa0s-Options seam. After Schema.lua (the descriptor reads it) and Slash.lua (the landing
 # page renders through Sl:LandingRows), and BEFORE Panel.lua, which captures the instance at file
 # scope. PanelEditor.lua binds its helpers lazily inside its own rebuild, so it pins nothing here.

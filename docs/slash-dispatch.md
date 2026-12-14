@@ -120,8 +120,10 @@ unlocking a frame that is not drawn is not a coherent request.
 same `Registry:Set` seam the settings widgets use (the drag handler takes `Registry:SetPosition`).
 
 Two words in that grammar are **actions rather than fields**, and they are ordered oppositely.
-`fitart` is checked *before* the field table; `deleteall` is checked *after* the panel registry. `/pm panel <name> fitart` is the CLI half of the editor's **Fit to artwork**
+`fitart` and `pickframe` are checked *before* the field table; `deleteall` is checked *after* the panel registry. `/pm panel <name> fitart` is the CLI half of the editor's **Fit to artwork**
 button; nothing is ambiguous about it because no panel field is called `fitart` and none can be.
+`/pm panel <name> pickframe` is the CLI half of the editor's **Pick a frame** button (#13): it starts
+the LibKa0s frame picker, and the picked frame's name is written to `attachTo` through `R:Set`.
 `/pm panel deleteall` is the confirm-gated wipe of every panel, and it is the verb **only when no
 panel answers to that name** — a panel someone called "deleteall" still wins, so it can be inspected
 and edited from the CLI rather than being unreachable.
@@ -146,13 +148,15 @@ is asserted in tests without capturing chat.
 ## The `/pm panel` fields
 
 The fields `/pm panel` accepts are `name`, `enabled`, `width`, `height`, `point`, `relPoint`,
-`x`, `y`, `strata`, `level`, `scale`, `alpha`, `bgTexture`, `bgColor`, `bgClassColor`, `borderTexture`,
+`x`, `y`, `attachTo`, `padLeft`, `padRight`, `padTop`, `padBottom`, `strata`, `level`, `scale`, `alpha`, `bgTexture`, `bgColor`, `bgClassColor`, `borderTexture`,
 `borderSize`, `borderOffset`, `borderColor`, `borderClassColor`, `mouseover`, `mouseoverAlpha`,
 `accentEnabled`, `accentEdges`, `accentTexture`, `accentAlpha`, `accentThickness`, `accentOffset`,
 `accentColor`, `accentClassColor`, `accentBorderTexture`, `accentBorderSize`, `accentBorderOffset`,
 `accentBorderColor`, `accentBorderClassColor`, `artTexture`, `artCustomPath`, `artColor`,
 `artClassColor`, `artAlpha`, `artFill`, `artPoint`, `artX`, `artY`, `artScale`, `artRotation`,
-`artFlipH`, `artFlipV`, `artDesaturate`, `artBlend` and `artLayer`. So:
+`artFlipH`, `artFlipV`, `artDesaturate`, `artBlend`, `artLayer`, `labelEnabled`, `labelText`,
+`labelFont`, `labelFontSize`, `labelColor`, `labelClassColor`, `labelOutline`, `labelShadow`,
+`labelPoint`, `labelX` and `labelY`. So:
 
 ```
 /pm panel ChatBG width 420
@@ -164,6 +168,8 @@ The fields `/pm panel` accepts are `name`, `enabled`, `width`, `height`, `point`
 /pm panel ChatBG accentEdges top,left
 /pm panel ChatBG artTexture class-death-knight
 /pm panel ChatBG artFill FILL
+/pm panel ChatBG labelEnabled on
+/pm panel ChatBG labelText Damage Meter
 ```
 
 Colors take either `r,g,b` or `r,g,b,a`, in 0–1 or 0–255 — `1,0,0,0.5` and `255,0,0,128` both mean
@@ -172,7 +178,10 @@ half-transparent red. Which of the two scales you meant is decided by R, G and B
 cannot see. Texture names are whatever LibSharedMedia has, and are matched however you type the
 capitals. `accentEdges` takes a comma list of `top`, `bottom`, `left`, `right`, or `none` for no bars
 at all. `artTexture` takes the id of a bundled artwork (matched however you type the capitals),
-`None`, or `Custom`; the five `art*` dropdown fields refuse anything that is not one of their values
+`None`, or `Custom`; `labelText` takes everything after the field name, spaces included, so a
+label needs no quoting (an empty label is set from the editor, or by turning `labelEnabled` off);
+`labelFont` takes a LibSharedMedia font name, matched however you type the capitals, and
+`labelOutline` one of `none`, `outline`, `thickoutline`; the five `art*` dropdown fields refuse anything that is not one of their values
 and print the real list back at you.
 
 ## What the library owns, and what stays here

@@ -641,6 +641,7 @@ test("Panels page: every color swatch is followed by a 'Use class color' compani
     ["Background and border"] = { "Background color", "Border color" },
     ["Accent bar"]            = { "Bar color", "Border color" },
     ["Artwork"]               = { "Artwork color" },
+    ["Label"]                 = { "Font color" },
   }
   -- Matched EXACTLY: no swatch carries a `(opacity)` suffix any more, hand-drawn or composed
   -- (owner's decision 2026-09-12; the case below holds that in both class-color states).
@@ -758,4 +759,150 @@ test("Panels page: the per-panel Unlock tick tracks global, per-panel and deferr
   E.__ctx = savedCtx
   NS.Registry:DeleteAll()
   E.__setSelectedID(nil)
+end)
+
+-- ── Live preview while a geometry slider is dragged (#5) ────────────────────────
+-- A drag paints the panel FRAME on every step and writes nothing: no Registry:Set and no bus
+-- message until the release, and then exactly one of each. A change with no release (the mouse
+-- wheel) is committed by the debounce instead, which waits while the button is still held.
+
+--- The Size and position tab built for a fresh panel; answers the record, the context and a
+--- lookup from a slider's label to the slider.
+local function positionTab(name)
+  T.mocks.__fireTimers()   -- nothing an earlier case queued may commit into this one
+  NS.Registry:DeleteAll()
+  local rec = NS.Registry:New(name)
+  E.__setSelectedID(rec.id)
+  local ctx = freshPanelsCtx()
+  local created = T.mocks.LibStub("AceGUI-3.0", true).__created
+  local from = #created + 1
+  ctx.activeTab = "Size and position"
+  E:Rebuild(ctx)
+  local function slider(label)
+    for i = #created, from, -1 do
+      if created[i].type == "Slider" and created[i].labelText == label then return created[i] end
+    end
+    error("the tab did not build a '" .. label .. "' slider")
+  end
+  return rec, ctx, slider
+end
+
+--- Run `fn` and count the Registry:Set calls and the panel messages it causes.
+local function countWrites(fn)
+  local R, bus = NS.Registry, NS.bus
+  local sets, msgs = 0, 0
+  local origSet, origSend = R.Set, bus.SendMessage
+  R.Set = function(...) sets = sets + 1; return origSet(...) end
+  bus.SendMessage = function(self, msg, ...)
+    if msg == R.MSG.PANEL or msg == R.MSG.PANELS then msgs = msgs + 1 end
+    return origSend(self, msg, ...)
+  end
+  local ok, err = pcall(fn)
+  R.Set, bus.SendMessage = origSet, origSend
+  if not ok then error(err, 0) end
+  return sets, msgs
+end
+
+local function cleanupPreview()
+  T.mocks.__fireTimers()
+  NS.Registry:DeleteAll()
+  E.__setSelectedID(nil)
+end
+
+test("Panels page: the geometry sliders are the preview set, and only they", function()
+  -- The four attach paddings (#13) move the panel's sides, so they preview too.
+  local want = { "height", "padBottom", "padLeft", "padRight", "padTop", "scale", "width", "x", "y" }
+  local got = {}
+  for field in pairs(E.PREVIEW_FIELDS) do got[#got + 1] = field end
+  table.sort(got)
+  assertEqual(table.concat(got, ","), table.concat(want, ","), "the preview field set moved")
+end)
+
+test("Panels page: dragging Width paints the frame live and writes once, on release", function()
+  local rec, _, slider = positionTab("Drag preview")
+  local width = slider("Width")
+  local stored = NS.Registry:Get(rec.id).width
+  local f = assert(NS.Canvas:FrameFor(rec.id), "the panel has no frame to preview on")
+
+  local sets, msgs = countWrites(function()
+    for _, v in ipairs({ stored + 10, stored + 20, stored + 30 }) do
+      width:__fire("OnValueChanged", v)
+      assertEqual(f.__spec.width, v, "the frame did not follow the drag to " .. v)
+    end
+  end)
+  assertEqual(sets, 0, "a drag step wrote the record")
+  assertEqual(msgs, 0, "a drag step broadcast on the bus")
+  assertEqual(NS.Registry:Get(rec.id).width, stored, "the record moved before the release")
+
+  sets, msgs = countWrites(function() width:__fire("OnMouseUp", stored + 30) end)
+  assertEqual(sets, 1, "the release is not exactly one Registry:Set")
+  assertEqual(msgs, 1, "the release is not exactly one panel message")
+  assertEqual(NS.Registry:Get(rec.id).width, stored + 30, "the release did not store the value")
+
+  -- The debounce the drag armed was disarmed by the release: nothing more is written.
+  sets = countWrites(function() T.mocks.__fireTimers() end)
+  assertEqual(sets, 0, "the release left a debounce armed that wrote again")
+  cleanupPreview()
+end)
+
+test("Panels page: a change with no release (the wheel) commits after the debounce", function()
+  local rec, _, slider = positionTab("Wheel commit")
+  local xs = slider("X offset")
+  local sets, msgs = countWrites(function()
+    xs:__fire("OnValueChanged", 41)
+    xs:__fire("OnValueChanged", 42)
+  end)
+  assertEqual(sets + msgs, 0, "a wheel step wrote before the debounce ran")
+  assertEqual(NS.Canvas:FrameFor(rec.id).__spec.x, 42, "the wheel did not preview the offset")
+
+  sets, msgs = countWrites(function() T.mocks.__fireTimers() end)
+  assertEqual(sets, 1, "the debounce did not commit exactly once")
+  assertEqual(msgs, 1, "the debounce commit is not exactly one panel message")
+  assertEqual(NS.Registry:Get(rec.id).x, 42, "the wheel change never reached the record")
+  cleanupPreview()
+end)
+
+test("Panels page: the debounce waits while the button is held, and a repaint does not snap the slider",
+  function()
+  local rec, _, slider = positionTab("Held drag")
+  local height = slider("Height")
+  local stored = NS.Registry:Get(rec.id).height
+  local held = true
+  local realDown = rawget(_G, "IsMouseButtonDown")
+  rawset(_G, "IsMouseButtonDown", function() return held end)
+  local ok, err = pcall(function()
+    -- The real widget stores the value before it fires; the mock only fires, so do its half here.
+    height:SetValue(stored + 15)
+    height:__fire("OnValueChanged", stored + 15)
+    -- Another field's write repaints the panel mid-drag; the held slider keeps the player's value.
+    NS.Registry:Set(rec.id, "width", NS.Registry:Get(rec.id).width + 1)
+    assertEqual(height:GetValue(), stored + 15, "a repaint snapped the dragged slider back")
+
+    local sets = countWrites(function() T.mocks.__fireTimers() end)
+    assertEqual(sets, 0, "the debounce committed while the button was still down")
+    held = false
+    sets = countWrites(function() T.mocks.__fireTimers() end)
+    assertEqual(sets, 1, "the re-armed debounce did not commit once the button was up")
+    assertEqual(NS.Registry:Get(rec.id).height, stored + 15, "the held drag was not stored")
+  end)
+  rawset(_G, "IsMouseButtonDown", realDown)
+  if not ok then error(err, 0) end
+  cleanupPreview()
+end)
+
+test("Panels page: a non-geometry slider does not preview, and still commits once", function()
+  local rec, _, slider = positionTab("Level slider")
+  local level = slider("Frame level")
+  local previewed = 0
+  local realPreview = NS.Canvas.Preview
+  NS.Canvas.Preview = function(...) previewed = previewed + 1; return realPreview(...) end
+  local sets = countWrites(function()
+    level:__fire("OnValueChanged", 3)
+    level:__fire("OnMouseUp", 3)
+  end)
+  NS.Canvas.Preview = realPreview
+  assertEqual(previewed, 0, "Frame level previewed the frame")
+  assertEqual(sets, 1, "Frame level did not commit exactly once")
+  assertEqual(NS.Registry:Get(rec.id).level, 3, "Frame level was not stored")
+  cleanupPreview()
 end)
