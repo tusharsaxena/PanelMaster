@@ -358,7 +358,7 @@ test("Degraded install: the report verbs print their report in chat, with no poi
   assertEqual(ns.DebugLog:BufferSize(), 0, "the stub wrote into a console that does not exist")
 end)
 
-test("Degraded install: the schema loses the composed Master controls rows and NOTHING else",
+test("Degraded install: the schema loses the composed Master controls and Window rows and NOTHING else",
   function()
     -- options-ui-§1 requires the stub's cost to be MEASURED rather than assumed, and pinned by the
     -- suite. The composers are the one thing the stub cannot answer honestly: what they emit is the
@@ -372,13 +372,20 @@ test("Degraded install: the schema loses the composed Master controls rows and N
                                      OptionsCompose = true })
     local live, degraded = NS.Schema.Schema, degradedNS.Schema.Schema
 
-    local master = 0
+    -- And the Window tab's three rows (FF-2, LibKa0s#98), composed by O.FadeRows for the same
+    -- reason: the stub answers none, and the `settings.fade*` defaults stay, so `/pm set` still
+    -- reaches the stored values through the runtime's raw path.
+    local master, window = 0, 0
     for _, row in ipairs(live) do
       if row.group == "Master controls" then master = master + 1 end
+      if row.group == "Window" then window = window + 1 end
     end
     assertTrue(master > 0, "the live schema has no Master controls rows to lose")
-    assertEqual(#degraded, #live - master,
-      "the degraded schema is not exactly the live one minus the composed block")
+    assertEqual(window, 3, "the live schema's Window tab is not the library's three rows")
+    assertEqual(#degraded, #live - master - window,
+      "the degraded schema is not exactly the live one minus the composed blocks")
+    assertFalse(degradedNS.Schema:InstallWindow(degradedNS.Helpers),
+      "the stub reported that the Window tab's rows arrived")
 
     for _, row in ipairs(degraded) do
       assertFalse(row.group == "Master controls",

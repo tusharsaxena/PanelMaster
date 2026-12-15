@@ -31,6 +31,10 @@ function addon:OnInitialize()
   -- ("Solid") resolves on the very first render rather than falling back for one frame.
   NS.Compat.RegisterMedia()
   NS:InitDB()
+  -- The fade's config (LibKa0s#98): the General > Window tab's three settings, read by the library
+  -- at every show and hide, so a write or a profile switch needs nothing more. A function, so it
+  -- always answers the ACTIVE profile's table. The debug console and the skin picker follow it too.
+  NS.Compat.RegisterFade(function() return NS.db and NS.db.profile and NS.db.profile.settings end)
   -- The skin the active profile names (core/SkinSetup.lua), right after the store exists: the owner
   -- registered at file load, before AceDB, and has worn Ka0s Default since. Before any page is
   -- built, so the first paint is already the profile's skin.

@@ -56,8 +56,11 @@ test("Schema: EVERY row declares a group, and a label and a type with it", funct
 end)
 
 test("Schema: every row has a tooltip", function()
+  -- `desc` counts: the Window tab's three rows are the library's (O.FadeRows) and carry its words
+  -- there, which the flow engine draws as the tooltip (`row.tooltip or row.desc`).
   for _, row in ipairs(S.Schema) do
-    assertTrue(row.tooltip ~= nil and row.tooltip ~= "", row.path .. " has no tooltip")
+    local tip = row.tooltip or row.desc
+    assertTrue(tip ~= nil and tip ~= "", row.path .. " has no tooltip")
   end
 end)
 
@@ -278,6 +281,9 @@ test("Schema: the General page's tabs are the designed partition, in strip order
     { tab = "Master controls", count = 7 },
     { tab = "Moving panels",   count = 4 },
     { tab = "New panels",      count = 4 },
+    -- The Window tab (FF-2, LibKa0s#98): the library's three fade rows, after the addon's own
+    -- tabs and before Skin (options-ui, standard v2.133.0).
+    { tab = "Window",          count = 3 },
     -- The Skin tab (skinning-§3): the eight skipRender skin.* rows (skin.outline joined at LibKa0s
     -- v1.82.0, PM-01 of the skin fonts run), drawn by O.AppearanceTab, whose key is this group's
     -- name, so the entry takes the group's place on the strip.
@@ -444,7 +450,11 @@ test("Schema: no color row is ever disabled by its class-color companion", funct
   -- defect, which is exactly when nobody would think to look.
   local rows = S.ProfileRows()   -- the drawn rows; panel colors are the Panels page's swatches
   for i, row in ipairs(rows) do
-    assertEqual(row.disabledIf, nil, row.path .. " carries disabledIf")
+    -- The Window tab's two sliders are the exception, and not a color row: the library grays them
+    -- while the fade is off (O.FadeRows), which is true, since nothing reads them then.
+    if row.group ~= "Window" then
+      assertEqual(row.disabledIf, nil, row.path .. " carries disabledIf")
+    end
     if row.type == "color" then
       local companion = rows[i + 1]
       assertTrue(companion ~= nil and companion.type == "bool"

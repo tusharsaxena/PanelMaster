@@ -92,6 +92,11 @@ local PROFILE_PIN = {
   ["settings.defaultStrata"] = "{default=\"LOW\",type=\"string\",values=\"BACKGROUND|DIALOG|FULLSCREEN|FULLSCREEN_DIALOG|HIGH|LOW|MEDIUM|TOOLTIP\"}",
   ["settings.defaultWidth"] = "{default=240,max=4096,min=8,step=1,type=\"number\"}",
   ["settings.enabled"] = "{default=true,type=\"bool\"}",
+  -- The Window tab (FF-2, LibKa0s#98): the library's three fade rows (O.FadeRows), new keys with
+  -- AceDB defaults, so no existing profile's value moves and no migration is owed.
+  ["settings.fade"] = "{default=true,type=\"bool\"}",
+  ["settings.fadeIn"] = "{default=0.20000000000000001,max=1,min=0,step=0.050000000000000003,type=\"number\"}",
+  ["settings.fadeOut"] = "{default=0.20000000000000001,max=1,min=0,step=0.050000000000000003,type=\"number\"}",
   ["settings.gridSize"] = "{default=4,max=64,min=1,step=1,type=\"number\"}",
   ["settings.scale"] = "{default=1,max=2,min=0.5,step=0.050000000000000003,type=\"number\"}",
   ["settings.showLabels"] = "{default=true,type=\"bool\"}",

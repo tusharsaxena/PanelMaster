@@ -468,6 +468,16 @@ end)
 `assertNear` is available for the geometry and color maths, where an exact `==` would be a false
 failure.
 
+### Fades run instant, unless a case steps them
+
+Kit revision 76's mock sets `LIBKA0S_FADE_MODE = "instant"`, so every show and hide through
+`LibKa0s-Widgets-1.0`'s fader (LibKa0s#98: the panels, the debug console) completes inside its call
+and an end-state assertion needs no change. `tests/test_fade.lua` is the suite that tests the ramp:
+each case runs under its `live` wrapper, which sets `W.FadeMode("live")`, steps the clock with
+`W.FadeStep(seconds)` or completes it with `W.FadeFinish()`, and always restores `W.FadeMode(nil)`
+and the Window tab's defaults, pass or fail. A new case that leaves the mode live fails every later
+suite that reads a hidden panel's `IsShown()`.
+
 ### Shared state
 
 The suites share one addon environment, so any case that touches the registry starts by emptying it

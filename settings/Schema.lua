@@ -869,6 +869,44 @@ function S:InstallMaster(H)
   return true
 end
 
+--- Compose the Window tab (LibKa0s#98, options-ui: after the addon's own General tabs, before Skin)
+--- and splice it in front of the first Appearance row, so the strip reads Master controls, Moving
+--- panels, New panels, Window, Skin. The three rows are the library's (O.FadeRows: its words, its
+--- 0 to 1 s range in 0.05 steps, its 0.2 s defaults), at this addon's paths `settings.fade`,
+--- `settings.fadeIn` and `settings.fadeOut`, whose defaults live in defaults/Profile.lua. No
+--- onChange: the fader reads the profile at every show and hide (NS.Compat.RegisterFade).
+---
+--- Called from settings/OptionsSetup.lua's live arm, after S:InstallMaster. Idempotent; answers
+--- whether the rows arrived (the degraded stub's FadeRows answers none).
+---
+--- @param H table  the LibKa0s-Options-1.0 instance
+--- @return boolean true when the Window tab's rows were spliced in
+function S:InstallWindow(H)
+  if S.__windowInstalled then return true end
+  if not (H and type(H.FadeRows) == "function") then return false end
+  local rows = H.FadeRows{ base = "settings", page = "general" }
+  if type(rows) ~= "table" or #rows == 0 then return false end
+  -- Range validation from each row's own bounds, as S:InstallMaster builds it for the composed
+  -- rows, so `/pm set settings.fadeIn 5` refuses at the write seam. `fmt` for the slash output.
+  for _, row in ipairs(rows) do
+    if row.type == "number" and row.min and row.max then
+      local lo, hi = row.min, row.max
+      row.validate = function(v) return type(v) == "number" and v >= lo and v <= hi end
+      row.fmt = "%.2f s"
+    elseif row.type == "bool" then
+      row.validate = function(v) return type(v) == "boolean" end
+    end
+  end
+  local at = #S.Schema + 1
+  for i, row in ipairs(S.Schema) do
+    if row.group == "Appearance" then at = i; break end
+  end
+  R.AddRows(rows, at)
+  S.WindowGroup = rows[1].group
+  S.__windowInstalled = true
+  return true
+end
+
 -- ── The seam, under the names every caller already uses ───────────────────────
 --
 -- Each is a one-line delegate to the runtime above. They are COLON methods because that is how

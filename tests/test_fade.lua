@@ -1,0 +1,256 @@
+-- tests/test_fade.lua — the fade (LibKa0s#98, FF-2 of Ka0sAddonsCommonTasks
+-- docs/2026-12-15-FADE_AND_FOLDED_MARKER): the General page's Window tab, the config the library
+-- reads, and every panel shown and hidden through the fader (show fades in, hide fades out, a show
+-- mid-fade-out reverses it, 0 s and the switch off are instant), the unlock view's show, the
+-- mouseover driver standing aside mid-fade, a re-render mid-fade, a delete mid-fade, and the debug
+-- console following the tab.
+--
+-- The kit runs every fade instant (LIBKA0S_FADE_MODE, kit revision 76), so these cases put the
+-- library in "live" mode and step its clock (W.FadeStep), then restore it with W.FadeMode(nil).
+
+local T = _G.PM_TEST
+local NS, mocks = T.NS, T.mocks
+local test, assertEqual, assertTrue, assertFalse, assertNear =
+  T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNear
+local R, Canvas, U, S = NS.Registry, NS.Canvas, NS.Unlock, NS.Schema
+local W = mocks.LibStub("LibKa0s-Widgets-1.0")
+local OWNER = "PanelMaster"
+
+local function settings() return NS.db.profile.settings end
+
+local function fresh()
+  mocks.__inCombat = false
+  U:SetUnlocked(false)
+  R:DeleteAll()
+  Canvas:RenderAll()
+end
+
+-- Run `fn` with the fader live and the Window tab at its defaults, and put everything back after,
+-- whether it passed or not.
+local function live(fn)
+  return function()
+    fresh()
+    local st = settings()
+    st.fade, st.fadeIn, st.fadeOut = true, 0.2, 0.2
+    W.FadeMode("live")
+    local ok, err = pcall(fn)
+    W.FadeFinish()
+    W.FadeMode(nil)
+    st.fade, st.fadeIn, st.fadeOut = true, 0.2, 0.2
+    fresh()
+    if not ok then error(err, 0) end
+  end
+end
+
+-- A panel at opacity 0.6, rendered and settled (its first show is a fade-in too).
+local function settledPanel(name, fields)
+  local f0 = { alpha = 0.6 }
+  for k, v in pairs(fields or {}) do f0[k] = v end
+  local rec = R:New(name, f0)
+  W.FadeFinish()
+  return rec, Canvas:FrameFor(rec.id)
+end
+
+-- ── The Window tab ──────────────────────────────────────────────────────────────
+
+test("Window tab: the library's three rows sit between New panels and Skin, at settings.fade*", function()
+  -- red under: no S:InstallWindow (the three rows are absent from the schema and the page).
+  local idx, lastNew, firstSkin = {}, 0, nil
+  for i, row in ipairs(S.ProfileRows()) do
+    idx[row.path] = i
+    if row.group == "New panels" then lastNew = i end
+    if row.group == "Appearance" and not firstSkin then firstSkin = i end
+  end
+  local paths = { "settings.fade", "settings.fadeIn", "settings.fadeOut" }
+  for n, path in ipairs(paths) do
+    local i = idx[path]
+    assertTrue(i ~= nil, path .. " is not on the General page")
+    assertEqual(i, lastNew + n, path .. " is not in the Window tab's slot after New panels")
+    assertEqual(S:FindRow(path).group, "Window")
+  end
+  assertEqual(firstSkin, lastNew + 4, "the Skin tab's rows do not follow the Window tab")
+  assertEqual(S:Default("settings.fade"), true)
+  assertNear(S:Default("settings.fadeIn"), 0.2)
+  assertNear(S:Default("settings.fadeOut"), 0.2)
+  assertEqual(S:FindRow("settings.fadeIn").max, 1)
+end)
+
+test("Window tab: the fader reads the active profile's three settings, and the range holds", function()
+  -- red under: no NS.Compat.RegisterFade in OnInitialize (W.FadeConfig answers the library's
+  -- defaults whatever the profile says).
+  local ok, err = pcall(function()
+    local on, fin, fout = W.FadeConfig(OWNER)
+    assertTrue(on); assertNear(fin, 0.2); assertNear(fout, 0.2)
+    assertTrue((S:Set("settings.fade", false)))
+    assertTrue((S:Set("settings.fadeIn", 0.5)))
+    assertTrue((S:Set("settings.fadeOut", 0)))
+    on, fin, fout = W.FadeConfig(OWNER)
+    assertFalse(on, "the switch did not reach the fader")
+    assertNear(fin, 0.5); assertNear(fout, 0)
+    assertFalse((S:Set("settings.fadeIn", 5)), "a fade of 5 s was accepted")
+    assertNear(settings().fadeIn, 0.5)
+  end)
+  local st = settings()
+  st.fade, st.fadeIn, st.fadeOut = true, 0.2, 0.2
+  if not ok then error(err, 0) end
+end)
+
+test("Window tab: the General page's Defaults puts the three rows back", function()
+  -- red under: no S:InstallWindow (the three rows never join the General page's rows, so the page's
+  -- Defaults walk never reaches them and a changed fade survives the reset).
+  local ok, err = pcall(function()
+    local st = settings()
+    st.fade, st.fadeIn, st.fadeOut = false, 0.75, 0
+    NS.Helpers.RestoreDefaults("general", nil)
+    assertEqual(st.fade, true, "the page reset left the fade switched off")
+    assertNear(st.fadeIn, 0.2); assertNear(st.fadeOut, 0.2)
+  end)
+  local st = settings()
+  st.fade, st.fadeIn, st.fadeOut = true, 0.2, 0.2
+  if not ok then error(err, 0) end
+end)
+
+-- ── Panels ──────────────────────────────────────────────────────────────────────
+
+test("Panels fade: a hide fades the panel out, then hides it and puts its resting alpha back", live(function()
+  -- red under: applySpec's plain f:SetShown (the panel is hidden at once).
+  local rec, f = settledPanel("FadeOut")
+  assertTrue(f:IsShown()); assertNear(f:GetAlpha(), 0.6)
+  R:Set(rec.id, "enabled", false)
+  assertTrue(f:IsShown(), "the panel vanished without a fade")
+  assertFalse(W.FadeShown(f), "a fading-out panel still reads as shown")
+  assertEqual(W.FadeIsFading(f), "out")
+  W.FadeStep(0.1)
+  assertNear(f:GetAlpha(), 0.3, 0.02)
+  W.FadeStep(0.2)
+  assertFalse(f:IsShown(), "the fade-out never hid the panel")
+  assertNear(f:GetAlpha(), 0.6, nil, "the hidden panel did not get its resting alpha back")
+end))
+
+test("Panels fade: a show fades in from 0 to the panel's own opacity", live(function()
+  -- red under: applySpec's plain f:SetShown (the panel appears at full opacity at once).
+  local rec, f = settledPanel("FadeIn")
+  R:Set(rec.id, "enabled", false); W.FadeFinish()
+  assertFalse(f:IsShown())
+  R:Set(rec.id, "enabled", true)
+  assertTrue(f:IsShown())
+  assertEqual(W.FadeIsFading(f), "in")
+  assertNear(f:GetAlpha(), 0)
+  W.FadeStep(0.1)
+  assertNear(f:GetAlpha(), 0.3, 0.02)
+  W.FadeStep(0.2)
+  assertEqual(W.FadeIsFading(f), nil)
+  assertNear(f:GetAlpha(), 0.6)
+end))
+
+test("Panels fade: a first show fades in too, the frame is built hidden", live(function()
+  -- red under: newFrame without its f:Hide() (CreateFrame's frame is already shown, so the fader
+  -- has nothing to show and the new panel pops in).
+  local rec = R:New("Fresh", { alpha = 0.6 })
+  local f = Canvas:FrameFor(rec.id)
+  assertEqual(W.FadeIsFading(f), "in")
+  W.FadeFinish()
+  assertNear(f:GetAlpha(), 0.6)
+end))
+
+test("Panels fade: showing a panel again mid-fade-out reverses it, it never hides", live(function()
+  -- red under: applySpec's plain f:SetShown (the hide is immediate, so there is nothing to reverse).
+  local rec, f = settledPanel("Reversed")
+  R:Set(rec.id, "enabled", false)
+  W.FadeStep(0.1)
+  R:Set(rec.id, "enabled", true)
+  assertEqual(W.FadeIsFading(f), "in", "the show restarted or ignored the fade-out")
+  assertTrue(W.FadeShown(f))
+  local a = f:GetAlpha()
+  assertTrue(a > 0.2 and a < 0.4, "the reversal did not start from the alpha reached: " .. tostring(a))
+  W.FadeStep(0.5)
+  assertTrue(f:IsShown(), "the reversed panel hid")
+  assertNear(f:GetAlpha(), 0.6)
+end))
+
+test("Panels fade: 0 s and the switch off are both instant", live(function()
+  -- red under: no NS.Compat.RegisterFade (the library's default 0.2 s applies whatever the tab says).
+  local rec, f = settledPanel("Instant")
+  settings().fadeOut = 0
+  R:Set(rec.id, "enabled", false)
+  assertFalse(f:IsShown(), "a 0 s fade-out still faded")
+  settings().fadeOut, settings().fade = 0.2, false
+  R:Set(rec.id, "enabled", true)
+  assertTrue(f:IsShown())
+  assertEqual(W.FadeIsFading(f), nil, "a fade ran with the switch off")
+  assertNear(f:GetAlpha(), 0.6)
+  R:Set(rec.id, "enabled", false)
+  assertFalse(f:IsShown(), "the switch off still faded out")
+end))
+
+test("Panels fade: unlocking shows a hidden panel through the fader, locking fades it out", live(function()
+  -- red under: Unlock:Decorate's plain f:Show() (the disabled panel appears at once, and the
+  -- fader never knew it was shown).
+  local rec, f = settledPanel("Unlocked")
+  R:Set(rec.id, "enabled", false); W.FadeFinish()
+  assertFalse(f:IsShown())
+  U:SetUnlocked(true)
+  assertTrue(f:IsShown())
+  assertEqual(W.FadeIsFading(f), "in", "the unlock view showed the panel without a fade")
+  W.FadeFinish()
+  assertNear(f:GetAlpha(), 0.6)
+  U:SetUnlocked(false)
+  assertEqual(W.FadeIsFading(f), "out")
+  W.FadeFinish()
+  assertFalse(f:IsShown())
+end))
+
+test("Panels fade: the mouseover driver leaves a fading panel's alpha to the fader", live(function()
+  -- red under: updateMouseover without its FadeIsFading branch (the driver writes the mouseover
+  -- alpha over the fade-in).
+  local rec, f = settledPanel("Hovered", { alpha = 1, mouseover = true, mouseoverAlpha = 0.2 })
+  R:Set(rec.id, "enabled", false); W.FadeFinish()
+  R:Set(rec.id, "enabled", true)
+  assertNear(f:GetAlpha(), 0)
+  Canvas.__updateMouseover(0.05)
+  assertNear(f:GetAlpha(), 0, nil, "the mouseover driver wrote over the fade-in")
+  W.FadeFinish()
+  assertNear(f:GetAlpha(), 0.2, nil, "the fade-in did not end at the mouseover rest")
+end))
+
+test("Panels fade: a re-render mid-fade-out keeps the fade's alpha, no flash", live(function()
+  -- red under: applySpec writing SetAlpha while the fader runs (the panel jumps back to 0.6).
+  local rec, f = settledPanel("Rerendered")
+  R:Set(rec.id, "enabled", false)
+  W.FadeStep(0.1)
+  local a = f:GetAlpha()
+  Canvas:Render(rec.id)
+  assertNear(f:GetAlpha(), a, nil, "the re-render flashed the fading panel")
+  assertEqual(W.FadeIsFading(f), "out")
+end))
+
+test("Panels fade: a panel deleted mid-fade is retired at once, its fade completed", live(function()
+  -- red under: release without NS.Compat.FadeFinish (the pooled frame keeps a running fade).
+  local rec = R:New("Deleted", { alpha = 0.6 })
+  local f = Canvas:FrameFor(rec.id)
+  assertEqual(W.FadeIsFading(f), "in")
+  R:Delete(rec.id)
+  assertEqual(W.FadeActive(), 0, "a fade still runs on the retired frame")
+  assertFalse(f:IsShown())
+end))
+
+-- ── Library windows ─────────────────────────────────────────────────────────────
+
+test("Library windows: the debug console follows the Window tab", live(function()
+  -- red under: no NS.Compat.RegisterFade (the console fades with the library's defaults while the
+  -- tab says off).
+  local D = NS.DebugLog
+  settings().fade = false
+  D:Show()
+  assertEqual(W.FadeActive(), 0, "the console faded in with the fade switched off")
+  D:Hide()
+  assertFalse(D:IsShown())
+  assertEqual(W.FadeActive(), 0, "the console faded out with the fade switched off")
+  settings().fade = true
+  D:Show()
+  assertEqual(W.FadeActive(), 1, "the console did not fade in with the fade on")
+  W.FadeFinish()
+  D:Hide()
+  assertFalse(D:IsShown(), "a fading-out console still reads as shown")
+  W.FadeFinish()
+end))

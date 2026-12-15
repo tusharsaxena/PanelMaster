@@ -264,6 +264,22 @@ Total.
 - Unlock: Show names off hides the overlay label, on shows the panel's name
 - Unlock: test mode (unlocked) never shows the player's real name
 
+### test_fade.lua (13)
+
+- Window tab: the library's three rows sit between New panels and Skin, at settings.fade*
+- Window tab: the fader reads the active profile's three settings, and the range holds
+- Window tab: the General page's Defaults puts the three rows back
+- Panels fade: a hide fades the panel out, then hides it and puts its resting alpha back
+- Panels fade: a show fades in from 0 to the panel's own opacity
+- Panels fade: a first show fades in too, the frame is built hidden
+- Panels fade: showing a panel again mid-fade-out reverses it, it never hides
+- Panels fade: 0 s and the switch off are both instant
+- Panels fade: unlocking shows a hidden panel through the fader, locking fades it out
+- Panels fade: the mouseover driver leaves a fading panel's alpha to the fader
+- Panels fade: a re-render mid-fade-out keeps the fade's alpha, no flash
+- Panels fade: a panel deleted mid-fade is retired at once, its fade completed
+- Library windows: the debug console follows the Window tab
+
 ### test_layers.lua (21)
 
 - LAYERS names the strata this addon writes or compares against
@@ -1300,7 +1316,7 @@ Total.
 - Degraded install: /pm profile prints the library-absent line and switches nothing
 - Degraded install: the help index still lists every verb
 - Degraded install: the report verbs print their report in chat, with no pointer
-- Degraded install: the schema loses the composed Master controls rows and NOTHING else
+- Degraded install: the schema loses the composed Master controls and Window rows and NOTHING else
 
 ### test_surface_parity.lua (9)
 
@@ -1510,6 +1526,7 @@ Total.
 | test_panel_schema.lua | 21 |
 | test_canvas.lua | 37 |
 | test_unlock.lua | 30 |
+| test_fade.lua | 13 |
 | test_layers.lua | 21 |
 | test_media.lua | 92 |
 | test_accent.lua | 65 |
@@ -1562,4 +1579,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1308** |
+| **Total** | **1321** |

@@ -326,6 +326,17 @@ local function newFrame(globalName)
   -- know this texture by, and it is still the only one most panels have.
   f.art = f.artTextures[1]
 
+  -- THE FADE (LibKa0s#98): a panel is a HUD display, so it shows by fading in and hides by fading
+  -- out, with the General > Window tab's settings (NS.Compat.RegisterFade). Attached here, once per
+  -- frame, with the panel's RESTING alpha stated as a function (Canvas.RestingAlpha), because a
+  -- panel's opacity moves: its own alpha, the master opacity, the mouseover fade and the unlock
+  -- override all write it, and a fade-in must end on whichever of them applies now.
+  --
+  -- Built HIDDEN, so a panel's first show goes through the fader like every later one: a frame
+  -- CreateFrame hands back is already shown, and the fader would read that as nothing to show.
+  NS.Compat.Fader(f, { alpha = function(host) return Canvas.RestingAlpha(host) end })
+  f:Hide()
+
   return f
 end
 
@@ -622,7 +633,11 @@ local function applySpec(f, spec)
   -- The resting alpha. While unlocked this is overridden to full opacity by Unlock:Decorate — you
   -- cannot place a panel you cannot see — so the mouseover fade is an editing-mode-off behavior.
   f.__spec = spec
-  f:SetAlpha(Canvas.RenderAlpha(f, spec))
+  local alpha = Canvas.RenderAlpha(f, spec)
+  -- Not while the fader runs: it owns the alpha until its fade ends, and ends on RestingAlpha,
+  -- which reads this same spec. Writing it mid-fade would flash a fading-out panel back to full for
+  -- one frame on every re-render (a settings drag, a combat edge).
+  if not NS.Compat.FadeIsFading(f) then f:SetAlpha(alpha) end
   -- `spec.shown and` is the stand-down half (slash-commands-§7), and it is not a tidy-up. A panel
   -- that is not drawn has no mouseover to fade, so tracking one is a per-frame cursor test over a
   -- frame nobody can see -- and because this is the ONLY caller that adds to the tracked set, the
@@ -631,7 +646,21 @@ local function applySpec(f, spec)
   -- through the show ladder, not through a second sweep that would have to agree with it.
   Canvas.SetMouseoverTracked(spec.id, f, spec.shown and spec.mouseover)
 
-  f:SetShown(spec.shown)
+  -- Through the fader (LibKa0s#98): a fade in or out, or the reversal of one under way. A render
+  -- that changes nothing (the frame already where spec.shown says) is a no-op for the fader.
+  NS.Compat.FadeSetShown(f, spec.shown)
+end
+
+-- The alpha a fade-in ends at, and the alpha a finished fade-out leaves on the hidden frame: the
+-- full alpha while the panel is unlocked (Unlock:Decorate's override: you cannot place a panel you
+-- cannot see), else the alpha the mouseover fade has reached, else the spec's own. nil for a frame
+-- with no spec (a pooled one), which the fader reads as its own remembered alpha.
+function Canvas.RestingAlpha(f)
+  local spec = f and f.__spec
+  if not spec then return nil end
+  if NS.Unlock:IsPanelUnlocked(f.panelID) then return spec.alpha end
+  if spec.mouseover and f.__fadeAlpha then return f.__fadeAlpha end
+  return spec.alpha
 end
 
 -- ── Mouseover fade ──────────────────────────────────────────────────────────────
@@ -695,15 +724,20 @@ local function updateMouseover(dt)
   local moving = false
   for id, f in pairs(mouseoverPanels) do
     local spec = f.__spec
+    -- A panel showing or hiding through the fader (LibKa0s#98) is skipped: the alpha is the fader's
+    -- until it ends, on Canvas.RestingAlpha, which reads the alpha this fade had reached. Picked up
+    -- on the next visit after it ends.
     if not spec then
       mouseoverPanels[id] = nil
-    elseif unlocked or NS.Unlock:IsPanelUnlocked(id) then
-      -- Editing this panel: hold it fully visible so it can be found and dragged. On lock it fades
-      -- down from here rather than snapping.
-      f.__fadeAlpha = spec.alpha
-      f:SetAlpha(spec.alpha)
-    elseif stepFade(f, spec, NS.Compat.MouseIsOver(f), dt) then
-      moving = true
+    elseif not NS.Compat.FadeIsFading(f) then
+      if unlocked or NS.Unlock:IsPanelUnlocked(id) then
+        -- Editing this panel: hold it fully visible so it can be found and dragged. On lock it
+        -- fades down from here rather than snapping.
+        f.__fadeAlpha = spec.alpha
+        f:SetAlpha(spec.alpha)
+      elseif stepFade(f, spec, NS.Compat.MouseIsOver(f), dt) then
+        moving = true
+      end
     end
   end
   return moving
@@ -825,6 +859,10 @@ end
 
 local function release(f)
   if not f then return end
+  -- A retired panel goes at once, never with a fade-out: its parts are torn down below, so a fade
+  -- would only show an emptying frame. Any fade under way is completed first (the library's rule
+  -- for a pooled frame), so the pooled frame carries no running fade into its next panel.
+  NS.Compat.FadeFinish(f)
   f:Hide()
   f:ClearAllPoints()
   f:EnableMouse(false)

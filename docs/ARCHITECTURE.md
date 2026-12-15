@@ -57,8 +57,8 @@ secret, and the template's strata (`LOW`) as the last answer. The guard costs no
 
 Two SavedVariables scopes: `defaults/Profile.lua` (the panel registry, `nextID`, the settings block;
 profile-scoped) and `defaults/Global.lua` (`schemaVersion = 0` and LibDBIcon's `minimap` table).
-`settings/Schema.lua` holds **23 rows in 4 tabs** (as measured 2026-12-08) — `Master controls` (7, composed), `Moving panels` (4),
-`New panels` (4) and the Skin tab's eight `skin.*` rows (all `skipRender`, drawn by the library's
+`settings/Schema.lua` holds **26 rows in 5 tabs** (as measured 2026-12-15) — `Master controls` (7, composed), `Moving panels` (4),
+`New panels` (4), `Window` (3, composed by `O.FadeRows`: the fade, LibKa0s#98) and the Skin tab's eight `skin.*` rows (all `skipRender`, drawn by the library's
 `O.AppearanceTab`; [skins.md](skins.md)) — on a `LibKa0s-Schema-1.0` runtime behind this addon's own seam names, and is the
 sole sender of `SettingsChanged`. The same runtime also holds the **50 per-panel `panel.<field>`
 rows** (as measured 2026-12-08: one per `C.PANEL_FIELD_ORDER` field except `name`) that `settings/PanelSchema.lua` generates (below); they are hidden from every profile

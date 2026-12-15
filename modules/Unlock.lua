@@ -275,8 +275,11 @@ function U:Decorate(f, rec)
   -- you cannot see, and a disabled panel is exactly the one a user is most likely to be looking for.
   -- The same applies to the mouseover fade — a panel resting at 0 alpha would be invisible to place,
   -- so editing holds it at its full alpha and the fade resumes when it is locked again.
-  if f.__spec then f:SetAlpha(f.__spec.alpha) end
-  f:Show()
+  -- The show goes through the fader (LibKa0s#98), as every show of a panel must: a plain Show
+  -- during a fade-out is invisible to it and the fade-out would still hide the panel. While it fades,
+  -- the alpha is the fader's, ending on Canvas.RestingAlpha, which answers the full alpha here.
+  if f.__spec and not NS.Compat.FadeIsFading(f) then f:SetAlpha(f.__spec.alpha) end
+  NS.Compat.FadeSetShown(f, true)
   U:ArmDrag(f)
   -- While one of the addon's own popups is up, a panel that covers it stays mouse-off, so a repaint
   -- under the popup (an accept that renders, a settings write) cannot re-arm it (PAN-Z05).

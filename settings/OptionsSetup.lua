@@ -150,6 +150,10 @@ if not lib then
     -- there is no combat lock, no notice to print and no Cfg line to write, and false is what the
     -- live member answers whenever its lock is off.
     RefuseInCombat = function() return false end,
+    -- FadeRows (OptionsAppearance minor 9, LibKa0s v1.134.0), the General page's Window tab rows:
+    -- an empty row list, for the reason the composers above answer one: the library's words and
+    -- ranges are the library's, so a library-less install has no Window tab rather than a copy.
+    FadeRows = function() return {} end,
     -- NO `__`-PREFIXED LIBRARY INTERNALS BELOW, and their absence is a decision rather than an
     -- oversight. Twelve of them used to sit here -- __pages, __panels, __panelFor, the six chrome
     -- band primitives, __tabArtHeight and __resetTabArtHeight -- and the only reason recorded for
@@ -343,6 +347,9 @@ NS.Helpers = lib:New({
 NS.Schema:InstallMaster(NS.Helpers)
 -- The Default frame strata row's tooltip is the library's (frame-layering-§1); see the function.
 NS.Schema:InstallStrataTooltip(NS.Helpers)
+-- The General page's Window tab (LibKa0s#98): the library's three fade rows, spliced in before the
+-- Skin tab's rows; see the function. Live arm only: the stub's FadeRows answers no rows.
+NS.Schema:InstallWindow(NS.Helpers)
 
 --- Let settings/Panel.lua install the landing page's body after this file has loaded.
 function NS.SetBuildMain(fn) buildMainBody = fn end
