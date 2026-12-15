@@ -19,10 +19,10 @@ client and is run when one is available, not per release.
 | INSTALL-1 to 9 | Install and load | First login, version, standalone, raw string keys, the old test-mode sweep, the `[Init]` version, a clean load with the LibKa0s v1.75.0 majors |
 | SLASH-1 to 10 | Slash commands | Bare `/pm`, help and the landing list, unknown verbs, `set` clamps and refusals, `/pm list`, the `/pm panels` and `/pm panel <name>` reports in the debug console |
 | FRAME-1 to 37 | Panels | Create, drag, lock, click-through, snapping, default sizes, master scale, recovery, frame names, rename, copy, reset, delete, layering (unlock outline, popups over high panels, above-all art) |
-| LOOK-1 to 32 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade |
+| LOOK-1 to 33 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade, fading down on lock |
 | ACCENT-1 to 14 | Accent bar | The BenikUI-style strip: edges, size, color, texture, its border, opacity |
-| LABEL-1 to 11 | Text label | A panel's own line of text (#2): the Label tab, font block, color, position, truncation, layering, click-through, the CLI, copy and delete, a missing font |
-| ATTACH-1 to 13 | Attach to a frame | A panel sized and placed by a target frame with per-side padding (#13): by name and by picker, padding, following moves and resizes, hiding with the target, a missing target found later, detach, panel-to-panel and the loop guard, the drag refusal, chat, combat, reload, diagnostics, copy and disable, a frame that refuses the anchor |
+| LABEL-1 to 12 | Text label | A panel's own line of text (#2): the Label tab, font block, color, position, truncation, layering, click-through, the CLI, copy and delete, a missing font, non-ASCII text |
+| ATTACH-1 to 16 | Attach to a frame | A panel sized and placed by a target frame with per-side padding (#13): by name and by picker, padding, following moves and resizes, hiding with the target, a missing target found later, detach, panel-to-panel and the loop guard, the drag refusal, chat, combat, reload, diagnostics, copy and disable, a frame that refuses the anchor; under the unlock view, a hidden target, the overlay name's attach state and a waiting panel's drag; a label following a resized target |
 | ART-1 to 30 | Artwork | The bundled catalog, fills, layers, color, custom paths, Sunn Viewport Art packs |
 | PANEL-1 to 43 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library, the geometry sliders' live preview and its one write per gesture |
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
@@ -33,7 +33,7 @@ client and is run when one is available, not per release.
 | DEGRADED-1 to 14 | Library-absent install | What still works and what explains itself without `libs/LibKa0s` |
 | LOC-1 to 5 | Non-English client | Panel names with non-ASCII letters: slugs, case folding, sort, round trip |
 | NUM-1 to 3 | Non-finite numbers | `nan`, `inf` and `1e999` refused by the panel CLI; one `/pm recover` repairs a stored one |
-| FOREVER-1 to 15 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, creating, moving and resizing panels, colors, artwork, strata locked and unlocked (the strata guard), profiles across a full restart, the default skin per client, the launcher, diagnostics, enable and disable, the live geometry preview, the text label, attaching to a frame |
+| FOREVER-1 to 16 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, creating, moving and resizing panels, colors, artwork, strata locked and unlocked (the strata guard), profiles across a full restart, the default skin per client, the launcher, diagnostics, enable and disable, the live geometry preview, the text label, attaching to a frame, the animated fade and the unlock name |
 | SKIN-1 to 48 | Skins | The skinning rollout's checks: Ka0s Default as before (no HUD reset here), the Skin tab, each skin live on the settings pages, the Scope, the panels left the player's, the unlock overlay, fonts and the overrides, the console, EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker, tooltips, popups and chat; then LibKa0s v1.82.0's: the Font outline, no font settings of the addon's own, `/pm skin`, the new faces, equal widths across skins, and the overrides reset on a skin change; the picker's rows, and a clean load after the dead-export removal; then a clean load on LibKa0s v1.84.0, and the one media picker; then a clean load on LibKa0s v1.85.0, tooltip emphasis, editor headings and the delete profile confirmation; a stored pick of the deleted Friz; then LibKa0s v1.108.0: no skin companion in the panel editor, and the panels kept through a skin switch; then the one-time skin notice, account-wide, and its combat retry on LibKa0s v1.129.0 |
 
 ## Before you start
@@ -406,6 +406,10 @@ client and is run when one is available, not per release.
 - **LOOK-32. A still cursor survives a re-render.** Hover a faded panel until it is fully visible,
   keep the cursor still and enter combat (or change zone) → it stays fully visible, with no flash
   out and back. With **Visibility** set so the panel stays shown through the change. Result:
+- **LOOK-33. Locking fades a faded panel down.** A panel with **Fade unless hovered** and **Faded
+  opacity** `0`. `/pm unlock` → it shows fully, with its outline. Move the cursor away from it, then
+  `/pm lock` → it fades out over about 0.3 s, as in LOOK-30, rather than vanishing at once.
+  **Fail:** it disappears in one step on lock. Result:
 
 ## ACCENT
 
@@ -495,6 +499,10 @@ shipped look, and a second panel for LABEL-10.
   that addon and `/reload` → the label draws in the game's standard face with no Lua error, and
   `/pm debug` shows one line naming the missing font. The **Font** picker still names the stored
   font. Result:
+- **LABEL-12. Non-ASCII text.** Set the label text to `Übersicht · Dégâts` with **Font** `Friz
+  Quadrata TT` → every letter draws, the accents and the middle dot included, with no `?` or empty
+  box. Narrow the panel (**Width**) until the text no longer fits → it ends in `...`, with no broken
+  or half-drawn character before it. Result:
 
 ## ATTACH
 
@@ -544,7 +552,7 @@ for ATTACH-9. Have `/pm debug` open for ATTACH-11.
   the panels unlocked, **Pick a frame** on B and point at A → A is not offered (the outline skips to
   a frame behind it). Result:
 - **ATTACH-10. Unlocked, it cannot be dragged.** With A attached, `/pm unlock` → A shows its outline
-  and name; try to drag it → it does not move, and chat explains it is attached and how to detach.
+  and its name followed by `(attached to <B's frame name>)` (ATTACH-15); try to drag it → it does not move, and chat explains it is attached and how to detach.
   `/pm lock` → A is still click-through: a click on it lands on whatever is behind it. Result:
 - **ATTACH-11. From chat, combat, reload and diagnostics.** `/pm panel <name> pickframe` → the
   picker starts. In combat, press **Pick a frame** → refused with *Can't pick a frame in combat.*; a
@@ -562,6 +570,25 @@ for ATTACH-9. Have `/pm debug` open for ATTACH-11.
   `BuffFrame` → either it attaches, or the panel stays at its own size and position with the status
   line *Waiting for ...* and `/pm diagnostics` shows `found=yes attached=NO`; either way no Lua error.
   Note which happened. Result:
+- **ATTACH-14. Unlocked over a hidden target, hidden again on lock.** Attach a panel to
+  `CharacterFrame` (open it with C first, then type the name) and close the character window → the
+  panel hides (ATTACH-5). `/pm unlock` → the panel shows where the character window sits, with its
+  outline. `/pm lock` → it is gone. Press C → it is back with the window. Result:
+- **ATTACH-15. The unlock name says the attach state.** Attach panel A to `ChatFrame1`, panel B to
+  `CharacterFrame` (open it with C first, then type the name), and `/pm panel <C> attachTo
+  NoSuchFrame` on a third panel; keep a fourth panel free. Close the character window, then `/pm
+  unlock` → A's name reads `A (attached to ChatFrame1)`, B shows where the character window sits and
+  reads `B (attached to CharacterFrame, which is hidden)`, the third reads `<C> (waiting for
+  NoSuchFrame)`, and the free panel reads its bare name. Press C → B's words drop `, which is
+  hidden` at once; close it → they come back. Drag the waiting panel → it moves (a waiting panel is
+  not attached), and after `/pm lock` and `/reload` it is where you dropped it. Untick **Show names
+  while unlocked** → every name goes with its words. Note how the longer name reads over a small
+  panel or a CENTER label. Result:
+- **ATTACH-16. The label follows a resized target (Retail).** Attach a panel to `ChatFrame1` and give
+  it a CENTER label longer than the chat window is wide. Unlock the chat window (right-click its tab)
+  and drag its corner narrower, then wider → the label stays centered on the panel and truncates at
+  the new width as you drag, and shows more of the text again as the window widens, with no
+  `/reload`. Result:
 
 ## ART
 
@@ -1715,6 +1742,11 @@ Forever's SavedVariables are `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/Pan
   ATTACH-6 and ATTACH-8 on one panel, with `ChatFrame1` and, for ATTACH-5, the first bag
   (`ContainerFrame1`, opened with B before typing the name) → the panel covers, follows and hides with its target, the picker outlines and picks, and
   detach restores it, with no Lua error and no secret-value error. Result:
+- **FOREVER-16. The fade and the unlock name (#8, #13).** On the Forever client, run LOOK-30, LOOK-31
+  and LOOK-33 on one panel, then ATTACH-15 with `ContainerFrame1` (the first bag, opened with B before
+  typing the name) in place of `CharacterFrame` → the fade ramps in and out smoothly, turns round
+  without a jump and fades down on lock, and the overlay names read the attach state as on Retail,
+  with no Lua error. Result:
 
 ## Pending sign-off
 
@@ -1826,3 +1858,8 @@ Owed by the re-vendor of LibKa0s v1.133.0 (RV133-PM, Ka0sAddonsCommonTasks
 new, with an empty `Result:` line. The console's title bar now carries the minimize mark between Clear
 and settings, so DIAG-2's list of marks (written before the settings mark arrived) is short by two;
 DIAG-32 checks the whole row.
+
+Owed by the test and sim mode re-look of the 2026-12-13 batch features (`docs/test-sim/2026-12-14/`,
+TS-1 to TS-10): LOOK-33, LABEL-12, ATTACH-14, ATTACH-15, ATTACH-16 and FOREVER-16, new, each with an
+empty `Result:` line. ATTACH-10's expectation now names the overlay's attach words; its `Result:` was
+already empty, so no sign-off is cleared.

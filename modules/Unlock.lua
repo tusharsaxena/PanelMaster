@@ -221,6 +221,27 @@ function U:SetPanelUnlocked(id, on)
   return on
 end
 
+-- The name the unlock overlay draws: the panel's name, and for a panel that names a target frame
+-- (#13) the state the player will meet on lock (TS-1 of docs/test-sim/2026-12-14/):
+--   "<name> (attached to <target>)"                  placed and sized by the target
+--   "<name> (attached to <target>, which is hidden)" shown only because it is unlocked; gone on lock
+--   "<name> (waiting for <target>)"                  the target is missing, a loop, or refused the
+--                                                    anchor: drawn and dragged on its own geometry
+-- Reads f.__attached, which PanelAttach.Prepare set earlier in the same paint, so it answers what
+-- this paint drew. Published for tests/test_attach.lua. English literals, like the drag-refusal line.
+function U.OverlayName(f, rec)
+  local name = tostring(rec and rec.name)
+  local A = NS.PanelAttach
+  local target = A and A.TargetName(rec)
+  if not target then return name end
+  local attached = f and f.__attached
+  if not attached then return ("%s (waiting for %s)"):format(name, target) end
+  if not A.Visible(attached) then
+    return ("%s (attached to %s, which is hidden)"):format(name, target)
+  end
+  return ("%s (attached to %s)"):format(name, target)
+end
+
 -- Called by Canvas after every render, so a panel repainted while unlocked keeps its handles.
 -- Locked is the common case and returns before building anything.
 function U:Decorate(f, rec)
@@ -247,7 +268,7 @@ function U:Decorate(f, rec)
   for _, tex in pairs(o.edges) do tex:Show() end
 
   local labels = (NS.db and NS.db.profile and NS.db.profile.settings.showLabels) ~= false
-  o.label:SetText(labels and tostring(rec.name) or "")
+  o.label:SetText(labels and U.OverlayName(f, rec) or "")
   o.label:SetShown(labels)
 
   -- An unlocked panel is always shown regardless of its own enabled flag: you cannot move a panel

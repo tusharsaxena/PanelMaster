@@ -1,6 +1,8 @@
 -- tests/test_attach.lua — attach a panel to a target frame, with per-side padding (#13): the fields
 -- and their repair, the CLI, the loop guard, the anchors and the measured size, the fallback while
--- the target is missing, hide-with-target, the unlock drag refusal and the frame picker.
+-- the target is missing, hide-with-target, a secret answer from the client, the unlock view (the drag
+-- refusal, the overlay name's attach state, a waiting panel's drag, the hide put back on lock) and
+-- the frame picker.
 
 local T = _G.PM_TEST
 local NS, mocks = T.NS, T.mocks
@@ -194,6 +196,29 @@ test("Attach: the panel hides with its target and comes back with it", function(
   fresh()
 end)
 
+-- preview-mode's *Placement outranks a visibility rule*: the unlock shows a panel whose target is
+-- hidden, and the lock puts the hide back (TS-2 of docs/test-sim/2026-12-14/). Characterizes
+-- today's behavior.
+-- red under: the lock path not re-rendering (U:SetUnlocked(false) skipping its Canvas:RenderAll),
+-- or U:StripOverlay re-showing the frame.
+test("Attach: a panel shown over its hidden target while unlocked hides again on lock", function()
+  fresh()
+  local t = target("PMTestCloset")
+  local rec = R:New("Closet")
+  R:Set(rec.id, "attachTo", "PMTestCloset")
+  local f = Canvas:FrameFor(rec.id)
+  t:Hide()
+  assertFalse(f:IsShown(), "the panel did not hide with its target")
+  NS.Unlock:SetUnlocked(true)
+  assertTrue(f:IsShown(), "the unlock did not show the panel over its hidden target")
+  NS.Unlock:SetUnlocked(false)
+  assertFalse(f:IsShown(), "the lock left the panel on screen over its hidden target")
+  t:Show()
+  fire(t, "OnShow")
+  assertTrue(f:IsShown(), "the panel did not come back with its target after the lock")
+  fresh()
+end)
+
 test("Attach: a target resize repaints only a panel whose art or label is sized by it", function()
   fresh()
   local t = target("PMTestGrow", 200, 50)
@@ -239,6 +264,49 @@ test("Attach: a target the client will not anchor to falls back instead of raisi
   fresh()
 end)
 
+-- ── Secret answers from the client ───────────────────────────────────────────────────────────
+
+-- A restricted frame on Retail can answer IsVisible or GetWidth with a secret (client-quirks-§2,
+-- forever-quirks-§3); A.Visible and A.Measure guard both with NS.Compat.IsSecret (TS-7 of
+-- docs/test-sim/2026-12-14/). On the kit's simulator (T.secret, T.installSecretValue), with the
+-- addon's environment answering `type` as the client does (T.installSecretType): otherwise a
+-- secret wrapper is a table, `type(v) ~= "number"` stops it in number() and the guard's removal
+-- passes. A secret's truthiness cannot be trapped, so the visibility half spies on IsSecret.
+-- red under: `secret(v)` removed from A.Visible or from number() (modules/PanelAttach.lua).
+test("Attach: a secret visibility or size from the client counts as visible and unmeasured", function()
+  fresh()
+  local SECRET_SHOWN, SECRET_W = T.secret(false), T.secret(300)
+  local restoreValue = T.installSecretValue(mocks)
+  local restoreType = T.installSecretType(mocks)
+  local realIsSecret = NS.Compat.IsSecret
+  local asked = {}
+  NS.Compat.IsSecret = function(v)
+    asked[v] = true
+    return realIsSecret(v)
+  end
+  local ok, err = pcall(function()
+    assertTrue(realIsSecret(SECRET_SHOWN), "the kit's issecretvalue did not reach NS.Compat.IsSecret")
+    local shy = { IsVisible = function() return SECRET_SHOWN end }
+    assertTrue(A.Visible(shy), "a secret visibility answer hid the panel")
+    assertTrue(asked[SECRET_SHOWN], "A.Visible did not ask NS.Compat.IsSecret about the answer")
+    local restricted = { GetWidth = function() return SECRET_W end, GetHeight = function() return 80 end }
+    assertNil(A.Measure(restricted, R.Sanitize({}), 1), "a secret width was measured")
+    -- Through a paint: the art and the label fit the panel's stored size instead.
+    local t = target("PMTestSecret", 300, 80)
+    rawset(t, "GetWidth", function() return SECRET_W end)
+    local rec = R:New("Restricted")
+    R:Set(rec.id, "attachTo", "PMTestSecret")
+    local f = Canvas:FrameFor(rec.id)
+    assertTrue(f.__attached == t, "a secret size stopped the attach itself")
+    assertEqual(f.__spec.width, R:Get(rec.id).width, "the art was not fitted to the stored width")
+  end)
+  NS.Compat.IsSecret = realIsSecret
+  restoreType()
+  restoreValue()
+  fresh()
+  if not ok then error(err, 0) end
+end)
+
 -- ── Unlock ───────────────────────────────────────────────────────────────────────────────────
 
 test("Attach: an attached panel refuses the unlock drag, and says why", function()
@@ -257,6 +325,71 @@ test("Attach: an attached panel refuses the unlock drag, and says why", function
   local before = R:Get(rec.id).x
   f:GetScript("OnDragStop")(f)
   assertEqual(R:Get(rec.id).x, before, "a drag stop wrote a target-relative offset")
+  fresh()
+end)
+
+-- A panel waiting for its target is not attached, so the unlock view lets it be dragged, and the
+-- drop writes the manual geometry it falls back to (TS-3 of docs/test-sim/2026-12-14/; PM-13 "it
+-- stays editable then"). Characterizes today's behavior.
+-- red under: the drag guard reading A.TargetName(rec) (the record names a target) in place of
+-- frame.__attached (a target was found and anchored).
+test("Attach: a waiting panel stays draggable while unlocked, and its drop writes the fallback geometry",
+  function()
+  fresh()
+  local settings = NS.db.profile.settings
+  local snap = settings.snapToGrid
+  settings.snapToGrid = false
+  local rec = R:New("Waiting")
+  R:Set(rec.id, "attachTo", "NoSuchFrame")
+  NS.Unlock:SetUnlocked(true)
+  local f = Canvas:FrameFor(rec.id)
+  assertNil(f.__attached, "a panel waiting for a missing frame counts as attached")
+  local moved = false
+  rawset(f, "StartMoving", function() moved = true end)
+  local out = capture(function() f:GetScript("OnDragStart")(f) end)
+  rawset(f, "StartMoving", nil)
+  assertTrue(moved, "a waiting panel refused the drag")
+  assertTrue(out:find("moves with it", 1, true) == nil, "a waiting panel printed the refusal: " .. out)
+  -- The drop: the frame ends up somewhere new, and OnDragStop reads it back into the record.
+  f:ClearAllPoints()
+  f:SetPoint("TOPLEFT", mocks.UIParent, "TOPLEFT", 103, -57)
+  f:GetScript("OnDragStop")(f)
+  local stored = R:Get(rec.id)
+  assertEqual(stored.point .. " " .. stored.x .. "," .. stored.y, "TOPLEFT 103,-57",
+    "the drop did not write the fallback geometry")
+  assertEqual(stored.attachTo, "NoSuchFrame", "the drop dropped the target the panel waits for")
+  settings.snapToGrid = snap
+  fresh()
+end)
+
+-- The unlock view draws each panel's attach state in its overlay name (TS-1 of
+-- docs/test-sim/2026-12-14/): the three states a player meets live, which the outline alone cannot
+-- tell apart from a free panel.
+-- red under: U:Decorate setting `rec.name` alone on the overlay label (no U.OverlayName).
+test("Attach: the unlock name says attached, hidden or waiting", function()
+  fresh()
+  local t = target("PMTestDock")
+  local docked, waiting, free = R:New("Docked"), R:New("Waiting"), R:New("Free")
+  R:Set(docked.id, "attachTo", "PMTestDock")
+  R:Set(waiting.id, "attachTo", "NoSuchFrame")
+  NS.Unlock:SetUnlocked(true)
+  local function name(rec) return Canvas:FrameFor(rec.id).overlay.label:GetText() end
+  assertEqual(name(docked), "Docked (attached to PMTestDock)")
+  assertEqual(name(waiting), "Waiting (waiting for NoSuchFrame)")
+  assertEqual(name(free), "Free", "a free panel's name grew words")
+  -- The target's OnHide hook repaints the panel while unlocked, and the words follow.
+  t:Hide()
+  assertEqual(name(docked), "Docked (attached to PMTestDock, which is hidden)")
+  t:Show()
+  fire(t, "OnShow")
+  assertEqual(name(docked), "Docked (attached to PMTestDock)")
+  -- The published reader answers the same words the overlay draws.
+  local f = Canvas:FrameFor(docked.id)
+  assertEqual(NS.Unlock.OverlayName(f, R:Get(docked.id)), "Docked (attached to PMTestDock)")
+  -- With Show names off the words go with the name: they are never a second marker.
+  NS.Schema:Set("settings.showLabels", false)
+  assertFalse(f.overlay.label:IsShown(), "the attach words stayed up with Show names off")
+  NS.Schema:Set("settings.showLabels", true)
   fresh()
 end)
 

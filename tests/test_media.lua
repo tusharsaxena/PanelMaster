@@ -808,6 +808,27 @@ test("Canvas: a released frame forgets the alpha its fade reached", function()
   assertEqual(f.__fadeAlpha, nil, "a pooled frame would carry the old panel's fade into a new one")
 end)
 
+-- Locking a faded panel is how the player leaves the unlock view, and #8 says the panel "fades
+-- down from here rather than snapping" (TS-6 of docs/test-sim/2026-12-14/).
+-- red under: `f.__fadeAlpha = spec.alpha` removed from updateMouseover's unlocked branch
+-- (modules/Canvas.lua), which leaves the reached alpha at the faded floor so the lock snaps to it.
+test("Canvas: locking a faded panel fades it down from full instead of snapping", function()
+  fresh()
+  local rec = R:New("Fader", { mouseover = true, mouseoverAlpha = 0, alpha = 1 })
+  local f = Canvas:FrameFor(rec.id)
+  T.mocks.__mouseIsOver = nil
+  NS.Unlock:SetUnlocked(true)
+  Canvas.__updateMouseover(0.05)
+  assertNear(f:GetAlpha(), 1)
+  NS.Unlock:SetUnlocked(false)
+  assertNear(f:GetAlpha(), 1)   -- the lock's render starts from the alpha the unlock held
+  Canvas.__updateMouseover(0.05)
+  local a = f:GetAlpha()
+  assertTrue(a > 0 and a < 1, "the lock snapped the faded panel to " .. tostring(a))
+  Canvas.__updateMouseover(C.MOUSEOVER_FADE_OUT)
+  assertNear(f:GetAlpha(), 0)
+end)
+
 -- ── Per-panel unlock ────────────────────────────────────────────────────────────
 
 test("Unlock.IsPanelUnlocked: false by default", function()
