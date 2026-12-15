@@ -1,0 +1,10 @@
+FF review (PanelMaster, master..c15b314): PASS_AFTER_FIX
+- Routing complete: the one HUD display (panel frames, Canvas newFrame/applySpec/release, Unlock:Decorate) goes through the fader; inner parts (label, overlay, accents, art) and pooled teardown correctly left plain (C8); release finishes any fade first.
+- Resting alpha stated as fn (Canvas.RestingAlpha) covering spec alpha, mouseover rest and the unlock override; no SetAlpha mid-fade in applySpec, Decorate or the mouseover driver.
+- Not secure; attached panels on protected targets fall to the library's secure rule (fade in only, no combat Show/Hide), no regression.
+- Window tab on General between New panels and Skin, library rows at settings.fade*, defaults on/0.2/0.2, range validated; console and skin picker follow via RegisterFade(addonName).
+- Folded marker: none owed (no fold, no hand-built word), FF-3 empty commit correct.
+- FIXED (c15b314): no case pinned the General page's Defaults resetting the Window rows; added test_fade case (red without S:InstallWindow), counts 1320 -> 1321 and badge.
+- nit (not fixed): /pm diagnostics prints raw f:IsShown() which reads true mid-fade-out (transient, report only).
+- libs/ and tests/_kit/ match LibKa0s v1.134.0 (libs icons/sounds pruned per the LibKa0s icons declaration, as on master); eol pass; file cap ok (max 1263).
+- Gate: 1321 passed / 0 failed / 1 skipped on Retail and Forever; luacheck 0/0.
