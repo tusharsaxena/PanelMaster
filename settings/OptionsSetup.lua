@@ -150,6 +150,10 @@ if not lib then
     -- there is no combat lock, no notice to print and no Cfg line to write, and false is what the
     -- live member answers whenever its lock is off.
     RefuseInCombat = function() return false end,
+    -- FadeRows (OptionsAppearance minor 9, LibKa0s v1.134.0), the General page's Window tab rows:
+    -- an empty row list, for the reason the composers above answer one: the library's words and
+    -- ranges are the library's, so a library-less install has no Window tab rather than a copy.
+    FadeRows = function() return {} end,
     -- NO `__`-PREFIXED LIBRARY INTERNALS BELOW, and their absence is a decision rather than an
     -- oversight. Twelve of them used to sit here -- __pages, __panels, __panelFor, the six chrome
     -- band primitives, __tabArtHeight and __resetTabArtHeight -- and the only reason recorded for
