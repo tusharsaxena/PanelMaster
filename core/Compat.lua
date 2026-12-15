@@ -1,4 +1,4 @@
-local _, NS = ...
+local addonName, NS = ...
 NS.Compat = NS.Compat or {}
 local Compat = NS.Compat
 
@@ -33,10 +33,11 @@ end
 
 -- ── Frames by name, and the frame picker (#13) ──────────────────────────────────
 
--- LibKa0s-Widgets-1.0, for its frame picker alone (WidgetsFramePick.lua, LibKa0s v1.132.0): the
--- overlay that lets a player point at a frame and click it, and the safe name-to-frame read. Nothing
--- else in the major has a caller here, so it is reached through this seam, as IsSecret above is,
--- rather than through a setup file of its own.
+-- LibKa0s-Widgets-1.0, for its frame picker (WidgetsFramePick.lua, LibKa0s v1.132.0): the overlay
+-- that lets a player point at a frame and click it, and the safe name-to-frame read; and for its
+-- fader (WidgetsFade.lua, LibKa0s v1.134.0, the fade section below). Nothing else in the major has a
+-- caller here, so it is reached through this seam, as IsSecret above is, rather than through a
+-- setup file of its own.
 local WidgetsLib = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
 
 -- The frame a global name names now, or nil: a table with GetObjectType that is not forbidden. The
@@ -65,6 +66,51 @@ end
 -- Stop a pick in progress with no callback (the stand-down, and an editor closed mid-pick).
 function Compat.StopFramePick()
   if WidgetsLib and WidgetsLib.FramePickStop then WidgetsLib.FramePickStop() end
+end
+
+-- ── The fade (LibKa0s#98) ───────────────────────────────────────────────────────
+
+-- LibKa0s-Widgets-1.0's fader (WidgetsFade.lua, LibKa0s v1.134.0), through the same seam as the
+-- frame picker: every panel shows by fading in and hides by fading out, with the General > Window
+-- tab's settings, which NS.Compat.RegisterFade hands the library as this addon's config. The
+-- library-absent arm is the plain Show and Hide, which is what every panel did before.
+local FADE_OWNER = addonName   -- the folder name: the owner the Window tab's rows and the console use
+
+--- Register this addon's fade settings with the library: `source` is a table, or a function
+--- answering one, holding `fade`, `fadeIn` and `fadeOut` (read at every show and hide).
+function Compat.RegisterFade(source)
+  if WidgetsLib and WidgetsLib.RegisterFade then WidgetsLib.RegisterFade(FADE_OWNER, source) end
+end
+
+--- Attach (or update) the fader on `frame` with this addon as its owner; nil without the library.
+--- `spec` takes the library's `alpha` (the resting alpha, a number or fn(host)) and `host`.
+function Compat.Fader(frame, spec)
+  if not (WidgetsLib and WidgetsLib.Fader) then return nil end
+  local s = { owner = FADE_OWNER }
+  for k, v in pairs(spec or {}) do s[k] = v end
+  return WidgetsLib.Fader(frame, s)
+end
+
+--- Show or hide `frame` through its fader: a fade in or out, or a reversal of one under way.
+function Compat.FadeSetShown(frame, on)
+  if WidgetsLib and WidgetsLib.FadeSetShown then
+    return WidgetsLib.FadeSetShown(frame, on and true or false, FADE_OWNER)
+  end
+  frame:SetShown(on and true or false)
+  return true
+end
+
+--- "in" or "out" while `frame` fades, else nil (always nil without the library).
+function Compat.FadeIsFading(frame)
+  if WidgetsLib and WidgetsLib.FadeIsFading then return WidgetsLib.FadeIsFading(frame) end
+  return nil
+end
+
+--- Complete `frame`'s running fade now, before a pooled frame is released (a fade-out ends with
+--- its Hide). Nothing to do for a frame that has no fader or is not fading.
+function Compat.FadeFinish(frame)
+  local fd = WidgetsLib and WidgetsLib.FaderOf and WidgetsLib.FaderOf(frame)
+  if fd then fd:Finish() end
 end
 
 -- ── Addon roster ────────────────────────────────────────────────────────────────

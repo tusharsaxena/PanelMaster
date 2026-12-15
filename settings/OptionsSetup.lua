@@ -347,6 +347,9 @@ NS.Helpers = lib:New({
 NS.Schema:InstallMaster(NS.Helpers)
 -- The Default frame strata row's tooltip is the library's (frame-layering-§1); see the function.
 NS.Schema:InstallStrataTooltip(NS.Helpers)
+-- The General page's Window tab (LibKa0s#98): the library's three fade rows, spliced in before the
+-- Skin tab's rows; see the function. Live arm only: the stub's FadeRows answers no rows.
+NS.Schema:InstallWindow(NS.Helpers)
 
 --- Let settings/Panel.lua install the landing page's body after this file has loaded.
 function NS.SetBuildMain(fn) buildMainBody = fn end

@@ -28,7 +28,7 @@ game's own Settings ▸ AddOns list.
 | Page | Covers |
 |---|---|
 | Ka0s Panel Master | The landing page — the logo, one line on what the addon does, and the same slash-command list `/pm help` prints. Drawn by LibKa0s-Options' `O.BuildLandingPage`, which hides the logo when AceGUI recycles its frame. |
-| General | Every addon-wide setting, under four tabs: **Master controls**, **Moving panels**, **New panels** and **Skin**. |
+| General | Every addon-wide setting, under five tabs: **Master controls**, **Moving panels**, **New panels**, **Window** and **Skin**. |
 | Panels | The panels themselves — make one and choose which to edit from the band at the top, then rename, copy, reset, delete and style the selected one under six tabs: **General** (with a **Visibility** block for its opacity and mouseover fade), **Size and position**, **Background and border**, **Accent bar**, **Artwork** and **Label**. |
 | Profiles | Ace's standard profile management: create, switch between, copy and reset profiles, or bind one per character, class, realm or faction. |
 
@@ -53,6 +53,7 @@ game's own Settings ▸ AddOns list.
 | New panels | Default width, Default height | The size new panels start at. Existing panels are not touched. |
 | New panels | Default frame strata | The layer new panels start in. Its tooltip is the library's `O.StrataTooltip(C.STRATA)`, after the row's own sentences, so it says what `DIALOG` and above cover (`frame-layering-§1`). |
 | New panels | Default opacity | How see-through new panels start out. |
+| Window | Fade windows and displays, Fade-in duration (s), Fade-out duration (s) | The library's three rows (`O.FadeRows`, LibKa0s v1.134.0, LibKa0s#98) at `settings.fade`, `settings.fadeIn` and `settings.fadeOut`: every panel fades in when it shows (General visibility, the master switch, its own Enabled tick, unlocking) and out when it hides, and so do the debug console and the skin picker (in only). On by default, 0.2 s each way; the sliders run 0 to 1 s in 0.05 s steps, 0 is no fade, and both are grayed while the fade is off. The words are the library's. A deleted panel goes at once, never with a fade. |
 | Skin | Skin source, the skins, Font and texture, the Scope, Copy to every Ka0s addon… | The library's Skin tab (`O.AppearanceTab`), drawn for this addon's skin owner: where the look comes from (the Ka0s skins or EllesmereUI), which of the nine Ka0s skins, a font and a texture over the skin's default (each with its reset button), the **Font outline** (All text, HUD text only, the default, or Off), **Ignore settings panel** (on for a new profile) and **Ignore fonts**, and the copy to every other loaded Ka0s addon that uses skins. It changes the settings pages (while the panel is not ignored), the debug console and the unlock overlay, never the panels themselves. |
 
 Every **Moving panels** tooltip ends on the same sentence, because the switch those rows depend on is
@@ -194,7 +195,7 @@ addon's adoption. `tests/test_panels_page.lua` holds the group, its `Show` under
 
 | Page | Tabs | Rows per tab |
 |---|---|---|
-| General | **Master controls**, **Moving panels**, **New panels**, **Skin** | 7, 4, 4, 8 — 23 schema rows; the Skin tab's 8 are `skipRender` and drawn by the library's tab |
+| General | **Master controls**, **Moving panels**, **New panels**, **Window**, **Skin** | 7, 4, 4, 3, 8 — 26 schema rows; the Window tab's 3 are composed by `O.FadeRows`, and the Skin tab's 8 are `skipRender` and drawn by the library's tab |
 | Panels | **General**, **Size and position**, **Background and border**, **Accent bar**, **Artwork**, **Label** | 9, 15, 6, 11, 16, 10 — bespoke controls, not schema rows. `General` carries the six page-wide acts and the three **Visibility** controls, and is **first**, which is what `options-ui-§14` requires of the escape it grants (standard v2.40.0); the chrome band keeps the picker and the create box, one row. |
 | Profiles | none | AceDBOptions' own page |
 

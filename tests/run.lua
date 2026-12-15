@@ -97,7 +97,7 @@ _G.PM_TEST = Kit.expose({ NS = NS, mocks = mocks })
 local SUITES = {
   "test_util", "test_compat", "test_constants",
   "test_mediasetup", "test_envsetup",
-  "test_registry", "test_panel_schema", "test_canvas", "test_unlock", "test_layers", "test_media",
+  "test_registry", "test_panel_schema", "test_canvas", "test_unlock", "test_fade", "test_layers", "test_media",
   "test_accent", "test_artwork", "test_artwork_geometry", "test_label", "test_attach",
   "test_database", "test_debuglog", "test_library_debug", "test_diagnostics",
   "test_schema", "test_slash", "test_panel", "test_panels_page", "test_confirm_combat", "test_profiles",

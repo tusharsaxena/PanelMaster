@@ -20,6 +20,7 @@ client and is run when one is available, not per release.
 | SLASH-1 to 10 | Slash commands | Bare `/pm`, help and the landing list, unknown verbs, `set` clamps and refusals, `/pm list`, the `/pm panels` and `/pm panel <name>` reports in the debug console |
 | FRAME-1 to 37 | Panels | Create, drag, lock, click-through, snapping, default sizes, master scale, recovery, frame names, rename, copy, reset, delete, layering (unlock outline, popups over high panels, above-all art) |
 | LOOK-1 to 33 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade, fading down on lock |
+| FADE-1 to 9 | Fade | The General > Window tab (LibKa0s#98): panels and the debug console fading in and out, a reversal by a double toggle, 0 s and the switch off instant, the unlock view, a delete, a combat edge |
 | ACCENT-1 to 14 | Accent bar | The BenikUI-style strip: edges, size, color, texture, its border, opacity |
 | LABEL-1 to 12 | Text label | A panel's own line of text (#2): the Label tab, font block, color, position, truncation, layering, click-through, the CLI, copy and delete, a missing font, non-ASCII text |
 | ATTACH-1 to 16 | Attach to a frame | A panel sized and placed by a target frame with per-side padding (#13): by name and by picker, padding, following moves and resizes, hiding with the target, a missing target found later, detach, panel-to-panel and the loop guard, the drag refusal, chat, combat, reload, diagnostics, copy and disable, a frame that refuses the anchor; under the unlock view, a hidden target, the overlay name's attach state and a waiting panel's drag; a label following a resized target |
@@ -33,7 +34,7 @@ client and is run when one is available, not per release.
 | DEGRADED-1 to 14 | Library-absent install | What still works and what explains itself without `libs/LibKa0s` |
 | LOC-1 to 5 | Non-English client | Panel names with non-ASCII letters: slugs, case folding, sort, round trip |
 | NUM-1 to 3 | Non-finite numbers | `nan`, `inf` and `1e999` refused by the panel CLI; one `/pm recover` repairs a stored one |
-| FOREVER-1 to 16 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, creating, moving and resizing panels, colors, artwork, strata locked and unlocked (the strata guard), profiles across a full restart, the default skin per client, the launcher, diagnostics, enable and disable, the live geometry preview, the text label, attaching to a frame, the animated fade and the unlock name |
+| FOREVER-1 to 17 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, creating, moving and resizing panels, colors, artwork, strata locked and unlocked (the strata guard), profiles across a full restart, the default skin per client, the launcher, diagnostics, enable and disable, the live geometry preview, the text label, attaching to a frame, the animated fade and the unlock name, the show and hide fade |
 | SKIN-1 to 48 | Skins | The skinning rollout's checks: Ka0s Default as before (no HUD reset here), the Skin tab, each skin live on the settings pages, the Scope, the panels left the player's, the unlock overlay, fonts and the overrides, the console, EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker, tooltips, popups and chat; then LibKa0s v1.82.0's: the Font outline, no font settings of the addon's own, `/pm skin`, the new faces, equal widths across skins, and the overrides reset on a skin change; the picker's rows, and a clean load after the dead-export removal; then a clean load on LibKa0s v1.84.0, and the one media picker; then a clean load on LibKa0s v1.85.0, tooltip emphasis, editor headings and the delete profile confirmation; a stored pick of the deleted Friz; then LibKa0s v1.108.0: no skin companion in the panel editor, and the panels kept through a skin switch; then the one-time skin notice, account-wide, and its combat retry on LibKa0s v1.129.0 |
 
 ## Before you start
@@ -410,6 +411,51 @@ client and is run when one is available, not per release.
   opacity** `0`. `/pm unlock` → it shows fully, with its outline. Move the cursor away from it, then
   `/pm lock` → it fades out over about 0.3 s, as in LOOK-30, rather than vanishing at once.
   **Fail:** it disappears in one step on lock. Result:
+
+## FADE
+
+Every panel, and the debug console, fades in when it shows and out when it hides (LibKa0s#98,
+LibKa0s v1.134.0; FF-2 of Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`). The
+General page's **Window** tab sets it. Start each check from the defaults (fade on, 0.2 s each way)
+with one panel, `FadeTest`, at **Panel opacity** `0.5`, locked.
+
+- **FADE-1. The Window tab.** `/pm config` → General → the strip reads Master controls, Moving
+  panels, New panels, **Window**, Skin. Window holds **Fade windows and displays** (ticked), **Fade-in
+  duration (s)** and **Fade-out duration (s)** (both 0.20, 0 to 1 in 0.05 steps), with the library's
+  tooltips. Untick the fade → both sliders gray out; tick it → they come back. `/pm set
+  settings.fadeIn 5` → refused, nothing stored. **Fail:** the tab missing or out of place, a slider
+  that stays live with the fade off, or a 5 s fade accepted. Result:
+- **FADE-2. A panel fades in.** Untick **Enabled** on FadeTest's General tab, then tick it → the panel
+  rises from nothing to its half opacity over about 0.2 s, and stays at half, never full. **Fail:** it
+  pops in, or ends at full opacity. Result:
+- **FADE-3. A panel fades out.** Untick **Enabled** → the panel sinks to nothing over about 0.2 s and
+  is gone. Tick it again → it comes back at half opacity, not invisible. **Fail:** it vanishes in one
+  step, or comes back invisible or at full. Result:
+- **FADE-4. A double toggle reverses.** Set **Fade-out duration** to 1. Untick **Enabled** and, while
+  the panel is still fading out, tick it again → it turns round from where it was and fades back to
+  half opacity; it never disappears. Then `/pm disable` and straight `/pm enable` → the same for every
+  panel. **Fail:** a flash to full or to nothing, the fade restarting from zero, or the panel ending
+  hidden. Result:
+- **FADE-5. 0 s is instant.** Set both durations to 0 → untick and tick **Enabled** → the panel goes
+  and comes back at once, at half opacity, with no ramp. **Fail:** any visible fade. Result:
+- **FADE-6. The fade switched off.** Untick **Fade windows and displays** (durations back at 0.20) →
+  **Enabled** off and on hides and shows the panel at once; `/pm debug` opens the console at once and
+  its close mark closes it at once. Tick the fade again → both fade again. **Fail:** a fade with the
+  switch off, or none after it is back on. Result:
+- **FADE-7. Unlocking and locking.** Untick **Enabled** on FadeTest, then `/pm unlock` → the panel
+  fades in with its outline and name; `/pm lock` → it fades out again. A panel with **Fade unless
+  hovered** and **Faded opacity** `0.2`: `/pm unlock`, move the cursor away, `/pm lock` → it fades
+  down to its faded opacity (LOOK-33), with no flash to nothing or to full. **Fail:** the disabled
+  panel popping in on unlock, or a jump at the end of either fade. Result:
+- **FADE-8. The debug console fades.** `/pm debug` → the console fades in; its close mark → it fades
+  out. Escape with it open → it closes at once (the client's own close, no fade). Open it and close it
+  twice quickly → it ends in the state of the last press. **Fail:** a pop in or out from the commands,
+  or a console left open or closed against the last press. Result:
+- **FADE-9. A delete goes at once; a combat edge fades.** **Delete panel…** on FadeTest → it is gone at
+  once, with no fade of an empty frame. Make a second panel and set **General visibility** to
+  **Only out of combat**; pull a training dummy → the panel fades out as combat starts; leave combat →
+  it fades back in. **Fail:** a fading empty frame on delete, a Lua error at the pull, or a panel left
+  showing in combat. Result:
 
 ## ACCENT
 
@@ -1747,6 +1793,9 @@ Forever's SavedVariables are `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/Pan
   typing the name) in place of `CharacterFrame` → the fade ramps in and out smoothly, turns round
   without a jump and fades down on lock, and the overlay names read the attach state as on Retail,
   with no Lua error. Result:
+- **FOREVER-17. The show and hide fade (LibKa0s#98).** On the Forever client, run FADE-1 to FADE-8
+  → the Window tab draws, panels and the console fade in and out, reverse on a double toggle and go
+  at once at 0 s and with the switch off, as on Retail, with no Lua error. Result:
 
 ## Pending sign-off
 
@@ -1863,3 +1912,8 @@ Owed by the test and sim mode re-look of the 2026-12-13 batch features (`docs/te
 TS-1 to TS-10): LOOK-33, LABEL-12, ATTACH-14, ATTACH-15, ATTACH-16 and FOREVER-16, new, each with an
 empty `Result:` line. ATTACH-10's expectation now names the overlay's attach words; its `Result:` was
 already empty, so no sign-off is cleared.
+
+Owed by the fade (FF-2, LibKa0s#98, Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`,
+`docs/revendor/2026-12-15-v1.134.0/`): FADE-1 to FADE-9 and FOREVER-17, new, each with an empty
+`Result:` line. No existing check's expected result moved: a panel's end states are unchanged, and
+only how it gets there now fades.

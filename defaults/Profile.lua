@@ -64,6 +64,15 @@ NS.defaults.profile = {
     defaultHeight = 120,
     defaultStrata = "LOW",
     defaultAlpha  = 1.0,
+
+    -- ── The Window tab (LibKa0s#98, options-ui) ──
+    -- Every panel fades in when it shows and out when it hides, the library's defaults (on, 0.2 s
+    -- in, 0.2 s out; LibKa0s-Widgets-1.0's FADE_DEFAULTS). Read live at every show and hide through
+    -- NS.Compat.RegisterFade (core/PanelMaster.lua), so a write needs no repaint. New keys with
+    -- defaults: AceDB merges them into every existing profile and no migration is owed.
+    fade        = true,
+    fadeIn      = 0.2,
+    fadeOut     = 0.2,
   },
 
   -- The skin this addon wears (skinning-§2, per addon and per profile): where its look comes from

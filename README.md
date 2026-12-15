@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1308%2F1308_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1320%2F1320_passing-green)
 
 ![Panel Master: Plain backdrop panels behind your UI](https://media.forgecdn.net/attachments/2387/41/panelmaster-showcase-gif.gif)
 
@@ -55,7 +55,8 @@ makes them draggable and `/pm lock` locks them again, as does **Lock frame** on 
 controls. Unlocking is the addon's test mode: every panel shows at full opacity with a gold outline
 and its name, even one you switched off or one General visibility is hiding, and locking puts each
 back the way it was. If you pull while unlocked, the panels lock for the fight and unlock again when
-it ends.
+it ends. Panels, and the debug console, fade in when they show and out when they hide; General >
+Window sets how long each way takes, or turns the fade off.
 
 Setting up a panel takes four steps, in this order.
 

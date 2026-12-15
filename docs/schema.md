@@ -298,15 +298,20 @@ is no longer dragged inward and at `s = 2` a genuinely lost one is no longer lef
 ## The schema runtime
 
 `settings/Schema.lua` holds one row per setting and is the sole sender of `SettingsChanged`. It
-carries **23 rows in 4 groups** (as measured 2026-12-08), and since the tabbed-panel pass a `group` is a **tab**
+carries **26 rows in 5 groups** (as measured 2026-12-15), and since the tabbed-panel pass a `group` is a **tab**
 (`options-ui-§13`): `H.RenderTabbedSchema` partitions the rows by `group` in declaration order, so
 the array's order is the strip a player sees on the General page — `Master controls` (7),
-`Moving panels` (4), `New panels` (4), `Appearance` (8). The eight `Appearance` rows are the
+`Moving panels` (4), `New panels` (4), `Window` (3), `Appearance` (8). The three `Window` rows are
+the library's (`O.FadeRows`, LibKa0s v1.134.0, LibKa0s#98), composed and spliced in before the
+`Appearance` rows by `S:InstallWindow` from `settings/OptionsSetup.lua`'s live arm, at the paths
+`settings.fade` (bool), `settings.fadeIn` and `settings.fadeOut` (0 to 1 s, step 0.05); their defaults
+(on, 0.2, 0.2) are in `defaults/Profile.lua`, new keys that need no migration, and the library-less
+stub composes none of them. The eight `Appearance` rows are the
 `skin.*` keys: every one carries `skipRender`, because the library's Skin tab (`O.AppearanceTab`,
 keyed `Appearance`, labeled **Skin**) draws them as its own controls in that group's place on the
 strip; they stay rows so the defaults resolve, the profile reset reaches them and `/pm get|set`
 validates them, and each `onChange` applies only its own half (`core/SkinSetup.lua` says why).
-`skin.pickerSeen` is drawn by nothing. Two of the twenty-three are session-only `state.*` rows that route
+`skin.pickerSeen` is drawn by nothing. Two of the twenty-six are session-only `state.*` rows that route
 through their own `get`/`set` and are never persisted; both resets — `Sl:DoResetAll` and the Profiles
 page's Reset Profile — put them back to their defaults after the profile reset, by their
 `sessionOnly` flag, from the `OnProfileReset` handler in `core/Database.lua` (`options-ui-§12`).

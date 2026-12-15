@@ -217,7 +217,8 @@ test("Skin seam: the Skin tab is the General page's last tab, keyed Appearance",
   assertTrue(type(keys) == "table", "the render answered no strip")
   -- red under: dropping `untabbedSkipRender`, which brings back the empty tab of the hidden
   -- `panel.*` rows' "Panel" group.
-  assertEqual(#keys, 4, table.concat(keys, "|"))
+  -- Five since FF-2 (LibKa0s#98): the Window tab sits before Skin.
+  assertEqual(#keys, 5, table.concat(keys, "|"))
   for _, k in ipairs(keys) do assertTrue(k ~= "Panel", "the hidden panel.* rows drew a tab") end
   assertEqual(keys[#keys], "Appearance", "the Skin tab is last")
 end)
