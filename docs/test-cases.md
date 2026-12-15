@@ -264,10 +264,11 @@ Total.
 - Unlock: Show names off hides the overlay label, on shows the panel's name
 - Unlock: test mode (unlocked) never shows the player's real name
 
-### test_fade.lua (12)
+### test_fade.lua (13)
 
 - Window tab: the library's three rows sit between New panels and Skin, at settings.fade*
 - Window tab: the fader reads the active profile's three settings, and the range holds
+- Window tab: the General page's Defaults puts the three rows back
 - Panels fade: a hide fades the panel out, then hides it and puts its resting alpha back
 - Panels fade: a show fades in from 0 to the panel's own opacity
 - Panels fade: a first show fades in too, the frame is built hidden
@@ -1525,7 +1526,7 @@ Total.
 | test_panel_schema.lua | 21 |
 | test_canvas.lua | 37 |
 | test_unlock.lua | 30 |
-| test_fade.lua | 12 |
+| test_fade.lua | 13 |
 | test_layers.lua | 21 |
 | test_media.lua | 92 |
 | test_accent.lua | 65 |
@@ -1578,4 +1579,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1320** |
+| **Total** | **1321** |

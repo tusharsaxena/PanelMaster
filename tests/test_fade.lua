@@ -95,6 +95,21 @@ test("Window tab: the fader reads the active profile's three settings, and the r
   if not ok then error(err, 0) end
 end)
 
+test("Window tab: the General page's Defaults puts the three rows back", function()
+  -- red under: no S:InstallWindow (the three rows never join the General page's rows, so the page's
+  -- Defaults walk never reaches them and a changed fade survives the reset).
+  local ok, err = pcall(function()
+    local st = settings()
+    st.fade, st.fadeIn, st.fadeOut = false, 0.75, 0
+    NS.Helpers.RestoreDefaults("general", nil)
+    assertEqual(st.fade, true, "the page reset left the fade switched off")
+    assertNear(st.fadeIn, 0.2); assertNear(st.fadeOut, 0.2)
+  end)
+  local st = settings()
+  st.fade, st.fadeIn, st.fadeOut = true, 0.2, 0.2
+  if not ok then error(err, 0) end
+end)
+
 -- ── Panels ──────────────────────────────────────────────────────────────────────
 
 test("Panels fade: a hide fades the panel out, then hides it and puts its resting alpha back", live(function()
