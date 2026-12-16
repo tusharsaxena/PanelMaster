@@ -1,0 +1,5 @@
+JOBS verify: PASS
+- JOBS-1 (cbd9d85) is docs only (docs/testing.md): no case or assertion touched, SUITES not reordered, no libs/ or tests/_kit/ edits, no addon code.
+- The one earlier shard failure was fixed at its source by 363007a (TS2-REV): the launcher colour case pins Ka0s Default and restores the prior choice even on failure (pcall, then re-raise). The restore is real.
+- testing.md note is accurate: 61 SUITES entries, auto = nproc capped by memory per framework.lua, sweep command right. test-cases.md matches --list (1323), README badge 1323/1323, eol green.
+- Matrix retail+forever: serial, --jobs 2,3,4,5,6,7,8,10,13,16,auto all 1323 passed/0 failed/1 skipped; single-suite sweep --shard 1..61/61 green on both clients (sum 1323/0/1); luacheck 0/0 in 96 files. No JOBS-REV fix needed.
