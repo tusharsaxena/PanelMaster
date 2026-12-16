@@ -50,6 +50,16 @@ The run lead made 03's open decisions under the instruction; they stand as writt
   (2026-12-09), so it is unchanged. `docs/testing.md` has no per-suite count; its fade paragraph is
   unchanged. `docs/module-map.md`'s `tests/test_fade.lua` row names the two new cases.
 
+- **Gate at the end:** `ka0s-bounded luacheck .` 0 / 0 in 96 files; `lua tests/run.lua` 1323
+  passed, 0 failed, 1 skipped (1324); `KA0S_KIT_CLIENT=forever` the same. The case count moves
+  1321 → 1323, so `docs/test-cases.md` and the README badge are regenerated.
+- **Side finding: `--jobs auto` on Forever.** Under `KA0S_KIT_CLIENT=forever lua tests/run.lua
+  --jobs auto`, *Launcher tooltip: the status values are green for Yes and red for No*
+  (`tests/test_launcher.lua:348`) fails (*Enabled: Yes is not green: Enabled: |cFF4DD94DYes|r*) in
+  its shard, and passes serially. It fails the same at c6e1386, before this run, so it is not this
+  run's; the case reads a skin-dependent color an earlier suite leaves set. Left alone here (no
+  approved row) and reported for the run lead. Retail `--jobs auto` and both serial runs are green.
+
 ## Left for later
 
 None. 03's side findings (the diagnostics report mid-fade, an attached panel's linger, the showcase
@@ -64,4 +74,4 @@ deck) stay reported there, for `/dev-copilot:review`, the standard and
 | TS-2 | Done | TS2-2 (case), TS2-1 + TS2-2 (smoke FADE-11) |
 | TS-3 | Done | TS2-3 |
 | TS-4 | Done | TS2-4 |
-| TS-5 | Not started | |
+| TS-5 | Done | TS2-5 |

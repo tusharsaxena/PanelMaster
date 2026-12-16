@@ -417,7 +417,8 @@ client and is run when one is available, not per release.
 Every panel, and the debug console, fades in when it shows and out when it hides (LibKa0s#98,
 LibKa0s v1.134.0; FF-2 of Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`). The
 General page's **Window** tab sets it. Start each check from the defaults (fade on, 0.2 s each way)
-with one panel, `FadeTest`, at **Panel opacity** `0.5`, locked.
+with one panel, `FadeTest`, at **Panel opacity** `0.5`, locked. FADE-7, FADE-10 and FADE-11 walk the
+unlock view through the fader (`docs/rendering.md`, *Showing and hiding*).
 
 - **FADE-1. The Window tab.** `/pm config` → General → the strip reads Master controls, Moving
   panels, New panels, **Window**, Skin. Window holds **Fade windows and displays** (ticked), **Fade-in
