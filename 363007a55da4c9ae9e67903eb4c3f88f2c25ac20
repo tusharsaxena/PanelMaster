@@ -1,0 +1,8 @@
+TS2 review (PanelMaster, feat/2026-12-16-pre-release): PASS_AFTER_FIX
+- No data set, scenario or sample names added (unlock view is the preview, player-authored exception); nothing to route, gate per client or mark beyond the unlock outline, which TS-1 asserts.
+- TS-1 and TS-2 verified red under their stated mutations (Unlock:Decorate plain f:Show(); Canvas.RestingAlpha without the IsPanelUnlocked branch), retail and forever.
+- Smoke rows FADE-10, FADE-11, ATTACH-17, FOREVER-18 have blank Result lines; index ranges updated; no signed row changed.
+- Docs: test-cases.md 13->15 and total 1323, README badge 1323/1323, module-map and rendering.md accurate.
+- No edits under libs/ or tests/_kit/; eol intact; no Lua file over 1500 lines.
+- Fixed (363007a, pre-existing on master): 'Launcher tooltip: the status values are green...' failed under KA0S_KIT_CLIENT=forever --jobs auto (shard starting on test_launcher read the WoW Forever skin's gtip.on); the case now pins Ka0s Default and restores the choice.
+- Gate at 363007a: retail and forever, serial and --jobs auto, 1323 passed 0 failed 1 skipped; luacheck 0/0 in 96 files.
