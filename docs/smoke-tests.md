@@ -34,7 +34,7 @@ client and is run when one is available, not per release.
 | DEGRADED-1 to 14 | Library-absent install | What still works and what explains itself without `libs/LibKa0s` |
 | LOC-1 to 5 | Non-English client | Panel names with non-ASCII letters: slugs, case folding, sort, round trip |
 | NUM-1 to 3 | Non-finite numbers | `nan`, `inf` and `1e999` refused by the panel CLI; one `/pm recover` repairs a stored one |
-| FOREVER-1 to 17 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, creating, moving and resizing panels, colors, artwork, strata locked and unlocked (the strata guard), profiles across a full restart, the default skin per client, the launcher, diagnostics, enable and disable, the live geometry preview, the text label, attaching to a frame, the animated fade and the unlock name, the show and hide fade |
+| FOREVER-1 to 18 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, creating, moving and resizing panels, colors, artwork, strata locked and unlocked (the strata guard), profiles across a full restart, the default skin per client, the launcher, diagnostics, enable and disable, the live geometry preview, the text label, attaching to a frame, the animated fade and the unlock name, the show and hide fade, and its edges (a delete, combat, the unlock view, an attached panel) |
 | SKIN-1 to 48 | Skins | The skinning rollout's checks: Ka0s Default as before (no HUD reset here), the Skin tab, each skin live on the settings pages, the Scope, the panels left the player's, the unlock overlay, fonts and the overrides, the console, EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker, tooltips, popups and chat; then LibKa0s v1.82.0's: the Font outline, no font settings of the addon's own, `/pm skin`, the new faces, equal widths across skins, and the overrides reset on a skin change; the picker's rows, and a clean load after the dead-export removal; then a clean load on LibKa0s v1.84.0, and the one media picker; then a clean load on LibKa0s v1.85.0, tooltip emphasis, editor headings and the delete profile confirmation; a stored pick of the deleted Friz; then LibKa0s v1.108.0: no skin companion in the panel editor, and the panels kept through a skin switch; then the one-time skin notice, account-wide, and its combat retry on LibKa0s v1.129.0 |
 
 ## Before you start
@@ -1813,6 +1813,12 @@ Forever's SavedVariables are `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/Pan
 - **FOREVER-17. The show and hide fade (LibKa0s#98).** On the Forever client, run FADE-1 to FADE-8
   → the Window tab draws, panels and the console fade in and out, reverse on a double toggle and go
   at once at 0 s and with the switch off, as on Retail, with no Lua error. Result: pass (owner-marked 2026-12-16)
+- **FOREVER-18. The fade at its edges (LibKa0s#98).** On the Forever client, run FADE-9 (a delete at
+  once, the combat-edge fade), FADE-10, FADE-11, and ATTACH-17 with `ContainerFrame1` (the first bag,
+  opened with B before typing the name) in place of `CharacterFrame` → a delete goes at once, the
+  panel fades out at the pull and back in after it, an unlock mid fade-out turns it round, a faded
+  hidden panel unlocks at full, and the attached panel fades after the bag closes and in with it, as
+  on Retail, with no Lua error. Result:
 
 ## Pending sign-off
 
