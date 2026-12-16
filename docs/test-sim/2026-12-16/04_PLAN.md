@@ -62,6 +62,6 @@ deck) stay reported there, for `/dev-copilot:review`, the standard and
 |---|---|---|
 | TS-1 | Done | TS2-1 (case), TS2-1 + TS2-2 (smoke FADE-10) |
 | TS-2 | Done | TS2-2 (case), TS2-1 + TS2-2 (smoke FADE-11) |
-| TS-3 | Not started | |
+| TS-3 | Done | TS2-3 |
 | TS-4 | Not started | |
 | TS-5 | Not started | |

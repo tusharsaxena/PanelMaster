@@ -23,7 +23,7 @@ client and is run when one is available, not per release.
 | FADE-1 to 11 | Fade | The General > Window tab (LibKa0s#98): panels and the debug console fading in and out, a reversal by a double toggle, 0 s and the switch off instant, the unlock view, a delete, a combat edge; an unlock mid fade-out turning it round, and an unlocked faded panel fading in to full |
 | ACCENT-1 to 14 | Accent bar | The BenikUI-style strip: edges, size, color, texture, its border, opacity |
 | LABEL-1 to 12 | Text label | A panel's own line of text (#2): the Label tab, font block, color, position, truncation, layering, click-through, the CLI, copy and delete, a missing font, non-ASCII text |
-| ATTACH-1 to 16 | Attach to a frame | A panel sized and placed by a target frame with per-side padding (#13): by name and by picker, padding, following moves and resizes, hiding with the target, a missing target found later, detach, panel-to-panel and the loop guard, the drag refusal, chat, combat, reload, diagnostics, copy and disable, a frame that refuses the anchor; under the unlock view, a hidden target, the overlay name's attach state and a waiting panel's drag; a label following a resized target |
+| ATTACH-1 to 17 | Attach to a frame | A panel sized and placed by a target frame with per-side padding (#13): by name and by picker, padding, following moves and resizes, hiding with the target, a missing target found later, detach, panel-to-panel and the loop guard, the drag refusal, chat, combat, reload, diagnostics, copy and disable, a frame that refuses the anchor; under the unlock view, a hidden target, the overlay name's attach state and a waiting panel's drag; a label following a resized target; the panel fading out after its target and in with it |
 | ART-1 to 30 | Artwork | The bundled catalog, fills, layers, color, custom paths, Sunn Viewport Art packs |
 | PANEL-1 to 43 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library, the geometry sliders' live preview and its one write per gesture |
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
@@ -646,6 +646,12 @@ for ATTACH-9. Have `/pm debug` open for ATTACH-11.
   and drag its corner narrower, then wider → the label stays centered on the panel and truncates at
   the new width as you drag, and shows more of the text again as the window widens, with no
   `/reload`. Result: pass (owner-marked 2026-12-16)
+- **ATTACH-17. It fades after its target (Retail).** With the fade at its defaults (General ▸
+  **Window**: on, 0.20 s each way), attach a panel to `CharacterFrame` (open it with C first, then
+  type the name). Close the character window → the window is gone at once and the panel fades out
+  over about 0.2 s after it; press C → the panel fades in with the window. Untick **Fade windows and
+  displays** → closing and opening the window take the panel at once. Tick it again afterwards.
+  **Fail:** a panel left over nothing, a pop with the fade on, or a fade with it off. Result:
 
 ## ART
 
