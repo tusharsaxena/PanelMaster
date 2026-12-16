@@ -5,7 +5,7 @@ deliberately carries none of it, only the `[tests]` badge.
 
 ## The green gate
 
-All three must pass **before every commit**. A commit with red tests or lint errors is
+All five must pass **before every commit**. A commit with red tests or lint errors is
 forbidden, and a logic change without a covering test is not done.
 
 ```sh

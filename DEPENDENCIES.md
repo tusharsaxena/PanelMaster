@@ -87,11 +87,13 @@ you are overriding the distribution's package manager. Prefer pipx.
 ```sh
 lua tests/run.lua                                    # the headless suite — must be green
 KA0S_KIT_CLIENT=forever lua tests/run.lua            # the same suite under the Forever kit profile (clients-§6)
+lua tests/run.lua --jobs auto                        # the suite sharded across child processes
+KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto  # and sharded under the Forever profile
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .  # must be 0 errors, 0 warnings
 bash tests/_kit/run-automated-tests.sh --suite complexity  # sighted lizard report (release only)
 ```
 
-The first three are the commit gate. The fourth is a **release** step, not a commit gate
+The first five are the commit gate. The sixth is a **release** step, not a commit gate
 (`performance-§10`). What each one means, what it does and does not cover, and the vendor and
 artwork gates that none of them can see, are all in [`docs/testing.md`](docs/testing.md).
 
