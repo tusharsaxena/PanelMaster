@@ -86,9 +86,10 @@ line of the report carries the `[Diag]` tag.
 |---|---|
 | `[<id>] '<name>' enabled=… frame=… unlocked=…` | The record's identity and its frame name (`PanelMaster_Panel_<slug>`, stamped at create) |
 | `differs from template:` | Every field that differs from `C.PANEL_TEMPLATE`, keys sorted so two reports diff cleanly, or `-` for a panel still on the template |
-| `renderer: frame=… shown=… want=… live WxH record WxH match=…` | The renderer against the record. `frame=NO` means the record has no frame |
+| `renderer: frame=… shown=… want=… live WxH record WxH match=…` | The renderer against the record. `frame=NO` means the record has no frame. A panel attached to a frame prints `renderer: frame=yes shown=… want=… attached (size follows the target)` and no `alpha:` line, because its size is the target's and can read secret on Retail |
 | `alpha: live=… target=… floor=… mouseover=… tracked=… match=…` | The live alpha against the alpha the panel should hold, or its mouseover floor |
-| `position: record … live … offscreen=…` | The record's anchor, the frame's live anchor, and whether `/pm recover` would move it. `offscreen` is recover's own test (`R.IsOffScreen`), asked without recovering anything |
+| `position: record … live … offscreen=…` | The record's anchor, the frame's live anchor, and whether `/pm recover` would move it. `offscreen` is recover's own test (`R.IsOffScreen`), asked without recovering anything. An attached panel's live anchor reads `attached` |
+| `attach: <frame> found=… attached=… pad L… R… T… B…` | Only for a panel with a target frame ([#13](https://github.com/tusharsaxena/PanelMaster/issues/13)): the frame it asks for, whether that frame exists now, whether the panel is attached to it, and the four paddings. `found=yes attached=no` is the shape of "it ignores my frame", and a loop the guard refused adds ` refused: <why>` |
 | `media:` | Each of the four media fields with how it resolved: `ok`, `none`, `missing -> Solid` or `no LSM -> Solid` |
 | `art:` | `none`; a custom path **verbatim** and whether it resolved; or a catalog id, whether the catalog still has it, the path and the quad count |
 

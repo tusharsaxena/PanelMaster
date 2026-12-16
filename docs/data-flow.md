@@ -36,7 +36,9 @@ pure inputs, and it is not an imperative sweep of `Hide()` because a hidden fram
 next combat transition or settings change re-renders it, and the addon is visibly running again
 while it claims to be off. It is a different question from `settings.enabled`, which answers the
 player's master switch; the latch's other hold has nothing to do with that switch. Nothing shows a
-panel frame except `Canvas:Render`, so one rung there reaches every path.
+panel frame except `Canvas:Render`, so one rung there reaches every path. Every show and hide it
+makes goes through the library's fader (`NS.Compat.FadeSetShown`, LibKa0s#98), so all four switches
+fade; [rendering.md](rendering.md) ▸ *Showing and hiding* has the detail.
 
 The other two addon-wide rows on the **Master controls** tab are honored in the same place, as
 **multipliers** rather than replacements: `settings.scale` multiplies each panel's own `scale` and
