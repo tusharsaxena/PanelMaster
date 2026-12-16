@@ -399,18 +399,18 @@ client and is run when one is available, not per release.
 - **LOOK-30. The fade is animated (#8).** A panel with **Fade unless hovered** and **Faded opacity**
   `0`. Move the cursor onto it → it fades in over about 0.15 s; move off → it fades out over about
   0.3 s, slower than it came in. **Fail:** it pops in or out in one step, or stutters (visible
-  steps rather than a smooth ramp). Result:
+  steps rather than a smooth ramp). Result: pass (owner-marked 2026-12-16)
 - **LOOK-31. A reversal does not jump.** Move onto the faded panel and straight off again before it
   has fully appeared → it turns round from the opacity it had reached and fades back out. Do the
   same the other way (leave, then return mid fade-out). **Fail:** a flash to full or to nothing, or
-  the fade restarting from one end. Result:
+  the fade restarting from one end. Result: pass (owner-marked 2026-12-16)
 - **LOOK-32. A still cursor survives a re-render.** Hover a faded panel until it is fully visible,
   keep the cursor still and enter combat (or change zone) → it stays fully visible, with no flash
-  out and back. With **Visibility** set so the panel stays shown through the change. Result:
+  out and back. With **Visibility** set so the panel stays shown through the change. Result: pass (owner-marked 2026-12-16)
 - **LOOK-33. Locking fades a faded panel down.** A panel with **Fade unless hovered** and **Faded
   opacity** `0`. `/pm unlock` → it shows fully, with its outline. Move the cursor away from it, then
   `/pm lock` → it fades out over about 0.3 s, as in LOOK-30, rather than vanishing at once.
-  **Fail:** it disappears in one step on lock. Result:
+  **Fail:** it disappears in one step on lock. Result: pass (owner-marked 2026-12-16)
 
 ## FADE
 
@@ -424,38 +424,38 @@ with one panel, `FadeTest`, at **Panel opacity** `0.5`, locked.
   duration (s)** and **Fade-out duration (s)** (both 0.20, 0 to 1 in 0.05 steps), with the library's
   tooltips. Untick the fade → both sliders gray out; tick it → they come back. `/pm set
   settings.fadeIn 5` → refused, nothing stored. **Fail:** the tab missing or out of place, a slider
-  that stays live with the fade off, or a 5 s fade accepted. Result:
+  that stays live with the fade off, or a 5 s fade accepted. Result: pass (owner-marked 2026-12-16)
 - **FADE-2. A panel fades in.** Untick **Enabled** on FadeTest's General tab, then tick it → the panel
   rises from nothing to its half opacity over about 0.2 s, and stays at half, never full. **Fail:** it
-  pops in, or ends at full opacity. Result:
+  pops in, or ends at full opacity. Result: pass (owner-marked 2026-12-16)
 - **FADE-3. A panel fades out.** Untick **Enabled** → the panel sinks to nothing over about 0.2 s and
   is gone. Tick it again → it comes back at half opacity, not invisible. **Fail:** it vanishes in one
-  step, or comes back invisible or at full. Result:
+  step, or comes back invisible or at full. Result: pass (owner-marked 2026-12-16)
 - **FADE-4. A double toggle reverses.** Set **Fade-out duration** to 1. Untick **Enabled** and, while
   the panel is still fading out, tick it again → it turns round from where it was and fades back to
   half opacity; it never disappears. Then `/pm disable` and straight `/pm enable` → the same for every
   panel. **Fail:** a flash to full or to nothing, the fade restarting from zero, or the panel ending
-  hidden. Result:
+  hidden. Result: pass (owner-marked 2026-12-16)
 - **FADE-5. 0 s is instant.** Set both durations to 0 → untick and tick **Enabled** → the panel goes
-  and comes back at once, at half opacity, with no ramp. **Fail:** any visible fade. Result:
+  and comes back at once, at half opacity, with no ramp. **Fail:** any visible fade. Result: pass (owner-marked 2026-12-16)
 - **FADE-6. The fade switched off.** Untick **Fade windows and displays** (durations back at 0.20) →
   **Enabled** off and on hides and shows the panel at once; `/pm debug` opens the console at once and
   its close mark closes it at once. Tick the fade again → both fade again. **Fail:** a fade with the
-  switch off, or none after it is back on. Result:
+  switch off, or none after it is back on. Result: pass (owner-marked 2026-12-16)
 - **FADE-7. Unlocking and locking.** Untick **Enabled** on FadeTest, then `/pm unlock` → the panel
   fades in with its outline and name; `/pm lock` → it fades out again. A panel with **Fade unless
   hovered** and **Faded opacity** `0.2`: `/pm unlock`, move the cursor away, `/pm lock` → it fades
   down to its faded opacity (LOOK-33), with no flash to nothing or to full. **Fail:** the disabled
-  panel popping in on unlock, or a jump at the end of either fade. Result:
+  panel popping in on unlock, or a jump at the end of either fade. Result: pass (owner-marked 2026-12-16)
 - **FADE-8. The debug console fades.** `/pm debug` → the console fades in; its close mark → it fades
   out. Escape with it open → it closes at once (the client's own close, no fade). Open it and close it
   twice quickly → it ends in the state of the last press. **Fail:** a pop in or out from the commands,
-  or a console left open or closed against the last press. Result:
+  or a console left open or closed against the last press. Result: pass (owner-marked 2026-12-16)
 - **FADE-9. A delete goes at once; a combat edge fades.** **Delete panel…** on FadeTest → it is gone at
   once, with no fade of an empty frame. Make a second panel and set **General visibility** to
   **Only out of combat**; pull a training dummy → the panel fades out as combat starts; leave combat →
   it fades back in. **Fail:** a fading empty frame on delete, a Lua error at the pull, or a panel left
-  showing in combat. Result:
+  showing in combat. Result: pass (owner-marked 2026-12-16)
 
 ## ACCENT
 
@@ -509,46 +509,46 @@ shipped look, and a second panel for LABEL-10.
   full width), **Font** (*Font | Font size*, *Font color | Use class color*, *Font outline | Font
   shadow*: Friz Quadrata TT, 14, white, Outline, shadow off) and **Position** (*Label position*
   CENTER, then *Label X offset | Label Y offset* at 0). No *Use the skin's* row anywhere on the tab.
-  The panel shows no text. Result:
+  The panel shows no text. Result: pass (owner-marked 2026-12-16)
 - **LABEL-2. Switching it on.** Tick **Enable label** with the text still empty → nothing draws.
   Type `Damage Meter` in **Label text** and press Enter → white, outlined text appears centered on the
-  panel. Untick **Enable label** → it goes; tick it → it is back, unchanged. Result:
+  panel. Untick **Enable label** → it goes; tick it → it is back, unchanged. Result: pass (owner-marked 2026-12-16)
 - **LABEL-3. The font block.** Pick another font in **Font** (the picker previews each face) → the
   label redraws in it. Drag **Font size** to 6 and to 48 → it shrinks and grows. Set **Font outline**
-  to None, Outline and Thick outline in turn, and tick **Font shadow** → each shows at once. Result:
+  to None, Outline and Thick outline in turn, and tick **Font shadow** → each shows at once. Result: pass (owner-marked 2026-12-16)
 - **LABEL-4. Color and class color.** Pick a red at half opacity → the label turns half-transparent
   red. Tick **Use class color** → your class color at the same half opacity. Untick it → the red is
-  back. Result:
+  back. Result: pass (owner-marked 2026-12-16)
 - **LABEL-5. Position.** Step **Label position** through all nine points → the text pins to that
   corner, edge or the middle, reading from the left edge at the left points and ending on the right
   edge at the right points. At TOPLEFT, set X 8 and Y -6 → the text sits 8 in and 6 down from the
-  corner. Result:
+  corner. Result: pass (owner-marked 2026-12-16)
 - **LABEL-6. Long text stays on one line.** Type a label far wider than the panel → it stays on one
   line and ends in `...` at the panel's edge rather than wrapping or running past it. Narrow the panel
-  on **Size and position** → it truncates earlier. Result:
+  on **Size and position** → it truncates earlier. Result: pass (owner-marked 2026-12-16)
 - **LABEL-7. Layering.** Set the panel's artwork to a bundled piece with **Draw layer** *Above border
   and accent*, and an accent bar under the text → the label draws over both. `/pm unlock` → the gold
   unlock name draws over the label (temporary chrome); `/pm lock` → the label is back on top. Tick
   **Fade unless hovered** with **Faded opacity** 0 → the label fades with the panel and returns on
-  hover. Result:
+  hover. Result: pass (owner-marked 2026-12-16)
 - **LABEL-8. Click-through.** With the panels locked, click on the label's text → the click lands on
-  whatever is behind the panel. Result:
+  whatever is behind the panel. Result: pass (owner-marked 2026-12-16)
 - **LABEL-9. From chat.** `/pm panel <name> labelText Raid Frames` → the label reads `Raid Frames`
   (everything after the field name, no quotes). `/pm panel <name> labelOutline thickoutline` and
   `labelPoint topleft` → both apply. `/pm panel <name> labelFont Comic Sans` → refused, naming the
   fonts that exist. `/pm panel <name>` → the dump lists the eleven `label*` fields after the artwork
-  fields. Result:
+  fields. Result: pass (owner-marked 2026-12-16)
 - **LABEL-10. Copy, delete and profiles.** On a second panel, **Copy settings from panel** the first
   → it gains the same label. Delete the first panel → no text is left floating where it was.
-  `/reload` → the second panel's label is unchanged. Result:
+  `/reload` → the second panel's label is unchanged. Result: pass (owner-marked 2026-12-16)
 - **LABEL-11. A font that is no longer installed.** Pick a font another addon supplies, then disable
   that addon and `/reload` → the label draws in the game's standard face with no Lua error, and
   `/pm debug` shows one line naming the missing font. The **Font** picker still names the stored
-  font. Result:
+  font. Result: pass (owner-marked 2026-12-16)
 - **LABEL-12. Non-ASCII text.** Set the label text to `Übersicht · Dégâts` with **Font** `Friz
   Quadrata TT` → every letter draws, the accents and the middle dot included, with no `?` or empty
   box. Narrow the panel (**Width**) until the text no longer fits → it ends in `...`, with no broken
-  or half-drawn character before it. Result:
+  or half-drawn character before it. Result: pass (owner-marked 2026-12-16)
 
 ## ATTACH
 
@@ -560,66 +560,66 @@ for ATTACH-9. Have `/pm debug` open for ATTACH-11.
   **Attach to a frame**: *Target frame* (empty, full width), *Pick a frame | Detach* (Detach
   disabled), a status line *Not attached: the panel uses the size and position below.*, then *Left
   padding | Right padding* and *Top padding | Bottom padding*, all 0. Below it **Size**, **Position**
-  and **Layer** are as before and enabled. Result:
+  and **Layer** are as before and enabled. Result: pass (owner-marked 2026-12-16)
 - **ATTACH-2. Attach by name.** Type `ChatFrame1` into **Target frame** and press Enter → the panel
   jumps to exactly cover the chat window; the status line reads *Attached to ChatFrame1 ...*;
   **Width**, **Height**, **Screen anchor point** and **X / Y offset** are disabled; **Detach** is
-  enabled. No Lua error. Result:
+  enabled. No Lua error. Result: pass (owner-marked 2026-12-16)
 - **ATTACH-3. Padding.** Drag **Left padding** to 10 → the panel's left edge moves out 10 while you
   drag (live), and one `[Set]` line is written on release. Set Right 10, Top 20, Bottom 5 → each side
   reaches past the chat window by that much. Set Top to -20 → the top edge pulls inside the window.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **ATTACH-4. It follows the target.** Unlock the chat window (right-click its tab) and drag it
   somewhere else, then resize it from its corner → the panel moves and resizes with it at once, with
-  the paddings kept. Result:
+  the paddings kept. Result: pass (owner-marked 2026-12-16)
 - **ATTACH-5. It hides with the target.** Attach a panel to a frame you can close, for example
   `CharacterFrame` (open it with C first, then type the name). Close the character window → the panel
-  hides; open it → the panel comes back. Result:
+  hides; open it → the panel comes back. Result: pass (owner-marked 2026-12-16)
 - **ATTACH-6. Pick a frame.** Detach, then press **Pick a frame** → an outline follows the frame
   under the cursor with its name beside it and the hint *Left-click to pick, right-click to cancel*.
   Left-click the chat window → the panel attaches and chat prints *'<panel>' is attached to
   ChatFrame1.* (or the name of the chat frame you clicked). Press **Pick a frame** again and
   right-click → it cancels with nothing changed; again with Escape → same, and Escape does not also
-  close the settings window. Result:
+  close the settings window. Result: pass (owner-marked 2026-12-16)
 - **ATTACH-7. A missing target, then found.** `/pm panel <name> attachTo NoSuchFrame` → the panel
   stays at its own size and position (not hidden), and the status line reads *Waiting for
   NoSuchFrame: ...*. Then attach to the frame of an addon that is installed but **load on demand**
   and not loaded yet (for example `/pm panel <name> attachTo EncounterJournal` before opening the
   Adventure Guide), and open it (Shift-J) → the panel attaches as soon as the addon loads, with no
-  `/reload`. Result:
+  `/reload`. Result: pass (owner-marked 2026-12-16)
 - **ATTACH-8. Detach.** Press **Detach** (or `/pm panel <name> attachTo none`) → the panel goes back
   to exactly where it was before ATTACH-2, at its old size; the geometry controls are enabled again.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **ATTACH-9. Another panel, and the loop guard.** Attach panel A to panel B by B's frame name (its
   **Panel name** tooltip shows it, `PanelMaster_Panel_<name>`) → A covers B, with the paddings. Move
   B (unlock and drag it) → A follows. Untick B's **Enable this panel** → A hides too. Now try to
   attach B to A → refused in chat: *'A' is attached to this panel, so this panel cannot be attached to
   it*. Try to attach A to its own frame name → refused: *a panel cannot be attached to itself*. With
   the panels unlocked, **Pick a frame** on B and point at A → A is not offered (the outline skips to
-  a frame behind it). Result:
+  a frame behind it). Result: pass (owner-marked 2026-12-16)
 - **ATTACH-10. Unlocked, it cannot be dragged.** With A attached, `/pm unlock` → A shows its outline
   and its name followed by `(attached to <B's frame name>)` (ATTACH-15); try to drag it → it does not move, and chat explains it is attached and how to detach.
-  `/pm lock` → A is still click-through: a click on it lands on whatever is behind it. Result:
+  `/pm lock` → A is still click-through: a click on it lands on whatever is behind it. Result: pass (owner-marked 2026-12-16)
 - **ATTACH-11. From chat, combat, reload and diagnostics.** `/pm panel <name> pickframe` → the
   picker starts. In combat, press **Pick a frame** → refused with *Can't pick a frame in combat.*; a
   pick in progress when a pull starts ends by itself. While attached, enter combat and close/open the
   target (for example a bag) → the panel still hides and shows with it, with no taint warning.
   `/reload` → the panel is attached again with its paddings. `/pm diagnostics` → the panel's block
   has an `attach:` line naming the target with `found=yes attached=yes`. `/pm panel <name>` → the
-  dump lists `attachTo` and the four paddings after `y`. Result:
+  dump lists `attachTo` and the four paddings after `y`. Result: pass (owner-marked 2026-12-16)
 - **ATTACH-12. Copy settings and disable.** On a third panel, **Copy settings from panel** A → it
   gains A's paddings but is **not** attached (the target is position, which a copy keeps). `/pm
   disable` → every panel goes, attached ones included, and closing or opening a target brings none
-  back; `/pm enable` → they return, attached. Result:
+  back; `/pm enable` → they return, attached. Result: pass (owner-marked 2026-12-16)
 - **ATTACH-13. A frame that will not take the anchor (Retail).** Try to attach to a frame that only
   accepts trusted anchors, for example an aura container from another addon, or Blizzard's
   `BuffFrame` → either it attaches, or the panel stays at its own size and position with the status
   line *Waiting for ...* and `/pm diagnostics` shows `found=yes attached=NO`; either way no Lua error.
-  Note which happened. Result:
+  Note which happened. Result: pass (owner-marked 2026-12-16)
 - **ATTACH-14. Unlocked over a hidden target, hidden again on lock.** Attach a panel to
   `CharacterFrame` (open it with C first, then type the name) and close the character window → the
   panel hides (ATTACH-5). `/pm unlock` → the panel shows where the character window sits, with its
-  outline. `/pm lock` → it is gone. Press C → it is back with the window. Result:
+  outline. `/pm lock` → it is gone. Press C → it is back with the window. Result: pass (owner-marked 2026-12-16)
 - **ATTACH-15. The unlock name says the attach state.** Attach panel A to `ChatFrame1`, panel B to
   `CharacterFrame` (open it with C first, then type the name), and `/pm panel <C> attachTo
   NoSuchFrame` on a third panel; keep a fourth panel free. Close the character window, then `/pm
@@ -629,12 +629,12 @@ for ATTACH-9. Have `/pm debug` open for ATTACH-11.
   hidden` at once; close it → they come back. Drag the waiting panel → it moves (a waiting panel is
   not attached), and after `/pm lock` and `/reload` it is where you dropped it. Untick **Show names
   while unlocked** → every name goes with its words. Note how the longer name reads over a small
-  panel or a CENTER label. Result:
+  panel or a CENTER label. Result: pass (owner-marked 2026-12-16)
 - **ATTACH-16. The label follows a resized target (Retail).** Attach a panel to `ChatFrame1` and give
   it a CENTER label longer than the chat window is wide. Unlock the chat window (right-click its tab)
   and drag its corner narrower, then wider → the label stays centered on the panel and truncates at
   the new width as you drag, and shows more of the text again as the window widens, with no
-  `/reload`. Result:
+  `/reload`. Result: pass (owner-marked 2026-12-16)
 
 ## ART
 
@@ -774,7 +774,7 @@ and at least one art pack; skip those without it.
   active, and above it, in the page's chrome band, a **single row**: the **Panel** picker on the left
   and **New panel** on the right, separated from the strip by a hairline rule. Neither is a tab or
   in the scroll area, they stay put on every tab, and no second box is drawn around them. **Fail:** a
-  band two or three rows deep (`options-ui-§14`). Result:
+  band two or three rows deep (`options-ui-§14`). Result: pass (owner-marked 2026-12-16)
 - **PANEL-11. Panels opened first.** On a fresh login, `/pm config` and click **Panels** before any
   other page → the band holds its one row, and the picker and the create box each take **half the
   band's width**, not a fixed 150 pixels. Resize the Settings window → both follow. Result: pass (owner-marked 2026-10-10)
@@ -824,7 +824,7 @@ and at least one art pack; skip those without it.
   `<name> (disabled)`. Result: pass (owner-marked 2026-10-10)
 - **PANEL-22. Controls apply on release.** Drag a panel's **Frame level** or **Panel opacity** slider
   and pick a color → the panel updates as you release. (The geometry sliders follow the drag instead
-  since #5: PANEL-41.) Result:
+  since #5: PANEL-41.) Result: pass (owner-marked 2026-12-16)
 - **PANEL-23. Per-panel Unlock.** Tick **Unlock** on the selected panel → only that panel grows an
   outline and drag handle; drag it, untick. With a panel open on **Panels**, untick **General ▸ Lock
   frame** → back on **Panels**, **Unlock** shows ticked and grayed; tick **Lock frame** → unticked and
@@ -936,7 +936,7 @@ and at least one art pack; skip those without it.
   *"How visible the whole panel is: background, border, accent bars and artwork together."* and ends
   *"Multiplied by Master opacity on the General page > Master controls."*; **Faded opacity** ends
   *"Needs Fade unless hovered."* Change one control on each tab, `/reload` → every change is still
-  there, and every other value is what it was before the pass. Result:
+  there, and every other value is what it was before the pass. Result: pass (owner-marked 2026-12-16)
 - **PANEL-38. Master controls words (settings rework 2026-12-09, S1).** On **General › Master
   controls**, hover each row. **Lock frame** opens *"Stop the frame being dragged. While it is
   unlocked the display shows placeholder content, or your own content, so it can be seen and placed;
@@ -945,7 +945,7 @@ and at least one art pack; skip those without it.
   **Master opacity** each end by saying they multiply each panel's own value. **General visibility**
   and **Debug console** show the library's sentence alone. **Reset position** reads *"Move every
   panel back to the middle of the screen."* On **Panels › Background and border** and **Accent bar**,
-  every border and bar control's tooltip reads as before. Result:
+  every border and bar control's tooltip reads as before. Result: pass (owner-marked 2026-12-16)
 - **PANEL-39. The editor's headings are the library's (LibKa0s v1.130.0, `O.Section`).** Open
   **Panels** with a panel selected and visit each of the six tabs. Every subsection heading
   (*Panel*, *Visibility*, *Size*, *Position*, *Layer*, *Background*, *Border*, *Edges*, *Fill*,
@@ -954,7 +954,7 @@ and at least one art pack; skip those without it.
   **General** page: the same face, size and side rules, now with the General page's small gap under
   it before the first control. Switch skins on the **Skin** tab and look again → the headings follow
   the skin. Switch tabs and panels several times → no heading is doubled, lost or left behind on
-  another tab. Result:
+  another tab. Result: pass (owner-marked 2026-12-16)
 - **PANEL-40. The Panels band on the library's group (LibKa0s v1.130.0, `O.PageHeader{ layout }`).**
   `/reload`, open another addon's settings page with rows first (or switch General tabs a few times),
   then open **Panels** → the band above the tab strip shows the **Panel** picker and the **New panel**
@@ -968,18 +968,18 @@ and at least one art pack; skip those without it.
   panel stays where the slider says, and `/pm panel <name>` reports the released value. Repeat once
   with the panel unlocked (`/pm unlock`) → the outline and name label follow the drag too. **Fail:**
   the panel only moves on release, jumps back to the old value during the drag, or the art or bars
-  lag behind the frame. Result:
+  lag behind the frame. Result: pass (owner-marked 2026-12-16)
 - **PANEL-42. One write per drag (#5).** `/pm debug on`, then drag **Width** across a wide range in
   one gesture and release → the debug console shows exactly one `[Set]` line for `width`, printed on
   release, and none while dragging. Hold the thumb still mid-drag for a second before releasing →
   still one line, on release. **Fail:** a `[Set]` line per step, or one printed while the button is
-  still down. Result:
+  still down. Result: pass (owner-marked 2026-12-16)
 - **PANEL-43. A mouse-wheel nudge is stored (#5).** Click once on the **X offset** slider (so it takes
   the wheel), then roll the mouse wheel a few clicks over it without pressing a button → the panel
   moves with each click, and a moment after the last one the debug console shows one `[Set]` line
   for `x`. Switch to another tab and back, or `/reload` → the slider and the panel keep the nudged
   value. **Fail:** the slider and the panel move but the value is lost on a rebuild or a reload (the
-  defect before #5). Result:
+  defect before #5). Result: pass (owner-marked 2026-12-16)
 
 ## PROFILE
 
@@ -1248,7 +1248,7 @@ and at least one art pack; skip those without it.
   the width never moved. Fold it, close it with the close mark and `/pm debug` again → it reopens
   folded; `/reload` → it opens expanded. Fail: a blank square where the minimize or expand mark
   should be (the `LibKa0s icons:` line lost the mark's two icon names and the prune removed them), the
-  window jumping when it folds, or a height lost across a fold. Result:
+  window jumping when it folds, or a height lost across a fold. Result: pass (owner-marked 2026-12-16)
 
 ## LAUNCH
 
@@ -1780,22 +1780,22 @@ Forever's SavedVariables are `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/Pan
 - **FOREVER-12. Enable and disable.** `/pm disable` → every panel goes away; `/pm unlock` → the disabled line and the panels stay locked (STATE-4); `/pm enable` → they return, as on Retail (STATE-1). Result: passed (owner, 2026-11-08)
 - **FOREVER-13. The live geometry preview (#5).** On the Forever client, run PANEL-41 and PANEL-42 on
   one panel → the panel follows the **Width** and **X offset** drags live, and a drag held still
-  before release writes one `[Set]` line, on release. Result:
+  before release writes one `[Set]` line, on release. Result: pass (owner-marked 2026-12-16)
 - **FOREVER-14. The text label (#2).** On the Forever client, run LABEL-2, LABEL-3 and LABEL-5 on
   one panel → the label draws, every font in the **Font** picker renders (none draws blank), the
-  outline and shadow show, and the nine positions pin as on Retail, with no Lua error. Result:
+  outline and shadow show, and the nine positions pin as on Retail, with no Lua error. Result: pass (owner-marked 2026-12-16)
 - **FOREVER-15. Attach to a frame (#13).** On the Forever client, run ATTACH-2, ATTACH-3, ATTACH-5,
   ATTACH-6 and ATTACH-8 on one panel, with `ChatFrame1` and, for ATTACH-5, the first bag
   (`ContainerFrame1`, opened with B before typing the name) → the panel covers, follows and hides with its target, the picker outlines and picks, and
-  detach restores it, with no Lua error and no secret-value error. Result:
+  detach restores it, with no Lua error and no secret-value error. Result: pass (owner-marked 2026-12-16)
 - **FOREVER-16. The fade and the unlock name (#8, #13).** On the Forever client, run LOOK-30, LOOK-31
   and LOOK-33 on one panel, then ATTACH-15 with `ContainerFrame1` (the first bag, opened with B before
   typing the name) in place of `CharacterFrame` → the fade ramps in and out smoothly, turns round
   without a jump and fades down on lock, and the overlay names read the attach state as on Retail,
-  with no Lua error. Result:
+  with no Lua error. Result: pass (owner-marked 2026-12-16)
 - **FOREVER-17. The show and hide fade (LibKa0s#98).** On the Forever client, run FADE-1 to FADE-8
   → the Window tab draws, panels and the console fade in and out, reverse on a double toggle and go
-  at once at 0 s and with the switch off, as on Retail, with no Lua error. Result:
+  at once at 0 s and with the switch off, as on Retail, with no Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## Pending sign-off
 
