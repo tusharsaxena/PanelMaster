@@ -1,9 +1,10 @@
 -- tests/test_fade.lua — the fade (LibKa0s#98, FF-2 of Ka0sAddonsCommonTasks
 -- docs/2026-12-15-FADE_AND_FOLDED_MARKER): the General page's Window tab, the config the library
 -- reads, and every panel shown and hidden through the fader (show fades in, hide fades out, a show
--- mid-fade-out reverses it, 0 s and the switch off are instant), the unlock view's show and an
--- unlock mid fade-out turning it round, the mouseover driver standing aside mid-fade, a re-render
--- mid-fade, a delete mid-fade, and the debug console following the tab.
+-- mid-fade-out reverses it, 0 s and the switch off are instant), the unlock view's show, an
+-- unlock mid fade-out turning it round and an unlocked faded panel fading in to full, the mouseover
+-- driver standing aside mid-fade, a re-render mid-fade, a delete mid-fade, and the debug console
+-- following the tab.
 --
 -- The kit runs every fade instant (LIBKA0S_FADE_MODE, kit revision 76), so these cases put the
 -- library in "live" mode and step its clock (W.FadeStep), then restore it with W.FadeMode(nil).
@@ -220,6 +221,30 @@ test("Panels fade: unlocking mid fade-out reverses it, the panel stays with its 
   U:SetUnlocked(false)
   assertEqual(W.FadeIsFading(f), "out", "locking did not fade the disabled panel out")
   W.FadeFinish()
+  assertFalse(f:IsShown())
+end))
+
+test("Panels fade: unlocking a hidden faded panel fades it in to its full opacity, globally and on its own", live(function()
+  -- red under: Canvas.RestingAlpha without its NS.Unlock:IsPanelUnlocked branch (the fade-in ends at
+  -- the faded rest, 0, and a hidden panel is not tracked by the mouseover driver, so nothing lifts it:
+  -- the unlock view draws a panel nobody can see). TS-2 of docs/test-sim/2026-12-16/; smoke FADE-11.
+  local rec, f = settledPanel("FadedHidden", { alpha = 1, mouseover = true, mouseoverAlpha = 0 })
+  assertNear(f.__fadeAlpha, 0, nil, "the panel is not resting at its faded alpha")
+  R:Set(rec.id, "enabled", false); W.FadeFinish()
+  assertFalse(f:IsShown())
+  U:SetUnlocked(true)
+  assertEqual(W.FadeIsFading(f), "in", "the global unlock showed the panel without a fade")
+  W.FadeFinish()
+  assertTrue(f:IsShown())
+  assertNear(f:GetAlpha(), 1, nil, "the global unlock left the panel at its faded alpha")
+  U:SetUnlocked(false); W.FadeFinish()
+  assertFalse(f:IsShown(), "locking left the disabled panel shown")
+  U:SetPanelUnlocked(rec.id, true)
+  assertEqual(W.FadeIsFading(f), "in", "the panel's own unlock showed it without a fade")
+  W.FadeFinish()
+  assertTrue(f:IsShown())
+  assertNear(f:GetAlpha(), 1, nil, "the panel's own unlock left it at its faded alpha")
+  U:SetPanelUnlocked(rec.id, false); W.FadeFinish()
   assertFalse(f:IsShown())
 end))
 

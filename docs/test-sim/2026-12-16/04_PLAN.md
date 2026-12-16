@@ -59,7 +59,7 @@ deck) stay reported there, for `/dev-copilot:review`, the standard and
 | ID | Status | Commit |
 |---|---|---|
 | TS-1 | Done | TS2-1 |
-| TS-2 | Not started | |
+| TS-2 | Done | TS2-2 |
 | TS-3 | Not started | |
 | TS-4 | Not started | |
 | TS-5 | Not started | |
