@@ -11,6 +11,8 @@ forbidden, and a logic change without a covering test is not done.
 ```sh
 lua tests/run.lua     # all suites green; exits non-zero on any failure
 KA0S_KIT_CLIENT=forever lua tests/run.lua   # the same under the kit's forever profile (clients-§6)
+lua tests/run.lua --jobs auto   # the same suites fanned out across shards (see "Suite order and --jobs")
+KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto   # and sharded under the forever profile
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .   # 0 errors, 0 warnings
 ```
 
@@ -483,6 +485,28 @@ suite that reads a hidden panel's `IsShown()`.
 The suites share one addon environment, so any case that touches the registry starts by emptying it
 (`R:DeleteAll()`, and `Canvas:RenderAll()` where frames matter). A case that inherits the previous
 one's panels passes or fails depending on the order it ran in, which is the worst kind of flake.
+
+### Suite order and `--jobs`
+
+`--jobs N` (or `auto`) fans the run out to N child processes, each started with `--shard I/N`
+(`tests/_kit/framework.lua`). Every shard loads all the suite files, so what a file publishes at load
+time exists everywhere, but each shard runs only its own contiguous slice of `SUITES`. `auto` picks N
+from the machine's CPUs and free memory, so the slice boundaries move from one machine, or one load,
+to the next. Every suite therefore has to stand on its own: it may not rely on state an earlier suite
+left behind, and it must put back what it changes, because the kit's only hook is `afterSuite`. A
+suite that needs a setting sets it, and restores the old value pass or fail; for example the
+launcher's color case pins Ka0s Default, since the Forever client's default skin is WoW Forever.
+No shared stand-up helper is needed here: every suite already builds what it reads.
+
+The isolation check runs each suite alone, as the first and only suite of its shard, with N the number
+of entries in `SUITES` (61 on 2026-12-17):
+
+```sh
+for i in $(seq 1 61); do lua tests/run.lua --shard $i/61 || echo "suite $i is not self-sufficient"; done
+```
+
+Run it under both clients (`KA0S_KIT_CLIENT=forever` for the second). A green `--jobs auto` run alone
+proves little, because it only tests the boundaries this machine happened to pick.
 
 ## Writing tests
 
