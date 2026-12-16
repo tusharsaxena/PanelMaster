@@ -44,6 +44,8 @@ The run lead made 03's open decisions under the instruction; they stand as writt
 - **TS-1 also asserts the outline.** The overlay's edges are shown after the reversal, so the panel
   is drawn as the unlock view draws it, not only shown.
 - **Commits:** one per fix, `TS2-<n>: ...`, each updating this ledger. This file rides with TS-1.
+  TS-1's and TS-2's smoke rows (FADE-10, FADE-11) land in one commit after their cases,
+  `TS2-1 + TS2-2: ...`, so ATTACH-17 and FOREVER-18 (TS-3, TS-4) can name them.
 - **TS-5's docs.** `docs/ARCHITECTURE.md`'s Documentation map already names `docs/test-sim/`
   (2026-12-09), so it is unchanged. `docs/testing.md` has no per-suite count; its fade paragraph is
   unchanged. `docs/module-map.md`'s `tests/test_fade.lua` row names the two new cases.
@@ -58,8 +60,8 @@ deck) stay reported there, for `/dev-copilot:review`, the standard and
 
 | ID | Status | Commit |
 |---|---|---|
-| TS-1 | Done | TS2-1 |
-| TS-2 | Done | TS2-2 |
+| TS-1 | Done | TS2-1 (case), TS2-1 + TS2-2 (smoke FADE-10) |
+| TS-2 | Done | TS2-2 (case), TS2-1 + TS2-2 (smoke FADE-11) |
 | TS-3 | Not started | |
 | TS-4 | Not started | |
 | TS-5 | Not started | |

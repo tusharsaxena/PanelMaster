@@ -20,7 +20,7 @@ client and is run when one is available, not per release.
 | SLASH-1 to 10 | Slash commands | Bare `/pm`, help and the landing list, unknown verbs, `set` clamps and refusals, `/pm list`, the `/pm panels` and `/pm panel <name>` reports in the debug console |
 | FRAME-1 to 37 | Panels | Create, drag, lock, click-through, snapping, default sizes, master scale, recovery, frame names, rename, copy, reset, delete, layering (unlock outline, popups over high panels, above-all art) |
 | LOOK-1 to 33 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade, fading down on lock |
-| FADE-1 to 9 | Fade | The General > Window tab (LibKa0s#98): panels and the debug console fading in and out, a reversal by a double toggle, 0 s and the switch off instant, the unlock view, a delete, a combat edge |
+| FADE-1 to 11 | Fade | The General > Window tab (LibKa0s#98): panels and the debug console fading in and out, a reversal by a double toggle, 0 s and the switch off instant, the unlock view, a delete, a combat edge; an unlock mid fade-out turning it round, and an unlocked faded panel fading in to full |
 | ACCENT-1 to 14 | Accent bar | The BenikUI-style strip: edges, size, color, texture, its border, opacity |
 | LABEL-1 to 12 | Text label | A panel's own line of text (#2): the Label tab, font block, color, position, truncation, layering, click-through, the CLI, copy and delete, a missing font, non-ASCII text |
 | ATTACH-1 to 16 | Attach to a frame | A panel sized and placed by a target frame with per-side padding (#13): by name and by picker, padding, following moves and resizes, hiding with the target, a missing target found later, detach, panel-to-panel and the loop guard, the drag refusal, chat, combat, reload, diagnostics, copy and disable, a frame that refuses the anchor; under the unlock view, a hidden target, the overlay name's attach state and a waiting panel's drag; a label following a resized target |
@@ -456,6 +456,17 @@ with one panel, `FadeTest`, at **Panel opacity** `0.5`, locked.
   **Only out of combat**; pull a training dummy → the panel fades out as combat starts; leave combat →
   it fades back in. **Fail:** a fading empty frame on delete, a Lua error at the pull, or a panel left
   showing in combat. Result: pass (owner-marked 2026-12-16)
+- **FADE-10. Unlocking mid fade-out turns it round.** Set **Fade-out duration** to 1. Untick
+  **Enabled** on FadeTest and, while it is still fading out, `/pm unlock` → it turns round from where
+  it was and fades back in to half opacity with its outline and name, and stays. `/pm lock` → it fades
+  out and is gone. **Fail:** the panel vanishing at the end of the old fade-out under the unlock view,
+  a flash to full or to nothing, or an outline left over nothing. Result:
+- **FADE-11. Unlocking a faded hidden panel shows it at full.** On FadeTest tick **Fade unless
+  hovered** with **Faded opacity** `0` and **Panel opacity** `1`, move the cursor away so it rests
+  faded, then untick **Enabled**. `/pm unlock` → the panel fades in to full opacity with its outline,
+  never to nothing. `/pm lock` → it fades out. Then the editor's per-panel unlock on FadeTest → the
+  same: it fades in to full; lock it again → it goes. **Fail:** an outline around an invisible panel,
+  or a panel that ends at its faded opacity under either unlock. Result:
 
 ## ACCENT
 
@@ -1917,3 +1928,7 @@ Owed by the fade (FF-2, LibKa0s#98, Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_
 `docs/revendor/2026-12-15-v1.134.0/`): FADE-1 to FADE-9 and FOREVER-17, new, each with an empty
 `Result:` line. No existing check's expected result moved: a panel's end states are unchanged, and
 only how it gets there now fades.
+
+Owed by the test and sim mode re-look before the release (`docs/test-sim/2026-12-16/`, TS-1 to
+TS-4): FADE-10, FADE-11, ATTACH-17 and FOREVER-18, new, each with an empty `Result:` line. No signed
+check changed its steps or its expected result: ATTACH-5 and FADE-7 keep their sign-offs.
