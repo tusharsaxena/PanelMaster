@@ -1,9 +1,9 @@
 -- tests/test_fade.lua — the fade (LibKa0s#98, FF-2 of Ka0sAddonsCommonTasks
 -- docs/2026-12-15-FADE_AND_FOLDED_MARKER): the General page's Window tab, the config the library
 -- reads, and every panel shown and hidden through the fader (show fades in, hide fades out, a show
--- mid-fade-out reverses it, 0 s and the switch off are instant), the unlock view's show, the
--- mouseover driver standing aside mid-fade, a re-render mid-fade, a delete mid-fade, and the debug
--- console following the tab.
+-- mid-fade-out reverses it, 0 s and the switch off are instant), the unlock view's show and an
+-- unlock mid fade-out turning it round, the mouseover driver standing aside mid-fade, a re-render
+-- mid-fade, a delete mid-fade, and the debug console following the tab.
 --
 -- The kit runs every fade instant (LIBKA0S_FADE_MODE, kit revision 76), so these cases put the
 -- library in "live" mode and step its clock (W.FadeStep), then restore it with W.FadeMode(nil).
@@ -196,6 +196,29 @@ test("Panels fade: unlocking shows a hidden panel through the fader, locking fad
   assertNear(f:GetAlpha(), 0.6)
   U:SetUnlocked(false)
   assertEqual(W.FadeIsFading(f), "out")
+  W.FadeFinish()
+  assertFalse(f:IsShown())
+end))
+
+test("Panels fade: unlocking mid fade-out reverses it, the panel stays with its outline", live(function()
+  -- red under: Unlock:Decorate's NS.Compat.FadeSetShown(f, true) replaced by a plain f:Show() (the
+  -- running fade-out is invisible to it and still hides the panel at its end, under the unlock view).
+  -- TS-1 of docs/test-sim/2026-12-16/; smoke FADE-10.
+  local rec, f = settledPanel("UnlockedMidFade")
+  R:Set(rec.id, "enabled", false)
+  W.FadeStep(0.1)
+  assertEqual(W.FadeIsFading(f), "out")
+  U:SetUnlocked(true)
+  assertEqual(W.FadeIsFading(f), "in", "the unlock did not turn the fade-out round")
+  local a = f:GetAlpha()
+  assertTrue(a > 0.2 and a < 0.4, "the unlock did not turn round from the alpha reached: " .. tostring(a))
+  W.FadeFinish()
+  assertTrue(f:IsShown(), "the fade-out hid the panel under the unlock view")
+  assertNear(f:GetAlpha(), 0.6)
+  assertTrue(f.overlay ~= nil, "the unlocked panel has no overlay")
+  for _, tex in pairs(f.overlay.edges) do assertTrue(tex:IsShown(), "an outline edge is hidden") end
+  U:SetUnlocked(false)
+  assertEqual(W.FadeIsFading(f), "out", "locking did not fade the disabled panel out")
   W.FadeFinish()
   assertFalse(f:IsShown())
 end))
