@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1321%2F1321_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1323%2F1323_passing-green)
 
 ![Panel Master: Plain backdrop panels behind your UI](https://media.forgecdn.net/attachments/2387/41/panelmaster-showcase-gif.gif)
 
@@ -58,7 +58,7 @@ back the way it was. If you pull while unlocked, the panels lock for the fight a
 it ends. Panels, and the debug console, fade in when they show and out when they hide; General >
 Window sets how long each way takes, or turns the fade off.
 
-Setting up a panel takes four steps, in this order.
+Setting up a panel takes five steps, in this order.
 
 - Make it. Type `/pm new ChatBG`, or type a name into **New panel** at the top of the Panels page
    and press Enter. The panel turns up in the middle of the screen as a dark block with a
@@ -79,7 +79,8 @@ Setting up a panel takes four steps, in this order.
    frame's size and place, follows it when it moves or resizes, and hides when it hides. The four
    paddings set how far each side reaches past the frame. From chat: `/pm panel ChatBG attachTo
    ChatFrame1`, and `attachTo none` to let go. If the frame doesn't exist yet, the panel stays where
-   you put it until it does.
+   you put it until it does. While unlocked, the panel's name says which frame it follows, and whether
+   that frame is hidden or hasn't turned up yet.
 - Add artwork, if you want it. The Artwork tab puts a picture inside the panel: one of the bundled
    pieces, a Sunn art pack you already have, or a texture of your own. [Panel
    artwork](#panel-artwork) below goes through every setting.

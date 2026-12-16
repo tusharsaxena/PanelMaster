@@ -346,10 +346,18 @@ test("Launcher tooltip: Locked is read on EVERY show, and the hints stay fixed",
 end)
 
 test("Launcher tooltip: the status values are green for Yes and red for No", function()
+  -- The two words are gtip.on and gtip.off, and the literals below are Ka0s Default's. Pin that
+  -- skin for the case: the client default is WoW Forever on the Forever client, so a shard that
+  -- starts on this suite (--jobs auto) read sem.on's green otherwise. The prior choice goes back.
+  local Skin = mocks.LibStub("LibKa0s-Skin-1.0")
+  local source, skin = Skin:GetChoice(NAME)
+  Skin:SetChoice(NAME, "ka0s", "ka0s")
   NS.Unlock:SetUnlocked(false)
   S:Set("state.locked", false)
-  local raw = hover()
+  local ok, raw = pcall(hover)
   S:Set("state.locked", true)
+  Skin:SetChoice(NAME, source, skin)
+  if not ok then error(raw, 0) end
   assertTrue(raw[2]:find("|cFF00FF00Yes|r", 1, true) ~= nil, "Enabled: Yes is not green: " .. raw[2])
   assertTrue(raw[3]:find("|cFFFF0000No|r", 1, true) ~= nil, "Locked: No is not red: " .. raw[3])
   NS.Unlock:SetUnlocked(false)

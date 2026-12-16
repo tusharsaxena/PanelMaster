@@ -1,7 +1,7 @@
 # Rendering detail
 
-The drawing decisions behind a rendered panel: the mouseover fade ticker, the four accent bars, the
-text label, an attached panel under the unlock view, the artwork pipeline, and the Sunn composite
+The drawing decisions behind a rendered panel: the mouseover fade ticker, showing and hiding through
+the fader, the four accent bars, the text label, an attached panel under the unlock view, the artwork pipeline, and the Sunn composite
 adapter. The frame ladder and pool that host all of this are
 [data-flow.md](data-flow.md); authoring artwork for the addon is
 [artwork-spec.md](artwork-spec.md).
@@ -31,6 +31,33 @@ While a panel is unlocked (globally or on its own) the fade is suspended and it 
 alpha: a panel resting at 0 alpha would be impossible to find and drag. The driver records that held
 alpha as the alpha the fade has reached, so on lock the panel **fades down from full** over
 `C.MOUSEOVER_FADE_OUT` rather than snapping to its faded alpha (`tests/test_media.lua`, LOOK-33).
+
+#### Showing and hiding
+
+Every show and hide of a panel goes through the library's fader (LibKa0s#98, `NS.Compat.FadeSetShown`
+in `core/Compat.lua`), timed by the General page's **Window** tab: a show fades in from 0, a hide
+fades out and then hides, a show during a fade-out turns it round from the alpha reached, and 0 s or
+the switch off is instant. `applySpec` (`modules/Canvas.lua`) routes `spec.shown` through it, so the
+enabled flag, the visibility rules (combat, group, the attach hide with its target) and the
+addon's stand-down all fade; a new frame is built hidden, so its first show fades in too. Without the
+library the seam is a plain `SetShown`.
+
+- **The resting alpha** a fade-in ends at, and a finished fade-out leaves on the hidden frame, is
+  `Canvas.RestingAlpha`: the panel's own opacity while it is unlocked (globally or on its own), else
+  the alpha the mouseover fade has reached, else the panel's opacity.
+- **The mouseover driver and the fader take turns.** While the fader runs, the driver skips the
+  panel and a re-render leaves its alpha alone, so a settings drag mid-fade does not flash it; the
+  driver picks the panel up on its next visit after the fade ends (`tests/test_fade.lua`).
+- **The unlock view shows through the fader** (`U:Decorate`, `modules/Unlock.lua`): a hidden panel
+  fades in with its outline, and fades out again on lock. An unlock during a fade-out turns it round
+  and the panel stays, which a plain `Show` would not do: the running fade-out would hide it under
+  the unlock view (FADE-10). Because the resting alpha reads the unlock first, a hidden
+  *Fade unless hovered* panel whose faded opacity is 0 fades in to full rather than to nothing, under
+  either unlock (FADE-11).
+- **An attached panel fades after its target.** The client's frame hides or shows at once; its hook
+  re-renders the panel, whose hide or show then fades like any other (ATTACH-17).
+- **A delete goes at once.** Releasing a panel's frame completes any fade under way and hides it, so
+  no emptying frame fades and the pooled frame carries no fade into its next panel (FADE-9).
 
 #### Accent bars
 

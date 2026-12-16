@@ -10,7 +10,7 @@ three subcategories:
   **two** pages `options-ui-§13` exempts from the strip, and it is exempt because the host draws it
   outside the flow engine: it declares no `group` and names no sections, so there is nothing for a
   strip to be a strip of.
-- **General** — the schema rows, in a two-column grid under a four-tab strip, the last tab the
+- **General** — the schema rows, in a two-column grid under a five-tab strip, the last tab the
   library's **Skin** tab.
 - **Panels** — create, edit and delete the panels themselves; the editor sits under a six-tab
   strip whose **General** first tab carries everything that acts on the panel as a whole, with the

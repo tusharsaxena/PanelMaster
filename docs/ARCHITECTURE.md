@@ -60,8 +60,8 @@ profile-scoped) and `defaults/Global.lua` (`schemaVersion = 0` and LibDBIcon's `
 `settings/Schema.lua` holds **26 rows in 5 tabs** (as measured 2026-12-15) — `Master controls` (7, composed), `Moving panels` (4),
 `New panels` (4), `Window` (3, composed by `O.FadeRows`: the fade, LibKa0s#98) and the Skin tab's eight `skin.*` rows (all `skipRender`, drawn by the library's
 `O.AppearanceTab`; [skins.md](skins.md)) — on a `LibKa0s-Schema-1.0` runtime behind this addon's own seam names, and is the
-sole sender of `SettingsChanged`. The same runtime also holds the **50 per-panel `panel.<field>`
-rows** (as measured 2026-12-08: one per `C.PANEL_FIELD_ORDER` field except `name`) that `settings/PanelSchema.lua` generates (below); they are hidden from every profile
+sole sender of `SettingsChanged`. The same runtime also holds the **66 per-panel `panel.<field>`
+rows** (as measured 2026-12-16: one per `C.PANEL_FIELD_ORDER` field except `name`) that `settings/PanelSchema.lua` generates (below); they are hidden from every profile
 surface. `global.minimap.shown` is the one `db.global` row, and it inverts.
 
 **The panel registry (`architecture-§5`).** The panel set is the addon's one structural registry:
@@ -334,10 +334,10 @@ revision 73.
 | `message-bus.md` | Not applicable | Three messages; threshold is more than ten. The table lives in `ARCHITECTURE.md` → `## Message Bus` |
 | `midnight-quirks.md` | Present | Clients includes Retail (Retail · Forever, documentation-§3 since v2.117.0): the vendored client-quirks catalog (client-quirks-§1). The addon's own section is empty — no client-version workaround of its own; the one fixup this addon ever carried was for a vendored **widget**, not a client behavior, and that widget is gone: the library's `Ka0sMedia_*` pickers replaced it |
 | `forever-quirks.md` | Present | The addon ships on WoW Forever (Clients `Retail · Forever`): the vendored Forever quirks catalog (forever-quirks-§1). The addon's own section is empty |
-| `compat-layer.md` | Present | 9 shims in `core/Compat.lua` as measured 2026-12-08, by the `documentation-§3` count, eight of them PanelMaster's own (threshold is 3) |
+| `compat-layer.md` | Present | 18 shims in `core/Compat.lua` as measured 2026-12-16, by the `documentation-§3` count, nine of them PanelMaster's own (threshold is 3) |
 | `perf-analysis/README.md` | Not applicable | `LibKa0s-Perf` is declined on structural grounds ([`LIBKA0S-31`](https://github.com/tusharsaxena/PanelMaster/issues/31)); see `## Documented deviations` and `performance.md` |
 | `known-limitations.md` | Not applicable | `## Known Limitations` is 7 lines as of 2026-12-08 (it spills at roughly 60); the six limitations themselves live in `scope.md` |
-| `taint.md` | Not applicable | `## Taint Notes` is 7 lines as of 2026-12-08 (it spills at roughly 60) |
+| `taint.md` | Not applicable | `## Taint Notes` is 19 lines as of 2026-12-16 (it spills at roughly 60) |
 | `forever-probes.md` | Not applicable | Clients includes Forever, but the addon carries no unanswered WoW Forever probe as of 2026-12-08: no probe sheet and no `probe` verb, and the own section of `forever-quirks.md` holds none |
 
 ### Verification and record

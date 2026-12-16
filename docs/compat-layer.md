@@ -1,14 +1,14 @@
 # Compat layer
 
 `core/Compat.lua` is the one file in PanelMaster allowed to call a version-variant or optional client
-API. Every other file calls `NS.Compat.X` and never the raw global. It publishes **nine** shims,
+API. Every other file calls `NS.Compat.X` and never the raw global. It publishes **eighteen** shims,
 counted the way documentation-§3 counts them:
 
 ```
-grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.' core/Compat.lua   # 9
+grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.' core/Compat.lua   # 18
 ```
 
-Nine is over the trigger's threshold of three, so this page exists and the `compat-layer.md` row in
+Eighteen is over the trigger's threshold of three, so this page exists and the `compat-layer.md` row in
 `docs/ARCHITECTURE.md` ▸ `## Documentation map` reads *Present*.
 
 ## Why the file is required here
@@ -18,7 +18,7 @@ any deprecated or version-variant client API outside `LibKa0s`'s majors, and exe
 none. PanelMaster is not exempt: it owns the addon-roster read, the combat-state read, the cursor
 test and the optional LibSharedMedia calls below, so the file is required and those calls live in it.
 
-## Why eight stay addon-owned
+## Why nine stay addon-owned
 
 `LibKa0s-Compat-1.0` is consumed for one member only: `Compat.IsSecret` routes to the library's
 `IsSecret`, with the library-absent stub arm the major requires (a guard's stub re-implements the
@@ -26,8 +26,12 @@ body, because "the library is missing" is not "the client has no secrets system"
 port added it for the unlock code's strata read (`U.PanelStrata`, `docs/ARCHITECTURE.md` ▸
 *Per-client features*). The rest of the major was weighed and declined in
 [#53](https://github.com/tusharsaxena/PanelMaster/issues/53): no other member answers any of
-the other eight questions the way this addon needs them answered, so those shims are PanelMaster's own
-and none of them re-documents a library shim. The TOC-metadata reader that once headed this file is
+the other nine questions the way this addon needs them answered, so those shims are PanelMaster's own
+and none of them re-documents a library shim. The other eight route to `LibKa0s-Widgets-1.0`: three
+to its frame picker for attaching a panel to a frame (`ResolveFrame`, `PickFrame`, `StopFramePick`,
+[#13](https://github.com/tusharsaxena/PanelMaster/issues/13)) and five to its fader (`RegisterFade`,
+`Fader`, `FadeSetShown`, `FadeIsFading`, `FadeFinish`, LibKa0s#98). Each carries a library-absent
+arm, and none answers a question of PanelMaster's own, so none gets a section below. The TOC-metadata reader that once headed this file is
 the library's now (`LibKa0s-Env-1.0`, reached through `core/EnvSetup.lua`), and so is the class-color
 lookup (`LibKa0s-Core-1.0` minor 7, reached through `Util.ResolveColor`). Neither counts here.
 
@@ -50,6 +54,11 @@ Retail and WoW Forever with no `WOW_PROJECT_ID` branching, and `tests/test_compa
 | `ResolveFrame` | `Compat.ResolveFrame` | The frame a global name names now (`LibKa0s-Widgets-1.0`'s `ResolveFrame`, #13) | the stub arm: `_G[name]` when it is a non-forbidden frame, else `nil` |
 | `PickFrame` | `Compat.PickFrame` | Start the LibKa0s frame picker (`FramePick`, #13) | `false`: the player types the name instead |
 | `StopFramePick` | `Compat.StopFramePick` | End a pick with no callback (`FramePickStop`), for the stand-down | no-op |
+| `RegisterFade` | `Compat.RegisterFade` | Hand the fader this addon's General > Window settings (`RegisterFade`, LibKa0s#98); `core/PanelMaster.lua` | no-op |
+| `Fader` | `Compat.Fader` | Attach the fader to a panel frame, owned by this addon (`Fader`); `modules/Canvas.lua` | `nil` |
+| `FadeSetShown` | `Compat.FadeSetShown` | Show or hide a frame through its fader (`FadeSetShown`); `modules/Canvas.lua`, `modules/Unlock.lua` | the plain `SetShown` |
+| `FadeIsFading` | `Compat.FadeIsFading` | Is the frame fading, and which way (`FadeIsFading`); `modules/Canvas.lua`, `modules/Unlock.lua` | `nil` |
+| `FadeFinish` | `Compat.FadeFinish` | Complete a running fade before a frame goes back to the pool (`FaderOf`); `modules/Canvas.lua` | no-op |
 
 ## `AddOnFolders` — `core/Compat.lua`
 

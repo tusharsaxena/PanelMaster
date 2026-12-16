@@ -372,7 +372,7 @@ errors as well as unresolved paths. The profile reset's row count stays host-sid
 
 **Every per-panel field is a schema row, addressed by the panel id**
 ([#54](https://github.com/tusharsaxena/PanelMaster/issues/54)). `settings/PanelSchema.lua` generates
-one row per `C.PANEL_FIELD_ORDER` field except `name` (50 rows as measured 2026-12-08) from the field tables in
+one row per `C.PANEL_FIELD_ORDER` field except `name` (66 rows as measured 2026-12-16) from the field tables in
 `core/Constants.lua`, so a new field gets its row with no edit there:
 
 - **Path and default.** `panel.<field>`, defaulting to `C.PANEL_TEMPLATE[field]`. `S:Register`
