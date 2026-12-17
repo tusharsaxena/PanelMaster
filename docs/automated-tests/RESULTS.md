@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261217-221938`](20261217-221938/) | `d0cb214` | clean | 2.0.0 → 2.1.0 | 0/0 | 96 | 1323/1/1324 | skip | 23782 | 2989 | 7.4 | 2.1 | 15 | 0 | **green** |
 | [`20261210-233338`](20261210-233338/) | `6c2035f` | clean | 1.3.0 → 2.0.0 | 0/0 | 89 | 1241/1/1242 | skip | 21681 | 2764 | 7.3 | 2.0 | 15 | 0 | **green** |
 | [`20261209-220142`](20261209-220142/) | `ca0708e` | clean | 1.3.0 | 0/0 | 89 | 1241/1/1242 | skip | 21681 | 2764 | 7.3 | 2.0 | 15 | 0 | **green** |
 | [`20261209-191631`](20261209-191631/) | `9e9ddd4` | clean | 1.3.0 | 0/0 | 89 | 1241/1/1242 | skip | 21679 | 2763 | 7.3 | 2.0 | 20 | 1 | **green** |
@@ -63,19 +64,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**1242 cases** — 1241 passed, 0 failed, 1 skipped. The generated inventory
-[`20261210-233338/test-cases.md`](20261210-233338/test-cases.md) is the authority on which cases existed at this run;
+**1324 cases** — 1323 passed, 0 failed, 1 skipped. The generated inventory
+[`20261217-221938/test-cases.md`](20261217-221938/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-The count has been **flat at 1242 across the last 3 runs**. A suite that stopped growing while
-the addon did is a coverage gap, and it is the one thing the table above cannot show.
+Moved **1242 → 1324** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 89 files** (`luacheck .`).
+**0 warnings / 0 errors over 96 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 5 path(s) from it — `libs/`, `docs/audits/`, `docs/reviews/`, `_dev/`, `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -92,8 +92,8 @@ never asked.
 
 ## Complexity watch list
 
-Current as of [`20261210-233338`](20261210-233338/) — **this run's measurement, not its diff.** Max CCN **15** across 2764
-functions, **0** of them warned on; 1 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261217-221938`](20261217-221938/) — **this run's measurement, not its diff.** Max CCN **15** across 2989
+functions, **0** of them warned on; 5 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -112,7 +112,11 @@ None.
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-| 1000–1500 (on notice) | `tests/test_slash.lua` | 1263 | **Newly crossed; Accepted.** 933 at the 1.2.0 release, 1167 at the 1.3.0 release run, 1263 now: case growth rather than tangle, from the `/pm profile` verb (`9bceeab`, +150), the session-row sweep on Reset all (`3060ec4`, +54) and the delete-all profile name (`5c42c0d`, +19), then `/pm panels` and `/pm panel <name>` through `D:Report` (`67608bf`, `17cbe86`) and the per-panel id in `/pm panels` (`2e889c0`). Seam: the profile-verb cases lift out whole into a sibling suite. Re-check trigger 1300, now 37 lines away. Two release runs have carried it as Accepted (1.3.0, 2.0.0); a third owes a fix or a tracked deviation ID (anti-pattern #53). |
+| 1000–1500 (on notice) | `modules/Canvas.lua` | 1116 | **Newly crossed (2.1.0 release run); Accepted.** 961 at the 2.0.0 release run, 1116 now: feature growth, not tangle, from the animated mouseover fade (PM-8), the live slider preview `Canvas:Preview` (PM-5), the label and attach hooks (PM-2, PM-13; their bodies already live in `modules/PanelLabel.lua` and `modules/PanelAttach.lua`) and the fader routing (FF-2). Seam: the mouseover fade driver (`Canvas.RestingAlpha` to `Canvas.SetMouseoverTracked`, about 150 lines) lifts out whole into its own module. Re-check trigger 1200. |
+| 1000–1500 (on notice) | `modules/Registry.lua` | 1052 | **Newly crossed (2.1.0 release run); Accepted.** 991 at the 2.0.0 release run, 1052 now: the label and attach fields' repairs and sanitizing (PM-2, PM-13). Seam: the per-field `REPAIR` table with `R.SanitizeField` and `R.Sanitize` lifts out whole into a sibling. Re-check trigger 1150. |
+| 1000–1500 (on notice) | `settings/PanelEditorTabs.lua` | 1003 | **Newly crossed (2.1.0 release run); Accepted.** 916 at the 2.0.0 release run, 1003 now: the wiring for the attach rows (PM-13) and the Label tab (PM-2), whose bodies already live in `settings/PanelEditorAttach.lua` and `settings/PanelEditorLabel.lua`, and the live slider preview (PM-5). Seam: another tab body lifts out to a sibling, as those two did. Re-check trigger 1100. |
+| 1000–1500 (on notice) | `settings/Schema.lua` | 1022 | **Newly crossed (2.1.0 release run); Accepted.** 984 at the 2.0.0 release run, 1022 now: the General > Window tab's fade rows (FF-2). Seam: `hostSchemaStub` (about 230 lines) lifts out whole into a sibling, the move PrettyChat made with `settings/SchemaStub.lua`. Re-check trigger 1100. |
+| 1000–1500 (on notice) | `tests/test_slash.lua` | 1263 | **Accepted ×3: owed a fix or a tracked deviation ID (anti-pattern #53).** Unchanged at 1263 since the 2.0.0 release run (933 at the 1.2.0 release, 1167 at the 1.3.0 release run): case growth rather than tangle, from the `/pm profile` verb (`9bceeab`, +150), the session-row sweep on Reset all (`3060ec4`, +54), the delete-all profile name (`5c42c0d`, +19), `/pm panels` and `/pm panel <name>` through `D:Report` (`67608bf`, `17cbe86`) and the per-panel id in `/pm panels` (`2e889c0`). This 2.1.0 release run is the third in a row to carry it as Accepted (1.3.0, 2.0.0, 2.1.0), so it now needs the fix (seam: the profile-verb cases lift out whole into a sibling suite) or a deviation ID; neither exists yet. Re-check trigger 1300, 37 lines away. |
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
 `t.k = rec.k or D.k` defaulting lines scores high with no visible branching at all: a large CCN
