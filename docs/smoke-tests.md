@@ -461,13 +461,13 @@ unlock view through the fader (`docs/rendering.md`, *Showing and hiding*).
   **Enabled** on FadeTest and, while it is still fading out, `/pm unlock` → it turns round from where
   it was and fades back in to half opacity with its outline and name, and stays. `/pm lock` → it fades
   out and is gone. **Fail:** the panel vanishing at the end of the old fade-out under the unlock view,
-  a flash to full or to nothing, or an outline left over nothing. Result:
+  a flash to full or to nothing, or an outline left over nothing. Result: pass (owner-marked 2026-12-17)
 - **FADE-11. Unlocking a faded hidden panel shows it at full.** On FadeTest tick **Fade unless
   hovered** with **Faded opacity** `0` and **Panel opacity** `1`, move the cursor away so it rests
   faded, then untick **Enabled**. `/pm unlock` → the panel fades in to full opacity with its outline,
   never to nothing. `/pm lock` → it fades out. Then the editor's per-panel unlock on FadeTest → the
   same: it fades in to full; lock it again → it goes. **Fail:** an outline around an invisible panel,
-  or a panel that ends at its faded opacity under either unlock. Result:
+  or a panel that ends at its faded opacity under either unlock. Result: pass (owner-marked 2026-12-17)
 
 ## ACCENT
 
@@ -652,7 +652,7 @@ for ATTACH-9. Have `/pm debug` open for ATTACH-11.
   type the name). Close the character window → the window is gone at once and the panel fades out
   over about 0.2 s after it; press C → the panel fades in with the window. Untick **Fade windows and
   displays** → closing and opening the window take the panel at once. Tick it again afterwards.
-  **Fail:** a panel left over nothing, a pop with the fade on, or a fade with it off. Result:
+  **Fail:** a panel left over nothing, a pop with the fade on, or a fade with it off. Result: pass (owner-marked 2026-12-17)
 
 ## ART
 
@@ -1819,7 +1819,7 @@ Forever's SavedVariables are `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/Pan
   opened with B before typing the name) in place of `CharacterFrame` → a delete goes at once, the
   panel fades out at the pull and back in after it, an unlock mid fade-out turns it round, a faded
   hidden panel unlocks at full, and the attached panel fades after the bag closes and in with it, as
-  on Retail, with no Lua error. Result:
+  on Retail, with no Lua error. Result: pass (owner-marked 2026-12-17)
 
 ## Pending sign-off
 
