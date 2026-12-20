@@ -54,7 +54,7 @@ if not lib then
   -- LibKa0s v1.137.0 (DebugLog 26): the stepped report's cancel and the timing module's members.
   -- With no console there is no report filling and no timer to keep, so each answers its empty
   -- shape: no lines dropped, a timer whose Done does nothing, no counts, a section that prints none.
-  local nullTimer = { Done = function() end }
+  local nullTimer = { Mark = function() end, Done = function() end }
   function D:CancelReport() return 0 end
   function D:OpenTimer() return nullTimer end
   function D:TimingNote() end
@@ -230,6 +230,11 @@ NS.DebugLog = lib:New({
 -- existing `NS.Debug("Tag", "fmt %s", v)` call sites are untouched. Zero-allocation when off: the
 -- library returns before building the argument table.
 NS.Debug = NS.DebugLog.Debug
+
+-- The long-frame watch (DebugLog 26, LibKa0s#149): while logging is on, a frame over 100 ms writes
+-- one `long frame` line naming the last timed work. The library sets its OnUpdate only while
+-- logging is on, so it costs nothing per frame otherwise.
+NS.DebugLog:WatchLongFrames(true)
 
 -- NS.Debug for a call site whose arguments are not free to produce — a scan over every panel, a
 -- formatted or concatenated string. `build(...)` is called only AFTER the gate, and whatever it

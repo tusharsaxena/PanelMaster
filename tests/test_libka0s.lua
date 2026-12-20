@@ -896,3 +896,50 @@ test("DebugLog seam: the stand-down stops a report still filling", function()
   end)
   D:Clear()
 end)
+
+-- ── The timing marks (PL-R-PanelMaster; LibKa0s#149, DebugLog 26) ─────────────────
+-- What only the client shows is read in game: one [TIMING] line per Panels page open, fill, tab
+-- click and picker change, the stepped repaint's own run line, the long-frame watch while logging
+-- is on, and a timing section in /pm diagnostics.
+
+local function timingLabels()
+  local out = {}
+  for _, row in ipairs(NS.DebugLog:Timings()) do out[row.label] = row.count end
+  return out
+end
+
+test("Timing: a Panels tab click and a picker change are timed", function()
+  local E = NS.PanelEditor
+  NS.Registry:DeleteAll()
+  local a = NS.Registry:New("Timed A")
+  NS.Registry:New("Timed B")
+  E.__setSelectedID(a.id)
+  local ctx = NS.Helpers.CreatePanel(nil, "Panels", { pageKey = "panels" })
+  ctx.dropdowns, ctx.rebuilders, ctx.refreshers = {}, {}, ctx.refreshers or {}
+  E:BuildPage(ctx)
+  E:FirstFill(ctx)
+  ctx.activeTab = "General"
+  E:SelectTab(ctx, "Artwork")
+  local labels = timingLabels()
+  assertTrue((labels["Panels tab: Artwork"] or 0) >= 1, "the tab click was not timed")
+  local before = labels["Panels picker"] or 0
+  ctx.__pmPicker:__fire("OnValueChanged", NS.Registry:All()[2].id)
+  assertEqual(timingLabels()["Panels picker"], before + 1, "the picker change was not timed")
+  NS.Registry:DeleteAll()
+end)
+
+test("Timing: the diagnostics report carries the timing section", function()
+  local names = {}
+  for _, s in ipairs(NS.Diagnostics.Sections()) do names[s[1]] = true end
+  assertTrue(names.timing, "no timing section in /pm diagnostics")
+end)
+
+test("Timing: the long-frame watch runs while logging is on, and only then", function()
+  local D = NS.DebugLog
+  D:SetEnabled(true)
+  local f = D:__longFrameWatcher()
+  local on = f ~= nil and f:GetScript("OnUpdate") ~= nil
+  D:SetEnabled(false)
+  assertTrue(on, "no long-frame watch while logging is on")
+  assertEqual(f:GetScript("OnUpdate"), nil, "the long-frame watch outlived logging")
+end)

@@ -546,11 +546,16 @@ end
 function E:SelectTab(ctx, key)
   if key == ctx.activeTab then return end
   bindHelpers()
+  -- One [TIMING] line a click (a transition, 16 ms): `(first)` on the label's first this session,
+  -- and whether the body was kept or built.
+  local t = NS.DebugLog:OpenTimer("Panels tab: " .. tostring(key), "transition")
   parkBody(ctx)
   ctx.activeTab = key
   ctx.__pmViewSwitch = true
+  local keptBefore = ctx.__pmKept and ctx.__pmKept.bodies[key] ~= nil
   runRebuilders(ctx)
   ctx.__pmViewSwitch = nil
+  t:Done(keptBefore and "kept" or "built")
 end
 
 -- Let every kept body go (the body on screen stays). For a change no rebuild follows.
@@ -610,8 +615,10 @@ local function drawPageHeader(ctx)
       picker:SetLabel("Panel")
       picker:SetRelativeWidth(0.5)
       picker:SetCallback("OnValueChanged", function(_, _, id)
+        local t = NS.DebugLog:OpenTimer("Panels picker", "transition")
         selectedID = id
         runRebuilders(ctx)
+        t:Done()
       end)
       attachTooltip(picker, "Panel",
         "Which panel the tabs below are editing. A disabled panel is marked in the list, so it is "
@@ -858,7 +865,9 @@ function E:FirstFill(ctx)
       -- and a fill the latch stopped would leave the page on its loading line.
       lifecycle = false,
       step = function()
+        local t = NS.DebugLog:OpenTimer("Panels page fill", "transition")
         runRebuilders(ctx)
+        t:Done()
         return true
       end,
     }) or false

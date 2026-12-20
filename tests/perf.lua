@@ -76,21 +76,23 @@ end
 -- 2026-12-20, fix 5 (the stepped repaint): unlockFirst40, unlockAgain40 and profileSwitch40 are the
 -- caller's frame alone now (1 API call; the switch keeps its page rebuild), and the new
 -- unlockFirstSteps40 and profileSwitchSteps40 rows hold the run: 5 steps of at most 8 panels.
+-- 2026-12-20, the timing marks: each timed open or click reads the clock and the heap (3 API
+-- calls, a few more on the first open), and /pm diagnostics gains its timing section (8 lines).
 local CEIL = {
-  panelsPageFirstOpen    = { bytes = 243500, api = 13, widgets = 8, frames = 11 },
-  panelsPageFirstFill    = { bytes = 297700, api = 8, widgets = 24, frames = 0 },
-  tabGeneral             = { bytes = 348200, api = 0, widgets = 24, frames = 0 },
-  tabSizeandposition     = { bytes = 616200, api = 0, widgets = 46, frames = 0 },
-  tabBackgroundandborder = { bytes = 298800, api = 0, widgets = 24, frames = 0 },
-  tabAccentbar           = { bytes = 697700, api = 0, widgets = 40, frames = 0 },
-  tabArtwork             = { bytes = 580000, api = 0, widgets = 48, frames = 0 },
-  tabLabel               = { bytes = 864200, api = 0, widgets = 34, frames = 0 },
-  tabGeneralBack             = { bytes = 72800, api = 0, widgets = 0, frames = 0 },
-  tabSizeandpositionBack     = { bytes = 68700, api = 0, widgets = 0, frames = 0 },
-  tabBackgroundandborderBack = { bytes = 71000, api = 0, widgets = 0, frames = 0 },
-  tabAccentbarBack           = { bytes = 73100, api = 0, widgets = 0, frames = 0 },
-  tabArtworkBack             = { bytes = 69000, api = 0, widgets = 0, frames = 0 },
-  tabLabelBack               = { bytes = 71300, api = 0, widgets = 0, frames = 0 },
+  panelsPageFirstOpen    = { bytes = 247900, api = 18, widgets = 8, frames = 11 },
+  panelsPageFirstFill    = { bytes = 299700, api = 11, widgets = 24, frames = 0 },
+  tabGeneral             = { bytes = 349500, api = 4, widgets = 24, frames = 0 },
+  tabSizeandposition     = { bytes = 617500, api = 4, widgets = 46, frames = 0 },
+  tabBackgroundandborder = { bytes = 300700, api = 4, widgets = 24, frames = 0 },
+  tabAccentbar           = { bytes = 699600, api = 4, widgets = 40, frames = 0 },
+  tabArtwork             = { bytes = 581800, api = 4, widgets = 48, frames = 0 },
+  tabLabel               = { bytes = 865600, api = 4, widgets = 34, frames = 0 },
+  tabGeneralBack             = { bytes = 74200, api = 4, widgets = 0, frames = 0 },
+  tabSizeandpositionBack     = { bytes = 70000, api = 4, widgets = 0, frames = 0 },
+  tabBackgroundandborderBack = { bytes = 72400, api = 4, widgets = 0, frames = 0 },
+  tabAccentbarBack           = { bytes = 74400, api = 4, widgets = 0, frames = 0 },
+  tabArtworkBack             = { bytes = 70400, api = 4, widgets = 0, frames = 0 },
+  tabLabelBack               = { bytes = 72600, api = 4, widgets = 0, frames = 0 },
   pickerChange           = { bytes = 290200, api = 0, widgets = 24, frames = 0 },
   panelsStructural       = { bytes = 323400, api = 2, widgets = 24, frames = 0 },
   panelsScalar           = { bytes = 200, api = 0, widgets = 0, frames = 0 },
@@ -112,7 +114,7 @@ local CEIL = {
   unlockFirstSteps40     = { bytes = 1002900, api = 210, widgets = 0, frames = 31, steps = 6 },
   profileSwitchSteps40   = { bytes = 533200, api = 97, widgets = 0, frames = 0, steps = 6 },
   reportPanels           = { bytes = 198700, api = 102, widgets = 0, frames = 18, lines = 42 },
-  reportDiagnostics      = { bytes = 933500, api = 382, widgets = 0, frames = 0, lines = 327 },
+  reportDiagnostics      = { bytes = 949200, api = 391, widgets = 0, frames = 2, lines = 335 },
 }
 
 local api = PB.countCalls(mocks)
