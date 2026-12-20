@@ -829,3 +829,70 @@ test("L trap: the seam-file list covers every file that calls lib:New", function
   assertEqual(#missing, 0,
     "these files resolve a LibKa0s major but are not in SEAM_FILES: " .. table.concat(missing, ", "))
 end)
+
+-- ── The perf opt-ins (PL-R-PanelMaster fix 6; LibKa0s X-7, X-8, X-9) ────────────
+-- 01_AUDIT's PanelMaster rank 1 (the font preload in the Label tab's frame, 20-150 ms estimated) is
+-- library work, and the library's answer is opt-in per host: these pin that this addon opted in.
+
+test("Options seam: the font preload and the skin picker's warm wait for the idle slot", function()
+  local Stepper = mocks.LibStub("LibKa0s-Stepper-1.0", true)
+  assertTrue(Stepper ~= nil, "LibKa0s-Stepper-1.0 is not loaded")
+  -- "queued" until the idle moment (or a show spends it), "done" after; nil means no host asked.
+  assertTrue(Stepper.IdleState("LibKa0s-Options.fonts") ~= nil,
+    "no fontPreload = \"idle\": the preload waits for a settings show instead")
+  assertTrue(Stepper.IdleState("LibKa0s-Options.skinPicker") ~= nil,
+    "no skinPickerWarm = \"idle\": the picker's faces load in its first show")
+end)
+
+-- The kit's queueing NewTimer, lent for the cases that need a frame to pass.
+local function withNewTimer(fn)
+  local CT = mocks.C_Timer
+  local real = CT.NewTimer
+  CT.NewTimer = function(delay, cb)
+    local t = { fn = cb, delay = delay }
+    t.Cancel = function()
+      local q = mocks.__timers
+      for i = #q, 1, -1 do if q[i] == t then table.remove(q, i) end end
+    end
+    mocks.__timers[#mocks.__timers + 1] = t
+    return t
+  end
+  local ok, err = pcall(fn)
+  CT.NewTimer = real
+  mocks.__fireTimers()
+  if not ok then error(err, 0) end
+end
+
+local function longReport(n)
+  NS.DebugLog:Report("Report", "long", function(out)
+    for i = 1, n do out(("line %d"):format(i)) end
+  end)
+end
+
+test("DebugLog seam: a long report fills a step a frame (stepReports)", function()
+  local D = NS.DebugLog
+  withNewTimer(function()
+    mocks.__fireTimers()
+    D:Clear()
+    longReport(250)
+    assertTrue(D.__reportPending() > 0, "a 250-line report wrote every line in the caller's frame")
+    for _ = 1, 50 do if D.__reportPending() == 0 then break end mocks.__fireTimers() end
+    assertEqual(D.__reportPending(), 0, "the fill did not finish")
+  end)
+  D:Clear()
+end)
+
+test("DebugLog seam: the stand-down stops a report still filling", function()
+  local D = NS.DebugLog
+  withNewTimer(function()
+    mocks.__fireTimers()
+    D:Clear()
+    longReport(250)
+    assertTrue(D.__reportPending() > 0, "the report did not queue")
+    NS.Lifecycle:Set(NS.HOLD_DISABLED, true)
+    local pending = D.__reportPending()
+    NS.Lifecycle:Set(NS.HOLD_DISABLED, false)
+    assertEqual(pending, 0, "the stand-down left the report filling")
+  end)
+  D:Clear()
+end)

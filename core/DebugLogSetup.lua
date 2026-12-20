@@ -194,6 +194,12 @@ NS.DebugLog = lib:New({
   -- Composes the console checkbox tooltip's "<slash> debug" reference.
   slash = "/pm",
 
+  -- A report longer than the library's REPORT_SYNC_LINES (100) fills the console a step a frame
+  -- (performance-§13; LibKa0s X-9, PL-R-PanelMaster fix 6): `/pm diagnostics` writes about 320
+  -- lines at 40 panels, which was one frame. The stand-down stops a fill (D:CancelReport,
+  -- core/LifecycleSetup.lua).
+  stepReports = true,
+
   -- DELIBERATELY NOT PASSED, and each omission is a decision:
   --
   --   applySkin  — the console now wears Core.SKIN: a flat 1px black edge with a 1px light-gray inner

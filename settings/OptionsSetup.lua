@@ -297,6 +297,14 @@ NS.Helpers = lib:New({
   -- own order, so this lookup is not their list; the preload is what the Skin tab's Font list needs.
   getLSM = function() return LibStub and LibStub("LibSharedMedia-3.0", true) end,
 
+  -- The idle slot (performance-§13/§14; LibKa0s X-7 and X-8, PL-R-PanelMaster fix 6). Every
+  -- LibSharedMedia face, and the skin picker's faces, load a step at a time a few seconds after
+  -- login, out of combat, once a session for every Ka0s host -- never in the frame a settings page,
+  -- the Label tab's font picker (01_AUDIT rank 1, 20-150 ms estimated) or the first-run picker is
+  -- drawn in. A show before that moment starts the stepped pass instead of loading in its frame.
+  fontPreload    = "idle",
+  skinPickerWarm = "idle",
+
   -- DELIBERATELY NOT PASSED:
   --
   --   colorDecode / colorEncode — this addon has no COLOR schema row. Its colors live on panel
