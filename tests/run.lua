@@ -142,6 +142,9 @@ local SUITES = {
   { name = "test_skin_values", dir = "tests/_kit/" },
   { name = "test_skin_switch", dir = "tests/_kit/" },
   { name = "test_client_globals", dir = "tests/_kit/" },
+  -- Kit revision 78's ForeverDB load gate (performance-§14): no addon file loads ForeverDB on its
+  -- own; the library's scheduler is the one caller.
+  { name = "test_foreverdb_loads", dir = "tests/_kit/" },
   -- Kit revision 68's TOC comment-path gate (toc-file-§5): every core\, modules\ or settings\
   -- path a comment line of PanelMaster.toc names must resolve to a tracked file or folder.
   { name = "test_toc_paths", dir = "tests/_kit/" },

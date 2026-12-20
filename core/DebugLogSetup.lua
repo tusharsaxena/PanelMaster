@@ -51,6 +51,16 @@ if not lib then
   function D:UpdateScrollBar() end
   function D:UpdateStatus() end
   function D:RefreshHeader() end
+  -- LibKa0s v1.137.0 (DebugLog 26): the stepped report's cancel and the timing module's members.
+  -- With no console there is no report filling and no timer to keep, so each answers its empty
+  -- shape: no lines dropped, a timer whose Done does nothing, no counts, a section that prints none.
+  local nullTimer = { Done = function() end }
+  function D:CancelReport() return 0 end
+  function D:OpenTimer() return nullTimer end
+  function D:TimingNote() end
+  function D:Timings() return {} end
+  function D.TimingSection() end
+  function D:WatchLongFrames() end
   function D:IsEnabled() return (NS.State and NS.State.debug) and true or false end
   function D:SetEnabled(on)
     on = not not on
