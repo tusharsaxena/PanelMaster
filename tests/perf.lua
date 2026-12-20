@@ -64,16 +64,28 @@ end
 -- kit profiles, the larger of the two) plus about 2%, rounded up. Every figure here is deterministic
 -- on the mock. A count that has to grow (a new control on a tab) moves its row in the same commit,
 -- and the commit says why.
+--
+-- History. 2026-12-20, PL-R-PanelMaster fix 2 (kept tab bodies): the six tab rows are measured
+-- through E:SelectTab, the strip's click, and gain a `Back` row each (0 widgets, from 23-47). The
+-- first-visit rows keep their widget counts; their bytes, and panelsStructural's, were re-pinned
+-- because the scenario's setup now builds more widgets before them, and the gross bytes an
+-- iteration allocates follow the mock's growing widget list as well as the page's own work.
 local CEIL = {
   panelsPageFirstOpen    = { bytes = 464800, api = 12, widgets = 31, frames = 10 },
-  tabGeneral             = { bytes = 315200, api = 0, widgets = 24, frames = 0 },
-  tabSizeandposition     = { bytes = 600600, api = 0, widgets = 46, frames = 0 },
-  tabBackgroundandborder = { bytes = 308000, api = 0, widgets = 24, frames = 0 },
-  tabAccentbar           = { bytes = 578500, api = 0, widgets = 40, frames = 0 },
-  tabArtwork             = { bytes = 589700, api = 0, widgets = 48, frames = 0 },
-  tabLabel               = { bytes = 796400, api = 0, widgets = 34, frames = 0 },
-  pickerChange           = { bytes = 297200, api = 0, widgets = 24, frames = 0 },
-  panelsStructural       = { bytes = 292400, api = 2, widgets = 24, frames = 0 },
+  tabGeneral             = { bytes = 348100, api = 0, widgets = 24, frames = 0 },
+  tabSizeandposition     = { bytes = 616100, api = 0, widgets = 46, frames = 0 },
+  tabBackgroundandborder = { bytes = 298700, api = 0, widgets = 24, frames = 0 },
+  tabAccentbar           = { bytes = 697600, api = 0, widgets = 40, frames = 0 },
+  tabArtwork             = { bytes = 579900, api = 0, widgets = 48, frames = 0 },
+  tabLabel               = { bytes = 864100, api = 0, widgets = 34, frames = 0 },
+  tabGeneralBack             = { bytes = 68600, api = 0, widgets = 0, frames = 0 },
+  tabSizeandpositionBack     = { bytes = 76900, api = 0, widgets = 0, frames = 0 },
+  tabBackgroundandborderBack = { bytes = 70900, api = 0, widgets = 0, frames = 0 },
+  tabAccentbarBack           = { bytes = 73000, api = 0, widgets = 0, frames = 0 },
+  tabArtworkBack             = { bytes = 68900, api = 0, widgets = 0, frames = 0 },
+  tabLabelBack               = { bytes = 71200, api = 0, widgets = 0, frames = 0 },
+  pickerChange           = { bytes = 290100, api = 0, widgets = 24, frames = 0 },
+  panelsStructural       = { bytes = 323300, api = 2, widgets = 24, frames = 0 },
   panelsScalar           = { bytes = 200, api = 0, widgets = 0, frames = 0 },
   artworkList            = { bytes = 27800, api = 0, widgets = 0, frames = 0, rows = 106 },
   generalPageFirstOpen   = { bytes = 377300, api = 9, widgets = 25, frames = 7 },
@@ -131,16 +143,27 @@ B:open("panelsPageFirstOpen", function() show(panelsPage) end,
 local ctx = NS.Panel.panels
 assert(ctx and ctx.__pmPicker, "the first open built the Panels page")
 
--- Each editor tab, reached from the one before it: the strip's onSelect is `ctx.activeTab = key`
--- then the page's rebuilders (settings/PanelEditor.lua drawTabStrip), which is what runs here.
+-- Each editor tab, reached from the one before it by the strip's click (E:SelectTab, which
+-- settings/PanelEditor.lua drawTabStrip's onSelect calls). Two figures a tab:
+--   tab<Name>      the FIRST visit since a structural rebuild: the body is built. The setup's
+--                  E:Rebuild is the structural path, which lets every kept body go.
+--   tab<Name>Back  a click BACK to a tab already visited on this panel: the kept body is re-shown
+--                  and its values re-read, and no widget is made (audit fix 2, PL-R-PanelMaster).
+--                  Before that fix a click back was the same full release and rebuild as the first
+--                  visit, so the row's widgets matched tab<Name>'s.
 local TAB_KEYS = { "General", "Size and position", "Background and border", "Accent bar", "Artwork", "Label" }
 for i, key in ipairs(TAB_KEYS) do
   local from = TAB_KEYS[(i - 2) % #TAB_KEYS + 1]
   local name = "tab" .. key:gsub("%W", "")
-  B:transition(name, function()
-    ctx.activeTab = key
-    E:Rebuild(ctx)
-  end, { iters = 20, setup = function() ctx.activeTab = from end, ceilings = CEIL[name] })
+  B:transition(name, function() E:SelectTab(ctx, key) end, {
+    iters = 20,
+    setup = function() ctx.activeTab = from; E:Rebuild(ctx) end,
+    ceilings = CEIL[name],
+  })
+  ctx.activeTab = key; E:Rebuild(ctx)
+  B:transition(name .. "Back", function() E:SelectTab(ctx, key) end, {
+    iters = 20, setup = function() E:SelectTab(ctx, from) end, ceilings = CEIL[name .. "Back"],
+  })
 end
 
 -- A picker change: the band's Dropdown callback sets the selection and runs the rebuilders.

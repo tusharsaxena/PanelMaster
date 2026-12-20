@@ -974,3 +974,101 @@ test("Panels page: a non-geometry slider does not preview, and still commits onc
   assertEqual(NS.Registry:Get(rec.id).level, 3, "Frame level was not stored")
   cleanupPreview()
 end)
+
+-- ── Kept tab bodies (PL-R-PanelMaster item 2, performance-§13 transitions) ──────
+-- A tab click is a change of VIEW: the body it leaves is kept, its widgets off the editor and
+-- hidden, and the click back re-shows the same widgets with every value re-read, making none. A
+-- structural rebuild (MSG.PANELS, a profile switch, a skin change) and a panel change let every kept
+-- body go, because their controls were built against a panel set or a record that moved.
+
+-- The strip's own click handler, captured from the call drawTabStrip makes, so the case drives the
+-- path a click runs rather than a seam of its own.
+local function stripClick(ctx)
+  local H = NS.Helpers
+  local real, onSelect = H.TabStrip, nil
+  H.TabStrip = function(c, opts) onSelect = opts.onSelect; return real(c, opts) end
+  local ok, err = pcall(E.Rebuild, E, ctx)
+  H.TabStrip = real
+  if not ok then error(err, 0) end
+  assertTrue(type(onSelect) == "function", "the strip was drawn with no click handler")
+  return function(key)
+    -- Each click redraws the strip, so the handler is re-captured for the next one.
+    H.TabStrip = function(c, opts) onSelect = opts.onSelect; return real(c, opts) end
+    local fn = onSelect
+    local okc, errc = pcall(fn, key)
+    H.TabStrip = real
+    if not okc then error(errc, 0) end
+  end
+end
+
+local function widgetsMadeBy(fn)
+  local created = T.mocks.LibStub("AceGUI-3.0", true).__created
+  local from = #created
+  fn()
+  return #created - from
+end
+
+test("Panels page: a tab clicked back to re-shows its kept body and makes no widget", function()
+  NS.Registry:DeleteAll()
+  local rec = NS.Registry:New("Kept")
+  E.__setSelectedID(rec.id)
+  local ctx = freshPanelsCtx()
+  ctx.activeTab = "Artwork"
+  local click = stripClick(ctx)
+
+  local first = widgetsMadeBy(function() click("Size and position") end)
+  assertTrue(first > 0, "the first visit to Size and position built nothing")
+  local back = widgetsMadeBy(function() click("Artwork") end)
+  assertEqual(back, 0, "clicking back to Artwork rebuilt its body")
+  local again = widgetsMadeBy(function() click("Size and position") end)
+  assertEqual(again, 0, "clicking back to Size and position rebuilt its body")
+  -- The editor holds exactly the shown body, under the strip.
+  local list = ctx.__pmList
+  assertEqual(#list.children, 1, "the editor holds more than the shown body")
+end)
+
+test("Panels page: a re-shown body re-reads every value it shows", function()
+  NS.Registry:DeleteAll()
+  local rec = NS.Registry:New("Reread")
+  E.__setSelectedID(rec.id)
+  local ctx = freshPanelsCtx()
+  ctx.activeTab = "Size and position"
+  local click = stripClick(ctx)
+  local width
+  for _, w in ipairs(T.mocks.LibStub("AceGUI-3.0", true).__created) do
+    if w.labelText == "Width" then width = w end
+  end
+  assertTrue(width ~= nil, "Size and position drew no Width slider")
+  click("General")
+  -- Written while the body is kept: the scalar refresh reaches only the body on screen.
+  NS.Registry:Set(rec.id, "width", 333)
+  click("Size and position")
+  assertEqual(width:GetValue(), 333, "the re-shown Width slider kept its old value")
+  -- And its refreshers are the page's again: the list a scalar refresh runs reaches it. (This ctx
+  -- is the case's own, not the bus-wired page's, so the list is run here as MSG.PANEL runs it.)
+  NS.Registry:Set(rec.id, "width", 222)
+  for _, fn in ipairs(ctx.refreshers) do fn() end
+  assertEqual(width:GetValue(), 222, "a scalar refresh did not reach the re-shown body")
+end)
+
+test("Panels page: a panel change and a structural rebuild let the kept bodies go", function()
+  NS.Registry:DeleteAll()
+  local a = NS.Registry:New("Alpha")
+  local b = NS.Registry:New("Bravo")
+  E.__setSelectedID(a.id)
+  local ctx = freshPanelsCtx()
+  ctx.activeTab = "General"
+  local click = stripClick(ctx)
+  click("Artwork")
+  click("General")
+  -- Another panel: the bodies were built against Alpha, so Bravo's Artwork tab is built anew.
+  E.__setSelectedID(b.id)
+  E:Rebuild(ctx)
+  click = stripClick(ctx)
+  assertTrue(widgetsMadeBy(function() click("Artwork") end) > 0, "Bravo re-showed Alpha's Artwork body")
+  click("General")
+  -- A structural rebuild (MSG.PANELS) lets them go too.
+  E:Rebuild(ctx)
+  click = stripClick(ctx)
+  assertTrue(widgetsMadeBy(function() click("Artwork") end) > 0, "a structural rebuild kept a body")
+end)

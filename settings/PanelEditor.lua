@@ -460,13 +460,101 @@ local function drawTabStrip(ctx)
   NS.Helpers.TabStrip(ctx, {
     tabs  = tabs,
     value = ctx.activeTab,
-    onSelect = function(key)
-      if key == ctx.activeTab then return end
-      ctx.activeTab = key
-      runRebuilders(ctx)
-    end,
+    onSelect = function(key) E:SelectTab(ctx, key) end,
   })
 end
+
+-- ── Kept tab bodies (performance-§13: a transition within 16 ms) ─────────────────
+-- A tab click is a change of VIEW, not of structure: the panel, the panel set and the skin are
+-- where they were. So the body the click leaves is KEPT -- taken off the editor, its frame hidden,
+-- its refreshers and the dropdowns it registered held with it -- and a click back re-shows those
+-- same widgets with every value re-read through its refreshers, making none. A body was a full
+-- release and re-acquire of 23 to 47 widgets per click (01_AUDIT's rank 4, 6-15 ms estimated in the
+-- client) before this.
+--
+-- The same idea as the library's kept tabs (`RenderTabbedSchema`'s `opts.keep`, OptionsTabbed 4),
+-- written here because this page is not drawn by RenderTabbedSchema: its editor is its own.
+--
+-- A kept body is faithful because every value a tab shows that a write elsewhere can change has a
+-- refresher (the MSG.PANEL policy below already rests on that), and every build-time choice reads
+-- either the panel set or the record's identity, both of which only a STRUCTURAL rebuild moves.
+-- So every rebuild that is not a tab click lets the kept bodies go: MSG.PANELS (create, delete,
+-- rename, profile switch), a picker change (the bodies were built against another record), a skin
+-- change, and the first fill. One panel's bodies at most, six at most.
+local function releaseKept(ctx)
+  local kept = ctx and ctx.__pmKept
+  if not kept then return end
+  for tab, body in pairs(kept.bodies) do
+    if AceGUI and body.group then AceGUI:Release(body.group) end
+    kept.bodies[tab] = nil
+  end
+  kept.panelID = nil
+end
+
+-- Take the body on screen off the editor without releasing it. AceGUI has no RemoveChild, so the
+-- container's children list loses the entry and the frame is hidden; the List layout's next pass
+-- shows it again when AddChild puts it back.
+local function parkBody(ctx)
+  local body, list = ctx.__pmBody, ctx.__pmList
+  if not (body and list) or body.panelID ~= selectedID then return end
+  local kids = list.children
+  for i = #kids, 1, -1 do
+    if kids[i] == body.group then table.remove(kids, i); break end
+  end
+  local f = body.group.frame
+  if f then
+    if f.ClearAllPoints then f:ClearAllPoints() end
+    if f.Hide then f:Hide() end
+  end
+  local kept = ctx.__pmKept or { bodies = {} }
+  ctx.__pmKept = kept
+  if kept.panelID ~= body.panelID then
+    releaseKept(ctx)
+    kept.panelID = body.panelID
+  end
+  kept.bodies[body.tab] = body
+  ctx.__pmBody = nil
+end
+
+-- Put a kept body back under the strip: its dropdowns rejoin the scroll-close registry (which the
+-- rebuild emptied), its refreshers become the page's again, and each runs once so a value written
+-- while it was kept is shown. Answers the body, or nil when there is none for this tab and panel.
+local function reshowBody(ctx, list, rec)
+  local kept = ctx.__pmKept
+  local body = kept and kept.panelID == rec.id and kept.bodies[ctx.activeTab]
+  if not body then return nil end
+  kept.bodies[ctx.activeTab] = nil
+  list:AddChild(body.group)
+  for _, dd in ipairs(body.dropdowns) do trackDropdown(ctx, dd) end
+  for _, fn in ipairs(body.refreshers) do ctx.refreshers[#ctx.refreshers + 1] = fn end
+  for _, fn in ipairs(body.refreshers) do safeRun(fn, "Panels kept tab refresher") end
+  return body
+end
+
+-- Build the active tab's body and record what it registered, so a later click can keep it.
+local function buildBody(ctx, list, rec)
+  local r0, d0 = #ctx.refreshers, #ctx.dropdowns
+  local group = buildPanelEditor(ctx, list, rec)
+  local body = { group = group, tab = ctx.activeTab, panelID = rec.id, refreshers = {}, dropdowns = {} }
+  for i = r0 + 1, #ctx.refreshers do body.refreshers[#body.refreshers + 1] = ctx.refreshers[i] end
+  for i = d0 + 1, #ctx.dropdowns do body.dropdowns[#body.dropdowns + 1] = ctx.dropdowns[i] end
+  return body
+end
+
+-- The strip's click: park the body on screen, then re-run the page's rebuilders as a view switch,
+-- which re-shows the clicked tab's kept body or builds it.
+function E:SelectTab(ctx, key)
+  if key == ctx.activeTab then return end
+  bindHelpers()
+  parkBody(ctx)
+  ctx.activeTab = key
+  ctx.__pmViewSwitch = true
+  runRebuilders(ctx)
+  ctx.__pmViewSwitch = nil
+end
+
+-- Let every kept body go (the body on screen stays). For a change no rebuild follows.
+function E:ForgetKept(ctx) releaseKept(ctx) end
 
 -- ── The page-wide block, ABOVE the strip (options-ui-§14) ───────────────────────
 --
@@ -576,6 +664,9 @@ local function repaintBand()
   if not ctx then return end
   if ctx.__pmPicker then NS.SkinPaintAce(ctx.__pmPicker) end
   if ctx.__pmNewBox then NS.SkinPaintAce(ctx.__pmNewBox) end
+  -- A kept tab body was painted for the skin it was built under, and nothing repaints a hidden one.
+  -- The body on screen is re-acquired by the re-render; the kept ones are let go.
+  releaseKept(ctx)
 end
 if NS.Skin and NS.Skin.OnLooksChanged then NS.Skin.OnLooksChanged(repaintBand) end
 
@@ -620,8 +711,14 @@ local function buildPanelsPage(ctx)
   local listGroup = acquire("SimpleGroup")
   listGroup:SetLayout("List"); listGroup:SetFullWidth(true)
   scroll:AddChild(listGroup)
+  ctx.__pmList = listGroup
 
   ctx.rebuilders[#ctx.rebuilders + 1] = function()
+    -- A tab click parked the body on screen before it got here (E:SelectTab), so the release below
+    -- leaves it alone; any other rebuild lets every kept body go (see "Kept tab bodies" above).
+    local viewSwitch = ctx.__pmViewSwitch
+    if not viewSwitch then releaseKept(ctx) end
+    ctx.__pmBody = nil
     -- The widgets about to be released include every dropdown registered for scroll-close, so the
     -- registry is emptied before the new ones re-register.
     forgetDropdowns(ctx)
@@ -662,7 +759,7 @@ local function buildPanelsPage(ctx)
       -- No heading naming the panel: the picker in the band above already shows which one is
       -- selected, and a heading repeating it was a third line of chrome between choosing a panel
       -- and editing it.
-      buildPanelEditor(ctx, listGroup, rec)
+      ctx.__pmBody = (viewSwitch and reshowBody(ctx, listGroup, rec)) or buildBody(ctx, listGroup, rec)
     end
 
     if ctx.scroll and ctx.scroll.DoLayout then ctx.scroll:DoLayout() end

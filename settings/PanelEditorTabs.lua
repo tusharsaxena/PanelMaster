@@ -991,6 +991,8 @@ local function buildPanelEditor(ctx, parent, rec)
   build()
 
   parent:AddChild(group)
+  -- Answered so the page can keep this body when a tab click leaves it (settings/PanelEditor.lua).
+  return group
 end
 
 -- ── What the page drives this file with ─────────────────────────────────────────
