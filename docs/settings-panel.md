@@ -677,6 +677,19 @@ The Panels page is the structural one — its content depends on how many panels
 behind `rebuilders` and repaints only on first paint, on an on-screen change, or on the next
 `OnShow` after an off-screen one (`options-ui-§11`), never on every `OnShow`.
 
+Three frame-budget measures sit on that page (`performance-§13`, PL-R-PanelMaster):
+
+- **The first fill** (`E:FirstFill`). The first show draws the band and the strip with the
+  library's "Loading..." line (`W.LoadingState`, through `NS.Compat.LoadingState`), and the editor is
+  built on the next frame by a one-step `LibKa0s-Stepper-1.0` run. Any rebuild that lands first
+  fills the page and spends the step. With no Stepper or no `C_Timer.NewTimer` it fills at once.
+- **Kept tab bodies** (`E:SelectTab`, the strip's click). The body a click leaves is taken off the
+  editor and kept, with its refreshers and the dropdowns it registered; a click back re-shows the
+  same widgets and runs its refreshers once, making none. Every other rebuild (`MSG.PANELS`, a
+  picker change, a skin change) lets the kept bodies go, so they hold one panel's tabs at most.
+- **Timing.** `[TIMING]` lines for `Panels page`, `Panels page fill`, `Panels tab: <name>` (`kept`
+  or `built`) and `Panels picker`, and a `timing` section in `/pm diagnostics`.
+
 Its body lives in `settings/PanelEditor.lua`, a sibling in the same folder (`layout-§1`): the editor
 was by far the largest thing in `settings/Panel.lua` and shares none of the page chrome around it.
 `P:Register` wires the bus (`E:WireBus`) at registration and the page's `OnShow` calls `E:BuildPage`

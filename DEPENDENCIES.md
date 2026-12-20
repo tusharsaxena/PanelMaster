@@ -45,6 +45,9 @@ Read only the section you need:
 - **Sunn - Viewport Art** is *adapted*, not required: its themes are offered when its texture folders
   are present and the feature simply offers nothing when they are not
   (`modules/SunnArt.lua`, closed issue [`ARTWORK-10`](https://github.com/tusharsaxena/PanelMaster/issues/41)).
+- **Large data: none** (`performance-§14`). No LoadOnDemand dependency, no ForeverDB or QuestieDB, and
+  no SavedVariables walk at login. The 103 bundled artwork TGAs (`media/artwork`) load one at a time,
+  when a panel draws one (`docs/performance.md` ▸ *Large data*).
 
 Libraries are vendored and committed on purpose. Listing one here does not license fetching it at
 build time — `.pkgmeta` has no `externals` block for exactly that reason (`.pkgmeta:3`).

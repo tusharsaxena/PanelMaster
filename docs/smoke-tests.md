@@ -18,24 +18,24 @@ client and is run when one is available, not per release.
 |---|---|---|
 | INSTALL-1 to 9 | Install and load | First login, version, standalone, raw string keys, the old test-mode sweep, the `[Init]` version, a clean load with the LibKa0s v1.75.0 majors |
 | SLASH-1 to 10 | Slash commands | Bare `/pm`, help and the landing list, unknown verbs, `set` clamps and refusals, `/pm list`, the `/pm panels` and `/pm panel <name>` reports in the debug console |
-| FRAME-1 to 37 | Panels | Create, drag, lock, click-through, snapping, default sizes, master scale, recovery, frame names, rename, copy, reset, delete, layering (unlock outline, popups over high panels, above-all art) |
+| FRAME-1 to 39 | Panels | Create, drag, lock, click-through, snapping, default sizes, master scale, recovery, frame names, rename, copy, reset, delete, layering (unlock outline, popups over high panels, above-all art); many panels repainted over a few frames, few panels and the loading screen in one |
 | LOOK-1 to 33 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade, fading down on lock |
 | FADE-1 to 11 | Fade | The General > Window tab (LibKa0s#98): panels and the debug console fading in and out, a reversal by a double toggle, 0 s and the switch off instant, the unlock view, a delete, a combat edge; an unlock mid fade-out turning it round, and an unlocked faded panel fading in to full |
 | ACCENT-1 to 14 | Accent bar | The BenikUI-style strip: edges, size, color, texture, its border, opacity |
 | LABEL-1 to 12 | Text label | A panel's own line of text (#2): the Label tab, font block, color, position, truncation, layering, click-through, the CLI, copy and delete, a missing font, non-ASCII text |
 | ATTACH-1 to 17 | Attach to a frame | A panel sized and placed by a target frame with per-side padding (#13): by name and by picker, padding, following moves and resizes, hiding with the target, a missing target found later, detach, panel-to-panel and the loop guard, the drag refusal, chat, combat, reload, diagnostics, copy and disable, a frame that refuses the anchor; under the unlock view, a hidden target, the overlay name's attach state and a waiting panel's drag; a label following a resized target; the panel fading out after its target and in with it |
 | ART-1 to 30 | Artwork | The bundled catalog, fills, layers, color, custom paths, Sunn Viewport Art packs |
-| PANEL-1 to 43 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library, the geometry sliders' live preview and its one write per gesture |
+| PANEL-1 to 47 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library, the geometry sliders' live preview and its one write per gesture; the Panels page's first open (band first, editor next frame), kept tabs on a click back, a picker change and a skin switch rebuilding them, the Artwork list after an art pack change |
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
-| STATE-1 to 7 | Enable and disable | The master switch, live and refused verbs while disabled, the total stand-down |
+| STATE-1 to 8 | Enable and disable | The master switch, live and refused verbs while disabled, the total stand-down, a disable during a stepped repaint |
 | COMBAT-1 to 9 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it, a settings confirmation refused in combat |
-| DIAG-1 to 32 | Debug console and diagnostics | Console chrome, log lines, copy and clear, the minimize mark and fold, the diagnostics report, resizing the console and its copy window, the copy window's close-only title bar, the Diagnostics link, the report turning logging on, the library's own refusal, edge and at-enable lines |
+| DIAG-1 to 34 | Debug console and diagnostics | Console chrome, log lines, copy and clear, the minimize mark and fold, the diagnostics report, resizing the console and its copy window, the copy window's close-only title bar, the Diagnostics link, the report turning logging on, the library's own refusal, edge and at-enable lines; the timing section and the long-frame watch, a long report filling a step at a time |
 | LAUNCH-1 to 12 | Launcher | Minimap button, its menu and tooltip, the account-wide button state, broker rows |
 | DEGRADED-1 to 14 | Library-absent install | What still works and what explains itself without `libs/LibKa0s` |
 | LOC-1 to 5 | Non-English client | Panel names with non-ASCII letters: slugs, case folding, sort, round trip |
 | NUM-1 to 3 | Non-finite numbers | `nan`, `inf` and `1e999` refused by the panel CLI; one `/pm recover` repairs a stored one |
 | FOREVER-1 to 18 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, creating, moving and resizing panels, colors, artwork, strata locked and unlocked (the strata guard), profiles across a full restart, the default skin per client, the launcher, diagnostics, enable and disable, the live geometry preview, the text label, attaching to a frame, the animated fade and the unlock name, the show and hide fade, and its edges (a delete, combat, the unlock view, an attached panel) |
-| SKIN-1 to 48 | Skins | The skinning rollout's checks: Ka0s Default as before (no HUD reset here), the Skin tab, each skin live on the settings pages, the Scope, the panels left the player's, the unlock overlay, fonts and the overrides, the console, EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker, tooltips, popups and chat; then LibKa0s v1.82.0's: the Font outline, no font settings of the addon's own, `/pm skin`, the new faces, equal widths across skins, and the overrides reset on a skin change; the picker's rows, and a clean load after the dead-export removal; then a clean load on LibKa0s v1.84.0, and the one media picker; then a clean load on LibKa0s v1.85.0, tooltip emphasis, editor headings and the delete profile confirmation; a stored pick of the deleted Friz; then LibKa0s v1.108.0: no skin companion in the panel editor, and the panels kept through a skin switch; then the one-time skin notice, account-wide, and its combat retry on LibKa0s v1.129.0 |
+| SKIN-1 to 49 | Skins | The skinning rollout's checks: Ka0s Default as before (no HUD reset here), the Skin tab, each skin live on the settings pages, the Scope, the panels left the player's, the unlock overlay, fonts and the overrides, the console, EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker, tooltips, popups and chat; then LibKa0s v1.82.0's: the Font outline, no font settings of the addon's own, `/pm skin`, the new faces, equal widths across skins, and the overrides reset on a skin change; the picker's rows, and a clean load after the dead-export removal; then a clean load on LibKa0s v1.84.0, and the one media picker; then a clean load on LibKa0s v1.85.0, tooltip emphasis, editor headings and the delete profile confirmation; a stored pick of the deleted Friz; then LibKa0s v1.108.0: no skin companion in the panel editor, and the panels kept through a skin switch; then the one-time skin notice, account-wide, and its combat retry on LibKa0s v1.129.0; then the fonts and the picker's faces loading in idle time |
 
 ## Before you start
 
@@ -296,6 +296,19 @@ client and is run when one is available, not per release.
   centered on its panel; spilling past a small outline is expected. The `Ü` draws as itself. Retail
   and WoW Forever. **Fail:** a name is cut off, off-center or unreadable, or shows `?` or mojibake.
   Result: pass (owner-marked 2026-12-10)
+- **FRAME-38. Many panels repaint over a few frames (PL-R-PanelMaster fix 5).** Make 20 panels
+  (`/pm new P01` to `/pm new P20`), give a few of them artwork, and `/pm debug on`. `/pm unlock` → every
+  outline appears within a blink, none missing, no hitch you can feel; the console shows one
+  `[TIMING] PanelMaster repaint: <n> steps, ...` line (about 3 steps for 20 panels). `/pm lock`, then
+  switch to another profile and back on the Profiles page → the panels of each profile appear, each
+  once, with no stray panel left from the other profile. **Fail:** a panel missing until the next
+  `/reload`, a duplicate or orphaned panel after the switch, or a hitch on the unlock or the switch.
+  Result:
+- **FRAME-39. Few panels and the loading screen stay one frame (PL-R-PanelMaster fix 5).** With 15
+  panels or fewer, `/pm debug on`, `/pm unlock` → no `PanelMaster repaint` TIMING line (the repaint is
+  one frame). With 20 panels, zone through a loading screen → every panel is drawn when the screen
+  lifts, with no `PanelMaster repaint` line for it. **Fail:** a repaint line at 15 panels or fewer, or
+  panels popping in after the loading screen. Result:
 
 ## LOOK
 
@@ -998,6 +1011,30 @@ and at least one art pack; skip those without it.
   for `x`. Switch to another tab and back, or `/reload` → the slider and the panel keep the nudged
   value. **Fail:** the slider and the panel move but the value is lost on a rebuild or a reload (the
   defect before #5). Result: pass (owner-marked 2026-12-16)
+- **PANEL-44. The Panels page's first open: band first, editor next frame (PL-R-PanelMaster fix 4).**
+  `/reload`, `/pm debug on`, then `/pm config` → **Panels** → the picker, the New panel box and the tab
+  strip show at once and the General tab's controls follow at once to the eye (a "Loading..." line
+  under the strip may flash for one frame). The console shows `[TIMING] Panels page (first): <ms> ms
+  (band ..., fill ...)` and `[TIMING] Panels page fill (first): <ms> ms`, neither saying "over the ...
+  ms budget" on a normal machine. **Fail:** the page stays on "Loading...", an empty editor under the
+  strip, or either line over its budget. Result:
+- **PANEL-45. A tab clicked back is the same controls, values current (PL-R-PanelMaster fix 2).** On
+  **Panels**, with logging on, click **Size and position**, then **Artwork**, then **Size and position**
+  again → the console's `[TIMING] Panels tab: Size and position` line ends `built` the first time and
+  `kept` the second. Now on **General**, type `/pm panel <name> width 333`, click **Size and position**
+  → **Width** reads 333 and the panel is 333 wide. Drag a slider, click another tab and back → the
+  slider shows the value you left. **Fail:** a stale value after the click back, a control that no
+  longer writes, or two copies of a tab's controls on screen. Result:
+- **PANEL-46. A picker change or a skin switch rebuilds the kept tabs (PL-R-PanelMaster fix 2).** Visit
+  every tab on panel A, pick panel B in the band → each tab shows B's values (`built` the first time
+  per tab). Visit a few tabs, then switch the skin on **General ▸ Skin** and come back to **Panels** →
+  every tab you click wears the new skin. **Fail:** a tab showing panel A's values on B, or a tab still
+  in the old skin. Result:
+- **PANEL-47. The Artwork list after an art pack change (PL-R-PanelMaster fix 3).** With a Sunn
+  Viewport Art pack installed, open **Panels ▸ Artwork** → the Sunn rows are listed as before. Disable
+  the pack, `/reload`, open the list → its rows are gone; re-enable, `/reload` → back. **Fail:** a
+  stale list (a pack's rows still offered after it was disabled, or missing after it was enabled).
+  Result:
 
 ## PROFILE
 
@@ -1093,6 +1130,10 @@ and at least one art pack; skip those without it.
   **Master controls ▸ Lock frame** and tick a panel's **Unlock** on the Panels page → still nothing
   drawn. `/pm enable` → the outlines return and the panels drag. **Fail:** any outline or draggable
   panel while disabled. Result: pass (owner-marked 2026-10-10)
+- **STATE-8. A disable during a stepped repaint (PL-R-PanelMaster fix 5).** With 20 panels, make a
+  macro of two lines, `/pm unlock` then `/pm disable`, and click it (the disable lands while the
+  unlock repaint is still stepping) → no outline and no panel stays drawn. `/pm enable` → the panels return, locked or unlocked as the
+  state says. **Fail:** a panel or outline left on screen while disabled. Result:
 
 ## COMBAT
 
@@ -1267,6 +1308,17 @@ and at least one art pack; skip those without it.
   folded; `/reload` → it opens expanded. Fail: a blank square where the minimize or expand mark
   should be (the `LibKa0s icons:` line lost the mark's two icon names and the prune removed them), the
   window jumping when it folds, or a height lost across a fold. Result: pass (owner-marked 2026-12-16)
+- **DIAG-33. Timing in the console and in diagnostics (PL-R-PanelMaster, LibKa0s#149).** `/pm debug
+  on`, open **Panels** and click two tabs, then `/pm diagnostics` → the report ends with a `timing`
+  section listing `Panels page`, `Panels page fill` and each `Panels tab: <name>` label clicked, with
+  a count and first, last and largest ms. With logging on, any frame over 100 ms may write a
+  `long frame:` line; with logging off, none. **Fail:** no timing section, or `long frame:` lines while logging is off. Result:
+- **DIAG-34. A long report fills a step at a time (PL-R-PanelMaster fix 6, LibKa0s X-9).** Make 110
+  panels with a macro (or as many as you can bear; over 100 lines is the point) and `/pm panels` → the
+  chat pointer says `N lines going to the debug console, K still to write` and the console fills over
+  a few frames without a hitch; Copy carries every line. `/pm disable` while it fills → one `... report
+  line(s) not written: stopped` line. `/pm enable`. **Fail:** a hitch on the report, missing lines in
+  the copy, or a fill that carries on after the disable. Result:
 
 ## LAUNCH
 
@@ -1773,6 +1825,13 @@ above: a fresh client start, a few styled panels, the Skin tab at `/pm config` �
   seconds: no picker, and `/dump PanelMasterDB.global.skinNotice` → still `nil`. `/pm enable`.
   Fail: the picker in combat, no picker after the first fight, or a picker or a recorded key after
   the disable. Result:
+- **SKIN-49. Fonts and the picker's faces load in idle time (PL-R-PanelMaster fix 6, LibKa0s X-7/X-8).**
+  With several SharedMedia font packs installed, `/reload`, wait ten seconds out of combat, then
+  open **Panels ▸ Label** and the font picker, and `/pm skin` (or the first-run picker) → no hitch on
+  the tab, the picker or its list, and every face shows in its own font. Repeat right after a
+  `/reload` (within two seconds) → still no long hitch on the tab; a face may paint a frame late.
+  **Fail:** a hitch of a quarter second or more on the Label tab or the picker, or a face drawn in
+  the wrong font after the list settles. Result:
 
 ## WoW Forever
 
@@ -1945,3 +2004,9 @@ only how it gets there now fades.
 Owed by the test and sim mode re-look before the release (`docs/test-sim/2026-12-16/`, TS-1 to
 TS-4): FADE-10, FADE-11, ATTACH-17 and FOREVER-18, new, each with an empty `Result:` line. No signed
 check changed its steps or its expected result: ATTACH-5 and FADE-7 keep their sign-offs.
+
+Owed by the perf, loads and windows run (PL-R-PanelMaster, Ka0sAddonsCommonTasks
+`docs/2026-12-19-PERF_LOADS_WINDOWS/`): FRAME-38, FRAME-39, PANEL-44 to PANEL-47, STATE-8, DIAG-33,
+DIAG-34 and SKIN-49, new, each with an empty `Result:` line. No signed check changed its steps or its
+expected result: a tab click, the first open and a repaint end where they did, and only how many
+frames they take, and what the console says about it, moved.

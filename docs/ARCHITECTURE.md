@@ -29,7 +29,7 @@ sample comes from `Sim.Sample` / `Sim.SampleCrowd`.
 ## Module Map
 
 `core/` holds the bootstrap, the Compat firewall (which also routes `LibKa0s-Compat-1.0`'s `IsSecret`),
-the AceDB layer and eight of the eleven LibKa0s seams; `modules/` holds the registry, the artwork catalog, the Sunn adapter, the canvas renderer
+the AceDB layer and nine of the twelve LibKa0s seams; `modules/` holds the registry, the artwork catalog, the Sunn adapter, the canvas renderer
 and unlock mode; `settings/` holds the schema, the other three seams and the four panel pages. Load
 order is fixed by the TOC — `core/Compat.lua` first, `settings/` last — and the LibKa0s seams pin
 several steps of it.
@@ -131,6 +131,13 @@ repaint every panel on each tick of the Grid size slider for no visible differen
 
 The split between the two panel messages is what lets a drag repaint one frame instead of all of
 them. A test asserts that no other file sends any of the three.
+
+`PanelsChanged` and `SettingsChanged` reach `Canvas` through `Canvas:RenderAllSoon`: above
+`C.RENDER_STEP_ABOVE` (15) panels the repaint runs a step a frame through `LibKa0s-Stepper-1.0`
+(`core/StepperSetup.lua`), at most `C.RENDER_STEP_MAX` (8) panels a step, and at or under it it is
+`RenderAll` in one frame (`performance-§13`; `docs/performance.md` ▸ *What the 2026-12-19 perf run
+changed*). An unlock does the same. The loading screen's repaint, the stand-up and stand-down, and
+the combat edges stay one frame.
 
 `Canvas:Enable()`, which installs those subscriptions, is called from **`NS.StandUp`**
 (`core/LifecycleSetup.lua`). `OnEnable` runs that stand-up whenever nothing holds the addon down. This is not
