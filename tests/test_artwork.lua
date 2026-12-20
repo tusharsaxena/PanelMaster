@@ -200,6 +200,45 @@ test("Artwork.List: a catalog label carries its category as a prefix", function(
   assertEqual(found.category, row.category)
 end)
 
+test("Artwork.List: a second call answers the same sorted list, built once", function()
+  -- The Artwork tab and the CLI's coercion both read it, and the catalog does not change between
+  -- them; sorting a hundred-odd rows on every read was 01_AUDIT's PanelMaster fix 3.
+  assertTrue(Art.List() == Art.List(), "Artwork.List sorted the catalog again for an unchanged catalog")
+end)
+
+test("Artwork.List: a row appended to or swapped into the catalog is in the next list", function()
+  local before = Art.List()
+  withRows({ { id = "pm-cache-one", category = "General", label = "Cache One", file = SEED_FILE,
+               w = 8, h = 8, tintable = true } }, function()
+    local seen = false
+    for _, entry in ipairs(Art.List()) do if entry.id == "pm-cache-one" then seen = true end end
+    assertTrue(seen, "an appended row was missing from the list")
+  end)
+  -- The same count again, a different row: the list is keyed on the rows, not on the count alone.
+  withRows({ { id = "pm-cache-two", category = "General", label = "Cache Two", file = SEED_FILE,
+               w = 8, h = 8, tintable = true } }, function()
+    local seen = false
+    for _, entry in ipairs(Art.List()) do
+      if entry.id == "pm-cache-two" then seen = true end
+      assertTrue(entry.id ~= "pm-cache-one", "a removed row was still in the list")
+    end
+    assertTrue(seen, "a row swapped in at the same count was missing from the list")
+  end)
+  assertEqual(#Art.List(), #before, "the list did not come back to the shipped catalog")
+end)
+
+test("Artwork.List: Artwork.ForgetList drops the kept list", function()
+  local a = Art.List()
+  Art.ForgetList()
+  assertTrue(Art.List() ~= a, "ForgetList kept the old list")
+end)
+
+test("Artwork.List: SunnArt.Inject drops the kept list (it replaces rows in place)", function()
+  local a = Art.List()
+  NS.SunnArt.Inject()
+  assertTrue(Art.List() ~= a, "the list built before an Inject was still answered after it")
+end)
+
 test("Artwork.List: orders the catalog by category, then by label", function()
   withRows({
     { id = "zzz-alpha", category = "Aaa",  label = "Zebra",    file = SEED_FILE,

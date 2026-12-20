@@ -87,7 +87,7 @@ local CEIL = {
   pickerChange           = { bytes = 290100, api = 0, widgets = 24, frames = 0 },
   panelsStructural       = { bytes = 323300, api = 2, widgets = 24, frames = 0 },
   panelsScalar           = { bytes = 200, api = 0, widgets = 0, frames = 0 },
-  artworkList            = { bytes = 27800, api = 0, widgets = 0, frames = 0, rows = 106 },
+  artworkList            = { bytes = 0, api = 0, widgets = 0, frames = 0, rows = 106 },
   generalPageFirstOpen   = { bytes = 377300, api = 9, widgets = 25, frames = 7 },
   generalPageRerender    = { bytes = 276500, api = 3, widgets = 23, frames = 0 },
   renderAll1             = { bytes = 12500, api = 2, widgets = 0, frames = 0 },
@@ -185,7 +185,8 @@ B:repaint("panelsStructural", function() NS.Helpers.RefreshPanel(ctx, true) end,
 B:frame("panelsScalar", function() NS.Helpers.RefreshPanel(ctx, false) end,
   { iters = 50, ceilings = CEIL.panelsScalar })
 
--- Artwork.List, which the Artwork tab rebuilds on every draw (audit fix 3).
+-- Artwork.List, which the Artwork tab and the CLI's art coercion read. Kept since audit fix 3: an
+-- unchanged catalog answers the list it built (27,220 bytes and a sort a read before the fix).
 B:frame("artworkList", function() return #NS.Artwork.List() end,
   { iters = 50, ceilings = CEIL.artworkList })
 hide(panelsPage)

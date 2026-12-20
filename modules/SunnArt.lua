@@ -455,6 +455,8 @@ function S.Inject()
   local themes = S.Themes()
   local rows = S.Rows(themes)
   for _, row in ipairs(rows) do catalog[#catalog + 1] = row end
+  -- The dropdown's kept list (Artwork.List) was built from the rows this call just replaced.
+  if NS.Artwork.ForgetList then NS.Artwork.ForgetList() end
 
   -- Kept for the [Init] summary's dependency clause (core/Database.lua). This runs at OnEnable,
   -- while the session-only debug flag is still off, so the line below is a STATE line through the
