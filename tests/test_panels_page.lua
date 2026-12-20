@@ -1072,3 +1072,68 @@ test("Panels page: a panel change and a structural rebuild let the kept bodies g
   click = stripClick(ctx)
   assertTrue(widgetsMadeBy(function() click("Artwork") end) > 0, "a structural rebuild kept a body")
 end)
+
+-- ── The first fill (PL-R-PanelMaster fix 4, performance-§13 first open) ─────────────
+-- The band and the strip in the show's frame, with the library's loading line; the editor on the
+-- next frame, through a one-step LibKa0s-Stepper-1.0 run. This suite's mock has no
+-- C_Timer.NewTimer, so every other case fills at once; these cases lend it the kit's queueing one.
+local function withNewTimer(fn)
+  local CT = T.mocks.C_Timer
+  local real = CT.NewTimer
+  CT.NewTimer = function(delay, cb)
+    local t = { fn = cb, delay = delay }
+    -- A cancel takes the handle off the queue, so the next __fireTimers cannot run it.
+    t.Cancel = function()
+      local q = T.mocks.__timers
+      for i = #q, 1, -1 do if q[i] == t then table.remove(q, i) end end
+    end
+    T.mocks.__timers[#T.mocks.__timers + 1] = t
+    return t
+  end
+  local ok, err = pcall(fn)
+  CT.NewTimer = real
+  T.mocks.__fireTimers()
+  if not ok then error(err, 0) end
+end
+
+test("Panels page: the first fill draws the editor a frame after the band", function()
+  NS.Registry:DeleteAll()
+  local rec = NS.Registry:New("First")
+  E.__setSelectedID(rec.id)
+  withNewTimer(function()
+    T.mocks.__fireTimers()   -- nothing of another case's left in the queue
+    local ctx = freshPanelsCtx()
+    ctx.activeTab = "General"
+    local made = widgetsMadeBy(function() E:FirstFill(ctx) end)
+    assertEqual(#ctx.__pmList.children, 0, "the first fill built the editor in the show's frame")
+    assertEqual(made, 0, "the first fill acquired widgets in the show's frame")
+    assertTrue(ctx.__pmLoading and ctx.__pmLoading:IsShown(), "no loading line under the band")
+    T.mocks.__fireTimers()
+    assertEqual(#ctx.__pmList.children, 1, "the next frame did not build the editor")
+    assertFalse(ctx.__pmLoading:IsShown(), "the loading line outlived the fill")
+  end)
+end)
+
+test("Panels page: a rebuild before the first fill's frame fills the page once", function()
+  NS.Registry:DeleteAll()
+  local rec = NS.Registry:New("Early")
+  E.__setSelectedID(rec.id)
+  withNewTimer(function()
+    T.mocks.__fireTimers()
+    local ctx = freshPanelsCtx()
+    E:FirstFill(ctx)
+    E:Rebuild(ctx)   -- a MSG.PANELS landing in between
+    assertEqual(#ctx.__pmList.children, 1, "the rebuild did not fill the page")
+    local made = widgetsMadeBy(function() T.mocks.__fireTimers() end)
+    assertEqual(made, 0, "the spent first fill built the editor a second time")
+  end)
+end)
+
+test("Panels page: with no C_Timer.NewTimer the first fill builds the editor at once", function()
+  NS.Registry:DeleteAll()
+  local rec = NS.Registry:New("Sync")
+  E.__setSelectedID(rec.id)
+  local ctx = freshPanelsCtx()
+  E:FirstFill(ctx)
+  assertEqual(#ctx.__pmList.children, 1, "the first fill without a timer left the editor empty")
+end)

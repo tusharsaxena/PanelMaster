@@ -398,3 +398,21 @@ test("Degraded install: the schema loses the composed Master controls and Window
     -- narrower and not broken.
     assertEqual(degradedNS.Schema:Register(), 0)
   end)
+
+test("Degraded install: with no Stepper, NS.NewStepper answers nil and work runs at once", function()
+  -- core/StepperSetup.lua's library-absent arm: no stepper, so the Panels page's first fill and the
+  -- canvas repaint do their work in the caller's frame, as before the adoption.
+  local ns, m = loadPartial({ Stepper = true })
+  assertEqual(ns.StepperLib, nil, "the Stepper seam published a library that was not loaded")
+  assertEqual(ns.NewStepper({ name = "probe", step = function() return true end }), nil,
+    "NS.NewStepper answered a stepper with no library")
+  -- Lend the client a NewTimer: with no Stepper the first fill must still build at once.
+  m.C_Timer.NewTimer = function(_, fn) return { fn = fn, Cancel = function() end } end
+  ns.Registry:New("Degraded fill")
+  local E = ns.PanelEditor
+  local ctx = ns.Helpers.CreatePanel(nil, "Panels", { pageKey = "panels" })
+  ctx.dropdowns, ctx.rebuilders, ctx.refreshers = {}, {}, ctx.refreshers or {}
+  E:BuildPage(ctx)
+  E:FirstFill(ctx)
+  assertEqual(#ctx.__pmList.children, 1, "the first fill waited for a stepper that does not exist")
+end)

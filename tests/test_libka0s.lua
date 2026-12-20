@@ -793,6 +793,8 @@ local SEAM_FILES = {
   "core/DebugLogSetup.lua",
   "core/LauncherSetup.lua",
   "core/LifecycleSetup.lua",
+  -- LibKa0s-Stepper-1.0: NS.NewStepper hands a descriptor with no `L` (name, step, latch, sink).
+  "core/StepperSetup.lua",
   -- LibKa0s-Skin-1.0: RegisterOwner takes an opts table, never an `L` (the reload line it prints is
   -- read from NS.L by key, which is the locale table's proper use). Listed because it resolves a
   -- LibKa0s major, which is the list's criterion.

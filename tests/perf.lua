@@ -70,22 +70,26 @@ end
 -- first-visit rows keep their widget counts; their bytes, and panelsStructural's, were re-pinned
 -- because the scenario's setup now builds more widgets before them, and the gross bytes an
 -- iteration allocates follow the mock's growing widget list as well as the page's own work.
+-- 2026-12-20, fix 4 (the first fill): panelsPageFirstOpen is the band and the strip (7 widgets, from
+-- 30; one more frame and API call, the loading line) and panelsPageFirstFill the editor a frame later
+-- (23 widgets). The Panels rows' bytes were re-pinned with it.
 local CEIL = {
-  panelsPageFirstOpen    = { bytes = 464800, api = 12, widgets = 31, frames = 10 },
-  tabGeneral             = { bytes = 348100, api = 0, widgets = 24, frames = 0 },
-  tabSizeandposition     = { bytes = 616100, api = 0, widgets = 46, frames = 0 },
-  tabBackgroundandborder = { bytes = 298700, api = 0, widgets = 24, frames = 0 },
-  tabAccentbar           = { bytes = 697600, api = 0, widgets = 40, frames = 0 },
-  tabArtwork             = { bytes = 579900, api = 0, widgets = 48, frames = 0 },
-  tabLabel               = { bytes = 864100, api = 0, widgets = 34, frames = 0 },
-  tabGeneralBack             = { bytes = 68600, api = 0, widgets = 0, frames = 0 },
-  tabSizeandpositionBack     = { bytes = 76900, api = 0, widgets = 0, frames = 0 },
-  tabBackgroundandborderBack = { bytes = 70900, api = 0, widgets = 0, frames = 0 },
-  tabAccentbarBack           = { bytes = 73000, api = 0, widgets = 0, frames = 0 },
-  tabArtworkBack             = { bytes = 68900, api = 0, widgets = 0, frames = 0 },
-  tabLabelBack               = { bytes = 71200, api = 0, widgets = 0, frames = 0 },
-  pickerChange           = { bytes = 290100, api = 0, widgets = 24, frames = 0 },
-  panelsStructural       = { bytes = 323300, api = 2, widgets = 24, frames = 0 },
+  panelsPageFirstOpen    = { bytes = 243500, api = 13, widgets = 8, frames = 11 },
+  panelsPageFirstFill    = { bytes = 297700, api = 8, widgets = 24, frames = 0 },
+  tabGeneral             = { bytes = 348200, api = 0, widgets = 24, frames = 0 },
+  tabSizeandposition     = { bytes = 616200, api = 0, widgets = 46, frames = 0 },
+  tabBackgroundandborder = { bytes = 298800, api = 0, widgets = 24, frames = 0 },
+  tabAccentbar           = { bytes = 697700, api = 0, widgets = 40, frames = 0 },
+  tabArtwork             = { bytes = 580000, api = 0, widgets = 48, frames = 0 },
+  tabLabel               = { bytes = 864200, api = 0, widgets = 34, frames = 0 },
+  tabGeneralBack             = { bytes = 72800, api = 0, widgets = 0, frames = 0 },
+  tabSizeandpositionBack     = { bytes = 68700, api = 0, widgets = 0, frames = 0 },
+  tabBackgroundandborderBack = { bytes = 71000, api = 0, widgets = 0, frames = 0 },
+  tabAccentbarBack           = { bytes = 73100, api = 0, widgets = 0, frames = 0 },
+  tabArtworkBack             = { bytes = 69000, api = 0, widgets = 0, frames = 0 },
+  tabLabelBack               = { bytes = 71300, api = 0, widgets = 0, frames = 0 },
+  pickerChange           = { bytes = 290200, api = 0, widgets = 24, frames = 0 },
+  panelsStructural       = { bytes = 323400, api = 2, widgets = 24, frames = 0 },
   panelsScalar           = { bytes = 200, api = 0, widgets = 0, frames = 0 },
   artworkList            = { bytes = 0, api = 0, widgets = 0, frames = 0, rows = 106 },
   generalPageFirstOpen   = { bytes = 377300, api = 9, widgets = 25, frames = 7 },
@@ -93,15 +97,15 @@ local CEIL = {
   renderAll1             = { bytes = 12500, api = 2, widgets = 0, frames = 0 },
   unlockFirst1           = { bytes = 59300, api = 6, widgets = 0, frames = 2 },
   unlockAgain1           = { bytes = 20900, api = 5, widgets = 0, frames = 0 },
-  profileSwitch1         = { bytes = 306200, api = 3, widgets = 24, frames = 0 },
+  profileSwitch1         = { bytes = 307200, api = 3, widgets = 24, frames = 0 },
   renderAll10            = { bytes = 125200, api = 11, widgets = 0, frames = 0 },
   unlockFirst10          = { bytes = 260500, api = 41, widgets = 0, frames = 10 },
   unlockAgain10          = { bytes = 201100, api = 32, widgets = 0, frames = 0 },
-  profileSwitch10        = { bytes = 432500, api = 12, widgets = 24, frames = 0 },
+  profileSwitch10        = { bytes = 433200, api = 12, widgets = 24, frames = 0 },
   renderAll40            = { bytes = 505400, api = 41, widgets = 0, frames = 0 },
   unlockFirst40          = { bytes = 999700, api = 155, widgets = 0, frames = 31 },
   unlockAgain40          = { bytes = 801900, api = 124, widgets = 0, frames = 0 },
-  profileSwitch40        = { bytes = 860900, api = 42, widgets = 24, frames = 0 },
+  profileSwitch40        = { bytes = 861600, api = 42, widgets = 24, frames = 0 },
   reportPanels           = { bytes = 198700, api = 102, widgets = 0, frames = 18, lines = 42 },
   reportDiagnostics      = { bytes = 933500, api = 382, widgets = 0, frames = 0, lines = 327 },
 }
@@ -137,11 +141,30 @@ seed(10)
 local panelsPage = mocks.__settingsPanels["Panels"]
 assert(panelsPage, "the Panels page is registered")
 
--- First open: SetRenderer's first OnShow builds the band once, then the strip and the General tab.
+-- The client's C_Timer.NewTimer, which LibKa0s-Stepper-1.0 arms its steps on: this addon's mock has
+-- none (so its suite does all work at once), and here it queues onto the kit's timer list, so one
+-- `mocks.__fireTimers()` is one frame of stepped work. A cancel takes the handle off the queue.
+mocks.C_Timer.NewTimer = function(delay, cb)
+  local t = { fn = cb, delay = delay }
+  t.Cancel = function()
+    local q = mocks.__timers
+    for i = #q, 1, -1 do if q[i] == t then table.remove(q, i) end end
+  end
+  mocks.__timers[#mocks.__timers + 1] = t
+  return t
+end
+mocks.__fireTimers()   -- whatever loading queued, before the first measured frame
+
+-- First open: SetRenderer's first OnShow builds the band once and the strip, with the loading line
+-- (E:FirstFill, audit fix 4); the General tab's editor is the next frame, panelsPageFirstFill.
+-- Before fix 4 the open was one frame of 30 widgets; it is now 7, and the fill 23.
 B:open("panelsPageFirstOpen", function() show(panelsPage) end,
   { ceilings = CEIL.panelsPageFirstOpen })
 local ctx = NS.Panel.panels
 assert(ctx and ctx.__pmPicker, "the first open built the Panels page")
+B:frame("panelsPageFirstFill", function() mocks.__fireTimers() end,
+  { ceilings = CEIL.panelsPageFirstFill })
+assert(ctx.__pmBody, "the first fill built the editor")
 
 -- Each editor tab, reached from the one before it by the strip's click (E:SelectTab, which
 -- settings/PanelEditor.lua drawTabStrip's onSelect calls). Two figures a tab:

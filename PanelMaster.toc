@@ -81,6 +81,9 @@ core\DebugLogSetup.lua
 # NS.db, NS.Schema, NS.Canvas, NS.addon -- is reached through a closure and resolved at call time,
 # so the rest of its position is conventional. Nothing calls the latch until addon:OnEnable.
 core\LifecycleSetup.lua
+# The LibKa0s-Stepper-1.0 seam (NS.NewStepper). Conventional: LibStub alone at load; NS.Lifecycle
+# and NS.Debug are read when a stepper is made.
+core\StepperSetup.lua
 # Conventional from here through Database, beyond the one pin CoreSetup notes above (PanelMaster.lua
 # after CoreSetup and Util): Database defines functions only, and NS:InitDB reads NS.defaults at
 # call time, from OnInitialize.

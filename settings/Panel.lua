@@ -451,6 +451,8 @@ function P:Register()
       if not built then
         built = true
         NS.PanelEditor:BuildPage(c)
+        -- The band and the strip now, the editor a frame later (E:FirstFill).
+        return NS.PanelEditor:FirstFill(c)
       end
       NS.PanelEditor:Rebuild(c)
     end)

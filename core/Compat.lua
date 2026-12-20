@@ -68,6 +68,19 @@ function Compat.StopFramePick()
   if WidgetsLib and WidgetsLib.FramePickStop then WidgetsLib.FramePickStop() end
 end
 
+-- ── The loading state (LibKa0s#149) ─────────────────────────────────────────────
+
+-- LibKa0s-Widgets-1.0's LoadingState (WidgetsLoading.lua, LibKa0s v1.137.0), through the same seam:
+-- a "Loading..." line over `parent`, hidden until shown, painted as this addon's owner. The Panels
+-- page shows it for the one frame between its band and its editor (settings/PanelEditor.lua). nil
+-- without the library, where the page fills in one frame and there is nothing to say.
+function Compat.LoadingState(parent, opts)
+  if not (WidgetsLib and WidgetsLib.LoadingState and parent) then return nil end
+  local o = { owner = addonName }
+  for k, v in pairs(opts or {}) do o[k] = v end
+  return WidgetsLib.LoadingState(parent, o)
+end
+
 -- ── The fade (LibKa0s#98) ───────────────────────────────────────────────────────
 
 -- LibKa0s-Widgets-1.0's fader (WidgetsFade.lua, LibKa0s v1.134.0), through the same seam as the

@@ -718,6 +718,9 @@ local function buildPanelsPage(ctx)
     -- leaves it alone; any other rebuild lets every kept body go (see "Kept tab bodies" above).
     local viewSwitch = ctx.__pmViewSwitch
     if not viewSwitch then releaseKept(ctx) end
+    -- Whatever rebuild runs first fills the page: a first fill still waiting for its frame is spent.
+    if ctx.__pmFill then ctx.__pmFill:Cancel() end
+    if ctx.__pmLoading then ctx.__pmLoading:Hide() end
     ctx.__pmBody = nil
     -- The widgets about to be released include every dropdown registered for scroll-close, so the
     -- registry is emptied before the new ones re-register.
@@ -836,6 +839,35 @@ end
 -- only: the strip and the editor belong to the rebuilder, because both change with the panel list
 -- and with the selected tab, while Create and Edit never do.
 function E:BuildPage(ctx) buildPanelsPage(ctx) end
+
+-- The first fill after BuildPage (performance-§13: a first open within 50 ms; 01_AUDIT, PanelMaster
+-- fix 4, rank 2). The first show used to build the band, the strip and the General tab's ~23 cold
+-- widgets in one frame. Now the band (BuildPage) and the strip are drawn in the show's frame with
+-- the library's "Loading..." line under them, and the editor is built on the next frame by a
+-- one-step LibKa0s-Stepper-1.0 run (core/StepperSetup.lua). Any rebuild that lands first (a
+-- MSG.PANELS in between) fills the page itself and spends the pending step. With no Stepper, or no
+-- C_Timer.NewTimer (the headless suite), the editor is built at once, as it always was.
+function E:FirstFill(ctx)
+  bindHelpers()
+  local st = ctx.__pmFill
+  if st == nil then
+    st = NS.NewStepper and NS.NewStepper({
+      name = "PanelMaster Panels first fill",
+      combat = "run",   -- a settings page the player opened; nothing protected is touched
+      step = function()
+        runRebuilders(ctx)
+        return true
+      end,
+    }) or false
+    ctx.__pmFill = st
+  end
+  if not (st and st:Start()) then return runRebuilders(ctx) end
+  drawTabStrip(ctx)
+  if ctx.__pmLoading == nil then
+    ctx.__pmLoading = (ctx.scroll and NS.Compat.LoadingState(ctx.scroll.frame, { anchor = "TOP" })) or false
+  end
+  if ctx.__pmLoading then ctx.__pmLoading:Show() end
+end
 
 -- Repaint the selector and the open editor. The one structural entry point: first paint, a page that
 -- went dirty while hidden, and every MSG.PANELS.
