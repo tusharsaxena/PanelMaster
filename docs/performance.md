@@ -22,7 +22,7 @@ below — why `§12` does not apply — is unchanged and still load-bearing.
 | `core/PerfSetup.lua` | not present |
 | `PanelMasterPerfDB` | not declared — the TOC declares one SavedVariables global, `PanelMasterDB` |
 | `perf` slash verb | not registered. The verb stays **reserved** (`slash-commands-§2`) so it can never mean anything else here |
-| `tests/perf.lua` | not present — every automated-test bundle records `perf: skip` |
+| `tests/perf.lua` | **present** since 2026-12-20: the offline frame-budget scenarios `performance-§13` asks of every window and settings page, which this row's deviation never covered (S-1 of Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/01_AUDIT.md`). See *Frame budgets* below |
 | `docs/perf-analysis/` | not present |
 | `performance-§12` exemption | **not claimed, and not claimable** — see below. The deviation below does not rest on it |
 | `## Documented deviations` row | **present** since 2026-08-25, citing `performance-§1` directly |
@@ -34,8 +34,9 @@ ships. This addon shipped no such seam, because it declines `Perf` — so the se
 the DISABLED hold and the `perf` hold sits beside it with no caller. That is the right way round:
 `§7` is explicit that a second teardown path beside the first is the anti-pattern (#85), and the
 cost this row declines to pay was never the teardown, it was the measurement harness around it — a
-setup file, a second SavedVariables global, a slash verb and an offline scenario. Those are still
-absent and this row still stands. `tests/test_disabled.lua` takes and releases the `perf` hold
+setup file, a second SavedVariables global and a slash verb. Those are still absent and this row
+still stands. (It also named an offline scenario until 2026-12-20; the `tests/perf.lua` below is a
+frame-budget file, not a bracket around the in-combat path, and the deviation never exempted it.) `tests/test_disabled.lua` takes and releases the `perf` hold
 directly, so the two-hold rule is asserted before any harness relies on it.
 
 `Perf` is the one LibKa0s major this addon declines. The decline is reasoned in
@@ -113,8 +114,8 @@ The reason is the shape of the one path, not a claim that the path does not exis
   irrelevant to this loop, which is what separates it from the paths `performance-§1` exists for.
 
 Against that: a `core/PerfSetup.lua` with a full degradation stub, a second SavedVariables global,
-a slash verb, a `suspend`/`resume` contract that must make the host inert without `/reload`, an
-offline `tests/perf.lua`, and a `docs/perf-analysis/` tree — to bracket two API calls per panel at
+a slash verb, a `suspend`/`resume` contract that must make the host inert without `/reload`, and a
+`docs/perf-analysis/` tree — to bracket two API calls per panel at
 10Hz, or per frame for the fraction of a second a fade runs.
 
 **This is a judgment, and it is recorded as one.** It is not a proof that the cost is zero; nobody
@@ -183,3 +184,28 @@ of combat.
 - The mouseover fade being replaced by an `OnEnter`/`OnLeave` design, which would remove the only
   `OnUpdate` in the repo and make the `performance-§12` question worth asking again from a clean
   sweep.
+
+## Frame budgets (`tests/perf.lua`, `performance-§13`)
+
+The `§1` deviation above covers the in-game harness only. The frame budgets are a separate rule
+and are kept: a first open within 50 ms, any later frame the addon causes within 16 ms (a tab
+switch, a picker change, a repaint), and a step of stepped work within 5 ms. Settings pages count.
+`tests/perf.lua` checks them offline through the kit's `tests/_kit/perf_budget.lua`. It loads the
+addon the way `tests/run.lua` does and prints one `budget:` line per check. Any breach makes it
+exit 1, and it gates the tag (`docs/testing.md`).
+
+The ms figure is judged against the budget times the kit's machine factor (2), and the AceGUI is
+the mock, so it covers the Lua logic only. The figures held strictly are the deterministic ones:
+bytes allocated, client API calls, AceGUI widgets acquired, frames created, and the lines a report
+writes. Each ceiling is the measured figure plus about 2%, in the file's `CEIL` table.
+
+| Surface | Checks |
+|---|---|
+| Panels page | first open; each of the six editor tabs; a picker change; the structural repaint (`MSG.PANELS`); the scalar refresh (`MSG.PANEL`); `Artwork.List` |
+| General page | first open; the re-render after a hidden refresh |
+| HUD, at 1, 10 and 40 panels | `RenderAll`; the first unlock (one overlay per panel); a later unlock; a profile switch with the Panels page shown |
+| Report verbs | `/pm panels` and `/pm diagnostics` at 40 panels, each into an emptied console |
+
+The addon has no standalone window of its own (the skin picker, the debug console and the launcher
+menu belong to LibKa0s). Unlock is its preview, so there is no test or sim start to measure. It has
+no stepped work and no large data load.

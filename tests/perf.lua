@@ -1,0 +1,229 @@
+-- tests/perf.lua -- offline frame-budget scenarios (performance-§13, LibKa0s#149/#150).
+-- Run from the repo root:  lua tests/perf.lua   (KA0S_KIT_CLIENT=forever for the Forever profile)
+--
+-- OUTSIDE the green gate as a commit gate: `run-automated-tests.sh` records it, and it gates the tag.
+-- Every check goes through the kit's tests/_kit/perf_budget.lua, so each prints one `budget:` line
+-- and the run exits 1 on any breach.
+--
+-- WHAT IS JUDGED HOW. Wall clock (`ms`, the largest iteration) is held to the owner's budgets times
+-- the kit's machine factor: first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms.
+-- The deterministic figures are held strictly to the ceilings below, which are the figures measured
+-- when the scenario was added plus about 2%: bytes allocated (gross, the collector stopped), client
+-- API calls, AceGUI widgets acquired, frames created, and per scenario the report lines written.
+-- The AceGUI here is the kit's MOCK, so the ms is the Lua logic alone; the widget counts are what
+-- carries the in-client cost (01_AUDIT's estimates rest on them), and a count that grows is the
+-- regression this file exists to catch.
+--
+-- WHAT IS COVERED. This addon opens no standalone window of its own (the skin picker, the debug
+-- console and the launcher menu are the library's). Its one heavy surface is the Panels settings
+-- page, which it builds itself: the first open, each of the six editor tabs, a picker change, the
+-- structural repaint and the scalar refresh. The General page (schema-composed) gets its first draw
+-- and a dirty re-render. Then the HUD work a player action causes in one frame, at 1, 10 and 40
+-- panels: RenderAll, the first unlock (one overlay per panel), a later unlock, and a profile switch
+-- with the Panels page shown. The two report verbs that walk SavedVariables (`/pm panels`,
+-- `/pm diagnostics`) and `Artwork.List`. Unlock is the addon's preview (preview-mode's unlock
+-- exception), so there is no separate test or sim start. Nothing here is stepped yet.
+
+local Loader     = dofile("tests/_kit/loader.lua")
+local buildMocks = dofile("tests/wow_mock.lua")
+local PB         = dofile("tests/_kit/perf_budget.lua")
+Loader.addonName = "PanelMaster"
+
+local mocks, NS = buildMocks(), {}
+
+-- Frames created: CreateFrame wrapped before the files load, so a file that captures it at load
+-- time captures the counting one.
+local framesMade = 0
+do
+  local real = mocks.CreateFrame
+  mocks.CreateFrame = function(...) framesMade = framesMade + 1; return real(...) end
+end
+
+Loader.loadAll(Loader.xmlFiles("libs/LibKa0s/LibKa0s.xml"), NS, mocks)
+Loader.loadAll(Loader.tocFiles("PanelMaster.toc"), NS, mocks)
+NS.addon:OnInitialize()
+if NS.db and NS.db.profile and NS.db.profile.skin then NS.db.profile.skin.pickerSeen = true end
+NS.addon:OnEnable()
+
+local AceGUI = mocks.LibStub("AceGUI-3.0", true)
+local E, R, U = NS.PanelEditor, NS.Registry, NS.Unlock
+
+-- Report lines: every line a `D:Report` body writes, counted on the way to the real writer.
+local reportLines = 0
+do
+  local D = NS.DebugLog
+  local real = D.Report
+  D.Report = function(self, cat, title, fn, ...)
+    return real(self, cat, title, function(out, ...)
+      return fn(function(line, ...) reportLines = reportLines + 1; return out(line, ...) end, ...)
+    end, ...)
+  end
+end
+
+-- THE CEILINGS, one row per check: the figures measured when the scenario was added (2026-12-20, both
+-- kit profiles, the larger of the two) plus about 2%, rounded up. Every figure here is deterministic
+-- on the mock. A count that has to grow (a new control on a tab) moves its row in the same commit,
+-- and the commit says why.
+local CEIL = {
+  panelsPageFirstOpen    = { bytes = 464800, api = 12, widgets = 31, frames = 10 },
+  tabGeneral             = { bytes = 315200, api = 0, widgets = 24, frames = 0 },
+  tabSizeandposition     = { bytes = 600600, api = 0, widgets = 46, frames = 0 },
+  tabBackgroundandborder = { bytes = 308000, api = 0, widgets = 24, frames = 0 },
+  tabAccentbar           = { bytes = 578500, api = 0, widgets = 40, frames = 0 },
+  tabArtwork             = { bytes = 589700, api = 0, widgets = 48, frames = 0 },
+  tabLabel               = { bytes = 796400, api = 0, widgets = 34, frames = 0 },
+  pickerChange           = { bytes = 297200, api = 0, widgets = 24, frames = 0 },
+  panelsStructural       = { bytes = 292400, api = 2, widgets = 24, frames = 0 },
+  panelsScalar           = { bytes = 200, api = 0, widgets = 0, frames = 0 },
+  artworkList            = { bytes = 27800, api = 0, widgets = 0, frames = 0, rows = 106 },
+  generalPageFirstOpen   = { bytes = 377300, api = 9, widgets = 25, frames = 7 },
+  generalPageRerender    = { bytes = 276500, api = 3, widgets = 23, frames = 0 },
+  renderAll1             = { bytes = 12500, api = 2, widgets = 0, frames = 0 },
+  unlockFirst1           = { bytes = 59300, api = 6, widgets = 0, frames = 2 },
+  unlockAgain1           = { bytes = 20900, api = 5, widgets = 0, frames = 0 },
+  profileSwitch1         = { bytes = 306200, api = 3, widgets = 24, frames = 0 },
+  renderAll10            = { bytes = 125200, api = 11, widgets = 0, frames = 0 },
+  unlockFirst10          = { bytes = 260500, api = 41, widgets = 0, frames = 10 },
+  unlockAgain10          = { bytes = 201100, api = 32, widgets = 0, frames = 0 },
+  profileSwitch10        = { bytes = 432500, api = 12, widgets = 24, frames = 0 },
+  renderAll40            = { bytes = 505400, api = 41, widgets = 0, frames = 0 },
+  unlockFirst40          = { bytes = 999700, api = 155, widgets = 0, frames = 31 },
+  unlockAgain40          = { bytes = 801900, api = 124, widgets = 0, frames = 0 },
+  profileSwitch40        = { bytes = 860900, api = 42, widgets = 24, frames = 0 },
+  reportPanels           = { bytes = 198700, api = 102, widgets = 0, frames = 18, lines = 42 },
+  reportDiagnostics      = { bytes = 933500, api = 382, widgets = 0, frames = 0, lines = 327 },
+}
+
+local api = PB.countCalls(mocks)
+local B = PB.new{ counters = {
+  api     = api.count,
+  widgets = function() return #AceGUI.__created end,
+  frames  = function() return framesMade end,
+} }
+
+local function seed(n)
+  R:DeleteAll()
+  for i = 1, n do R:New(("Perf %02d"):format(i)) end
+end
+
+-- The page frames are this addon's mock's (tests/wow_mock.lua), which keep scripts but carry no
+-- `__fire`: the script is called the way the client calls it.
+local function fire(panel, script)
+  local fn = panel.GetScript and panel:GetScript(script)
+  if fn then fn(panel) end
+end
+local function show(panel)
+  panel:Show(); fire(panel, "OnShow")
+end
+local function hide(panel)
+  panel:Hide(); fire(panel, "OnHide")
+end
+
+-- ── The Panels page ─────────────────────────────────────────────────────────────
+-- Ten panels, the first selected: the page as a player with a working set opens it.
+seed(10)
+local panelsPage = mocks.__settingsPanels["Panels"]
+assert(panelsPage, "the Panels page is registered")
+
+-- First open: SetRenderer's first OnShow builds the band once, then the strip and the General tab.
+B:open("panelsPageFirstOpen", function() show(panelsPage) end,
+  { ceilings = CEIL.panelsPageFirstOpen })
+local ctx = NS.Panel.panels
+assert(ctx and ctx.__pmPicker, "the first open built the Panels page")
+
+-- Each editor tab, reached from the one before it: the strip's onSelect is `ctx.activeTab = key`
+-- then the page's rebuilders (settings/PanelEditor.lua drawTabStrip), which is what runs here.
+local TAB_KEYS = { "General", "Size and position", "Background and border", "Accent bar", "Artwork", "Label" }
+for i, key in ipairs(TAB_KEYS) do
+  local from = TAB_KEYS[(i - 2) % #TAB_KEYS + 1]
+  local name = "tab" .. key:gsub("%W", "")
+  B:transition(name, function()
+    ctx.activeTab = key
+    E:Rebuild(ctx)
+  end, { iters = 20, setup = function() ctx.activeTab = from end, ceilings = CEIL[name] })
+end
+
+-- A picker change: the band's Dropdown callback sets the selection and runs the rebuilders.
+do
+  local all = R:All()
+  local a, b = all[1].id, all[2].id
+  local flip = false
+  ctx.activeTab = "General"
+  B:transition("pickerChange", function()
+    flip = not flip
+    E.__setSelectedID(flip and b or a)
+    E:Rebuild(ctx)
+  end, { iters = 20, ceilings = CEIL.pickerChange })
+end
+
+-- The structural repaint (MSG.PANELS with the page shown) and the scalar refresh (MSG.PANEL).
+B:repaint("panelsStructural", function() NS.Helpers.RefreshPanel(ctx, true) end,
+  { iters = 20, ceilings = CEIL.panelsStructural })
+B:frame("panelsScalar", function() NS.Helpers.RefreshPanel(ctx, false) end,
+  { iters = 50, ceilings = CEIL.panelsScalar })
+
+-- Artwork.List, which the Artwork tab rebuilds on every draw (audit fix 3).
+B:frame("artworkList", function() return #NS.Artwork.List() end,
+  { iters = 50, ceilings = CEIL.artworkList })
+hide(panelsPage)
+
+-- ── The General page ────────────────────────────────────────────────────────────
+-- Schema-composed by the library; first draw, then the re-render a refresh marks while it is hidden.
+do
+  local page = mocks.__settingsPanels["General"]
+  assert(page, "the General page is registered")
+  B:open("generalPageFirstOpen", function() show(page) end,
+    { ceilings = CEIL.generalPageFirstOpen })
+  hide(page)
+  B:repaint("generalPageRerender", function() show(page) end, {
+    iters = 10,
+    setup = function() hide(page); NS.Helpers.RefreshAllPanels() end,
+    ceilings = CEIL.generalPageRerender,
+  })
+  hide(page)
+end
+
+-- ── HUD work at 1, 10 and 40 panels ─────────────────────────────────────────────
+-- Fresh panels each count. Creating a panel already draws it (R:New's MSG.PANELS), so RenderAll is
+-- the repaint of frames that exist: the one PLAYER_ENTERING_WORLD and a skin change run. The first
+-- unlock makes the overlays; the canvas keeps the frames of deleted panels for reuse, so each count's
+-- `frames` is the overlays the counts before it did not already leave (1, then 9, then 30). The
+-- later unlock reuses them all.
+for _, n in ipairs({ 1, 10, 40 }) do
+  U:SetUnlocked(false)
+  seed(n)
+  B:frame(("renderAll%d"):format(n), function() NS.Canvas:RenderAll() end, { ceilings = CEIL["renderAll" .. n] })
+  B:frame(("unlockFirst%d"):format(n), function() U:SetUnlocked(true) end, { ceilings = CEIL["unlockFirst" .. n] })
+  B:frame(("unlockAgain%d"):format(n), function() U:SetUnlocked(true) end,
+    { iters = 10, setup = function() U:SetUnlocked(false) end, ceilings = CEIL["unlockAgain" .. n] })
+  U:SetUnlocked(false)
+  -- The profile switch with the Panels page on screen: ReloadProfile's MSG.PANELS repaints the HUD
+  -- and rebuilds the page in the same frame.
+  show(panelsPage)
+  B:frame(("profileSwitch%d"):format(n), function() R:ReloadProfile() end,
+    { iters = 10, ceilings = CEIL["profileSwitch" .. n] })
+  hide(panelsPage)
+end
+
+-- ── Report verbs that walk SavedVariables (40 panels seeded above) ─────────────
+-- Each into an emptied console, so every iteration is the same report and the figure is the
+-- report's, not the console's growing backlog. The first iteration also builds the console window
+-- (the frames figure). `lines` is what the report wrote: `/pm panels` through D:Report (counted by
+-- the wrapper above), `/pm diagnostics` by the count RunDiagnostics answers. Neither passes
+-- REPORT_SYNC_LINES at 40 panels, so neither is stepped.
+local diagLines = 0
+B:frame("reportPanels", function() NS.Slash:CliPanels() end, {
+  iters = 10, setup = function() NS.DebugLog:Clear() end,
+  counters = { lines = function() return reportLines end },
+  ceilings = CEIL.reportPanels,
+})
+B:frame("reportDiagnostics", function()
+  diagLines = diagLines + (NS.DebugLog:RunDiagnostics() or 0)
+end, {
+  iters = 10, setup = function() NS.DebugLog:Clear() end,
+  counters = { lines = function() return diagLines end },
+  ceilings = CEIL.reportDiagnostics,
+})
+
+R:DeleteAll()
+B:finish()
