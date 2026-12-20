@@ -854,6 +854,9 @@ function E:FirstFill(ctx)
     st = NS.NewStepper and NS.NewStepper({
       name = "PanelMaster Panels first fill",
       combat = "run",   -- a settings page the player opened; nothing protected is touched
+      -- Not held by the stand-down latch: the settings pages work while the addon is stood down,
+      -- and a fill the latch stopped would leave the page on its loading line.
+      lifecycle = false,
       step = function()
         runRebuilders(ctx)
         return true

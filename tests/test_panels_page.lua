@@ -1137,3 +1137,20 @@ test("Panels page: with no C_Timer.NewTimer the first fill builds the editor at 
   E:FirstFill(ctx)
   assertEqual(#ctx.__pmList.children, 1, "the first fill without a timer left the editor empty")
 end)
+
+test("Panels page: a stand-down between the first show and its fill still fills the page", function()
+  -- The settings pages work while the addon is stood down, so the fill is not held by the latch.
+  NS.Registry:DeleteAll()
+  local rec = NS.Registry:New("Down")
+  E.__setSelectedID(rec.id)
+  withNewTimer(function()
+    T.mocks.__fireTimers()
+    local ctx = freshPanelsCtx()
+    E:FirstFill(ctx)
+    NS.Lifecycle:Set(NS.HOLD_DISABLED, true)
+    local ok, err = pcall(T.mocks.__fireTimers)
+    NS.Lifecycle:Set(NS.HOLD_DISABLED, false)
+    if not ok then error(err, 0) end
+    assertEqual(#ctx.__pmList.children, 1, "the stand-down left the page on its loading line")
+  end)
+end)
