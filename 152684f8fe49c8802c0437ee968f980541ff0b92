@@ -1,0 +1,6 @@
+PL-R-PanelMaster review (lenses: correctness, combat/lockdown contract, frame lifecycle, docs accuracy, perf coverage).
+F1 settings/PanelEditor.lua:863 first-fill combat=run builds editor in lockdown: CONFIRMED (low). Fix: combat=pause; test 'a first fill whose frame lands in combat waits for combat's end'.
+F2 modules/Canvas.lua:1106 stepped repaint defers releaseMismatched, per-id render in the gap duplicates a frame: CONFIRMED (medium), reproduced headlessly. Fix: prepareRun in RenderAllSoon's frame, reused queue table; test 'a per-id render before the stepped repaint's first step creates no duplicate frame'.
+F3 core/DebugLogSetup.lua:198 stepReports comment claims diagnostics fixed: CONFIRMED (low, docs). Fix: comment corrected in DebugLogSetup and perf.lua.
+F4 tests/perf.lua:285 no stepped report-fill scenario: CONFIRMED (low, coverage). Fix: reportPanels120 (queued exact 121) + reportPanelsSteps120 (steps exact 3); stale header fixed.
+Gate: 1349/0/1 both profiles (+--jobs auto), luacheck 0/0, perf 38 checks 0 over both profiles, max file 1263.
