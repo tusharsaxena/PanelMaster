@@ -171,7 +171,7 @@ each run ends when its work is done.
 
 | Site | Work a step | Runs in combat? |
 |---|---|---|
-| `settings/PanelEditor.lua`, `E:FirstFill` | one step: the Panels page's editor, the frame after the page's first show; not held by the stand-down latch (the settings pages work while stood down) | only if the page is opened in combat, which the settings guard refuses |
+| `settings/PanelEditor.lua`, `E:FirstFill` | one step: the Panels page's editor, the frame after the page's first show; not held by the stand-down latch (the settings pages work while stood down) | no: a step that lands in combat (the page opened in the frame a pull starts) waits for `PLAYER_REGEN_ENABLED` (`combat = "pause"`), as the library refuses a structural render in combat |
 | `modules/Canvas.lua`, `Canvas:RenderAllSoon` | up to 8 panels and about 5 ms, above 15 panels only; held by the stand-down latch, and the stand-down's one-frame `RenderAll` cancels it | **yes** (`combat = "run"`), when the player's own act (a `/pm` verb, a replayed unlock) lands in a fight: a few frames of panel paints, then done |
 
 ### `ScheduleTimer` / `ScheduleRepeatingTimer` — 3 hits, 0 repeating
@@ -216,7 +216,7 @@ one `mocks.__fireTimers()` is one frame of stepped work.
 | Panels page | first open (band and strip); the first fill (the editor, a frame later); each of the six editor tabs on a first visit and on a click back (`...Back`, a kept body); a picker change; the structural repaint (`MSG.PANELS`); the scalar refresh (`MSG.PANEL`); `Artwork.List` |
 | General page | first open; the re-render after a hidden refresh |
 | HUD, at 1, 10 and 40 panels | `RenderAll`; the first unlock (one overlay per panel); a later unlock; a profile switch with the Panels page shown; at 40 panels the stepped runs of the first unlock and the switch (`...Steps40`) |
-| Report verbs | `/pm panels` and `/pm diagnostics` at 40 panels, each into an emptied console |
+| Report verbs | `/pm panels` and `/pm diagnostics` at 40 panels, each into an emptied console; `/pm panels` at 120 panels, the stepped fill (`stepReports`): the caller's frame queues 121 lines (exact) and the fill writes them in exactly 3 steps (`reportPanels120`, `reportPanelsSteps120`) |
 
 The addon has no standalone window of its own (the skin picker, the debug console and the launcher
 menu belong to LibKa0s). Unlock is its preview, so there is no test or sim start to measure.
@@ -234,7 +234,7 @@ on the mock:
 | 2, CACHE | A tab click keeps the body it leaves and re-shows it on the click back (`E:SelectTab`, `settings/PanelEditor.lua`); a structural rebuild, a picker change or a skin change lets the kept bodies go | a click back 23-47 widgets -> 0 |
 | 3, CACHE | `Artwork.List` sorted once, kept until the catalog changes; `SunnArt.Inject` drops it | 27,220 bytes and a sort a read -> 0 |
 | 4, PARTIAL | The first show draws the band and the strip with the library's loading line; the editor is built a frame later by a one-step `LibKa0s-Stepper-1.0` run (`E:FirstFill`) | one frame of 30 widgets -> 7, then 23 |
-| 5, STEP | Above `C.RENDER_STEP_ABOVE` (15) panels, a repaint the player causes (`MSG.PANELS`, `MSG.SETTINGS`, an unlock) runs a step a frame, at most `C.RENDER_STEP_MAX` (8) panels and about 5 ms a step (`Canvas:RenderAllSoon`) | first unlock at 40: one frame of 151 API calls and 30 frames -> 1 API call, then 5 steps; profile switch at 40: 41 -> 1, then 5 steps |
+| 5, STEP | Above `C.RENDER_STEP_ABOVE` (15) panels, a repaint the player causes (`MSG.PANELS`, `MSG.SETTINGS`, an unlock) runs a step a frame, at most `C.RENDER_STEP_MAX` (8) panels and about 5 ms a step (`Canvas:RenderAllSoon`) | first unlock at 40: one frame of 151 API calls and 30 frames -> 1 API call, then 5 steps; profile switch at 40: 41 -> 1, then 5 steps. The run's preparation (the record list read, the mismatched frames retired) is in the caller's frame, so a per-id render before the first step cannot make a second frame under a name a swap left active |
 | 6, IDLE | The library's opt-ins: `fontPreload = "idle"`, `skinPickerWarm = "idle"`, `stepReports = true` (with `D:CancelReport` at the stand-down) | the font preload left the Label tab's frame (rank 1, 20-150 ms estimated, library-owned) |
 | — | `[TIMING]` lines (`D:OpenTimer`): `Panels page`, `Panels page fill`, `Panels tab: <name>` (`kept` or `built`), `Panels picker`; the Stepper's own run lines; the long-frame watch while logging is on; a `timing` section in `/pm diagnostics` | the owner reads the in-client cost in game |
 

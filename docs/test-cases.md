@@ -191,7 +191,7 @@ Total.
 - Panel rows: R:Reset drops a key the template does not declare, as the wipe did
 - Panel rows: a library-less Schema load drives the same panel writes
 
-### test_canvas.lua (40)
+### test_canvas.lua (41)
 
 - Canvas.BuildSpec: carries the record's geometry through
 - Canvas.BuildSpec: repairs invalid values rather than passing them to a frame
@@ -233,6 +233,7 @@ Total.
 - Canvas: a repaint of many panels renders none in the caller's frame and all in steps
 - Canvas: a repaint of few panels, and the one-frame RenderAll, stay in the caller's frame
 - Canvas: a create among many panels is drawn by the stepped repaint
+- Canvas: a per-id render before the stepped repaint's first step creates no duplicate frame
 
 ### test_unlock.lua (30)
 
@@ -960,7 +961,7 @@ Total.
 - Panel scale: reaches the frame, and does not change the stored size
 - Panel scale: a junk value falls back rather than reaching SetScale
 
-### test_panels_page.lua (32)
+### test_panels_page.lua (33)
 
 - Panels page: only the active tab's controls are built
 - Panels page: the band's block is the library's PageHeader group, asked for as a List
@@ -994,6 +995,7 @@ Total.
 - Panels page: a rebuild before the first fill's frame fills the page once
 - Panels page: with no C_Timer.NewTimer the first fill builds the editor at once
 - Panels page: a stand-down between the first show and its fill still fills the page
+- Panels page: a first fill whose frame lands in combat waits for combat's end
 
 ### test_confirm_combat.lua (6)
 
@@ -1553,7 +1555,7 @@ Total.
 | test_envsetup.lua | 4 |
 | test_registry.lua | 54 |
 | test_panel_schema.lua | 21 |
-| test_canvas.lua | 40 |
+| test_canvas.lua | 41 |
 | test_unlock.lua | 30 |
 | test_fade.lua | 15 |
 | test_layers.lua | 21 |
@@ -1570,7 +1572,7 @@ Total.
 | test_schema.lua | 50 |
 | test_slash.lua | 89 |
 | test_panel.lua | 53 |
-| test_panels_page.lua | 32 |
+| test_panels_page.lua | 33 |
 | test_confirm_combat.lua | 6 |
 | test_profiles.lua | 26 |
 | test_skinsetup.lua | 16 |
@@ -1609,4 +1611,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1347** |
+| **Total** | **1349** |

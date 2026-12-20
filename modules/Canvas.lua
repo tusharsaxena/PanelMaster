@@ -1042,13 +1042,14 @@ local function renderCounts()
 end
 
 -- The stepped repaint's run (Canvas:RenderAllSoon below): its stepper, made on first use, and the
--- ids still to render (nil until the run's first step reads the record list).
-local stepper, queue, queued
+-- ids still to render (`queued` is nil until a run is prepared: prepareRun, below).
+local stepper, queued
+local queue = {}   -- reused run to run (wiped in place), so the caller's frame allocates nothing
 
 function Canvas:RenderAll(inCombat)
   -- One frame repaints everything, so a stepped run still pending has nothing left to do.
   if stepper then stepper:Cancel() end
-  queue, queued = nil, nil
+  queued = nil
   local records = NS.Registry:All()
   fillWant(records)
   releaseMismatched()
@@ -1065,10 +1066,10 @@ end
 -- panel in one frame: at 40 panels with artwork, 20-60 ms estimated in the client for a profile
 -- switch and 15-30 ms for the first unlock (one overlay frame per panel). Above
 -- C.RENDER_STEP_ABOVE panels it is now a LibKa0s-Stepper-1.0 run (core/StepperSetup.lua): nothing in
--- the caller's frame; the first step reads the record list and retires the frames that will not
--- survive (the same two passes RenderAll makes, so a profile switch that swaps names still orphans
--- nothing), then each step renders up to C.RENDER_STEP_MAX panels within the step's budget. A second
--- request while one runs starts the run over from the record list. The panels are not protected
+-- the caller's frame but the run's preparation, which reads the record list and retires the frames
+-- that will not survive (the same two passes RenderAll makes, so a profile switch that swaps names
+-- still orphans nothing); then each step renders up to C.RENDER_STEP_MAX panels within the step's
+-- budget. A second request while one runs starts the run over from the record list. The panels are not protected
 -- frames, so the run steps in combat too. At or under the threshold, with no Stepper, or with no
 -- C_Timer.NewTimer, it is RenderAll.
 --
@@ -1076,14 +1077,23 @@ end
 -- loading screen), the stand-up and the stand-down (the latch's own edge, which must leave nothing
 -- running), and the combat edges (RenderForCombat and Unlock's LockForCombat: the asked-for
 -- visibility at the moment the fight starts or ends).
+--
+-- The run's preparation (prepareRun) is done in the caller's frame by Canvas:RenderAllSoon, never
+-- left to the first step: until the mismatched frames are retired, `active` still maps the new
+-- record list's ids to the old one's frames, and a per-id Canvas:Render in between (a PanelAttach
+-- target hook, a MSG.PANEL) would find its name still active under another id and CreateFrame a
+-- second frame under it (PL-R-PanelMaster review). It renders nothing, so the frame stays cheap.
+local function prepareRun()
+  local records = NS.Registry:All()
+  fillWant(records)
+  releaseMismatched()
+  for i = #queue, 1, -1 do queue[i] = nil end
+  for i, rec in ipairs(records) do queue[i] = rec.id end
+  queued = 0
+end
+
 local function renderStep(budget)
-  if not queue then
-    local records = NS.Registry:All()
-    fillWant(records)
-    releaseMismatched()
-    queue, queued = {}, 0
-    for i, rec in ipairs(records) do queue[i] = rec.id end
-  end
+  if not queued then prepareRun() end
   local clock = debugprofilestop
   local t0 = clock and clock()
   local done = 0
@@ -1095,7 +1105,7 @@ local function renderStep(budget)
     if t0 and clock() - t0 >= budget then break end
   end
   if queued < #queue then return false end
-  queue, queued = nil, nil
+  queued = nil
   if NS.PanelAttach then NS.PanelAttach.Settle() end
   NS.DebugBuild("Canvas", "rendered %s panels, %s shown (stepped)", renderCounts)
   return true
@@ -1111,7 +1121,7 @@ function Canvas:RenderAllSoon()
       }) or false
     end
     if stepper then
-      queue, queued = nil, nil   -- a run under way starts over from the record list
+      prepareRun()   -- a run under way starts over from the record list
       if stepper:IsRunning() or stepper:Start() then return true end
     end
   end

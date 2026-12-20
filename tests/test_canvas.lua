@@ -561,3 +561,32 @@ test("Canvas: a create among many panels is drawn by the stepped repaint", funct
   end)
   R:DeleteAll()
 end)
+
+test("Canvas: a per-id render before the stepped repaint's first step creates no duplicate frame", function()
+  -- A profile switch that swaps frame names between ids, then a per-id Canvas:Render (a PanelAttach
+  -- target hook, a MSG.PANEL) in the frame before the run's first step. The mismatched frames must
+  -- already be retired, or id 1 finds 'B' still active under id 2 and CreateFrame's a second 'B'.
+  seedPanels(C.RENDER_STEP_ABOVE + 2)
+  Canvas:RenderAll()
+  local all = R:All()
+  local r1, r2 = all[1], all[2]
+  r1.frameName, r2.frameName = r2.frameName, r1.frameName
+  local created = 0
+  local realCreate = T.mocks.CreateFrame
+  T.mocks.CreateFrame = function(kind, name, ...)
+    if name ~= nil then created = created + 1 end
+    return realCreate(kind, name, ...)
+  end
+  local ok, err = pcall(withSteps, function()
+    T.mocks.__fireTimers()
+    Canvas:RenderAllSoon()   -- MSG.PANELS
+    Canvas:Render(r1.id)     -- the per-id path, before the first step
+    for _ = 1, 50 do if #T.mocks.__timers == 0 then break end T.mocks.__fireTimers() end
+  end)
+  T.mocks.CreateFrame = realCreate
+  if not ok then error(err, 0) end
+  assertEqual(created, 0, "the swap created a second frame under a name already in use")
+  assertEqual(Canvas:FrameFor(r1.id).__frameName, r1.frameName)
+  assertEqual(Canvas:FrameFor(r2.id).__frameName, r2.frameName)
+  R:DeleteAll()
+end)

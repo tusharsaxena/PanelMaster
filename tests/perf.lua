@@ -22,7 +22,9 @@
 -- panels: RenderAll, the first unlock (one overlay per panel), a later unlock, and a profile switch
 -- with the Panels page shown. The two report verbs that walk SavedVariables (`/pm panels`,
 -- `/pm diagnostics`) and `Artwork.List`. Unlock is the addon's preview (preview-mode's unlock
--- exception), so there is no separate test or sim start. Nothing here is stepped yet.
+-- exception), so there is no separate test or sim start. Stepped work has its own `step` rows: the
+-- Panels page's first fill, the repaint at 40 panels (`...Steps40`) and a long `/pm panels` report
+-- filling the console (`reportPanelsSteps120`).
 
 local Loader     = dofile("tests/_kit/loader.lua")
 local buildMocks = dofile("tests/wow_mock.lua")
@@ -78,6 +80,8 @@ end
 -- unlockFirstSteps40 and profileSwitchSteps40 rows hold the run: 5 steps of at most 8 panels.
 -- 2026-12-20, the timing marks: each timed open or click reads the clock and the heap (3 API
 -- calls, a few more on the first open), and /pm diagnostics gains its timing section (8 lines).
+-- 2026-12-20, PL-R-PanelMaster review: reportPanels120 and reportPanelsSteps120, the stepped report
+-- fill (`stepReports`) that no row reached before (/pm panels at 40 panels is under the threshold).
 local CEIL = {
   panelsPageFirstOpen    = { bytes = 247900, api = 18, widgets = 8, frames = 11 },
   panelsPageFirstFill    = { bytes = 299700, api = 11, widgets = 24, frames = 0 },
@@ -115,6 +119,8 @@ local CEIL = {
   profileSwitchSteps40   = { bytes = 533200, api = 97, widgets = 0, frames = 0, steps = 6 },
   reportPanels           = { bytes = 198700, api = 102, widgets = 0, frames = 18, lines = 42 },
   reportDiagnostics      = { bytes = 949200, api = 391, widgets = 0, frames = 2, lines = 335 },
+  reportPanels120        = { bytes = 44200, api = 2, widgets = 0, frames = 0 },
+  reportPanelsSteps120   = { bytes = 73000, api = 260, widgets = 0, frames = 0 },
 }
 
 local api = PB.countCalls(mocks)
@@ -287,8 +293,11 @@ end
 -- Each into an emptied console, so every iteration is the same report and the figure is the
 -- report's, not the console's growing backlog. The first iteration also builds the console window
 -- (the frames figure). `lines` is what the report wrote: `/pm panels` through D:Report (counted by
--- the wrapper above), `/pm diagnostics` by the count RunDiagnostics answers. Neither passes
--- REPORT_SYNC_LINES at 40 panels, so neither is stepped.
+-- the wrapper above), `/pm diagnostics` by the count RunDiagnostics answers. `/pm panels` at 40
+-- panels (41 lines) is under the library's REPORT_SYNC_LINES (100), so it writes in one frame.
+-- `/pm diagnostics` (about 330 lines) is over it but is one frame all the same: the library's
+-- RunDiagnostics writes its whole report in the caller's frame and ignores `stepReports` (a LibKa0s
+-- follow-up, docs/performance.md).
 local diagLines = 0
 B:frame("reportPanels", function() NS.Slash:CliPanels() end, {
   iters = 10, setup = function() NS.DebugLog:Clear() end,
@@ -302,6 +311,23 @@ end, {
   counters = { lines = function() return diagLines end },
   ceilings = CEIL.reportDiagnostics,
 })
+
+-- The stepped report fill (`stepReports = true`, core/DebugLogSetup.lua) at 120 panels: `/pm panels`
+-- writes 122 lines, over REPORT_SYNC_LINES, so the caller's frame writes the header and queues the
+-- other 121 (`queued`, exact), and the fill writes them REPORT_STEP_LINES (50) a step. The mock's
+-- debugprofilestop does not advance, so the step's clock never stops it sooner and the step count
+-- is exact: 3. A fill that wrote everything in one step, or in the caller's frame, breaks the row.
+seed(120); drain()
+local D = NS.DebugLog
+B:frame("reportPanels120", function() NS.Slash:CliPanels() end, {
+  setup = function() D:Clear() end,
+  counters = { queued = function() return D.__reportPending() end },
+  ceilings = CEIL.reportPanels120, exact = { queued = 121 },
+})
+B:stepped("reportPanelsSteps120", frameStep, {
+  ceilings = CEIL.reportPanelsSteps120, exact = { steps = 3 },
+})
+D:Clear()
 
 R:DeleteAll()
 B:finish()

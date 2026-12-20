@@ -860,7 +860,8 @@ function E:FirstFill(ctx)
   if st == nil then
     st = NS.NewStepper and NS.NewStepper({
       name = "PanelMaster Panels first fill",
-      combat = "run",   -- a settings page the player opened; nothing protected is touched
+      -- combat = "pause" (the default): a step landing in combat waits for PLAYER_REGEN_ENABLED, as
+      -- renderCtx refuses a structural render in combat (the page is covered then).
       -- Not held by the stand-down latch: the settings pages work while the addon is stood down,
       -- and a fill the latch stopped would leave the page on its loading line.
       lifecycle = false,

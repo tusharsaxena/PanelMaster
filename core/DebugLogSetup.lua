@@ -194,10 +194,12 @@ NS.DebugLog = lib:New({
   -- Composes the console checkbox tooltip's "<slash> debug" reference.
   slash = "/pm",
 
-  -- A report longer than the library's REPORT_SYNC_LINES (100) fills the console a step a frame
-  -- (performance-§13; LibKa0s X-9, PL-R-PanelMaster fix 6): `/pm diagnostics` writes about 320
-  -- lines at 40 panels, which was one frame. The stand-down stops a fill (D:CancelReport,
-  -- core/LifecycleSetup.lua).
+  -- A D:Report longer than the library's REPORT_SYNC_LINES (100) fills the console a step a frame
+  -- (performance-§13; LibKa0s X-9, PL-R-PanelMaster fix 6): `/pm panels` past about 100 panels
+  -- (tests/perf.lua reportPanelsSteps120). It does NOT reach `/pm diagnostics` (about 330 lines at
+  -- 40 panels, still one frame): the library's RunDiagnostics writes its whole report in the
+  -- caller's frame whatever this says, a LibKa0s follow-up (docs/performance.md). The stand-down
+  -- stops a fill (D:CancelReport, core/LifecycleSetup.lua).
   stepReports = true,
 
   -- DELIBERATELY NOT PASSED, and each omission is a decision:

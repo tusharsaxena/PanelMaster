@@ -1154,3 +1154,25 @@ test("Panels page: a stand-down between the first show and its fill still fills 
     assertEqual(#ctx.__pmList.children, 1, "the stand-down left the page on its loading line")
   end)
 end)
+
+test("Panels page: a first fill whose frame lands in combat waits for combat's end", function()
+  -- A structural build of the editor in combat is what the library's renderCtx refuses (the page
+  -- is covered and marked dirty), so the one deferred step must not build there either.
+  NS.Registry:DeleteAll()
+  local rec = NS.Registry:New("Pull")
+  E.__setSelectedID(rec.id)
+  withNewTimer(function()
+    T.mocks.__fireTimers()
+    local ctx = freshPanelsCtx()
+    E:FirstFill(ctx)
+    local real = T.mocks.InCombatLockdown
+    T.mocks.InCombatLockdown = function() return true end
+    local ok, err = pcall(T.mocks.__fireTimers)
+    T.mocks.InCombatLockdown = real
+    if not ok then error(err, 0) end
+    assertEqual(#ctx.__pmList.children, 0, "the first fill built the editor in combat")
+    NS.StepperLib.__resumeAll()   -- PLAYER_REGEN_ENABLED
+    T.mocks.__fireTimers()
+    assertEqual(#ctx.__pmList.children, 1, "the first fill did not resume after combat")
+  end)
+end)
