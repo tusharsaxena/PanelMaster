@@ -73,6 +73,9 @@ end
 -- 2026-12-20, fix 4 (the first fill): panelsPageFirstOpen is the band and the strip (7 widgets, from
 -- 30; one more frame and API call, the loading line) and panelsPageFirstFill the editor a frame later
 -- (23 widgets). The Panels rows' bytes were re-pinned with it.
+-- 2026-12-20, fix 5 (the stepped repaint): unlockFirst40, unlockAgain40 and profileSwitch40 are the
+-- caller's frame alone now (1 API call; the switch keeps its page rebuild), and the new
+-- unlockFirstSteps40 and profileSwitchSteps40 rows hold the run: 5 steps of at most 8 panels.
 local CEIL = {
   panelsPageFirstOpen    = { bytes = 243500, api = 13, widgets = 8, frames = 11 },
   panelsPageFirstFill    = { bytes = 297700, api = 8, widgets = 24, frames = 0 },
@@ -103,9 +106,11 @@ local CEIL = {
   unlockAgain10          = { bytes = 201100, api = 32, widgets = 0, frames = 0 },
   profileSwitch10        = { bytes = 433200, api = 12, widgets = 24, frames = 0 },
   renderAll40            = { bytes = 505400, api = 41, widgets = 0, frames = 0 },
-  unlockFirst40          = { bytes = 999700, api = 155, widgets = 0, frames = 31 },
-  unlockAgain40          = { bytes = 801900, api = 124, widgets = 0, frames = 0 },
-  profileSwitch40        = { bytes = 861600, api = 42, widgets = 24, frames = 0 },
+  unlockFirst40          = { bytes = 1000, api = 2, widgets = 0, frames = 0 },
+  unlockAgain40          = { bytes = 1000, api = 2, widgets = 0, frames = 0 },
+  profileSwitch40        = { bytes = 333300, api = 2, widgets = 24, frames = 0 },
+  unlockFirstSteps40     = { bytes = 1002900, api = 210, widgets = 0, frames = 31, steps = 6 },
+  profileSwitchSteps40   = { bytes = 533200, api = 97, widgets = 0, frames = 0, steps = 6 },
   reportPanels           = { bytes = 198700, api = 102, widgets = 0, frames = 18, lines = 42 },
   reportDiagnostics      = { bytes = 933500, api = 382, widgets = 0, frames = 0, lines = 327 },
 }
@@ -232,24 +237,48 @@ end
 
 -- ── HUD work at 1, 10 and 40 panels ─────────────────────────────────────────────
 -- Fresh panels each count. Creating a panel already draws it (R:New's MSG.PANELS), so RenderAll is
--- the repaint of frames that exist: the one PLAYER_ENTERING_WORLD and a skin change run. The first
--- unlock makes the overlays; the canvas keeps the frames of deleted panels for reuse, so each count's
--- `frames` is the overlays the counts before it did not already leave (1, then 9, then 30). The
--- later unlock reuses them all.
+-- the repaint of frames that exist: the one PLAYER_ENTERING_WORLD and a stand-up run, always one
+-- frame. The first unlock makes the overlays; the canvas keeps the frames of deleted panels for
+-- reuse, so each count's overlays are the ones the counts before it did not already leave (1, then
+-- 9, then 30). The later unlock reuses them all.
+--
+-- STEPPED ABOVE C.RENDER_STEP_ABOVE (15) PANELS (audit fix 5): an unlock and a profile switch are
+-- the player's own acts, so at 40 panels their caller frame renders nothing and the repaint runs a
+-- step a frame (Canvas:RenderAllSoon). The `...Steps40` rows measure that run, one
+-- `mocks.__fireTimers()` a step. Before fix 5 unlockFirst40 was one frame of 151 API calls and 30
+-- frames, profileSwitch40 one frame of 41 API calls with the page rebuild.
+local function drain()
+  for _ = 1, 200 do
+    if #mocks.__timers == 0 then return end
+    mocks.__fireTimers()
+  end
+  error("the timer queue did not drain")
+end
+local function frameStep() mocks.__fireTimers(); return #mocks.__timers == 0 end
+
 for _, n in ipairs({ 1, 10, 40 }) do
-  U:SetUnlocked(false)
-  seed(n)
+  U:SetUnlocked(false); drain()
+  seed(n); drain()
+  local stepped = n > NS.Constants.RENDER_STEP_ABOVE
   B:frame(("renderAll%d"):format(n), function() NS.Canvas:RenderAll() end, { ceilings = CEIL["renderAll" .. n] })
   B:frame(("unlockFirst%d"):format(n), function() U:SetUnlocked(true) end, { ceilings = CEIL["unlockFirst" .. n] })
+  if stepped then
+    B:stepped(("unlockFirstSteps%d"):format(n), frameStep, { ceilings = CEIL["unlockFirstSteps" .. n] })
+  end
   B:frame(("unlockAgain%d"):format(n), function() U:SetUnlocked(true) end,
-    { iters = 10, setup = function() U:SetUnlocked(false) end, ceilings = CEIL["unlockAgain" .. n] })
-  U:SetUnlocked(false)
+    { iters = 10, setup = function() drain(); U:SetUnlocked(false); drain() end, ceilings = CEIL["unlockAgain" .. n] })
+  drain()
+  U:SetUnlocked(false); drain()
   -- The profile switch with the Panels page on screen: ReloadProfile's MSG.PANELS repaints the HUD
-  -- and rebuilds the page in the same frame.
+  -- (stepped at 40) and rebuilds the page in the same frame.
   show(panelsPage)
   B:frame(("profileSwitch%d"):format(n), function() R:ReloadProfile() end,
-    { iters = 10, ceilings = CEIL["profileSwitch" .. n] })
+    { iters = 10, setup = drain, ceilings = CEIL["profileSwitch" .. n] })
+  if stepped then
+    B:stepped(("profileSwitchSteps%d"):format(n), frameStep, { ceilings = CEIL["profileSwitchSteps" .. n] })
+  end
   hide(panelsPage)
+  drain()
 end
 
 -- ── Report verbs that walk SavedVariables (40 panels seeded above) ─────────────

@@ -29,7 +29,7 @@ exclude_files = { "libs/", "docs/audits/", "docs/reviews/", "_dev/", "tests/_kit
 -- tests/test_lintconfig.lua is what keeps the blanket from re-entering.
 read_globals = {
   -- Core Lua/WoW globals
-  "_G", "LibStub", "CreateFrame", "GetTime", "time", "date", "unpack",
+  "_G", "LibStub", "CreateFrame", "GetTime", "debugprofilestop", "time", "date", "unpack",
   "GetLocale", "C_Timer", "hooksecurefunc", "InCombatLockdown", "UnitAffectingCombat", "PlaySound",
   "C_AddOns", "strtrim",
   -- Class color (the classFile token and the palette every UI addon agrees on) and the

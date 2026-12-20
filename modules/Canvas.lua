@@ -1041,7 +1041,14 @@ local function renderCounts()
   return NS.Registry:Count(), shown
 end
 
+-- The stepped repaint's run (Canvas:RenderAllSoon below): its stepper, made on first use, and the
+-- ids still to render (nil until the run's first step reads the record list).
+local stepper, queue, queued
+
 function Canvas:RenderAll(inCombat)
+  -- One frame repaints everything, so a stepped run still pending has nothing left to do.
+  if stepper then stepper:Cancel() end
+  queue, queued = nil, nil
   local records = NS.Registry:All()
   fillWant(records)
   releaseMismatched()
@@ -1051,6 +1058,69 @@ function Canvas:RenderAll(inCombat)
   if NS.PanelAttach then NS.PanelAttach.Settle() end
   NS.DebugBuild("Canvas", "rendered %s panels, %s shown", renderCounts)
 end
+
+-- The stepped repaint (performance-§13: no frame the addon causes over 16 ms; 01_AUDIT, PanelMaster
+-- fix 5, ranks 5 and 6). A repaint the player's own act causes -- a create, delete or rename, a
+-- profile switch (MSG.PANELS), a General page setting (MSG.SETTINGS), an unlock -- went over every
+-- panel in one frame: at 40 panels with artwork, 20-60 ms estimated in the client for a profile
+-- switch and 15-30 ms for the first unlock (one overlay frame per panel). Above
+-- C.RENDER_STEP_ABOVE panels it is now a LibKa0s-Stepper-1.0 run (core/StepperSetup.lua): nothing in
+-- the caller's frame; the first step reads the record list and retires the frames that will not
+-- survive (the same two passes RenderAll makes, so a profile switch that swaps names still orphans
+-- nothing), then each step renders up to C.RENDER_STEP_MAX panels within the step's budget. A second
+-- request while one runs starts the run over from the record list. The panels are not protected
+-- frames, so the run steps in combat too. At or under the threshold, with no Stepper, or with no
+-- C_Timer.NewTimer, it is RenderAll.
+--
+-- What stays one frame, on purpose: the loading screen's repaint (PLAYER_ENTERING_WORLD, under the
+-- loading screen), the stand-up and the stand-down (the latch's own edge, which must leave nothing
+-- running), and the combat edges (RenderForCombat and Unlock's LockForCombat: the asked-for
+-- visibility at the moment the fight starts or ends).
+local function renderStep(budget)
+  if not queue then
+    local records = NS.Registry:All()
+    fillWant(records)
+    releaseMismatched()
+    queue, queued = {}, 0
+    for i, rec in ipairs(records) do queue[i] = rec.id end
+  end
+  local clock = debugprofilestop
+  local t0 = clock and clock()
+  local done = 0
+  while queued < #queue do
+    queued = queued + 1
+    Canvas:Render(queue[queued])
+    done = done + 1
+    if done >= C.RENDER_STEP_MAX then break end
+    if t0 and clock() - t0 >= budget then break end
+  end
+  if queued < #queue then return false end
+  queue, queued = nil, nil
+  if NS.PanelAttach then NS.PanelAttach.Settle() end
+  NS.DebugBuild("Canvas", "rendered %s panels, %s shown (stepped)", renderCounts)
+  return true
+end
+
+--- A repaint of every panel, stepped above C.RENDER_STEP_ABOVE panels (see renderStep above).
+--- Answers true when it was stepped, false when it repainted at once.
+function Canvas:RenderAllSoon()
+  if NS.Registry:Count() > C.RENDER_STEP_ABOVE then
+    if stepper == nil then
+      stepper = NS.NewStepper and NS.NewStepper({
+        name = "PanelMaster repaint", combat = "run", step = renderStep,
+      }) or false
+    end
+    if stepper then
+      queue, queued = nil, nil   -- a run under way starts over from the record list
+      if stepper:IsRunning() or stepper:Start() then return true end
+    end
+  end
+  Canvas:RenderAll()
+  return false
+end
+
+-- Published for tests/perf.lua, which measures one step at a time.
+Canvas.__renderStep = renderStep
 
 -- Repaint on a combat transition, and ONLY when the general-visibility setting is one of the two
 -- that depend on it (options-ui-§15). `Always` and `Never` answer the same thing in and out of
@@ -1092,9 +1162,10 @@ function Canvas:Enable()
   local ev = NS.NewBusTarget()
   if not ev then return end
   Canvas.__ev = ev
-  ev:RegisterMessage(NS.Registry.MSG.PANELS, function() Canvas:RenderAll() end)
+  -- Both structural messages through the stepped repaint (Canvas:RenderAllSoon): the player's own act.
+  ev:RegisterMessage(NS.Registry.MSG.PANELS, function() Canvas:RenderAllSoon() end)
   ev:RegisterMessage(NS.Registry.MSG.PANEL, function(_, id) Canvas:Render(id) end)
-  ev:RegisterMessage(NS.Schema.MSG.SETTINGS, function() Canvas:RenderAll() end)
+  ev:RegisterMessage(NS.Schema.MSG.SETTINGS, function() Canvas:RenderAllSoon() end)
 end
 
 -- The other half of the seam, and the reason Enable's guard is on `__ev` rather than on a boolean:
