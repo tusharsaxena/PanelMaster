@@ -974,3 +974,205 @@ test("Panels page: a non-geometry slider does not preview, and still commits onc
   assertEqual(NS.Registry:Get(rec.id).level, 3, "Frame level was not stored")
   cleanupPreview()
 end)
+
+-- ── Kept tab bodies (PL-R-PanelMaster item 2, performance-§13 transitions) ──────
+-- A tab click is a change of VIEW: the body it leaves is kept, its widgets off the editor and
+-- hidden, and the click back re-shows the same widgets with every value re-read, making none. A
+-- structural rebuild (MSG.PANELS, a profile switch, a skin change) and a panel change let every kept
+-- body go, because their controls were built against a panel set or a record that moved.
+
+-- The strip's own click handler, captured from the call drawTabStrip makes, so the case drives the
+-- path a click runs rather than a seam of its own.
+local function stripClick(ctx)
+  local H = NS.Helpers
+  local real, onSelect = H.TabStrip, nil
+  H.TabStrip = function(c, opts) onSelect = opts.onSelect; return real(c, opts) end
+  local ok, err = pcall(E.Rebuild, E, ctx)
+  H.TabStrip = real
+  if not ok then error(err, 0) end
+  assertTrue(type(onSelect) == "function", "the strip was drawn with no click handler")
+  return function(key)
+    -- Each click redraws the strip, so the handler is re-captured for the next one.
+    H.TabStrip = function(c, opts) onSelect = opts.onSelect; return real(c, opts) end
+    local fn = onSelect
+    local okc, errc = pcall(fn, key)
+    H.TabStrip = real
+    if not okc then error(errc, 0) end
+  end
+end
+
+local function widgetsMadeBy(fn)
+  local created = T.mocks.LibStub("AceGUI-3.0", true).__created
+  local from = #created
+  fn()
+  return #created - from
+end
+
+test("Panels page: a tab clicked back to re-shows its kept body and makes no widget", function()
+  NS.Registry:DeleteAll()
+  local rec = NS.Registry:New("Kept")
+  E.__setSelectedID(rec.id)
+  local ctx = freshPanelsCtx()
+  ctx.activeTab = "Artwork"
+  local click = stripClick(ctx)
+
+  local first = widgetsMadeBy(function() click("Size and position") end)
+  assertTrue(first > 0, "the first visit to Size and position built nothing")
+  local back = widgetsMadeBy(function() click("Artwork") end)
+  assertEqual(back, 0, "clicking back to Artwork rebuilt its body")
+  local again = widgetsMadeBy(function() click("Size and position") end)
+  assertEqual(again, 0, "clicking back to Size and position rebuilt its body")
+  -- The editor holds exactly the shown body, under the strip.
+  local list = ctx.__pmList
+  assertEqual(#list.children, 1, "the editor holds more than the shown body")
+end)
+
+test("Panels page: a re-shown body re-reads every value it shows", function()
+  NS.Registry:DeleteAll()
+  local rec = NS.Registry:New("Reread")
+  E.__setSelectedID(rec.id)
+  local ctx = freshPanelsCtx()
+  ctx.activeTab = "Size and position"
+  local click = stripClick(ctx)
+  local width
+  for _, w in ipairs(T.mocks.LibStub("AceGUI-3.0", true).__created) do
+    if w.labelText == "Width" then width = w end
+  end
+  assertTrue(width ~= nil, "Size and position drew no Width slider")
+  click("General")
+  -- Written while the body is kept: the scalar refresh reaches only the body on screen.
+  NS.Registry:Set(rec.id, "width", 333)
+  click("Size and position")
+  assertEqual(width:GetValue(), 333, "the re-shown Width slider kept its old value")
+  -- And its refreshers are the page's again: the list a scalar refresh runs reaches it. (This ctx
+  -- is the case's own, not the bus-wired page's, so the list is run here as MSG.PANEL runs it.)
+  NS.Registry:Set(rec.id, "width", 222)
+  for _, fn in ipairs(ctx.refreshers) do fn() end
+  assertEqual(width:GetValue(), 222, "a scalar refresh did not reach the re-shown body")
+end)
+
+test("Panels page: a panel change and a structural rebuild let the kept bodies go", function()
+  NS.Registry:DeleteAll()
+  local a = NS.Registry:New("Alpha")
+  local b = NS.Registry:New("Bravo")
+  E.__setSelectedID(a.id)
+  local ctx = freshPanelsCtx()
+  ctx.activeTab = "General"
+  local click = stripClick(ctx)
+  click("Artwork")
+  click("General")
+  -- Another panel: the bodies were built against Alpha, so Bravo's Artwork tab is built anew.
+  E.__setSelectedID(b.id)
+  E:Rebuild(ctx)
+  click = stripClick(ctx)
+  assertTrue(widgetsMadeBy(function() click("Artwork") end) > 0, "Bravo re-showed Alpha's Artwork body")
+  click("General")
+  -- A structural rebuild (MSG.PANELS) lets them go too.
+  E:Rebuild(ctx)
+  click = stripClick(ctx)
+  assertTrue(widgetsMadeBy(function() click("Artwork") end) > 0, "a structural rebuild kept a body")
+end)
+
+-- ── The first fill (PL-R-PanelMaster fix 4, performance-§13 first open) ─────────────
+-- The band and the strip in the show's frame, with the library's loading line; the editor on the
+-- next frame, through a one-step LibKa0s-Stepper-1.0 run. This suite's mock has no
+-- C_Timer.NewTimer, so every other case fills at once; these cases lend it the kit's queueing one.
+local function withNewTimer(fn)
+  local CT = T.mocks.C_Timer
+  local real = CT.NewTimer
+  CT.NewTimer = function(delay, cb)
+    local t = { fn = cb, delay = delay }
+    -- A cancel takes the handle off the queue, so the next __fireTimers cannot run it.
+    t.Cancel = function()
+      local q = T.mocks.__timers
+      for i = #q, 1, -1 do if q[i] == t then table.remove(q, i) end end
+    end
+    T.mocks.__timers[#T.mocks.__timers + 1] = t
+    return t
+  end
+  local ok, err = pcall(fn)
+  CT.NewTimer = real
+  T.mocks.__fireTimers()
+  if not ok then error(err, 0) end
+end
+
+test("Panels page: the first fill draws the editor a frame after the band", function()
+  NS.Registry:DeleteAll()
+  local rec = NS.Registry:New("First")
+  E.__setSelectedID(rec.id)
+  withNewTimer(function()
+    T.mocks.__fireTimers()   -- nothing of another case's left in the queue
+    local ctx = freshPanelsCtx()
+    ctx.activeTab = "General"
+    local made = widgetsMadeBy(function() E:FirstFill(ctx) end)
+    assertEqual(#ctx.__pmList.children, 0, "the first fill built the editor in the show's frame")
+    assertEqual(made, 0, "the first fill acquired widgets in the show's frame")
+    assertTrue(ctx.__pmLoading and ctx.__pmLoading:IsShown(), "no loading line under the band")
+    T.mocks.__fireTimers()
+    assertEqual(#ctx.__pmList.children, 1, "the next frame did not build the editor")
+    assertFalse(ctx.__pmLoading:IsShown(), "the loading line outlived the fill")
+  end)
+end)
+
+test("Panels page: a rebuild before the first fill's frame fills the page once", function()
+  NS.Registry:DeleteAll()
+  local rec = NS.Registry:New("Early")
+  E.__setSelectedID(rec.id)
+  withNewTimer(function()
+    T.mocks.__fireTimers()
+    local ctx = freshPanelsCtx()
+    E:FirstFill(ctx)
+    E:Rebuild(ctx)   -- a MSG.PANELS landing in between
+    assertEqual(#ctx.__pmList.children, 1, "the rebuild did not fill the page")
+    local made = widgetsMadeBy(function() T.mocks.__fireTimers() end)
+    assertEqual(made, 0, "the spent first fill built the editor a second time")
+  end)
+end)
+
+test("Panels page: with no C_Timer.NewTimer the first fill builds the editor at once", function()
+  NS.Registry:DeleteAll()
+  local rec = NS.Registry:New("Sync")
+  E.__setSelectedID(rec.id)
+  local ctx = freshPanelsCtx()
+  E:FirstFill(ctx)
+  assertEqual(#ctx.__pmList.children, 1, "the first fill without a timer left the editor empty")
+end)
+
+test("Panels page: a stand-down between the first show and its fill still fills the page", function()
+  -- The settings pages work while the addon is stood down, so the fill is not held by the latch.
+  NS.Registry:DeleteAll()
+  local rec = NS.Registry:New("Down")
+  E.__setSelectedID(rec.id)
+  withNewTimer(function()
+    T.mocks.__fireTimers()
+    local ctx = freshPanelsCtx()
+    E:FirstFill(ctx)
+    NS.Lifecycle:Set(NS.HOLD_DISABLED, true)
+    local ok, err = pcall(T.mocks.__fireTimers)
+    NS.Lifecycle:Set(NS.HOLD_DISABLED, false)
+    if not ok then error(err, 0) end
+    assertEqual(#ctx.__pmList.children, 1, "the stand-down left the page on its loading line")
+  end)
+end)
+
+test("Panels page: a first fill whose frame lands in combat waits for combat's end", function()
+  -- A structural build of the editor in combat is what the library's renderCtx refuses (the page
+  -- is covered and marked dirty), so the one deferred step must not build there either.
+  NS.Registry:DeleteAll()
+  local rec = NS.Registry:New("Pull")
+  E.__setSelectedID(rec.id)
+  withNewTimer(function()
+    T.mocks.__fireTimers()
+    local ctx = freshPanelsCtx()
+    E:FirstFill(ctx)
+    local real = T.mocks.InCombatLockdown
+    T.mocks.InCombatLockdown = function() return true end
+    local ok, err = pcall(T.mocks.__fireTimers)
+    T.mocks.InCombatLockdown = real
+    if not ok then error(err, 0) end
+    assertEqual(#ctx.__pmList.children, 0, "the first fill built the editor in combat")
+    NS.StepperLib.__resumeAll()   -- PLAYER_REGEN_ENABLED
+    T.mocks.__fireTimers()
+    assertEqual(#ctx.__pmList.children, 1, "the first fill did not resume after combat")
+  end)
+end)

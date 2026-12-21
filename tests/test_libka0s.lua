@@ -793,6 +793,8 @@ local SEAM_FILES = {
   "core/DebugLogSetup.lua",
   "core/LauncherSetup.lua",
   "core/LifecycleSetup.lua",
+  -- LibKa0s-Stepper-1.0: NS.NewStepper hands a descriptor with no `L` (name, step, latch, sink).
+  "core/StepperSetup.lua",
   -- LibKa0s-Skin-1.0: RegisterOwner takes an opts table, never an `L` (the reload line it prints is
   -- read from NS.L by key, which is the locale table's proper use). Listed because it resolves a
   -- LibKa0s major, which is the list's criterion.
@@ -826,4 +828,118 @@ test("L trap: the seam-file list covers every file that calls lib:New", function
   end
   assertEqual(#missing, 0,
     "these files resolve a LibKa0s major but are not in SEAM_FILES: " .. table.concat(missing, ", "))
+end)
+
+-- ── The perf opt-ins (PL-R-PanelMaster fix 6; LibKa0s X-7, X-8, X-9) ────────────
+-- 01_AUDIT's PanelMaster rank 1 (the font preload in the Label tab's frame, 20-150 ms estimated) is
+-- library work, and the library's answer is opt-in per host: these pin that this addon opted in.
+
+test("Options seam: the font preload and the skin picker's warm wait for the idle slot", function()
+  local Stepper = mocks.LibStub("LibKa0s-Stepper-1.0", true)
+  assertTrue(Stepper ~= nil, "LibKa0s-Stepper-1.0 is not loaded")
+  -- "queued" until the idle moment (or a show spends it), "done" after; nil means no host asked.
+  assertTrue(Stepper.IdleState("LibKa0s-Options.fonts") ~= nil,
+    "no fontPreload = \"idle\": the preload waits for a settings show instead")
+  assertTrue(Stepper.IdleState("LibKa0s-Options.skinPicker") ~= nil,
+    "no skinPickerWarm = \"idle\": the picker's faces load in its first show")
+end)
+
+-- The kit's queueing NewTimer, lent for the cases that need a frame to pass.
+local function withNewTimer(fn)
+  local CT = mocks.C_Timer
+  local real = CT.NewTimer
+  CT.NewTimer = function(delay, cb)
+    local t = { fn = cb, delay = delay }
+    t.Cancel = function()
+      local q = mocks.__timers
+      for i = #q, 1, -1 do if q[i] == t then table.remove(q, i) end end
+    end
+    mocks.__timers[#mocks.__timers + 1] = t
+    return t
+  end
+  local ok, err = pcall(fn)
+  CT.NewTimer = real
+  mocks.__fireTimers()
+  if not ok then error(err, 0) end
+end
+
+local function longReport(n)
+  NS.DebugLog:Report("Report", "long", function(out)
+    for i = 1, n do out(("line %d"):format(i)) end
+  end)
+end
+
+test("DebugLog seam: a long report fills a step a frame (stepReports)", function()
+  local D = NS.DebugLog
+  withNewTimer(function()
+    mocks.__fireTimers()
+    D:Clear()
+    longReport(250)
+    assertTrue(D.__reportPending() > 0, "a 250-line report wrote every line in the caller's frame")
+    for _ = 1, 50 do if D.__reportPending() == 0 then break end mocks.__fireTimers() end
+    assertEqual(D.__reportPending(), 0, "the fill did not finish")
+  end)
+  D:Clear()
+end)
+
+test("DebugLog seam: the stand-down stops a report still filling", function()
+  local D = NS.DebugLog
+  withNewTimer(function()
+    mocks.__fireTimers()
+    D:Clear()
+    longReport(250)
+    assertTrue(D.__reportPending() > 0, "the report did not queue")
+    NS.Lifecycle:Set(NS.HOLD_DISABLED, true)
+    local pending = D.__reportPending()
+    NS.Lifecycle:Set(NS.HOLD_DISABLED, false)
+    assertEqual(pending, 0, "the stand-down left the report filling")
+  end)
+  D:Clear()
+end)
+
+-- ── The timing marks (PL-R-PanelMaster; LibKa0s#149, DebugLog 26) ─────────────────
+-- What only the client shows is read in game: one [TIMING] line per Panels page open, fill, tab
+-- click and picker change, the stepped repaint's own run line, the long-frame watch while logging
+-- is on, and a timing section in /pm diagnostics.
+
+local function timingLabels()
+  local out = {}
+  for _, row in ipairs(NS.DebugLog:Timings()) do out[row.label] = row.count end
+  return out
+end
+
+test("Timing: a Panels tab click and a picker change are timed", function()
+  local E = NS.PanelEditor
+  NS.Registry:DeleteAll()
+  local a = NS.Registry:New("Timed A")
+  NS.Registry:New("Timed B")
+  E.__setSelectedID(a.id)
+  local ctx = NS.Helpers.CreatePanel(nil, "Panels", { pageKey = "panels" })
+  ctx.dropdowns, ctx.rebuilders, ctx.refreshers = {}, {}, ctx.refreshers or {}
+  E:BuildPage(ctx)
+  E:FirstFill(ctx)
+  ctx.activeTab = "General"
+  E:SelectTab(ctx, "Artwork")
+  local labels = timingLabels()
+  assertTrue((labels["Panels tab: Artwork"] or 0) >= 1, "the tab click was not timed")
+  local before = labels["Panels picker"] or 0
+  ctx.__pmPicker:__fire("OnValueChanged", NS.Registry:All()[2].id)
+  assertEqual(timingLabels()["Panels picker"], before + 1, "the picker change was not timed")
+  NS.Registry:DeleteAll()
+end)
+
+test("Timing: the diagnostics report carries the timing section", function()
+  local names = {}
+  for _, s in ipairs(NS.Diagnostics.Sections()) do names[s[1]] = true end
+  assertTrue(names.timing, "no timing section in /pm diagnostics")
+end)
+
+test("Timing: the long-frame watch runs while logging is on, and only then", function()
+  local D = NS.DebugLog
+  D:SetEnabled(true)
+  local f = D:__longFrameWatcher()
+  local on = f ~= nil and f:GetScript("OnUpdate") ~= nil
+  D:SetEnabled(false)
+  assertTrue(on, "no long-frame watch while logging is on")
+  assertEqual(f:GetScript("OnUpdate"), nil, "the long-frame watch outlived logging")
 end)

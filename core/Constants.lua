@@ -149,6 +149,13 @@ C.EDITOR_OFFSET_RANGE = 2000
 -- enough that a wheel nudge lands while the player is still looking, long enough that a run of
 -- wheel clicks is one write rather than one per click.
 C.EDITOR_COMMIT_DELAY = 0.3
+-- The stepped repaint (modules/Canvas.lua, Canvas:RenderAllSoon; performance-§13, PL-R-PanelMaster
+-- fix 5). A repaint the player's own act causes is spread over frames once the profile holds MORE
+-- than RENDER_STEP_ABOVE panels, at most RENDER_STEP_MAX panels a step and about 5 ms (the Stepper's
+-- budget). At or under it the whole set is one frame, which 01_AUDIT estimated under 8 ms in the
+-- client for ten panels. The cap keeps a step bounded where the client has no clock to read.
+C.RENDER_STEP_ABOVE = 15
+C.RENDER_STEP_MAX = 8
 -- How long the mouseover fade takes to cross the whole way between a panel's faded and hover
 -- opacity, in seconds (#8). A fast reveal and a slower hide: the panel is there the moment you
 -- look for it, and leaving it does not make it blink out. A partial crossing (a reversal halfway)

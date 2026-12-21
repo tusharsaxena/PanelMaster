@@ -54,6 +54,9 @@ if not lib then
     RestoreDefaults = noop, RestoreAllDefaults = noop,
     RefreshAllPanels = noop, RefreshScalars = noop, RefreshPanel = noop, SetRenderer = noop,
     PatchAlwaysShowScrollbar = noop,
+    -- Kept tabs (OptionsTabbed 4, LibKa0s v1.137.0): a view switch still runs the host's switch,
+    -- so the action it wraps happens; there are no kept bodies to forget.
+    ViewSwitch = function(ctx, fn) if fn then return fn(ctx) end end, ForgetTabs = noop,
     -- The tabbed page (options-ui-§13) and the page banner (options-ui-§14). Both of this addon's
     -- tabbed pages call these at render time, so the stub answers them for the same reason it
     -- answers RenderSchema: a missing member is a raise inside a page build rather than a page
@@ -293,6 +296,14 @@ NS.Helpers = lib:New({
   -- replace their composed `values` with NS.Compat.MediaList, this addon's None and Solid in its
   -- own order, so this lookup is not their list; the preload is what the Skin tab's Font list needs.
   getLSM = function() return LibStub and LibStub("LibSharedMedia-3.0", true) end,
+
+  -- The idle slot (performance-§13/§14; LibKa0s X-7 and X-8, PL-R-PanelMaster fix 6). Every
+  -- LibSharedMedia face, and the skin picker's faces, load a step at a time a few seconds after
+  -- login, out of combat, once a session for every Ka0s host -- never in the frame a settings page,
+  -- the Label tab's font picker (01_AUDIT rank 1, 20-150 ms estimated) or the first-run picker is
+  -- drawn in. A show before that moment starts the stepped pass instead of loading in its frame.
+  fontPreload    = "idle",
+  skinPickerWarm = "idle",
 
   -- DELIBERATELY NOT PASSED:
   --

@@ -70,7 +70,7 @@ test("Diagnostics: the report carries the brand and this addon's sections, in or
   local names = {}
   for i, section in ipairs(NS.Diagnostics.Sections()) do names[i] = section[1] end
   assertEqual(table.concat(names, ","),
-    "state,master,unlock queue,settings,screen,panels,frames,mouseover,artwork,events")
+    "state,master,unlock queue,settings,screen,panels,frames,mouseover,artwork,events,timing")
 end)
 
 test("Diagnostics: the identity section names the schema, the profile, the switch and the latch",

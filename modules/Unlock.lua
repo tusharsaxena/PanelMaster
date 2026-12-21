@@ -467,7 +467,9 @@ function U:SetUnlocked(on)
   -- Leaving one panel unlocked after the user pressed lock would be a draggable frame they thought
   -- they had dismissed.
   local dropped = on and 0 or dropAllUnlocks()
-  if NS.Canvas then NS.Canvas:RenderAll() end
+  -- Stepped above C.RENDER_STEP_ABOVE panels (Canvas:RenderAllSoon): the first unlock makes an
+  -- overlay frame per panel.
+  if NS.Canvas then NS.Canvas:RenderAllSoon() end
   -- Unlocking is this addon's preview (preview-mode's unlock exception), and on a profile with no
   -- panels it draws nothing at all, which reads as a broken switch. Said here, in the one handler, so
   -- the verbs, the Lock frame row, the launcher and the picker's eye all get it; only on an APPLIED

@@ -51,6 +51,16 @@ if not lib then
   function D:UpdateScrollBar() end
   function D:UpdateStatus() end
   function D:RefreshHeader() end
+  -- LibKa0s v1.137.0 (DebugLog 26): the stepped report's cancel and the timing module's members.
+  -- With no console there is no report filling and no timer to keep, so each answers its empty
+  -- shape: no lines dropped, a timer whose Done does nothing, no counts, a section that prints none.
+  local nullTimer = { Mark = function() end, Done = function() end }
+  function D:CancelReport() return 0 end
+  function D:OpenTimer() return nullTimer end
+  function D:TimingNote() end
+  function D:Timings() return {} end
+  function D.TimingSection() end
+  function D:WatchLongFrames() end
   function D:IsEnabled() return (NS.State and NS.State.debug) and true or false end
   function D:SetEnabled(on)
     on = not not on
@@ -184,6 +194,14 @@ NS.DebugLog = lib:New({
   -- Composes the console checkbox tooltip's "<slash> debug" reference.
   slash = "/pm",
 
+  -- A D:Report longer than the library's REPORT_SYNC_LINES (100) fills the console a step a frame
+  -- (performance-§13; LibKa0s X-9, PL-R-PanelMaster fix 6): `/pm panels` past about 100 panels
+  -- (tests/perf.lua reportPanelsSteps120). It does NOT reach `/pm diagnostics` (about 330 lines at
+  -- 40 panels, still one frame): the library's RunDiagnostics writes its whole report in the
+  -- caller's frame whatever this says, a LibKa0s follow-up (docs/performance.md). The stand-down
+  -- stops a fill (D:CancelReport, core/LifecycleSetup.lua).
+  stepReports = true,
+
   -- DELIBERATELY NOT PASSED, and each omission is a decision:
   --
   --   applySkin  — the console now wears Core.SKIN: a flat 1px black edge with a 1px light-gray inner
@@ -214,6 +232,11 @@ NS.DebugLog = lib:New({
 -- existing `NS.Debug("Tag", "fmt %s", v)` call sites are untouched. Zero-allocation when off: the
 -- library returns before building the argument table.
 NS.Debug = NS.DebugLog.Debug
+
+-- The long-frame watch (DebugLog 26, LibKa0s#149): while logging is on, a frame over 100 ms writes
+-- one `long frame` line naming the last timed work. The library sets its OnUpdate only while
+-- logging is on, so it costs nothing per frame otherwise.
+NS.DebugLog:WatchLongFrames(true)
 
 -- NS.Debug for a call site whose arguments are not free to produce — a scan over every panel, a
 -- formatted or concatenated string. `build(...)` is called only AFTER the gate, and whatever it

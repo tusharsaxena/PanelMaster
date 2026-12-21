@@ -662,7 +662,17 @@ Artwork.__resolve = resolve
 -- Catalog labels carry their category as a prefix ("General: Runic Sigil") because the widget is
 -- a FLAT list. That is honest at this catalog size; a grouped widget can replace it when there is
 -- enough art to need one, and the prefix is what keeps the flat list readable until then.
-function Artwork.List()
+--
+-- BUILT ONCE AND KEPT (01_AUDIT, PanelMaster fix 3): the Artwork tab and the CLI's `art` coercion
+-- both read it, and the catalog rarely changes between reads, so the sort ran per read for nothing.
+-- The kept list is answered while the catalog is the same table with the same count and the same
+-- first and last row; SunnArt.Inject, which replaces rows in place, drops it with ForgetList. The
+-- answer is SHARED: a caller reads it and never writes to it.
+local keptList, keptOf, keptCount, keptFirst, keptLast
+
+function Artwork.ForgetList() keptList = nil end
+
+local function buildList()
   local rows = {}
   for _, row in ipairs(Artwork.Catalog) do
     rows[#rows + 1] = row
@@ -690,4 +700,14 @@ function Artwork.List()
   end
   list[#list + 1] = { id = C.ARTWORK_CUSTOM, label = "Custom path\226\128\166" }
   return list
+end
+
+function Artwork.List()
+  local cat = Artwork.Catalog
+  local n = #cat
+  if keptList and keptOf == cat and keptCount == n and keptFirst == cat[1] and keptLast == cat[n] then
+    return keptList
+  end
+  keptList, keptOf, keptCount, keptFirst, keptLast = buildList(), cat, n, cat[1], cat[n]
+  return keptList
 end

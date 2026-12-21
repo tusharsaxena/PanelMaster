@@ -273,8 +273,9 @@ CCN 15 (`automated-tests-§3`, *The release gate*), evaluated by `/dev-copilot:b
 `manifest.json` the release run writes — not by the runner, whose exit code is unchanged because the
 same script is the commit gate. **A missing tool is a skip recorded with its reason**, never a pass,
 and at the release gate a skip is **NOT EVALUATED** rather than passed: install the tool and re-run.
-This addon ships no `tests/perf.lua`, which is the one sanctioned skip that still passes the release
-gate — and `automated-tests-§3` requires the release notes to say so.
+`tests/perf.lua` holds the frame-budget scenarios (`performance-§13`, `docs/performance.md` → *Frame
+budgets*): one `budget:` line per check, and exit 1 on any breach. Since 2026-12-20 `perf` is a real
+suite here, no longer the sanctioned skip.
 
 The runner is **vendored** from `LibKa0s`'s `testkit/`; never edit `tests/_kit/`. A kit fix goes
 upstream and is re-vendored.

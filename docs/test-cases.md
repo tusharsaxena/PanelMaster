@@ -191,7 +191,7 @@ Total.
 - Panel rows: R:Reset drops a key the template does not declare, as the wipe did
 - Panel rows: a library-less Schema load drives the same panel writes
 
-### test_canvas.lua (37)
+### test_canvas.lua (41)
 
 - Canvas.BuildSpec: carries the record's geometry through
 - Canvas.BuildSpec: repairs invalid values rather than passing them to a frame
@@ -230,6 +230,10 @@ Total.
 - Canvas.RenderForCombat: repaints only for the two settings that depend on combat
 - Canvas: leaving and entering combat both reach the renderer
 - Canvas: an Only-in-combat panel appears at the combat-start event, not a repaint later
+- Canvas: a repaint of many panels renders none in the caller's frame and all in steps
+- Canvas: a repaint of few panels, and the one-frame RenderAll, stay in the caller's frame
+- Canvas: a create among many panels is drawn by the stepped repaint
+- Canvas: a per-id render before the stepped repaint's first step creates no duplicate frame
 
 ### test_unlock.lua (30)
 
@@ -469,7 +473,7 @@ Total.
 - Accent bar: Bar opacity multiplies the bar color's own alpha
 - Accent bar: Bar opacity is stored, clamped and reachable from the CLI
 
-### test_artwork.lua (46)
+### test_artwork.lua (50)
 
 - Artwork: every catalog id is unique
 - Artwork: no catalog row claims one of the two reserved ids
@@ -480,6 +484,10 @@ Total.
 - Artwork.Entry: finds a row by id and forgives its case
 - Artwork.List: brackets the catalog with None first and Custom last
 - Artwork.List: a catalog label carries its category as a prefix
+- Artwork.List: a second call answers the same sorted list, built once
+- Artwork.List: a row appended to or swapped into the catalog is in the next list
+- Artwork.List: Artwork.ForgetList drops the kept list
+- Artwork.List: SunnArt.Inject drops the kept list (it replaces rows in place)
 - Artwork.List: orders the catalog by category, then by label
 - Artwork: a panel straight from the template renders no artwork at all
 - Artwork: a record that predates the feature entirely renders no artwork
@@ -953,7 +961,7 @@ Total.
 - Panel scale: reaches the frame, and does not change the stored size
 - Panel scale: a junk value falls back rather than reaching SetScale
 
-### test_panels_page.lua (25)
+### test_panels_page.lua (33)
 
 - Panels page: only the active tab's controls are built
 - Panels page: the band's block is the library's PageHeader group, asked for as a List
@@ -980,6 +988,14 @@ Total.
 - Panels page: a change with no release (the wheel) commits after the debounce
 - Panels page: the debounce waits while the button is held, and a repaint does not snap the slider
 - Panels page: a non-geometry slider does not preview, and still commits once
+- Panels page: a tab clicked back to re-shows its kept body and makes no widget
+- Panels page: a re-shown body re-reads every value it shows
+- Panels page: a panel change and a structural rebuild let the kept bodies go
+- Panels page: the first fill draws the editor a frame after the band
+- Panels page: a rebuild before the first fill's frame fills the page once
+- Panels page: with no C_Timer.NewTimer the first fill builds the editor at once
+- Panels page: a stand-down between the first show and its fill still fills the page
+- Panels page: a first fill whose frame lands in combat waits for combat's end
 
 ### test_confirm_combat.lua (6)
 
@@ -1261,7 +1277,7 @@ Total.
 - Fit: FIT still shrinks below a scale of 1, and fitting does not spiral
 - Fit: a junk rotation or scale fits to what will actually be drawn
 
-### test_libka0s.lua (37)
+### test_libka0s.lua (43)
 
 - LibKa0s: the vendored library registered for real
 - LibKa0s: NS.Core is the live Core library, not a stub
@@ -1300,8 +1316,14 @@ Total.
 - Bus seam: with no library the same reads answer nil and do not raise
 - L trap: no seam file hands a descriptor this addon's locale table
 - L trap: the seam-file list covers every file that calls lib:New
+- Options seam: the font preload and the skin picker's warm wait for the idle slot
+- DebugLog seam: a long report fills a step a frame (stepReports)
+- DebugLog seam: the stand-down stops a report still filling
+- Timing: a Panels tab click and a picker change are timed
+- Timing: the diagnostics report carries the timing section
+- Timing: the long-frame watch runs while logging is on, and only then
 
-### test_libka0s_degraded.lua (16)
+### test_libka0s_degraded.lua (17)
 
 - Degraded install: the addon loads with no LibKa0s at all
 - Degraded install: the shared cause clause is set on BOTH paths
@@ -1319,6 +1341,7 @@ Total.
 - Degraded install: the help index still lists every verb
 - Degraded install: the report verbs print their report in chat, with no pointer
 - Degraded install: the schema loses the composed Master controls and Window rows and NOTHING else
+- Degraded install: with no Stepper, NS.NewStepper answers nil and work runs at once
 
 ### test_surface_parity.lua (9)
 
@@ -1510,6 +1533,12 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ### test_toc_paths.lua (2)
 
 - toc paths: every core/modules/settings path a TOC comment names exists
@@ -1526,13 +1555,13 @@ Total.
 | test_envsetup.lua | 4 |
 | test_registry.lua | 54 |
 | test_panel_schema.lua | 21 |
-| test_canvas.lua | 37 |
+| test_canvas.lua | 41 |
 | test_unlock.lua | 30 |
 | test_fade.lua | 15 |
 | test_layers.lua | 21 |
 | test_media.lua | 92 |
 | test_accent.lua | 65 |
-| test_artwork.lua | 46 |
+| test_artwork.lua | 50 |
 | test_artwork_geometry.lua | 52 |
 | test_label.lua | 30 |
 | test_attach.lua | 21 |
@@ -1543,7 +1572,7 @@ Total.
 | test_schema.lua | 50 |
 | test_slash.lua | 89 |
 | test_panel.lua | 53 |
-| test_panels_page.lua | 25 |
+| test_panels_page.lua | 33 |
 | test_confirm_combat.lua | 6 |
 | test_profiles.lua | 26 |
 | test_skinsetup.lua | 16 |
@@ -1559,8 +1588,8 @@ Total.
 | test_launcher_skin_entry.lua | 1 |
 | test_disabled.lua | 23 |
 | test_sunnart.lua | 53 |
-| test_libka0s.lua | 37 |
-| test_libka0s_degraded.lua | 16 |
+| test_libka0s.lua | 43 |
+| test_libka0s_degraded.lua | 17 |
 | test_surface_parity.lua | 9 |
 | test_harness.lua | 18 |
 | test_prose.lua | 16 |
@@ -1579,6 +1608,7 @@ Total.
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 10 |
 | test_client_globals.lua | 3 |
+| test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1323** |
+| **Total** | **1349** |

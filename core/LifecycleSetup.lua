@@ -125,6 +125,9 @@ function NS.StandDown()
   -- A frame pick in progress (#13) goes down with the addon: its OnUpdate is the library's, and a
   -- pick that ended in a write would be the addon acting while it claims to be off.
   if NS.Compat and NS.Compat.StopFramePick then NS.Compat.StopFramePick() end
+  -- A long report still filling the console a step a frame (stepReports) stops with the addon,
+  -- and says how many lines it did not write.
+  if NS.DebugLog and NS.DebugLog.CancelReport then NS.DebugLog:CancelReport() end
   -- No `[Lifecycle]` line here: the latch writes the edge itself, with the hold that caused it and
   -- the resulting set, through the descriptor's `debug` (Lifecycle minor 3), and a second line from
   -- the callback would put every edge in the log twice.

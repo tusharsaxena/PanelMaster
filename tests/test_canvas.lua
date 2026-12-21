@@ -476,3 +476,117 @@ test("Canvas: an Only-in-combat panel appears at the combat-start event, not a r
   settings.visibility = before
   R:DeleteAll()
 end)
+
+-- ── The stepped repaint (PL-R-PanelMaster fix 5, performance-§13) ───────────────
+-- Above C.RENDER_STEP_ABOVE panels, a repaint the player's own act causes (a create, a delete, a
+-- profile switch, a settings change, an unlock) is spread over frames through LibKa0s-Stepper-1.0,
+-- at most C.RENDER_STEP_MAX panels and about 5 ms a step. The loading screen's repaint, the stand-up
+-- and stand-down, and the combat edges stay one frame. This suite's mock has no C_Timer.NewTimer,
+-- so these cases lend it one that queues onto the kit's timer list.
+local function withSteps(fn)
+  local CT = T.mocks.C_Timer
+  local real = CT.NewTimer
+  CT.NewTimer = function(delay, cb)
+    local t = { fn = cb, delay = delay }
+    t.Cancel = function()
+      local q = T.mocks.__timers
+      for i = #q, 1, -1 do if q[i] == t then table.remove(q, i) end end
+    end
+    T.mocks.__timers[#T.mocks.__timers + 1] = t
+    return t
+  end
+  local ok, err = pcall(fn)
+  CT.NewTimer = real
+  T.mocks.__fireTimers()
+  if not ok then error(err, 0) end
+end
+
+local function countRenders(fn)
+  local real, n = Canvas.Render, 0
+  Canvas.Render = function(...) n = n + 1; return real(...) end
+  local ok, err = pcall(fn)
+  Canvas.Render = real
+  if not ok then error(err, 0) end
+  return n
+end
+
+local function seedPanels(n)
+  fresh()
+  for i = 1, n do R:New(("Step %02d"):format(i)) end
+end
+
+test("Canvas: a repaint of many panels renders none in the caller's frame and all in steps", function()
+  local n = C.RENDER_STEP_ABOVE + 5
+  seedPanels(n)
+  withSteps(function()
+    T.mocks.__fireTimers()
+    assertEqual(countRenders(function() Canvas:RenderAllSoon() end), 0,
+      "the stepped repaint rendered in the caller's frame")
+    local steps, rendered = 0, 0
+    while #T.mocks.__timers > 0 and steps < 50 do
+      local inStep = countRenders(function() T.mocks.__fireTimers() end)
+      assertTrue(inStep <= C.RENDER_STEP_MAX, ("a step rendered %d panels"):format(inStep))
+      rendered, steps = rendered + inStep, steps + 1
+    end
+    assertEqual(rendered, n, "the steps did not render every panel exactly once")
+    assertTrue(steps >= 2, "the repaint of many panels took one step")
+  end)
+  R:DeleteAll()
+end)
+
+test("Canvas: a repaint of few panels, and the one-frame RenderAll, stay in the caller's frame", function()
+  seedPanels(3)
+  withSteps(function()
+    assertEqual(countRenders(function() Canvas:RenderAllSoon() end), 3, "few panels were stepped")
+  end)
+  seedPanels(C.RENDER_STEP_ABOVE + 5)
+  withSteps(function()
+    Canvas:RenderAllSoon()
+    -- The loading screen's repaint (and the stand-down's) is one frame, and spends the pending run.
+    assertEqual(countRenders(function() Canvas:RenderAll() end), C.RENDER_STEP_ABOVE + 5)
+    assertEqual(countRenders(function() T.mocks.__fireTimers() end), 0,
+      "a one-frame RenderAll left the stepped run pending")
+  end)
+  R:DeleteAll()
+end)
+
+test("Canvas: a create among many panels is drawn by the stepped repaint", function()
+  seedPanels(C.RENDER_STEP_ABOVE + 2)
+  withSteps(function()
+    T.mocks.__fireTimers()
+    local rec = R:New("Late")   -- MSG.PANELS
+    assertEqual(Canvas:FrameFor(rec.id), nil, "the create was drawn in the caller's frame")
+    for _ = 1, 50 do if #T.mocks.__timers == 0 then break end T.mocks.__fireTimers() end
+    assertTrue(Canvas:FrameFor(rec.id) ~= nil, "the stepped repaint never drew the new panel")
+  end)
+  R:DeleteAll()
+end)
+
+test("Canvas: a per-id render before the stepped repaint's first step creates no duplicate frame", function()
+  -- A profile switch that swaps frame names between ids, then a per-id Canvas:Render (a PanelAttach
+  -- target hook, a MSG.PANEL) in the frame before the run's first step. The mismatched frames must
+  -- already be retired, or id 1 finds 'B' still active under id 2 and CreateFrame's a second 'B'.
+  seedPanels(C.RENDER_STEP_ABOVE + 2)
+  Canvas:RenderAll()
+  local all = R:All()
+  local r1, r2 = all[1], all[2]
+  r1.frameName, r2.frameName = r2.frameName, r1.frameName
+  local created = 0
+  local realCreate = T.mocks.CreateFrame
+  T.mocks.CreateFrame = function(kind, name, ...)
+    if name ~= nil then created = created + 1 end
+    return realCreate(kind, name, ...)
+  end
+  local ok, err = pcall(withSteps, function()
+    T.mocks.__fireTimers()
+    Canvas:RenderAllSoon()   -- MSG.PANELS
+    Canvas:Render(r1.id)     -- the per-id path, before the first step
+    for _ = 1, 50 do if #T.mocks.__timers == 0 then break end T.mocks.__fireTimers() end
+  end)
+  T.mocks.CreateFrame = realCreate
+  if not ok then error(err, 0) end
+  assertEqual(created, 0, "the swap created a second frame under a name already in use")
+  assertEqual(Canvas:FrameFor(r1.id).__frameName, r1.frameName)
+  assertEqual(Canvas:FrameFor(r2.id).__frameName, r2.frameName)
+  R:DeleteAll()
+end)

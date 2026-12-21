@@ -22,7 +22,7 @@ below — why `§12` does not apply — is unchanged and still load-bearing.
 | `core/PerfSetup.lua` | not present |
 | `PanelMasterPerfDB` | not declared — the TOC declares one SavedVariables global, `PanelMasterDB` |
 | `perf` slash verb | not registered. The verb stays **reserved** (`slash-commands-§2`) so it can never mean anything else here |
-| `tests/perf.lua` | not present — every automated-test bundle records `perf: skip` |
+| `tests/perf.lua` | **present** since 2026-12-20: the offline frame-budget scenarios `performance-§13` asks of every window and settings page, which this row's deviation never covered (S-1 of Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/01_AUDIT.md`). See *Frame budgets* below |
 | `docs/perf-analysis/` | not present |
 | `performance-§12` exemption | **not claimed, and not claimable** — see below. The deviation below does not rest on it |
 | `## Documented deviations` row | **present** since 2026-08-25, citing `performance-§1` directly |
@@ -34,8 +34,9 @@ ships. This addon shipped no such seam, because it declines `Perf` — so the se
 the DISABLED hold and the `perf` hold sits beside it with no caller. That is the right way round:
 `§7` is explicit that a second teardown path beside the first is the anti-pattern (#85), and the
 cost this row declines to pay was never the teardown, it was the measurement harness around it — a
-setup file, a second SavedVariables global, a slash verb and an offline scenario. Those are still
-absent and this row still stands. `tests/test_disabled.lua` takes and releases the `perf` hold
+setup file, a second SavedVariables global and a slash verb. Those are still absent and this row
+still stands. (It also named an offline scenario until 2026-12-20; the `tests/perf.lua` below is a
+frame-budget file, not a bracket around the in-combat path, and the deviation never exempted it.) `tests/test_disabled.lua` takes and releases the `perf` hold
 directly, so the two-hold rule is asserted before any harness relies on it.
 
 `Perf` is the one LibKa0s major this addon declines. The decline is reasoned in
@@ -113,8 +114,8 @@ The reason is the shape of the one path, not a claim that the path does not exis
   irrelevant to this loop, which is what separates it from the paths `performance-§1` exists for.
 
 Against that: a `core/PerfSetup.lua` with a full degradation stub, a second SavedVariables global,
-a slash verb, a `suspend`/`resume` contract that must make the host inert without `/reload`, an
-offline `tests/perf.lua`, and a `docs/perf-analysis/` tree — to bracket two API calls per panel at
+a slash verb, a `suspend`/`resume` contract that must make the host inert without `/reload`, and a
+`docs/perf-analysis/` tree — to bracket two API calls per panel at
 10Hz, or per frame for the fraction of a second a fade runs.
 
 **This is a judgment, and it is recorded as one.** It is not a proof that the cost is zero; nobody
@@ -163,6 +164,16 @@ The sweep reads this addon's own code. The vendored `libs/LibKa0s/OptionsSkinPic
 None. Every delay goes through the addon's AceTimer embed, so each one has a handle that can be
 canceled.
 
+### Steppers (`LibKa0s-Stepper-1.0`, `core/StepperSetup.lua`) — 2
+
+The library arms each step on a `C_Timer.NewTimer(0)` handle it owns and cancels. Neither repeats:
+each run ends when its work is done.
+
+| Site | Work a step | Runs in combat? |
+|---|---|---|
+| `settings/PanelEditor.lua`, `E:FirstFill` | one step: the Panels page's editor, the frame after the page's first show; not held by the stand-down latch (the settings pages work while stood down) | no: a step that lands in combat (the page opened in the frame a pull starts) waits for `PLAYER_REGEN_ENABLED` (`combat = "pause"`), as the library refuses a structural render in combat |
+| `modules/Canvas.lua`, `Canvas:RenderAllSoon` | up to 8 panels and about 5 ms, above 15 panels only; held by the stand-down latch, and the stand-down's one-frame `RenderAll` cancels it | **yes** (`combat = "run"`), when the player's own act (a `/pm` verb, a replayed unlock) lands in a fight: a few frames of panel paints, then done |
+
 ### `ScheduleTimer` / `ScheduleRepeatingTimer` — 3 hits, 0 repeating
 
 | Site | Delay | Work | Runs in combat? |
@@ -183,3 +194,75 @@ of combat.
 - The mouseover fade being replaced by an `OnEnter`/`OnLeave` design, which would remove the only
   `OnUpdate` in the repo and make the `performance-§12` question worth asking again from a clean
   sweep.
+
+## Frame budgets (`tests/perf.lua`, `performance-§13`)
+
+The `§1` deviation above covers the in-game harness only. The frame budgets are a separate rule
+and are kept: a first open within 50 ms, any later frame the addon causes within 16 ms (a tab
+switch, a picker change, a repaint), and a step of stepped work within 5 ms. Settings pages count.
+`tests/perf.lua` checks them offline through the kit's `tests/_kit/perf_budget.lua`. It loads the
+addon the way `tests/run.lua` does and prints one `budget:` line per check. Any breach makes it
+exit 1, and it gates the tag (`docs/testing.md`).
+
+The ms figure is judged against the budget times the kit's machine factor (2), and the AceGUI is
+the mock, so it covers the Lua logic only. The figures held strictly are the deterministic ones:
+bytes allocated, client API calls, AceGUI widgets acquired, frames created, steps, and the lines a
+report writes. Each ceiling is the measured figure plus about 2%, in the file's `CEIL` table, whose
+history note says why a row last moved. The file lends the mock a queueing `C_Timer.NewTimer`, so
+one `mocks.__fireTimers()` is one frame of stepped work.
+
+| Surface | Checks |
+|---|---|
+| Panels page | first open (band and strip); the first fill (the editor, a frame later); each of the six editor tabs on a first visit and on a click back (`...Back`, a kept body); a picker change; the structural repaint (`MSG.PANELS`); the scalar refresh (`MSG.PANEL`); `Artwork.List` |
+| General page | first open; the re-render after a hidden refresh |
+| HUD, at 1, 10 and 40 panels | `RenderAll`; the first unlock (one overlay per panel); a later unlock; a profile switch with the Panels page shown; at 40 panels the stepped runs of the first unlock and the switch (`...Steps40`) |
+| Report verbs | `/pm panels` and `/pm diagnostics` at 40 panels, each into an emptied console; `/pm panels` at 120 panels, the stepped fill (`stepReports`): the caller's frame queues 121 lines (exact) and the fill writes them in exactly 3 steps (`reportPanels120`, `reportPanelsSteps120`) |
+
+The addon has no standalone window of its own (the skin picker, the debug console and the launcher
+menu belong to LibKa0s). Unlock is its preview, so there is no test or sim start to measure.
+
+## What the 2026-12-19 perf run changed (PL-R-PanelMaster)
+
+Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`, `01_AUDIT.md` section 5. Nothing here
+was measured over budget offline; the audit's ranked rows were estimates of the in-client cost
+(real AceGUI frame creation and skin paint), which the widget and API counts carry. Before -> after,
+on the mock:
+
+| Fix | What changed | Before -> after |
+|---|---|---|
+| 1, MEASURE | `tests/perf.lua` (new) | no scenario -> the checks above |
+| 2, CACHE | A tab click keeps the body it leaves and re-shows it on the click back (`E:SelectTab`, `settings/PanelEditor.lua`); a structural rebuild, a picker change or a skin change lets the kept bodies go | a click back 23-47 widgets -> 0 |
+| 3, CACHE | `Artwork.List` sorted once, kept until the catalog changes; `SunnArt.Inject` drops it | 27,220 bytes and a sort a read -> 0 |
+| 4, PARTIAL | The first show draws the band and the strip with the library's loading line; the editor is built a frame later by a one-step `LibKa0s-Stepper-1.0` run (`E:FirstFill`) | one frame of 30 widgets -> 7, then 23 |
+| 5, STEP | Above `C.RENDER_STEP_ABOVE` (15) panels, a repaint the player causes (`MSG.PANELS`, `MSG.SETTINGS`, an unlock) runs a step a frame, at most `C.RENDER_STEP_MAX` (8) panels and about 5 ms a step (`Canvas:RenderAllSoon`) | first unlock at 40: one frame of 151 API calls and 30 frames -> 1 API call, then 5 steps; profile switch at 40: 41 -> 1, then 5 steps. The run's preparation (the record list read, the mismatched frames retired) is in the caller's frame, so a per-id render before the first step cannot make a second frame under a name a swap left active |
+| 6, IDLE | The library's opt-ins: `fontPreload = "idle"`, `skinPickerWarm = "idle"`, `stepReports = true` (with `D:CancelReport` at the stand-down) | the font preload left the Label tab's frame (rank 1, 20-150 ms estimated, library-owned) |
+| — | `[TIMING]` lines (`D:OpenTimer`): `Panels page`, `Panels page fill`, `Panels tab: <name>` (`kept` or `built`), `Panels picker`; the Stepper's own run lines; the long-frame watch while logging is on; a `timing` section in `/pm diagnostics` | the owner reads the in-client cost in game |
+
+**What stays one frame, on purpose.** The loading screen's `RenderAll` (`PLAYER_ENTERING_WORLD`,
+under the loading screen, the panels' own display), the stand-up and stand-down repaints (the
+latch's edge must leave nothing running), and the combat edges (`RenderForCombat` and
+`Unlock:LockForCombat`: the visibility the player asked for, at the moment the fight starts or
+ends). Nothing else runs in the login, loading-screen or regen frames: `PLAYER_LOGIN` registers the
+settings category, and `PLAYER_REGEN_ENABLED`'s replayed unlock goes through the stepped repaint above 15 panels.
+No login timer walks SavedVariables.
+
+**Not fixed, with the reason (deviations of this run).**
+
+- **A tab's first visit is still one frame** (rank 3: Artwork 47 widgets, Size and position 45; 15-35
+  ms estimated cold in the client). The kept bodies make every later visit free; splitting a tab's
+  build over frames would need each tab cut into sections drawn a frame apart, a rewrite of
+  `settings/PanelEditorTabs.lua` for a cost that is an estimate. The `[TIMING] Panels tab: <name>
+  (first)` line settles it in game; over 16 ms there, the split is the next step.
+- **`/pm diagnostics` at 40 panels is one frame of about 330 lines**, 15-22 ms on the mock alone.
+  The library's `RunDiagnostics` does not step its own report (only `D:Report` does, with
+  `stepReports`), so the fix is the library's; it is listed as a follow-up for LibKa0s.
+- **The artwork pick** (rank 7, one TGA decode in the dropdown's commit frame) stays a one-off
+  hitch, as the audit rules.
+
+## Large data
+
+None. No LoadOnDemand dependency, no ForeverDB or QuestieDB, and no SavedVariables walk at login
+(`DEPENDENCIES.md` ▸ *Runtime*: "Large data: none"). The art catalog is inline rows; the 103
+`media/artwork` TGAs load one at a time, when a panel draws one. So the diagnostics report has no
+large load to show a time or memory for. The kit's `test_foreverdb_loads` gate runs in
+`tests/run.lua` and finds no load call.

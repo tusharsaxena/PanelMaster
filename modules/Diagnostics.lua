@@ -332,6 +332,9 @@ local SECTIONS = {
   { "mouseover", mouseoverSection },
   { "artwork", artworkSection },
   { "events", eventsSection },
+  -- The timed opens this session (DebugLog 26): each label's count and its first, last and largest
+  -- ms. Read through the console at report time, so a console without the timing file prints none.
+  { "timing", function(out) local fn = NS.DebugLog and NS.DebugLog.TimingSection; if fn then fn(out) end end },
 }
 
 --- The sections, in report order, as `{ name, fn }` pairs for the DebugLog descriptor's

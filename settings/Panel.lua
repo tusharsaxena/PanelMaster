@@ -450,7 +450,16 @@ function P:Register()
     O.SetRenderer(pctx, function(c)
       if not built then
         built = true
+        -- One [TIMING] line for the first open (50 ms): the band, then the strip (the editor is the
+        -- "Panels page fill" line a frame later, or a part of this one where the fill is at once).
+        local t = NS.DebugLog:OpenTimer("Panels page", "open")
         NS.PanelEditor:BuildPage(c)
+        t:Mark("band")
+        -- The band and the strip now, the editor a frame later (E:FirstFill).
+        NS.PanelEditor:FirstFill(c)
+        t:Mark("fill")
+        t:Done()
+        return
       end
       NS.PanelEditor:Rebuild(c)
     end)
