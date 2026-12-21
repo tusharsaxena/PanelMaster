@@ -882,6 +882,34 @@ test("DebugLog seam: a long report fills a step a frame (stepReports)", function
   D:Clear()
 end)
 
+-- LibKa0s#154 (DebugLogDiagnostics 19): on this console (`stepReports = true`) `/pm diagnostics`
+-- goes through the same stepped fill as D:Report. At 40 panels the report is over
+-- REPORT_SYNC_LINES, so the verb's frame writes the head, queues the rest and says so in chat
+-- ("N lines written, M to come"); the fill then writes every line it counted, in later frames.
+test("DebugLog seam: /pm diagnostics at 40 panels fills a step a frame (LibKa0s#154)", function()
+  local D, R = NS.DebugLog, NS.Registry
+  R:DeleteAll()
+  for i = 1, 40 do R:New(("Diag %02d"):format(i)) end
+  withNewTimer(function()
+    mocks.__fireTimers()
+    D:Clear()
+    local chat = capture(function() NS.Slash:OnSlash("diagnostics") end)
+    local pending = D.__reportPending()
+    assertTrue(pending > 0, "the diagnostics report wrote every line in the verb's frame")
+    local queuedLine = false
+    for _, line in ipairs(chat) do
+      if line:find("to come", 1, true) then queuedLine = true end
+    end
+    assertTrue(queuedLine, "chat did not say lines are still to come: " .. table.concat(chat, " | "))
+    local before = #D.buffer
+    for _ = 1, 50 do if D.__reportPending() == 0 then break end mocks.__fireTimers() end
+    assertEqual(D.__reportPending(), 0, "the fill did not finish")
+    assertEqual(#D.buffer - before, pending, "the fill did not write every queued line")
+  end)
+  D:Clear()
+  R:DeleteAll()
+end)
+
 test("DebugLog seam: the stand-down stops a report still filling", function()
   local D = NS.DebugLog
   withNewTimer(function()

@@ -196,10 +196,10 @@ NS.DebugLog = lib:New({
 
   -- A D:Report longer than the library's REPORT_SYNC_LINES (100) fills the console a step a frame
   -- (performance-§13; LibKa0s X-9, PL-R-PanelMaster fix 6): `/pm panels` past about 100 panels
-  -- (tests/perf.lua reportPanelsSteps120). It does NOT reach `/pm diagnostics` (about 330 lines at
-  -- 40 panels, still one frame): the library's RunDiagnostics writes its whole report in the
-  -- caller's frame whatever this says, a LibKa0s follow-up (docs/performance.md). The stand-down
-  -- stops a fill (D:CancelReport, core/LifecycleSetup.lua).
+  -- (tests/perf.lua reportPanelsSteps120), and since LibKa0s#154 (DebugLogDiagnostics 19, v1.138.0)
+  -- `/pm diagnostics` too: about 330 lines at 40 panels, the head in the verb's frame and the rest
+  -- 50 lines a step, chat saying "N lines written, M to come" meanwhile (reportDiagnosticsSteps40).
+  -- The stand-down stops a fill (D:CancelReport, core/LifecycleSetup.lua).
   stepReports = true,
 
   -- DELIBERATELY NOT PASSED, and each omission is a decision:

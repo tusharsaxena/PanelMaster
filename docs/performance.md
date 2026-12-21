@@ -216,7 +216,7 @@ one `mocks.__fireTimers()` is one frame of stepped work.
 | Panels page | first open (band and strip); the first fill (the editor, a frame later); each of the six editor tabs on a first visit and on a click back (`...Back`, a kept body); a picker change; the structural repaint (`MSG.PANELS`); the scalar refresh (`MSG.PANEL`); `Artwork.List` |
 | General page | first open; the re-render after a hidden refresh |
 | HUD, at 1, 10 and 40 panels | `RenderAll`; the first unlock (one overlay per panel); a later unlock; a profile switch with the Panels page shown; at 40 panels the stepped runs of the first unlock and the switch (`...Steps40`) |
-| Report verbs | `/pm panels` and `/pm diagnostics` at 40 panels, each into an emptied console; `/pm panels` at 120 panels, the stepped fill (`stepReports`): the caller's frame queues 121 lines (exact) and the fill writes them in exactly 3 steps (`reportPanels120`, `reportPanelsSteps120`) |
+| Report verbs | `/pm panels` and `/pm diagnostics` at 40 panels, each into an emptied console; `/pm panels` at 120 panels, the stepped fill (`stepReports`): the caller's frame queues 121 lines (exact) and the fill writes them in exactly 3 steps (`reportPanels120`, `reportPanelsSteps120`); `/pm diagnostics` at 40 panels through the same fill since LibKa0s#154 (v1.138.0): the verb's frame gathers the sections, writes the head and queues the other 326 lines (`reportDiagnostics`, `queued`), and the fill writes them in 7 steps of at most 50 lines (`reportDiagnosticsSteps40`) |
 
 The addon has no standalone window of its own (the skin picker, the debug console and the launcher
 menu belong to LibKa0s). Unlock is its preview, so there is no test or sim start to measure.
@@ -236,6 +236,7 @@ on the mock:
 | 4, PARTIAL | The first show draws the band and the strip with the library's loading line; the editor is built a frame later by a one-step `LibKa0s-Stepper-1.0` run (`E:FirstFill`) | one frame of 30 widgets -> 7, then 23 |
 | 5, STEP | Above `C.RENDER_STEP_ABOVE` (15) panels, a repaint the player causes (`MSG.PANELS`, `MSG.SETTINGS`, an unlock) runs a step a frame, at most `C.RENDER_STEP_MAX` (8) panels and about 5 ms a step (`Canvas:RenderAllSoon`) | first unlock at 40: one frame of 151 API calls and 30 frames -> 1 API call, then 5 steps; profile switch at 40: 41 -> 1, then 5 steps. The run's preparation (the record list read, the mismatched frames retired) is in the caller's frame, so a per-id render before the first step cannot make a second frame under a name a swap left active |
 | 6, IDLE | The library's opt-ins: `fontPreload = "idle"`, `skinPickerWarm = "idle"`, `stepReports = true` (with `D:CancelReport` at the stand-down) | the font preload left the Label tab's frame (rank 1, 20-150 ms estimated, library-owned) |
+| 7, STEP (2026-12-22, LibKa0s#154) | Nothing in this addon: `stepReports = true` (fix 6) now reaches `D:RunDiagnostics` too (DebugLogDiagnostics minor 19, v1.138.0, IR-R-PanelMaster), and chat says "Diagnostics: N lines written, M to come" while it fills | `/pm diagnostics` at 40 panels: one frame writing 327 lines (383 API calls) -> the head and 326 queued (53), then 7 steps of at most 50 lines |
 | — | `[TIMING]` lines (`D:OpenTimer`): `Panels page`, `Panels page fill`, `Panels tab: <name>` (`kept` or `built`), `Panels picker`; the Stepper's own run lines; the long-frame watch while logging is on; a `timing` section in `/pm diagnostics` | the owner reads the in-client cost in game |
 
 **What stays one frame, on purpose.** The loading screen's `RenderAll` (`PLAYER_ENTERING_WORLD`,
@@ -253,9 +254,6 @@ No login timer walks SavedVariables.
   build over frames would need each tab cut into sections drawn a frame apart, a rewrite of
   `settings/PanelEditorTabs.lua` for a cost that is an estimate. The `[TIMING] Panels tab: <name>
   (first)` line settles it in game; over 16 ms there, the split is the next step.
-- **`/pm diagnostics` at 40 panels is one frame of about 330 lines**, 15-22 ms on the mock alone.
-  The library's `RunDiagnostics` does not step its own report (only `D:Report` does, with
-  `stepReports`), so the fix is the library's; it is listed as a follow-up for LibKa0s.
 - **The artwork pick** (rank 7, one TGA decode in the dropdown's commit frame) stays a one-off
   hitch, as the audit rules.
 
