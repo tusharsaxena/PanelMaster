@@ -157,6 +157,10 @@ if not lib then
     -- an empty row list, for the reason the composers above answer one: the library's words and
     -- ranges are the library's, so a library-less install has no Window tab rather than a copy.
     FadeRows = function() return {} end,
+    -- KeepProbe (OptionsTabbed minor 5, LibKa0s v1.138.0): a probe on a kept tab body. With no
+    -- library there is no kept body to probe, so it records nothing, the live member's answer
+    -- whenever no body is being recorded.
+    KeepProbe = noop,
     -- NO `__`-PREFIXED LIBRARY INTERNALS BELOW, and their absence is a decision rather than an
     -- oversight. Twelve of them used to sit here -- __pages, __panels, __panelFor, the six chrome
     -- band primitives, __tabArtHeight and __resetTabArtHeight -- and the only reason recorded for
