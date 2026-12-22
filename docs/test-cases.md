@@ -1277,7 +1277,7 @@ Total.
 - Fit: FIT still shrinks below a scale of 1, and fitting does not spiral
 - Fit: a junk rotation or scale fits to what will actually be drawn
 
-### test_libka0s.lua (44)
+### test_libka0s.lua (45)
 
 - LibKa0s: the vendored library registered for real
 - LibKa0s: NS.Core is the live Core library, not a stub
@@ -1317,6 +1317,7 @@ Total.
 - L trap: no seam file hands a descriptor this addon's locale table
 - L trap: the seam-file list covers every file that calls lib:New
 - Options seam: the font preload and the skin picker's warm wait for the idle slot
+- Options: a General tab drawn in steps is the tab drawn whole (LibKa0s#160)
 - DebugLog seam: a long report fills a step a frame (stepReports)
 - DebugLog seam: /pm diagnostics at 40 panels fills a step a frame (LibKa0s#154)
 - DebugLog seam: the stand-down stops a report still filling
@@ -1589,7 +1590,7 @@ Total.
 | test_launcher_skin_entry.lua | 1 |
 | test_disabled.lua | 23 |
 | test_sunnart.lua | 53 |
-| test_libka0s.lua | 44 |
+| test_libka0s.lua | 45 |
 | test_libka0s_degraded.lua | 17 |
 | test_surface_parity.lua | 9 |
 | test_harness.lua | 18 |
@@ -1612,4 +1613,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1350** |
+| **Total** | **1351** |
