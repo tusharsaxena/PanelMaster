@@ -2047,3 +2047,9 @@ empty `Result:` line. No signed check changed its steps or its expected result: 
 still fits the title, and DIAG-34's `/pm panels` fill is as it was. The 0.08 icon crop
 (`skinning-§11`) owes no check here: the addon draws no game icon art (`docs/rendering.md`, *Icon
 art*).
+
+Owed by the IR follow-ups run's re-vendor of LibKa0s v1.139.0 (FU-RV-PanelMaster, Ka0sAddonsCommonTasks
+`docs/2026-12-22-IR_FOLLOWUPS/`, `docs/revendor/2026-12-22-v1.139.0/`): no new check. Nothing this addon
+draws moved: the release changed TooltipBlock, Export, the pooled reorder list and the virtual band,
+none of which this addon consumes, and OptionsTabbed 6's `KeepOwn` and `KeepDefer` are opt-in calls
+it does not make. No signed check changed its steps or its expected result.
