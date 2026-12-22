@@ -161,6 +161,14 @@ if not lib then
     -- library there is no kept body to probe, so it records nothing, the live member's answer
     -- whenever no body is being recorded.
     KeepProbe = noop,
+    -- KeepOwn and KeepDefer (OptionsTabbed minor 6, LibKa0s v1.139.0): a host's own objects and a
+    -- later fill on a kept tab body. With no library there is no body being recorded, so each
+    -- answers what the live member answers then: KeepOwn false (the host keeps its objects' life),
+    -- KeepDefer a part that just runs its fill, a done that does nothing, and false.
+    KeepOwn = function() return false end,
+    KeepDefer = function()
+      return function(fn) if type(fn) == "function" then fn() end return true end, noop, false
+    end,
     -- NO `__`-PREFIXED LIBRARY INTERNALS BELOW, and their absence is a decision rather than an
     -- oversight. Twelve of them used to sit here -- __pages, __panels, __panelFor, the six chrome
     -- band primitives, __tabArtHeight and __resetTabArtHeight -- and the only reason recorded for
