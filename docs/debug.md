@@ -55,7 +55,12 @@ the run is the one thing that touches the flag.
 **What it does to the console.** It writes through the library's raw append, not the gated sink
 `NS.Debug`, so it lands in full whatever the flag said. It never clears the console, and it shows
 the console if it was hidden. Then it prints one chat line: *Diagnostic report written to the debug
-console: N lines. Use Copy to share it.*
+console: N lines. Use Copy to share it.* A report over the library's `REPORT_SYNC_LINES` (100; about
+10 panels and up) fills a step a frame instead, because the console opts in with `stepReports`
+(`core/DebugLogSetup.lua`; LibKa0s#154, DebugLogDiagnostics minor 19, v1.138.0): the command's frame
+writes the head, the rest follows at most 50 lines a step, and the chat line reads *Diagnostics: N
+lines written, M to come* while it fills. Copy mid-fill carries the whole report, and the stand-down
+stops a fill (`docs/performance.md`, fix 7).
 `debug` and `diagnostics` are both reserved verbs (`slash-commands-§2`), so both forms answer while
 the addon is **disabled**.
 
