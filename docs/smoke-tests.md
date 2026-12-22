@@ -25,16 +25,16 @@ client and is run when one is available, not per release.
 | LABEL-1 to 12 | Text label | A panel's own line of text (#2): the Label tab, font block, color, position, truncation, layering, click-through, the CLI, copy and delete, a missing font, non-ASCII text |
 | ATTACH-1 to 17 | Attach to a frame | A panel sized and placed by a target frame with per-side padding (#13): by name and by picker, padding, following moves and resizes, hiding with the target, a missing target found later, detach, panel-to-panel and the loop guard, the drag refusal, chat, combat, reload, diagnostics, copy and disable, a frame that refuses the anchor; under the unlock view, a hidden target, the overlay name's attach state and a waiting panel's drag; a label following a resized target; the panel fading out after its target and in with it |
 | ART-1 to 30 | Artwork | The bundled catalog, fills, layers, color, custom paths, Sunn Viewport Art packs |
-| PANEL-1 to 47 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library, the geometry sliders' live preview and its one write per gesture; the Panels page's first open (band first, editor next frame), kept tabs on a click back, a picker change and a skin switch rebuilding them, the Artwork list after an art pack change |
+| PANEL-1 to 48 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library, the geometry sliders' live preview and its one write per gesture; the Panels page's first open (band first, editor next frame), kept tabs on a click back, a picker change and a skin switch rebuilding them, the Artwork list after an art pack change; a General tab's first visit drawn above the fold first |
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
 | STATE-1 to 8 | Enable and disable | The master switch, live and refused verbs while disabled, the total stand-down, a disable during a stepped repaint |
 | COMBAT-1 to 9 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it, a settings confirmation refused in combat |
-| DIAG-1 to 34 | Debug console and diagnostics | Console chrome, log lines, copy and clear, the minimize mark and fold, the diagnostics report, resizing the console and its copy window, the copy window's close-only title bar, the Diagnostics link, the report turning logging on, the library's own refusal, edge and at-enable lines; the timing section and the long-frame watch, a long report filling a step at a time |
+| DIAG-1 to 36 | Debug console and diagnostics | Console chrome, log lines, copy and clear, the minimize mark and fold, the diagnostics report, resizing the console and its copy window, the copy window's close-only title bar, the Diagnostics link, the report turning logging on, the library's own refusal, edge and at-enable lines; the timing section and the long-frame watch, a long report filling a step at a time; `/pm diagnostics` filling a step at a time, and the console's title bounded against its marks |
 | LAUNCH-1 to 12 | Launcher | Minimap button, its menu and tooltip, the account-wide button state, broker rows |
 | DEGRADED-1 to 14 | Library-absent install | What still works and what explains itself without `libs/LibKa0s` |
 | LOC-1 to 5 | Non-English client | Panel names with non-ASCII letters: slugs, case folding, sort, round trip |
 | NUM-1 to 3 | Non-finite numbers | `nan`, `inf` and `1e999` refused by the panel CLI; one `/pm recover` repairs a stored one |
-| FOREVER-1 to 18 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, creating, moving and resizing panels, colors, artwork, strata locked and unlocked (the strata guard), profiles across a full restart, the default skin per client, the launcher, diagnostics, enable and disable, the live geometry preview, the text label, attaching to a frame, the animated fade and the unlock name, the show and hide fade, and its edges (a delete, combat, the unlock view, an attached panel) |
+| FOREVER-1 to 19 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, creating, moving and resizing panels, colors, artwork, strata locked and unlocked (the strata guard), profiles across a full restart, the default skin per client, the launcher, diagnostics, enable and disable, the live geometry preview, the text label, attaching to a frame, the animated fade and the unlock name, the show and hide fade, and its edges (a delete, combat, the unlock view, an attached panel); the stepped diagnostics report and the bounded console title |
 | SKIN-1 to 49 | Skins | The skinning rollout's checks: Ka0s Default as before (no HUD reset here), the Skin tab, each skin live on the settings pages, the Scope, the panels left the player's, the unlock overlay, fonts and the overrides, the console, EllesmereUI on and off, the copy, profiles, combat, the first-run skin picker, tooltips, popups and chat; then LibKa0s v1.82.0's: the Font outline, no font settings of the addon's own, `/pm skin`, the new faces, equal widths across skins, and the overrides reset on a skin change; the picker's rows, and a clean load after the dead-export removal; then a clean load on LibKa0s v1.84.0, and the one media picker; then a clean load on LibKa0s v1.85.0, tooltip emphasis, editor headings and the delete profile confirmation; a stored pick of the deleted Friz; then LibKa0s v1.108.0: no skin companion in the panel editor, and the panels kept through a skin switch; then the one-time skin notice, account-wide, and its combat retry on LibKa0s v1.129.0; then the fonts and the picker's faces loading in idle time |
 
 ## Before you start
@@ -1035,6 +1035,15 @@ and at least one art pack; skip those without it.
   the pack, `/reload`, open the list → its rows are gone; re-enable, `/reload` → back. **Fail:** a
   stale list (a pack's rows still offered after it was disabled, or missing after it was enabled).
   Result:
+- **PANEL-48. A General tab's first visit is drawn above the fold first (IR-R-PanelMaster,
+  LibKa0s#160, v1.138.0).** `/reload`, `/pm config` → **General**, then click each of its tabs
+  (**Master controls**, **Moving panels**, **New panels**, **Window**, **Skin**) for the first time this session → the
+  rows in view show at once and the rows below follow within a frame or two; scroll to the bottom
+  straight after a first click → the rows under the view are there, in order, with no gap or double
+  row. Click a tab you visited, then `/pm profile` to another profile and back with the page shown →
+  every row reads the profile's values. **Fail:** a blank strip below the first rows that never
+  fills, a row drawn twice or out of order, a stale value after the profile switch, or a Lua error.
+  Result:
 
 ## PROFILE
 
@@ -1319,6 +1328,22 @@ and at least one art pack; skip those without it.
   a few frames without a hitch; Copy carries every line. `/pm disable` while it fills → one `... report
   line(s) not written: stopped` line. `/pm enable`. **Fail:** a hitch on the report, missing lines in
   the copy, or a fill that carries on after the disable. Result:
+- **DIAG-35. `/pm diagnostics` fills a step at a time (IR-R-PanelMaster, LibKa0s#154, v1.138.0).**
+  Make 40 panels (a macro, or as many as you can bear; the report passes 100 lines at about 10), open
+  the console and type `/pm diagnostics` → chat reads `Diagnostics: N lines written, M to come` (M
+  above 0) and the console fills over a few frames with no hitch on the command; the report ends with
+  its `timing` section, every section in order, nothing missing. Click Copy while it fills → the copy
+  carries the whole report. `/pm diagnostics` again with logging off and few panels (under 100 lines)
+  → the usual one-line chat answer with no "to come". **Fail:** a hitch on the command, a section
+  missing or out of order, or a copy short of lines. Result:
+- **DIAG-36. The console's title stays clear of its marks (IR-R-PanelMaster, LibKa0s#140,
+  v1.138.0).** `/pm debug` → the gold title sits centered in the title bar, clear of the `Debug:`
+  toggle and the orange **Diagnostics** link on the left and the Copy, Clear, minimize, gear and close
+  marks on the right. Drag the grip in to the console's minimum (DIAG-21) → while the title fits it
+  stays centered; once it would touch either side it slides left and ends in an ellipsis before the
+  marks, never under them. Fold the console (DIAG-32) and unfold it → the title stays where it was.
+  Switch the skin on **General ▸ Skin** → the title is laid again, still clear. **Fail:** a title drawn
+  over the link or a mark, clipped without an ellipsis, or off-center while the bar is wide. Result:
 
 ## LAUNCH
 
@@ -1879,6 +1904,10 @@ Forever's SavedVariables are `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/Pan
   panel fades out at the pull and back in after it, an unlock mid fade-out turns it round, a faded
   hidden panel unlocks at full, and the attached panel fades after the bag closes and in with it, as
   on Retail, with no Lua error. Result: pass (owner-marked 2026-12-17)
+- **FOREVER-19. The stepped diagnostics report and the bounded title (LibKa0s#154, #140, #160).** On
+  the Forever client, run DIAG-35, DIAG-36 and PANEL-48 → the report fills a step at a time with the
+  "to come" chat line, the console's title stays clear of its marks, and a General tab's first visit
+  draws above the fold first, as on Retail, with no Lua error. Result:
 
 ## Pending sign-off
 
@@ -2010,3 +2039,11 @@ Owed by the perf, loads and windows run (PL-R-PanelMaster, Ka0sAddonsCommonTasks
 DIAG-34 and SKIN-49, new, each with an empty `Result:` line. No signed check changed its steps or its
 expected result: a tab click, the first open and a repaint end where they did, and only how many
 frames they take, and what the console says about it, moved.
+
+Owed by the Item Search redesign and LibKa0s #140+ run's re-vendor of LibKa0s v1.138.0
+(IR-R-PanelMaster, Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`,
+`docs/revendor/2026-12-22-v1.138.0/`): DIAG-35, DIAG-36, PANEL-48 and FOREVER-19, new, each with an
+empty `Result:` line. No signed check changed its steps or its expected result: DIAG-21's minimum
+still fits the title, and DIAG-34's `/pm panels` fill is as it was. The 0.08 icon crop
+(`skinning-§11`) owes no check here: the addon draws no game icon art (`docs/rendering.md`, *Icon
+art*).

@@ -863,6 +863,79 @@ local function withNewTimer(fn)
   if not ok then error(err, 0) end
 end
 
+-- LibKa0s#160 (OptionsTabbed 5): a General tab's first visit draws the rows above the fold in the
+-- click's frame and the rest a step a frame. The library steps only when the scroll's viewport has
+-- a height, which the kit's frames never report, so every other case here draws each tab whole.
+-- This one gives the viewport a small height, drains the stepper through O.__tabStep, and holds the
+-- stepped page to the whole one line for line: no row dropped, doubled or moved across a step
+-- boundary, and the Master controls tab's Recover panels leadButton and its Reset position / Reset
+-- all settings afterGroup pair still close that tab, in that order.
+local function pageShape(ctx)
+  local out = {}
+  local function walk(w)
+    for _, c in ipairs(w.children or {}) do
+      local name = c.labelText or c.text
+      if c.type ~= "SimpleGroup" and c.type ~= "InlineGroup" and c.type ~= "Heading" or name then
+        out[#out + 1] = tostring(c.type) .. ":" .. tostring(name)
+      end
+      walk(c)
+    end
+  end
+  walk(ctx.scroll)
+  return out
+end
+
+local function drawTab(ctx, tab, view)
+  local frame = NS.Helpers.EnsureScroll(ctx).frame
+  local realHeight = frame.GetHeight
+  if view then frame.GetHeight = function() return view end end
+  ctx.activeTab = tab
+  ctx._dirty = true
+  -- Drained through the seam inside the NewTimer window, so the stepper's own queued timer then
+  -- finds nothing left and stands down.
+  local pending = false
+  local ok, err = pcall(withNewTimer, function()
+    showPage(ctx)
+    pending = ctx.__tabJob ~= nil
+    for _ = 1, 200 do
+      if ctx.__tabJob == nil then break end
+      NS.Helpers.__tabStep(ctx, 5)
+    end
+  end)
+  frame.GetHeight = realHeight
+  if not ok then error(err, 0) end
+  assertTrue(ctx.__tabJob == nil, "the '" .. tab .. "' tab's first visit never finished stepping")
+  return pageShape(ctx), pending
+end
+
+test("Options: a General tab drawn in steps is the tab drawn whole (LibKa0s#160)", function()
+  local ctx = P_general()
+  showPage(ctx)
+  local stepped = 0
+  for _, tab in ipairs(generalTabs()) do
+    local whole = drawTab(ctx, tab, nil)
+    local shape, pending = drawTab(ctx, tab, 30)
+    if pending then stepped = stepped + 1 end
+    assertTrue(#whole > 0, "the '" .. tab .. "' tab drew nothing")
+    assertEqual(table.concat(shape, " | "), table.concat(whole, " | "),
+      "the '" .. tab .. "' tab drawn in steps differs from the tab drawn whole")
+  end
+  assertTrue(stepped > 0, "no General tab stepped: the viewport height never reached the library")
+
+  -- The Master controls tab closes on Recover panels, then the reset pair, stepped or not.
+  local shape = drawTab(ctx, tabOf("settings.enabled"), 30)
+  local buttons = {}
+  for _, entry in ipairs(shape) do
+    local text = entry:match("^Button:(.*)$")
+    if text then buttons[#buttons + 1] = text end
+  end
+  local n = #buttons
+  assertTrue(n >= 3, "the Master controls tab drew fewer than three buttons")
+  assertEqual(buttons[n - 2], "Recover panels", "the leadButton is not above the reset pair")
+  assertEqual(table.concat({ buttons[n - 1], buttons[n] }, " + "), "Reset position + Reset all settings",
+    "the afterGroup pair is not the tab's last line")
+end)
+
 local function longReport(n)
   NS.DebugLog:Report("Report", "long", function(out)
     for i = 1, n do out(("line %d"):format(i)) end
@@ -880,6 +953,34 @@ test("DebugLog seam: a long report fills a step a frame (stepReports)", function
     assertEqual(D.__reportPending(), 0, "the fill did not finish")
   end)
   D:Clear()
+end)
+
+-- LibKa0s#154 (DebugLogDiagnostics 19): on this console (`stepReports = true`) `/pm diagnostics`
+-- goes through the same stepped fill as D:Report. At 40 panels the report is over
+-- REPORT_SYNC_LINES, so the verb's frame writes the head, queues the rest and says so in chat
+-- ("N lines written, M to come"); the fill then writes every line it counted, in later frames.
+test("DebugLog seam: /pm diagnostics at 40 panels fills a step a frame (LibKa0s#154)", function()
+  local D, R = NS.DebugLog, NS.Registry
+  R:DeleteAll()
+  for i = 1, 40 do R:New(("Diag %02d"):format(i)) end
+  withNewTimer(function()
+    mocks.__fireTimers()
+    D:Clear()
+    local chat = capture(function() NS.Slash:OnSlash("diagnostics") end)
+    local pending = D.__reportPending()
+    assertTrue(pending > 0, "the diagnostics report wrote every line in the verb's frame")
+    local queuedLine = false
+    for _, line in ipairs(chat) do
+      if line:find("to come", 1, true) then queuedLine = true end
+    end
+    assertTrue(queuedLine, "chat did not say lines are still to come: " .. table.concat(chat, " | "))
+    local before = #D.buffer
+    for _ = 1, 50 do if D.__reportPending() == 0 then break end mocks.__fireTimers() end
+    assertEqual(D.__reportPending(), 0, "the fill did not finish")
+    assertEqual(#D.buffer - before, pending, "the fill did not write every queued line")
+  end)
+  D:Clear()
+  R:DeleteAll()
 end)
 
 test("DebugLog seam: the stand-down stops a report still filling", function()

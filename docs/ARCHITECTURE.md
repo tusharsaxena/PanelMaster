@@ -261,7 +261,10 @@ per-profile under `profile.skin`, set on the General page's **Skin** tab (the li
 `O.AppearanceTab`). The unlock overlay, the Panels picker's *(disabled)* marker, the acquired AceGUI
 widgets and the debug console follow the skin; **the panels themselves never do**, because they are
 the player's content. The seam, what follows and what does not, the first-run skin picker, the font
-outline, EllesmereUI and the gates are in **[skins.md](skins.md)**.
+outline, EllesmereUI and the gates are in **[skins.md](skins.md)**. The 0.08 icon crop
+(`skinning-§11`, LibKa0s v1.138.0) has no site here, since no surface draws game icon art; the
+exempt `SetTexCoord` uses (accent bars, the player's artwork) are listed in
+[rendering.md](rendering.md) → *Icon art*.
 
 ## Frame layering
 

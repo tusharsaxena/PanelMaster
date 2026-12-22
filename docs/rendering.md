@@ -162,6 +162,18 @@ preview, draws it with its outline like any other panel. What differs:
 - **A secret answer** from the client for the target's visibility counts as visible, and one for its
   size leaves the art and the label at the panel's stored size (`tests/test_attach.lua`).
 
+#### Icon art (`skinning-§11`)
+
+The standard's 0.08 icon crop (`lib.ICON_CROP`, LibKa0s v1.138.0; anti-pattern #140) has no site
+here: PanelMaster draws no game icon art (no item, spell, profession or class icon by file id or
+`Interface\Icons\` path). Its two `SetTexCoord` calls in `modules/Canvas.lua` are exempt under
+the standard's list (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/03_SPEC.md` §1.2):
+the accent bar's quarter turn of a statusbar texture (`C.ACCENT_TEXCOORD_ROT90` / `_FLAT`) and the
+artwork quads' UV transforms below, which are the player's own artwork. The launcher's logo is the
+addon's own (`## IconTexture`), and `core/SkinSetup.lua`'s `S.MarkText` stub draws Ka0s Media glyphs;
+neither is cropped. A later feature that draws game icon art crops it through `lib.CropIcon`,
+`lib.SetIcon`, `S.IconBorder` or `lib.IconText`, never a constant of its own (IR-R-PanelMaster).
+
 #### Artwork
 
 `NS.Artwork` owns two things and touches no frames: `Artwork.Catalog`, the list of bundled art, in

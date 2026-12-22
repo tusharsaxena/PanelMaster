@@ -44,10 +44,10 @@ two with `--jobs auto` (every suite stands on its own; `docs/testing.md` → *Su
 never bump the version without an explicit instruction.
 
 This addon vendors **[LibKa0s](https://github.com/tusharsaxena/LibKa0s)** — the Ka0s shared library
-— into `libs/LibKa0s/`, and its test kit into `tests/_kit/`. Fourteen of the thirty-two majors in the vendored v1.137.0 payload are adopted
+— into `libs/LibKa0s/`, and its test kit into `tests/_kit/`. Fourteen of the thirty majors in the vendored v1.138.0 payload are adopted
 (`Core`, `Env`, `Media`, `DebugLog`, `Slash`, `Options`, `Launcher`, `Lifecycle`, `Schema`, `Skin`,
 `Bus` for its `Catalog` alone, `Compat` for its `IsSecret` guard alone, `Widgets` for its frame picker, #13, its fader, LibKa0s#98, and its loading state, and `Stepper` for the Panels page's first fill and the stepped repaint, PL-R-PanelMaster); `Perf` is declined, and `Pool`, `Item`, `Glow`,
-`Sim`, `Toast`, `Charts`, `IconBrowser`, `Role`, `Callout`, `WaypointArrow`, `Tooltip`, `TooltipBlock`, `Feed`, `ForeverDB`, `Verdict`, `Recipes` and `Export` are vendored but not consumed. **The look is the skin's** (`skinning`,
+`Sim`, `Toast`, `Charts`, `IconBrowser`, `Role`, `Callout`, `WaypointArrow`, `Tooltip`, `TooltipBlock`, `Feed`, `Verdict` and `Export` are vendored but not consumed (the two Forever-only majors, `ForeverDB` and `Recipes`, are pruned under `LibKa0s forever: no.`). **The look is the skin's** (`skinning`,
 `docs/ARCHITECTURE.md` → *Skins*): every color, face and texture on a surface of this addon's own
 (the unlock overlay, the console, and the settings pages unless the Scope leaves them the
 client's) comes from `NS.Skin`, never a literal
@@ -59,8 +59,9 @@ order they pin, and its `## Declined adoptions` table for every adoption this ad
 the date, the reason and the issue or `docs/revendor/` bundle that holds the reasoning. A re-vendor
 that declines a candidate appends a row there; it files no issue.
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.137.0 (MIT).
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.138.0 (MIT).
 LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, expand, eye, info, minimise, move, reset, settings, volume-high.
+LibKa0s forever: no.
 
 The first of those two lines is the **provenance line**, and it is an input rather than a note:
 `tests/test_vendor_sync.lua` greps this file for it and compares both vendored payloads —

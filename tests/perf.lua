@@ -23,8 +23,9 @@
 -- with the Panels page shown. The two report verbs that walk SavedVariables (`/pm panels`,
 -- `/pm diagnostics`) and `Artwork.List`. Unlock is the addon's preview (preview-mode's unlock
 -- exception), so there is no separate test or sim start. Stepped work has its own `step` rows: the
--- Panels page's first fill, the repaint at 40 panels (`...Steps40`) and a long `/pm panels` report
--- filling the console (`reportPanelsSteps120`).
+-- Panels page's first fill, the repaint at 40 panels (`...Steps40`), a long `/pm panels` report
+-- filling the console (`reportPanelsSteps120`) and `/pm diagnostics` filling it
+-- (`reportDiagnosticsSteps40`, LibKa0s#154).
 
 local Loader     = dofile("tests/_kit/loader.lua")
 local buildMocks = dofile("tests/wow_mock.lua")
@@ -82,6 +83,10 @@ end
 -- calls, a few more on the first open), and /pm diagnostics gains its timing section (8 lines).
 -- 2026-12-20, PL-R-PanelMaster review: reportPanels120 and reportPanelsSteps120, the stepped report
 -- fill (`stepReports`) that no row reached before (/pm panels at 40 panels is under the threshold).
+-- 2026-12-22, IR-R-PanelMaster (LibKa0s#154, v1.138.0): /pm diagnostics steps too. reportDiagnostics
+-- is the verb's frame alone now (53 API calls, from 383: the 326 lines it queues are no longer
+-- written there; bytes 842162, from about 930000), and reportDiagnosticsSteps40 holds the fill:
+-- 7 steps of at most 50 lines (REPORT_STEP_LINES), 680 API calls in all.
 local CEIL = {
   panelsPageFirstOpen    = { bytes = 247900, api = 18, widgets = 8, frames = 11 },
   panelsPageFirstFill    = { bytes = 299700, api = 11, widgets = 24, frames = 0 },
@@ -118,7 +123,8 @@ local CEIL = {
   unlockFirstSteps40     = { bytes = 1002900, api = 210, widgets = 0, frames = 31, steps = 6 },
   profileSwitchSteps40   = { bytes = 533200, api = 97, widgets = 0, frames = 0, steps = 6 },
   reportPanels           = { bytes = 198700, api = 102, widgets = 0, frames = 18, lines = 42 },
-  reportDiagnostics      = { bytes = 949200, api = 391, widgets = 0, frames = 2, lines = 335 },
+  reportDiagnostics      = { bytes = 859000, api = 55, widgets = 0, frames = 2, lines = 335, queued = 335 },
+  reportDiagnosticsSteps40 = { bytes = 114500, api = 694, widgets = 0, frames = 0, steps = 8 },
   reportPanels120        = { bytes = 44200, api = 2, widgets = 0, frames = 0 },
   reportPanelsSteps120   = { bytes = 73000, api = 260, widgets = 0, frames = 0 },
 }
@@ -295,9 +301,10 @@ end
 -- (the frames figure). `lines` is what the report wrote: `/pm panels` through D:Report (counted by
 -- the wrapper above), `/pm diagnostics` by the count RunDiagnostics answers. `/pm panels` at 40
 -- panels (41 lines) is under the library's REPORT_SYNC_LINES (100), so it writes in one frame.
--- `/pm diagnostics` (about 330 lines) is over it but is one frame all the same: the library's
--- RunDiagnostics writes its whole report in the caller's frame and ignores `stepReports` (a LibKa0s
--- follow-up, docs/performance.md).
+-- `/pm diagnostics` (about 330 lines) is over it, and since LibKa0s#154 (DebugLogDiagnostics 19,
+-- v1.138.0) RunDiagnostics goes through the same stepped fill on this `stepReports` console: the
+-- verb's frame still gathers every section, writes the head and queues the rest (`queued`), and
+-- `reportDiagnosticsSteps40` holds the fill. Each iteration's setup Clear drops the last one's fill.
 local diagLines = 0
 B:frame("reportPanels", function() NS.Slash:CliPanels() end, {
   iters = 10, setup = function() NS.DebugLog:Clear() end,
@@ -308,9 +315,12 @@ B:frame("reportDiagnostics", function()
   diagLines = diagLines + (NS.DebugLog:RunDiagnostics() or 0)
 end, {
   iters = 10, setup = function() NS.DebugLog:Clear() end,
-  counters = { lines = function() return diagLines end },
+  counters = { lines = function() return diagLines end,
+               queued = function() return NS.DebugLog.__reportPending() end },
   ceilings = CEIL.reportDiagnostics,
 })
+B:stepped("reportDiagnosticsSteps40", frameStep, { ceilings = CEIL.reportDiagnosticsSteps40 })
+NS.DebugLog:Clear()
 
 -- The stepped report fill (`stepReports = true`, core/DebugLogSetup.lua) at 120 panels: `/pm panels`
 -- writes 122 lines, over REPORT_SYNC_LINES, so the caller's frame writes the header and queues the
