@@ -16,7 +16,7 @@ client and is run when one is available, not per release.
 
 | IDs | Theme | What it covers |
 |---|---|---|
-| INSTALL-1 to 9 | Install and load | First login, version, standalone, raw string keys, the old test-mode sweep, the `[Init]` version, a clean load with the LibKa0s v1.75.0 majors |
+| INSTALL-1 to 10 | Install and load | First login, version, standalone, raw string keys, the old test-mode sweep, the `[Init]` version, a clean load with the LibKa0s v1.75.0 majors, a clean load and `/reload` on both clients |
 | SLASH-1 to 10 | Slash commands | Bare `/pm`, help and the landing list, unknown verbs, `set` clamps and refusals, `/pm list`, the `/pm panels` and `/pm panel <name>` reports in the debug console |
 | FRAME-1 to 39 | Panels | Create, drag, lock, click-through, snapping, default sizes, master scale, recovery, frame names, rename, copy, reset, delete, layering (unlock outline, popups over high panels, above-all art); many panels repainted over a few frames, few panels and the loading screen in one |
 | LOOK-1 to 33 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade, fading down on lock |
@@ -106,6 +106,12 @@ client and is run when one is available, not per release.
   `LibKa0s-Glow-1.0` and `LibKa0s-Sim-1.0` (with `SimTimeline.lua` and `SimPanel.lua`), and they
   load through `libs/LibKa0s/LibKa0s.xml` all the same. **Fail:** any error naming `Glow.lua`,
   `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` or another LibKa0s file. Result: pass (owner-marked 2026-10-23)
+- **INSTALL-10. A clean load and `/reload` on both clients (LibKa0s v1.141.0, standard v2.138.0).**
+  On **Retail**, enable PanelMaster with its libraries, log in, then `/reload` → no Lua error at login
+  or after the reload, and `/pm version` answers. Repeat on **WoW Forever**: log in, then `/reload` →
+  no Lua error at either point, and `/pm version` answers. **Fail:** any Lua error on either client,
+  at login or after the reload, naming a PanelMaster or LibKa0s file.
+  Result: Retail: ; Forever: 
 
 ## SLASH
 
@@ -2053,3 +2059,8 @@ Owed by the IR follow-ups run's re-vendor of LibKa0s v1.139.0 (FU-RV-PanelMaster
 draws moved: the release changed TooltipBlock, Export, the pooled reorder list and the virtual band,
 none of which this addon consumes, and OptionsTabbed 6's `KeepOwn` and `KeepDefer` are opt-in calls
 it does not make. No signed check changed its steps or its expected result.
+
+Owed by the pre-release remediation's re-vendor of LibKa0s v1.141.0 and standard reference v2.138.0
+(PRR-PanelMaster, Ka0sAddonsCommonTasks `docs/2026-12-24-SETTINGS_RELEASE/`, `docs/revendor/2026-12-24-v1.141.0/`):
+INSTALL-10, new, with an empty `Result:` line for each client. No signed check changed its steps or its
+expected result: the release touched only Forever-only files this addon prunes.
