@@ -558,9 +558,6 @@ function E:SelectTab(ctx, key)
   t:Done(keptBefore and "kept" or "built")
 end
 
--- Let every kept body go (the body on screen stays). For a change no rebuild follows.
-function E:ForgetKept(ctx) releaseKept(ctx) end
-
 -- ── The page-wide block, ABOVE the strip (options-ui-§14) ───────────────────────
 --
 -- ONE ROW: the Panel picker and the New panel box, the two controls that stay put on every

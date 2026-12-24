@@ -1,14 +1,14 @@
 # Compat layer
 
 `core/Compat.lua` is the one file in PanelMaster allowed to call a version-variant or optional client
-API. Every other file calls `NS.Compat.X` and never the raw global. It publishes **eighteen** shims,
+API. Every other file calls `NS.Compat.X` and never the raw global. It publishes **nineteen** shims,
 counted the way documentation-§3 counts them:
 
 ```
-grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.' core/Compat.lua   # 18
+grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.' core/Compat.lua   # 19
 ```
 
-Eighteen is over the trigger's threshold of three, so this page exists and the `compat-layer.md` row in
+Nineteen is over the trigger's threshold of three, so this page exists and the `compat-layer.md` row in
 `docs/ARCHITECTURE.md` ▸ `## Documentation map` reads *Present*.
 
 ## Why the file is required here
@@ -27,9 +27,10 @@ port added it for the unlock code's strata read (`U.PanelStrata`, `docs/ARCHITEC
 *Per-client features*). The rest of the major was weighed and declined in
 [#53](https://github.com/tusharsaxena/PanelMaster/issues/53): no other member answers any of
 the other nine questions the way this addon needs them answered, so those shims are PanelMaster's own
-and none of them re-documents a library shim. The other eight route to `LibKa0s-Widgets-1.0`: three
+and none of them re-documents a library shim. The other nine route to `LibKa0s-Widgets-1.0`: three
 to its frame picker for attaching a panel to a frame (`ResolveFrame`, `PickFrame`, `StopFramePick`,
-[#13](https://github.com/tusharsaxena/PanelMaster/issues/13)) and five to its fader (`RegisterFade`,
+[#13](https://github.com/tusharsaxena/PanelMaster/issues/13)), one to its loading state (`LoadingState`,
+LibKa0s#149) and five to its fader (`RegisterFade`,
 `Fader`, `FadeSetShown`, `FadeIsFading`, `FadeFinish`, LibKa0s#98). Each carries a library-absent
 arm, and none answers a question of PanelMaster's own, so none gets a section below. The TOC-metadata reader that once headed this file is
 the library's now (`LibKa0s-Env-1.0`, reached through `core/EnvSetup.lua`), and so is the class-color
@@ -54,6 +55,7 @@ Retail and WoW Forever with no `WOW_PROJECT_ID` branching, and `tests/test_compa
 | `ResolveFrame` | `Compat.ResolveFrame` | The frame a global name names now (`LibKa0s-Widgets-1.0`'s `ResolveFrame`, #13) | the stub arm: `_G[name]` when it is a non-forbidden frame, else `nil` |
 | `PickFrame` | `Compat.PickFrame` | Start the LibKa0s frame picker (`FramePick`, #13) | `false`: the player types the name instead |
 | `StopFramePick` | `Compat.StopFramePick` | End a pick with no callback (`FramePickStop`), for the stand-down | no-op |
+| `LoadingState` | `Compat.LoadingState` | A "Loading..." line over a frame, painted as this addon's owner (`LoadingState`, LibKa0s#149); `settings/PanelEditor.lua` | `nil`: the page fills in one frame with nothing to say |
 | `RegisterFade` | `Compat.RegisterFade` | Hand the fader this addon's General > Window settings (`RegisterFade`, LibKa0s#98); `core/PanelMaster.lua` | no-op |
 | `Fader` | `Compat.Fader` | Attach the fader to a panel frame, owned by this addon (`Fader`); `modules/Canvas.lua` | `nil` |
 | `FadeSetShown` | `Compat.FadeSetShown` | Show or hide a frame through its fader (`FadeSetShown`); `modules/Canvas.lua`, `modules/Unlock.lua` | the plain `SetShown` |
