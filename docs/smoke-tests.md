@@ -106,7 +106,7 @@ client and is run when one is available, not per release.
   `LibKa0s-Glow-1.0` and `LibKa0s-Sim-1.0` (with `SimTimeline.lua` and `SimPanel.lua`), and they
   load through `libs/LibKa0s/LibKa0s.xml` all the same. **Fail:** any error naming `Glow.lua`,
   `Sim.lua`, `SimTimeline.lua`, `SimPanel.lua` or another LibKa0s file. Result: pass (owner-marked 2026-10-23)
-- **INSTALL-10. A clean load and `/reload` on both clients (LibKa0s v1.141.0, standard v2.138.0).**
+- **INSTALL-10. A clean load and `/reload` on both clients (LibKa0s v1.142.0, standard v2.138.0).**
   On **Retail**, enable PanelMaster with its libraries, log in, then `/reload` → no Lua error at login
   or after the reload, and `/pm version` answers. Repeat on **WoW Forever**: log in, then `/reload` →
   no Lua error at either point, and `/pm version` answers. **Fail:** any Lua error on either client,
@@ -2064,3 +2064,7 @@ Owed by the pre-release remediation's re-vendor of LibKa0s v1.141.0 and standard
 (PRR-PanelMaster, Ka0sAddonsCommonTasks `docs/2026-12-24-SETTINGS_RELEASE/`, `docs/revendor/2026-12-24-v1.141.0/`):
 INSTALL-10, new, with an empty `Result:` line for each client. No signed check changed its steps or its
 expected result: the release touched only Forever-only files this addon prunes.
+
+Owed by the second pre-release remediation's re-vendor of LibKa0s v1.142.0 (PRR2-LK, `docs/revendor/2026-12-25-v1.142.0/`):
+no new check; INSTALL-10, still blank, now names v1.142.0. The release moved the call-out, waypoint arrow,
+toast and feed, none of which this addon consumes, so no signed check changed its steps or its expected result.
