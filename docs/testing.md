@@ -20,7 +20,7 @@ KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto   # and sharded under the 
 gets mistaken for a clean checkout. `.luacheckrc` excludes `libs/` and `tests/_kit/` (both are
 vendored from the LibKa0s repo, which lints them as source), `_dev/`, and the frozen bundles
 under `docs/`. **The rest of `tests/` is in scope** — the suites, the mock and `run.lua` are this
-addon's code and are linted as such, which is why the figure below was 96 files as measured on 2026-12-16, not the 26 it
+addon's code and are linted as such, which is why the figure below was 98 files as measured on 2026-12-25, not the 26 it
 was before the test tree came in. Before quoting 0/0, confirm what was actually opened:
 
 ```sh

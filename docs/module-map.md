@@ -143,6 +143,7 @@ beside `libs/LibKa0s/` and never edited here, so it is not listed. Case counts l
 | File | Role |
 |---|---|
 | `tests/run.lua` | The runner. Loads every source in TOC order, calls the real `OnInitialize` / `OnEnable`, exposes `_G.PM_TEST`, runs every suite; `--list` writes `docs/test-cases.md`. |
+| `tests/perf.lua` | Not one of the suites `tests/run.lua` runs, and outside the commit gate: the automated-test runner's `perf` suite. The offline frame-budget scenarios (`performance-§13`): the Panels page's first open, tabs, picker and repaints, the General page, `RenderAll` and unlock at 1, 10 and 40 panels, the two report verbs and their stepped fills, through the kit's `tests/_kit/perf_budget.lua`. `run-automated-tests.sh` records it; `docs/performance.md` → *Frame budgets*. |
 | `tests/wow_mock.lua` | The WoW-API mock: an extender over `tests/_kit/mock_base.lua`, overriding only what is this addon's own. |
 | `tests/degraded_env.lua` | Not a suite. Builds a whole environment from a partial LibKa0s file list, for the degraded arms of `test_disabled.lua`, `test_launcher.lua`, `test_libka0s.lua`, `test_libka0s_degraded.lua`, `test_schema.lua`, `test_skin_verb.lua` and `test_surface_parity.lua`. |
 | `tests/prose_waivers.lua` | Not a suite. The per-file, per-word waivers the kit's US-English prose gate reads. |

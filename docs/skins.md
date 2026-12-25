@@ -10,10 +10,10 @@ addon draws).
 
 - **The seam.** `core/SkinSetup.lua` registers the owner `"PanelMaster"` at file load and publishes
   `NS.Skin`, the read and write seams `NS.SkinChoice` / `NS.WriteSkinChoice` (both through
-  `NS.Schema`) and the apply helpers ([module-map.md](module-map.md)). The choice is seven
+  `NS.Schema`) and the apply helpers ([module-map.md](module-map.md)). The choice is eight
   per-profile keys under `profile.skin` ([schema.md](schema.md)): `source`, `skin`, the Scope's
   `ignorePanel` (**on** for a new profile, the collection's default) and `ignoreFonts`, the
-  overrides `font` and `texture`, and `pickerSeen`. `NS.ApplySkinChoice` runs right after
+  overrides `font` and `texture`, the font `outline` (below), and `pickerSeen`. `NS.ApplySkinChoice` runs right after
   `NS:InitDB` and first on every profile event, so a switch, copy or reset re-applies the choice.
 - **The Skin tab.** The library's `O.AppearanceTab`, the General page's **last** tab (there is no
   Keybindings tab here), keyed `Appearance` so it takes the `skin.*` rows' group
@@ -67,9 +67,11 @@ addon draws).
   as the font and texture overrides (`media.outline`) and applied with `Skin:SetOutline` beside
   them at load and on every profile event. It reaches the skinned text this addon draws (the
   unlock overlay's label, the settings pages while not ignored, the console's chrome), never the
-  console's monospace face. This addon has **no font settings of its own**: no element stores a
-  face, size, color or flags, because the panels draw no text, so the font-setting minimum set
-  (D-07) and the HUD size scale (D-09) have nothing to apply to here.
+  console's monospace face. This addon has **no font settings of its own** outside the panels. The one text a panel
+  draws, its label (#2), stores its own face, size, outline, shadow and color per panel as the
+  player's content, and no skin, outline mode or **Ignore fonts** restyles it
+  (`modules/PanelLabel.lua`), so the font-setting minimum set (D-07) and the HUD size scale (D-09)
+  have nothing of the addon's own to apply to.
 - **EllesmereUI.** The library's provider (`skin.source = "eui"`); `EllesmereUI` is in the TOC's
   `OptionalDeps`. PanelMaster has no bridge of its own.
 - **The gates.** The kit's `tests/_kit/test_skin_values.lua` (kit revision 50, anti-pattern #107)

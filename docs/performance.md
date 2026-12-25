@@ -260,7 +260,7 @@ No login timer walks SavedVariables.
 ## Large data
 
 None. No LoadOnDemand dependency, no ForeverDB or QuestieDB, and no SavedVariables walk at login
-(`DEPENDENCIES.md` ▸ *Runtime*: "Large data: none"). The art catalog is inline rows; the 103
+(`DEPENDENCIES.md` ▸ *Runtime*: "Large data: none"). The art catalog is inline rows; the 101
 `media/artwork` TGAs load one at a time, when a panel draws one. So the diagnostics report has no
 large load to show a time or memory for. The kit's `test_foreverdb_loads` gate runs in
 `tests/run.lua` and finds no load call.

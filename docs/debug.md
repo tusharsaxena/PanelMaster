@@ -82,6 +82,7 @@ line of the report carries the `[Diag]` tag.
 | `mouseover` | this addon | How many panels the mouseover fade tracks, and whether its ticker is running |
 | `artwork` | this addon | The artwork catalog's rows, how many came from Sunn packs, and how many Sunn themes are installed |
 | `events` | this addon | `rejected events (N):` and the names, or `-` when there are none (below) |
+| `timing` | the library | The timed opens this session (`D.TimingSection`, LibKa0s#149): one line per label with its count and its first, last and largest ms, or `no timed opens this session`. Listed by this addon, written by the console, so a console without the timing file prints nothing here |
 | `truncated` line | the library | Only when a cap bit: `truncated: N line(s) omitted, per-list caps hit=yes/no` |
 | End marker | the library | `==== Ka0s Panel Master diagnostics end: N line(s) ====`, counting both markers |
 
@@ -141,7 +142,7 @@ do not go through `NS.L`; the one chat line is the library's.
 
 ### The rejected-events record
 
-The report's last section, `events`, prints `rejected events (<n>): <names>`, or
+The `events` section, the last of this addon's own before the library's `timing` section, prints `rejected events (<n>): <names>`, or
 `rejected events (0): -` when the list is empty (`events-frames-taint-§1`). Every game-event
 registration goes through `NS.SafeRegisterEvent` (`core/CoreSetup.lua`, LibKa0s-Core's pcalled
 helper, or a one-rung pcall stub when the library is absent), so a name the client refuses costs

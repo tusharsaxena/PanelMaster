@@ -76,7 +76,7 @@ names a panel's existence.
   `destroy`, behind `Delete`, and `DeleteAll` remove; `Rename` relabels
   `name` and leaves `id` and `frameName` alone; there is no duplicate or reorder operation.
 - **Load pass.** `NS:RunMigrations` and `NS:SweepPreviewPanels`, both in `core/Database.lua`. The
-  migration runner's v1 → v2 body backfills `frameName`, and it is called only from `NS:InitDB`.
+  migration runner's v1 → v2 step backfills `frameName` (its v2 → v3 step, R3-FRIZ, moves every stored string naming a retired font to its successor, a panel's `labelFont` included), and it is called only from `NS:InitDB`.
   The sweep drops sample panels an older build's test mode left in a profile (the only use left of
   `C.PREVIEW_FIELD`), and it is called from `NS:InitDB`, right after the
   migrations, and from the `OnProfileChanged` / `OnProfileCopied` / `OnProfileReset` callbacks.
@@ -114,7 +114,7 @@ a target would silently clobber each other.
 | Message | Sender | Meaning | Consumers |
 |---|---|---|---|
 | `Ka0s_PanelMaster_PanelsChanged` | `modules/Registry.lua` | The **set** changed (add / delete / rename) — rebuild everything. | `Canvas`, the Panels settings page |
-| `Ka0s_PanelMaster_PanelChanged` | `modules/Registry.lua` | **One** panel's fields changed — repaint just it. | `Canvas` |
+| `Ka0s_PanelMaster_PanelChanged` | `modules/Registry.lua` | **One** panel's fields changed — repaint just it. | `Canvas`, the Panels settings page (only when it is editing that panel) |
 | `Ka0s_PanelMaster_SettingsChanged` | `settings/Schema.lua` | An addon-level setting changed **in a way a panel can show**. | `Canvas` |
 
 The three wire names are declared **once each**, through `LibKa0s-Bus-1.0`'s `Catalog`
@@ -238,8 +238,8 @@ The render pipeline these drive, and the combat gating around unlock and the opt
 **Every registration is pcalled through Core** (`events-frames-taint-§1`): all four go through
 `NS.SafeRegisterEvent` (`core/CoreSetup.lua`), so a name the client refuses is appended once to
 `NS.State.rejectedEvents` and costs only itself; the other registrations, `Canvas:Enable()` and the
-repaint still happen. The rejected list is surfaced as the `events` section, the last section of
-the `/pm diagnostics` report ([debug.md](debug.md)). `NS.StandDown` keeps its bare `UnregisterEvent` calls. The first-run skin picker's combat hold is a fifth, separate registration: a one-shot `PLAYER_REGEN_ENABLED` on a private target of `core/SkinSetup.lua`'s, also through `NS.SafeRegisterEvent`, made only while a start waits out combat and dropped by the stand-down.
+repaint still happen. The rejected list is surfaced as the `events` section of
+the `/pm diagnostics` report, the last before the library's `timing` section ([debug.md](debug.md)). `NS.StandDown` keeps its bare `UnregisterEvent` calls. The first-run skin picker's combat hold is a fifth, separate registration: a one-shot `PLAYER_REGEN_ENABLED` on a private target of `core/SkinSetup.lua`'s, also through `NS.SafeRegisterEvent`, made only while a start waits out combat and dropped by the stand-down.
 
 ## The disabled state is total (`slash-commands-§7`)
 

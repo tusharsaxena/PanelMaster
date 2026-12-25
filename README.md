@@ -69,16 +69,17 @@ Setting up a panel takes five steps, in this order.
    snapping off. To move just one panel, tick **Unlock this panel** on its General tab instead.
 - Style it. The Panels page edits one panel at a time, under six tabs. Size and position takes
    exact numbers, the frame strata and the frame level, while Background and border and Accent bar
-   cover the look. The Label tab writes a line of text on the panel, such as "Damage Meter", in the
-   font, size, outline and color you choose, pinned to any corner, edge or the middle. Opacity,
-   and a fade that keeps the panel dim until you hover it, sit on the General tab under
-   Visibility. Any of the colors can follow your class color. Small changes are quicker from chat:
-   `/pm panel ChatBG width 420`, or `/pm panel ChatBG labelText Damage Meter` for the label.
+   cover the look. The Label tab writes a line of text on the panel, such as "Damage Meter", once
+   you tick **Enable label**, in the font, size, outline and color you choose, pinned to any
+   corner, edge or the middle. Opacity, and a fade that keeps the panel dim until you hover it, sit
+   on the General tab under Visibility. Any of the colors can follow your class color. Small changes
+   are quicker from chat: `/pm panel ChatBG width 420`, or `/pm panel ChatBG labelEnabled true` and
+   then `/pm panel ChatBG labelText Damage Meter` for a label.
 - Sit it behind a frame, if you want it to follow one. On the Size and position tab, type a frame's
    name into **Target frame** (or press **Pick a frame** and click it), and the panel takes that
    frame's size and place, follows it when it moves or resizes, and hides when it hides. The four
    paddings set how far each side reaches past the frame. From chat: `/pm panel ChatBG attachTo
-   ChatFrame1`, and `attachTo none` to let go. If the frame doesn't exist yet, the panel stays where
+   ChatFrame1`. **Detach**, or `attachTo none` from chat, lets go. If the frame doesn't exist yet, the panel stays where
    you put it until it does. While unlocked, the panel's name says which frame it follows, and whether
    that frame is hidden or hasn't turned up yet.
 - Add artwork, if you want it. The Artwork tab puts a picture inside the panel: one of the bundled
@@ -86,7 +87,8 @@ Setting up a panel takes five steps, in this order.
    artwork](#panel-artwork) below goes through every setting.
 
 Your second panel doesn't have to start from nothing: **Copy settings from panel**, on the General
-tab, copies everything from another panel except its name and position. Every character shares one
+tab, copies everything from another panel except its name and position. The same tab switches a
+panel off with **Enable this panel**, and deletes or resets it, asking first. Every character shares one
 set of panels unless you give one its own profile on the Profiles page; `/pm profile Raid` switches
 to a profile called Raid, and `/pm profile` on its own lists them. The minimap button opens the
 settings on a left-click, and its right-click menu turns the addon on or off, locks or unlocks your
@@ -102,8 +104,16 @@ where text gets an outline, and copy your choice to every other Ka0s addon you h
 colors the unlock outlines and the debug console, and the settings pages too if you untick **Ignore
 settings panel**. It never touches your panels.
 
-Everything else is on the addon's page under Settings → AddOns, which a bare `/pm` opens, and
-`/pm help` (or `/panelmaster help`) lists every command.
+The General page holds what applies to every panel at once. Master controls has **Enable Ka0s
+Panel Master** (`/pm enable` and `/pm disable`), **General visibility** (always, only in combat,
+only out of combat, or never), a **Master scale** and **Master opacity** that multiply each panel's
+own, **Lock frame**, the minimap button, **Recover panels**, and **Reset position**, which puts every
+panel back in the middle of the screen. Moving panels sets the grid, the unlock outline's thickness
+and whether names show while unlocked. New panels sets the size, strata and opacity a new panel
+starts with: 240 by 120, `LOW` and fully opaque.
+
+Everything is on the addon's page under Settings → AddOns, which a bare `/pm` opens, and
+`/pm help` (or `/panelmaster help`) lists every command, including `/pm delete` and `/pm rename`.
 
 ## How panels work
 
