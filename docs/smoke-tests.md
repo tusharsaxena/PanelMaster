@@ -111,7 +111,7 @@ client and is run when one is available, not per release.
   or after the reload, and `/pm version` answers. Repeat on **WoW Forever**: log in, then `/reload` →
   no Lua error at either point, and `/pm version` answers. **Fail:** any Lua error on either client,
   at login or after the reload, naming a PanelMaster or LibKa0s file.
-  Result: Retail: ; Forever: 
+  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
 
 ## SLASH
 
@@ -142,16 +142,16 @@ client and is run when one is available, not per release.
   written to the debug console. Use Copy to share it.`, and the console opens. Its last lines are a
   `/pm panels` header, then `Panels (N)` and one row per panel (name, `(id N)`, size, anchor), all under
   `[Report]`; a disabled panel is listed in gray. Logging is still `Debug: OFF`. Press Copy → the
-  pasted text has no `|cff` color codes. Result:
+  pasted text has no `|cff` color codes. Result: owner reported pass (2026-12-25)
 - **SLASH-9. `/pm panel <name>` is a report.** Close the console, then `/pm panel <one of your
   panels>` → one chat pointer, `[PM] panel <name>: N lines written to the debug console. Use Copy to
   share it.`, and the console opens with a `/pm panel <name>` header, the `Panel <name> (id N)` line
   and one `key = value` line per field, `name` first. `/pm panel <name> width` → that one field
-  answers **in chat** and the console gains nothing. Result:
+  answers **in chat** and the console gains nothing. Result: owner reported pass (2026-12-25)
 - **SLASH-10. Short answers and refusals stay in chat.** Close the console. `/pm panel Nobody` → one
   chat line saying there is no panel called `Nobody`, and the console stays closed. On a character
   (or profile) with no panels, `/pm panels` → one chat line, `No panels yet — make one with /pm new
-  <name>`, and the console stays closed. Result:
+  <name>`, and the console stays closed. Result: owner reported pass (2026-12-25)
 
 ## FRAME
 
@@ -309,12 +309,12 @@ client and is run when one is available, not per release.
   switch to another profile and back on the Profiles page → the panels of each profile appear, each
   once, with no stray panel left from the other profile. **Fail:** a panel missing until the next
   `/reload`, a duplicate or orphaned panel after the switch, or a hitch on the unlock or the switch.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **FRAME-39. Few panels and the loading screen stay one frame (PL-R-PanelMaster fix 5).** With 15
   panels or fewer, `/pm debug on`, `/pm unlock` → no `PanelMaster repaint` TIMING line (the repaint is
   one frame). With 20 panels, zone through a loading screen → every panel is drawn when the screen
   lifts, with no `PanelMaster repaint` line for it. **Fail:** a repaint line at 15 panels or fewer, or
-  panels popping in after the loading screen. Result:
+  panels popping in after the loading screen. Result: owner reported pass (2026-12-25)
 
 ## LOOK
 
@@ -342,14 +342,14 @@ client and is run when one is available, not per release.
 - **LOOK-7. Background texture.** **Panels ▸ Background and border ▸ Background texture** → a list
   with a preview swatch per entry, `Solid` among them, plus textures other addons registered. Pick
   `Blizzard Parchment` → the panel fills with it at once, tinted by its background color. Reopen the
-  dropdown → it still reads your pick. **Fail:** it reverted while the panel changed. Result:
+  dropdown → it still reads your pick. **Fail:** it reverted while the panel changed. Result: owner reported pass (2026-12-25)
 - **LOOK-8. Border style.** **Border style** → `Blizzard Tooltip` → a decorative edge with correct
   corners, not four flat bars. **Border thickness (px)** to 8 and back to 1 → the edge scales.
   **Border style** → `None` → the border disappears while the thickness stays; set it back and the
   border returns. Result: pass (owner-marked 2026-10-10)
 - **LOOK-9. The Border dropdown sits flush.** With PanelMaster alone, the closed **Border style**
   dropdown is flush with the controls stacked with it, with no ~42px gap on its left. **Fail:** a
-  gap. Result:
+  gap. Result: owner reported pass (2026-12-25)
 - **LOOK-10. Retired (M3-MEDIA, LibKa0s#73).** It walked the shared `LSM30_Border` slot across five
   addons and load orders. No Ka0s row draws that type now, so the load order has nothing to change.
   The ID is not reused.
@@ -1023,24 +1023,24 @@ and at least one art pack; skip those without it.
   under the strip may flash for one frame). The console shows `[TIMING] Panels page (first): <ms> ms
   (band ..., fill ...)` and `[TIMING] Panels page fill (first): <ms> ms`, neither saying "over the ...
   ms budget" on a normal machine. **Fail:** the page stays on "Loading...", an empty editor under the
-  strip, or either line over its budget. Result:
+  strip, or either line over its budget. Result: owner reported pass (2026-12-25)
 - **PANEL-45. A tab clicked back is the same controls, values current (PL-R-PanelMaster fix 2).** On
   **Panels**, with logging on, click **Size and position**, then **Artwork**, then **Size and position**
   again → the console's `[TIMING] Panels tab: Size and position` line ends `built` the first time and
   `kept` the second. Now on **General**, type `/pm panel <name> width 333`, click **Size and position**
   → **Width** reads 333 and the panel is 333 wide. Drag a slider, click another tab and back → the
   slider shows the value you left. **Fail:** a stale value after the click back, a control that no
-  longer writes, or two copies of a tab's controls on screen. Result:
+  longer writes, or two copies of a tab's controls on screen. Result: owner reported pass (2026-12-25)
 - **PANEL-46. A picker change or a skin switch rebuilds the kept tabs (PL-R-PanelMaster fix 2).** Visit
   every tab on panel A, pick panel B in the band → each tab shows B's values (`built` the first time
   per tab). Visit a few tabs, then switch the skin on **General ▸ Skin** and come back to **Panels** →
   every tab you click wears the new skin. **Fail:** a tab showing panel A's values on B, or a tab still
-  in the old skin. Result:
+  in the old skin. Result: owner reported pass (2026-12-25)
 - **PANEL-47. The Artwork list after an art pack change (PL-R-PanelMaster fix 3).** With a Sunn
   Viewport Art pack installed, open **Panels ▸ Artwork** → the Sunn rows are listed as before. Disable
   the pack, `/reload`, open the list → its rows are gone; re-enable, `/reload` → back. **Fail:** a
   stale list (a pack's rows still offered after it was disabled, or missing after it was enabled).
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **PANEL-48. A General tab's first visit is drawn above the fold first (IR-R-PanelMaster,
   LibKa0s#160, v1.138.0).** `/reload`, `/pm config` → **General**, then click each of its tabs
   (**Master controls**, **Moving panels**, **New panels**, **Window**, **Skin**) for the first time this session → the
@@ -1049,7 +1049,7 @@ and at least one art pack; skip those without it.
   row. Click a tab you visited, then `/pm profile` to another profile and back with the page shown →
   every row reads the profile's values. **Fail:** a blank strip below the first rows that never
   fills, a row drawn twice or out of order, a stale value after the profile switch, or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 
 ## PROFILE
 
@@ -1148,7 +1148,7 @@ and at least one art pack; skip those without it.
 - **STATE-8. A disable during a stepped repaint (PL-R-PanelMaster fix 5).** With 20 panels, make a
   macro of two lines, `/pm unlock` then `/pm disable`, and click it (the disable lands while the
   unlock repaint is still stepping) → no outline and no panel stays drawn. `/pm enable` → the panels return, locked or unlocked as the
-  state says. **Fail:** a panel or outline left on screen while disabled. Result:
+  state says. **Fail:** a panel or outline left on screen while disabled. Result: owner reported pass (2026-12-25)
 
 ## COMBAT
 
@@ -1179,7 +1179,7 @@ and at least one art pack; skip those without it.
   prints, and no panel can be dragged or hovered for the whole fight. Leave combat → the panels unlock
   by themselves and print "panels unlocked". Repeat with one panel unlocked on its own (**Unlock this
   panel** on the **Panels** page) → the same, for that panel alone. Repeat and `/pm lock` mid-fight →
-  they stay **locked** after combat (PM-063). Result:
+  they stay **locked** after combat (PM-063). Result: owner reported pass (2026-12-25)
 - **COMBAT-9. A settings confirmation is refused in combat.** Make a panel. On the **Panels** page,
   click **Delete panel…** and leave the popup open, then pull a training dummy and click **Yes** → the
   panel is still there, and at most one gray *"settings are locked during combat — changes are refused
@@ -1312,7 +1312,7 @@ and at least one art pack; skip those without it.
   and `/reload` with BugSack on → no Lua error naming a file under `libs/LibKa0s/`. `/pm debug`,
   then its Copy mark → the copy window's title bar carries the close mark alone, no gear; the
   console behind it keeps its gear. The close mark closes the copy window and leaves the console
-  up. Fail: a load error, a blank mark, or a gear on the copy window. Result:
+  up. Fail: a load error, a blank mark, or a gear on the copy window. Result: owner reported pass (2026-12-25)
 - **DIAG-32. The console folds to its title bar (LibKa0s#139, LibKa0s v1.133.0; standalone-windows,
   standard v2.132.0).** `/pm debug` → the title bar's right end reads Copy, Clear, a minimize mark
   (a dash), the settings gear and the close mark, left to right, one size, evenly spaced. Click the
@@ -1327,13 +1327,13 @@ and at least one art pack; skip those without it.
   on`, open **Panels** and click two tabs, then `/pm diagnostics` → the report ends with a `timing`
   section listing `Panels page`, `Panels page fill` and each `Panels tab: <name>` label clicked, with
   a count and first, last and largest ms. With logging on, any frame over 100 ms may write a
-  `long frame:` line; with logging off, none. **Fail:** no timing section, or `long frame:` lines while logging is off. Result:
+  `long frame:` line; with logging off, none. **Fail:** no timing section, or `long frame:` lines while logging is off. Result: owner reported pass (2026-12-25)
 - **DIAG-34. A long report fills a step at a time (PL-R-PanelMaster fix 6, LibKa0s X-9).** Make 110
   panels with a macro (or as many as you can bear; over 100 lines is the point) and `/pm panels` → the
   chat pointer says `N lines going to the debug console, K still to write` and the console fills over
   a few frames without a hitch; Copy carries every line. `/pm disable` while it fills → one `... report
   line(s) not written: stopped` line. `/pm enable`. **Fail:** a hitch on the report, missing lines in
-  the copy, or a fill that carries on after the disable. Result:
+  the copy, or a fill that carries on after the disable. Result: owner reported pass (2026-12-25)
 - **DIAG-35. `/pm diagnostics` fills a step at a time (IR-R-PanelMaster, LibKa0s#154, v1.138.0).**
   Make 40 panels (a macro, or as many as you can bear; the report passes 100 lines at about 10), open
   the console and type `/pm diagnostics` → chat reads `Diagnostics: N lines written, M to come` (M
@@ -1341,7 +1341,7 @@ and at least one art pack; skip those without it.
   its `timing` section, every section in order, nothing missing. Click Copy while it fills → the copy
   carries the whole report. `/pm diagnostics` again with logging off and few panels (under 100 lines)
   → the usual one-line chat answer with no "to come". **Fail:** a hitch on the command, a section
-  missing or out of order, or a copy short of lines. Result:
+  missing or out of order, or a copy short of lines. Result: owner reported pass (2026-12-25)
 - **DIAG-36. The console's title stays clear of its marks (IR-R-PanelMaster, LibKa0s#140,
   v1.138.0).** `/pm debug` → the gold title sits centered in the title bar, clear of the `Debug:`
   toggle and the orange **Diagnostics** link on the left and the Copy, Clear, minimize, gear and close
@@ -1349,7 +1349,7 @@ and at least one art pack; skip those without it.
   stays centered; once it would touch either side it slides left and ends in an ellipsis before the
   marks, never under them. Fold the console (DIAG-32) and unfold it → the title stays where it was.
   Switch the skin on **General ▸ Skin** → the title is laid again, still clear. **Fail:** a title drawn
-  over the link or a mark, clipped without an ellipsis, or off-center while the bar is wide. Result:
+  over the link or a mark, clipped without an ellipsis, or off-center while the bar is wide. Result: owner reported pass (2026-12-25)
 
 ## LAUNCH
 
@@ -1555,7 +1555,7 @@ a Lua error or a taint warning.
   **Panel** picker with a disabled panel → its *(disabled)* marker is in the skin's
   disabled gray. The media pickers' pull-outs wear the skin, and the color picker window stays stock.
   Fail: a control that keeps the old skin until `/reload`, or the tab strip or its content box in the
-  game's look under Ka0s Default. Result:
+  game's look under Ka0s Default. Result: owner reported pass (2026-12-25)
 - **SKIN-4. The Scope's Ignore settings panel (PM-01, PM-04).** Under **Obsidian**, tick **Ignore
   settings panel** → every settings page goes back to the game's own look at once, the Panels band
   and the editor included, while the debug console and the unlock overlay still wear Obsidian. The
@@ -1608,7 +1608,7 @@ a Lua error or a taint warning.
   and a close mark. Close it, then reset the profile → it opens again. For a profile that has never
   run this build: log in → it opens about two seconds after the world loads, already in the
   profile's skin. Fail: a window on a profile that already closed it, no eye button, none on a new
-  or reset profile, the addon's name in the title, or the name cut off. Result:
+  or reset profile, the addon's name in the title, or the name cut off. Result: owner reported pass (2026-12-25)
 - **SKIN-16. The picker's preview, Apply, close and gear (PM-04).** On a fresh profile pick
   **Obsidian** in the picker's dropdown → the console and (with Ignore settings panel off) the
   settings pages repaint, the picker included, and nothing is saved yet: `/pm get skin.skin` →
@@ -1665,7 +1665,7 @@ above: a fresh client start, a few styled panels, the Skin tab at `/pm config` �
   `/pm skin` → a gray *cannot open the skin picker during combat* line on every try, and no window.
   `/pm disable`, then `/pm skin` → the one *is disabled — enable it with /pm enable* line and no
   window; `/pm enable` after. With Loot History's picker open, `/pm skin` → PanelMaster's waits
-  until that one closes. Result:
+  until that one closes. Result: owner reported pass (2026-12-25)
 - **SKIN-24. The faces (PM-F01, LibKa0s v1.83.0; D-01, D-05, D-06).** After a full client restart
   (new font files), on **Ka0s Default** the settings pages (Ignore settings panel off), the console
   chrome and the skin picker draw **Prototype**; on **WoW Default** Ka0s Ubuntu (R3-FRIZ; Ka0s Friz Quadrata TT before), visibly
@@ -1696,23 +1696,23 @@ above: a fresh client start, a few styled panels, the Skin tab at `/pm config` �
   the pull-out wears the skin. On the Panels page open **Background texture**, **Border style**,
   **Bar texture** and the accent bar's **Border style** → each row shows its art, the pull-outs
   wear the skin, and a pick lands, shows in the closed row and survives a `/reload`. Fail: a list of
-  plain names anywhere, or a blank row. Result:
+  plain names anywhere, or a blank row. Result: owner reported pass (2026-12-25)
 - **SKIN-28. The skin picker's rows (LibKa0s v1.83.0, LK-A3).** On a fresh profile, or with `/pm skin`
   → under the skin dropdown the window shows **Font** and **Texture**, each with a reset icon at its
   right, **Font outline**, and **Scope** with **Ignore settings panel** and **Ignore fonts** side by
   side. A change previews, **Apply** saves it (`/pm get skin.outline`), and closing the window puts
   it back. **Apply to all Ka0s addons** carries the scope, font, texture and outline along with the
-  skin. Fail: a blank row, an icon that draws nothing, or a preview that survives the close. Result:
+  skin. Fail: a blank row, an icon that draws nothing, or a preview that survives the close. Result: owner reported pass (2026-12-25)
 - **SKIN-29. A clean load without `NS.SkinColor` (FX-PM-DEAD).** The seam lost a member nothing
   called. Log in with `/console scriptErrors 1`, `/pm unlock` under **Obsidian** and open the **Panel**
   picker with a disabled panel → the overlay wears the skin, the *(disabled)* marker is the skin's
-  gray, and no Lua error names `SkinColor`. Result:
+  gray, and no Lua error names `SkinColor`. Result: owner reported pass (2026-12-25)
 - **SKIN-30. A clean load on LibKa0s v1.84.0 (XX-RV).** The library's files split and the settings pages
   draw through the moved flow engine, with no change meant for this addon. Log in with
   `/console scriptErrors 1`, open every Settings page and every Panels editor tab, then open the Skin
   tab and switch to **Obsidian** and back → each draws as before and no Lua error appears. The
   first-run skin picker (`/pm skin`) shows every skin row. The diagnostics report's library line
-  names Charts between Toast and Media. Result:
+  names Charts between Toast and Media. Result: owner reported pass (2026-12-25)
 - **SKIN-31. One media picker: a font and a border row (M3-MEDIA, LibKa0s#73).** The addon no longer
   vendors AceGUI-3.0-SharedMediaWidgets, so disable any standalone copy for this check. Log in with
   `/console scriptErrors 1`, with **Ignore settings panel** off, under **Obsidian**. On the Skin tab
@@ -1722,7 +1722,7 @@ above: a fresh client start, a few styled panels, the Skin tab at `/pm config` �
   and the pull-out wears the skin. Pick `Blizzard Tooltip` → the panel takes it and the closed row
   reads it. With the list open, scroll the page with the mouse wheel → the list closes and the page
   scrolls. Fail: a plain list of names, a stock pull-out under a skin, a list left floating, or any
-  Lua error. Result:
+  Lua error. Result: owner reported pass (2026-12-25)
 - **SKIN-32. A clean load on LibKa0s v1.85.0 (FS-PM-RV).** After a full client restart, since the
   re-vendor added icon files, log in with `/console scriptErrors 1`, open every Settings page and
   every Panels editor tab, then switch to **Obsidian** and back with **Ignore settings panel** on,
@@ -1748,7 +1748,7 @@ above: a fresh client start, a few styled panels, the Skin tab at `/pm config` �
   updating, set the Skin tab's **Font** to *Ka0s Friz Quadrata TT* in two profiles and log out. Update
   and fully restart the client (a new font file) → the settings chrome draws in Ubuntu and the Font row
   reads *Ka0s Ubuntu*; switch to the other profile → the same. Fail: the game's default face, or the
-  row still naming Ka0s Friz Quadrata TT. Result:
+  row still naming Ka0s Friz Quadrata TT. Result: owner reported pass (2026-12-25)
 
 ### The owner's fourth smoke round (LibKa0s v1.85.0, second re-cut)
 
@@ -1757,18 +1757,18 @@ above: a fresh client start, a few styled panels, the Skin tab at `/pm config` �
   the bottom (round 5 darkens both ends, SKIN-40), with the gold title on it; press **Copy** → the copy window's band
   is the same. `/pm skin` → the skin picker's second swatch on the Ka0s Default card is that header
   color. Switch to **Obsidian** and back → each band follows the skin and returns. Fail: a near-black
-  band under Ka0s Default. Result:
+  band under Ka0s Default. Result: owner reported pass (2026-12-25)
 - **SKIN-38. No line under any window's title (R4-SEP).** `/pm debug` → no line runs under the title
   band; the log starts straight below it. Press **Copy** → the copy window has no line under its
   title either. `/pm skin` → the skin picker has none. Repeat under **Obsidian**, **WoW Default** and
   **Glass**. PanelMaster has no other window: the panels are the player's and the unlock overlay is
   an outline, not a header. The settings pages keep their gold rule under the page title. Fail: a
-  gray or skin-colored line under any window's title band. Result:
+  gray or skin-colored line under any window's title band. Result: owner reported pass (2026-12-25)
 - **SKIN-39. The third re-cut changes nothing PanelMaster draws (R4-RV3, R4-L4).** LibKa0s's
   third round-4 re-cut moves only `S.IconBorder` (a HUD icon's edge stays black), and PanelMaster
   draws no icon through it. Update and `/reload` with BugSack on → no Lua error on load; under **Ka0s
   Default** `/pm debug`, **Copy** and `/pm skin` look as SKIN-37 and SKIN-38 describe, and `/pm`'s
-  settings pages are unchanged. Fail: a load error, or any of those windows looking different. Result:
+  settings pages are unchanged. Fail: a load error, or any of those windows looking different. Result: owner reported pass (2026-12-25)
 
 ### The owner's fifth smoke round (LibKa0s v1.85.0, round 5 re-cut)
 
@@ -1781,12 +1781,12 @@ above: a fresh client start, a few styled panels, the Skin tab at `/pm config` �
   second swatch on the Ka0s Default card is the new, darker header color. Repeat under **Obsidian**,
   **WoW Default** and **Glass** → each window has one band, its children centered on it. Fail: a load
   error, a strip of body color under the edge, two bands, or a title or button sitting above or
-  below the band's middle. Result:
+  below the band's middle. Result: owner reported pass (2026-12-25)
 - **SKIN-41. The skin list closes on an outside press (R5-RV, R5-L4).** `/pm skin`, open the skin
   list, then press the picker window's body → the list closes. Open it again and press the game
   world → it closes. Open it again and press the **Font** dropdown → the list closes and the Font
   pullout opens. Escape still closes the whole picker. Fail: a list that stays open after any of
-  the three presses. Result:
+  the three presses. Result: owner reported pass (2026-12-25)
 
 ### The owner's sixth smoke round (LibKa0s v1.85.0, round 6 re-cut)
 
@@ -1794,7 +1794,7 @@ above: a fresh client start, a few styled panels, the Skin tab at `/pm config` �
   picker (`OptionsSkinPicker.lua` minor 11). Update and `/reload` with BugSack on → no Lua error on
   load; under **Ka0s Default** `/pm debug`, **Copy** and `/pm skin` look as SKIN-40 describes, and
   `/pm`'s settings pages are unchanged. Fail: a load error, or any of those windows looking
-  different. Result:
+  different. Result: owner reported pass (2026-12-25)
 - **SKIN-43. `/pm skin` with the panels locked: the unlock mode turns on; the eye toggles it; every
   close puts it back (R6-PV, R6-L1).** Have at least one panel; `/pm lock`. `/pm skin` → every panel
   shows its gold outline and name (unlocked), the picker stays in front of them, and its **eye** is
@@ -1813,13 +1813,13 @@ above: a fresh client start, a few styled panels, the Skin tab at `/pm config` �
   the panels stay locked, and nothing unlocks when combat ends. Unlock is session state here, not a
   stored setting: a `/reload` while the picker is up comes back with the panels locked. Fail: the
   panels left unlocked after any close, an unlock that lands after combat, a picker behind the
-  panels' outlines, or an eye that does not light, dim or reword. Result:
+  panels' outlines, or an eye that does not light, dim or reword. Result: owner reported pass (2026-12-25)
 - **SKIN-44. The sim checkbox re-cut loads clean and draws no Sim mode box here (R6-RV2, R6-SIM-L).**
   The re-cut moves only `OptionsCompose.lua` (minor 19). PanelMaster has no sim mode and passes no
   sim hooks. Update and `/reload` with BugSack on → no Lua error on load; `/pm config` → **Master
   controls** shows the same rows as before, in the same order, with **Minimap button** alone on its
   line and no **Sim mode** box anywhere; `/pm skin` and `/pm debug` look as SKIN-42 describes. Fail:
-  a load error, a Sim mode box, or any Master controls row moved. Result:
+  a load error, a Sim mode box, or any Master controls row moved. Result: owner reported pass (2026-12-25)
 
 ### Every option default follows the skin (LibKa0s v1.108.0)
 
@@ -1847,7 +1847,7 @@ above: a fresh client start, a few styled panels, the Skin tab at `/pm config` �
   skin picker shows once, from whichever Ka0s addon claims the notice first; close it.
   `/dump PanelMasterDB.global.skinNotice` → `1`. `/reload`, then switch profiles on the Profiles page
   → the notice does not show again. Fail: the picker showing again after the reload or the switch,
-  or the key still nil after the close. Result:
+  or the key still nil after the close. Result: owner reported pass (2026-12-25)
 - **SKIN-48. The skin notice waits out combat, and a disable stops it (RV-PanelMaster, LibKa0s
   v1.129.0 `O.SkinNoticeArm`).** Delete `skinNotice` as SKIN-47 does, then log in and start a fight
   with a training dummy before the picker shows (within two seconds of the load screen) → no picker
@@ -1855,14 +1855,14 @@ above: a fresh client start, a few styled panels, the Skin tab at `/pm config` �
   with the key deleted again, and in the fight type `/pm disable` → leave combat and wait ten
   seconds: no picker, and `/dump PanelMasterDB.global.skinNotice` → still `nil`. `/pm enable`.
   Fail: the picker in combat, no picker after the first fight, or a picker or a recorded key after
-  the disable. Result:
+  the disable. Result: owner reported pass (2026-12-25)
 - **SKIN-49. Fonts and the picker's faces load in idle time (PL-R-PanelMaster fix 6, LibKa0s X-7/X-8).**
   With several SharedMedia font packs installed, `/reload`, wait ten seconds out of combat, then
   open **Panels ▸ Label** and the font picker, and `/pm skin` (or the first-run picker) → no hitch on
   the tab, the picker or its list, and every face shows in its own font. Repeat right after a
   `/reload` (within two seconds) → still no long hitch on the tab; a face may paint a frame late.
   **Fail:** a hitch of a quarter second or more on the Label tab or the picker, or a face drawn in
-  the wrong font after the list settles. Result:
+  the wrong font after the list settles. Result: owner reported pass (2026-12-25)
 
 ## WoW Forever
 
@@ -1913,7 +1913,7 @@ Forever's SavedVariables are `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/Pan
 - **FOREVER-19. The stepped diagnostics report and the bounded title (LibKa0s#154, #140, #160).** On
   the Forever client, run DIAG-35, DIAG-36 and PANEL-48 → the report fills a step at a time with the
   "to come" chat line, the console's title stays clear of its marks, and a General tab's first visit
-  draws above the fold first, as on Retail, with no Lua error. Result:
+  draws above the fold first, as on Retail, with no Lua error. Result: owner reported pass (2026-12-25)
 
 ## Pending sign-off
 
