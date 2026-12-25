@@ -83,8 +83,8 @@ panel ChatBG width 420`, or `/pm panel ChatBG labelEnabled true` and then `/pm p
 labelText Damage Meter` for a label.
 
 The Artwork tab puts a picture inside the panel: one of the bundled pieces, a Sunn art pack you
-already have, or a texture of your own. [Panel artwork](#panel-artwork) below goes through every
-setting.
+already have, or a texture of your own. [Panel artwork](#panel-artwork) below says where each
+kind comes from.
 
 Your second panel doesn't have to start from nothing: **Copy settings from panel**, on the General
 tab, copies everything from another panel except its name and position. The same tab switches a
@@ -128,7 +128,7 @@ where text gets an outline, and copy your choice to every other Ka0s addon you h
 colors the unlock outlines and the debug console, and the settings pages too if you untick **Ignore
 settings panel**. It never touches your panels.
 
-Everything is on the addon's page under Settings → AddOns, which a bare `/pm` opens, and
+Everything is on the addon's page under Settings → AddOns, which `/pm` (or `/pm config`) opens, and
 `/pm help` (or `/panelmaster help`) lists every command.
 
 ## How panels work
@@ -155,47 +155,19 @@ push the offset positive to detach it into a floating stripe. It draws above the
 carry a thin border of its own, and takes any status-bar texture you have installed. Untick **Enable
 accent bar** for a plain block.
 
-### Anchoring other things to a panel
-
-*This only matters if you write your own UI code or edit a config that takes frame names.*
-
-Every panel has a frame name built from the name you gave it when you created it:
-`PanelMaster_Panel_` followed by that name, with anything that is not a letter or number turned into
-an underscore. A panel created as **Chat BG** is `PanelMaster_Panel_Chat_BG`. Letters outside A-Z
-are written as hex codes, so a panel created as **Ärger** is `PanelMaster_Panel_C384rger`. Other
-addons can anchor to that name:
-
-```lua
-myFrame:SetPoint("TOPLEFT", "PanelMaster_Panel_Chat_BG", "TOPLEFT", 4, -4)
-```
-
-The frame name never changes. Renaming a panel leaves it alone, so anything anchored keeps following
-the panel, but you can no longer work the frame name out from the panel's name. Hover the **Panel
-name** box in the settings window to see it.
+Every panel also has a frame name that other addons and UI configs can anchor to: `PanelMaster_Panel_`
+followed by the name you created it with, with spaces and punctuation turned into underscores, so a
+panel created as **Chat BG** is `PanelMaster_Panel_Chat_BG`. Renaming the panel never changes it, so
+anything anchored keeps following. Hover the **Panel name** box in the settings window to see it.
 
 ### Panel artwork
 
 A panel can carry a picture as well as a color: one of the bundled pieces, a Sunn art pack, or a
-texture file of your own. The art is clipped to the panel, so art that is offset or scaled up cannot
-spill over the rest of your UI. Panels start with no artwork, and everything below is on the panel's
-**Artwork** tab.
-
-#### What you can set per panel
-
-| Setting | What it does |
-|---|---|
-| Artwork | Which piece. **None**, one of the bundled pieces, or **Custom path…** for your own file. |
-| Custom texture path | The texture to draw when **Custom path…** is picked. Switching to a bundled piece and back keeps what you typed. |
-| Artwork color / Use class color | Tints the art. The white-on-black pieces get their color from the tint. |
-| Desaturate | Drains the art to grayscale before the tint, so tinting full-color art gives a clean version of your color instead of mud. Off by default. |
-| Blend mode | **Normal** paints over the panel and obeys the image's transparency. **Glow** adds the art's light instead: it can only brighten, and reads as a lit emblem over a dark panel. |
-| Artwork opacity | How solid the art is, on top of the panel's own opacity. |
-| Fill | **Native size** draws it at its authored pixel size; **Stretch** fills the panel exactly and ignores scale; **Fill (crop)** covers the panel and crops the overflow; **Fit (contain)**, the default, fits the whole image inside the panel; **Tile** repeats it across the panel. |
-| Artwork position, Artwork X offset, Artwork Y offset | Where the art sits in the panel. Only **Native size** and **Fit (contain)** use it; the other fills cover the panel, so there is nothing to move. |
-| Artwork scale | 0.1 to 4. On **Fill (crop)** it zooms the crop; **Stretch** ignores it. |
-| Rotation, Flip horizontal, Flip vertical | Quarter turns and a horizontal and vertical mirror. Flips apply first, then the rotation. |
-| Draw layer | **Behind background**, **Above background** (the default), or **Above border and accent**. |
-| Fit to artwork | A button beside the custom texture path box that resizes the panel to the art's exact pixel size, taking scale and rotation into account: a bundled piece gives 1024×1024, or 512×512 at scale 0.5, and a three-section Sunn bar turned 90° gives 256×1536. Drag the panel back down afterwards if that is too big. With no artwork, or art that is not installed, it says so and changes nothing. |
+texture file of your own. Panels start with none, and the panel's **Artwork** tab picks one, then
+sizes, places, turns, tints and layers it. The art is clipped to the panel, so art that is offset or
+scaled up cannot spill over the rest of your UI. **Fit to artwork** resizes the panel to the art's
+own pixel size. Every control on the tab is described in
+[the settings guide](https://github.com/tusharsaxena/PanelMaster/blob/master/docs/settings-panel.md).
 
 #### Bundled artwork
 
@@ -218,45 +190,31 @@ updated for WoW 12.x.x and shows up as incompatible, while its art packs still w
 Master borrows only the artwork, not the viewport letterboxing; if you want that too, say so on the
 issue tracker.
 
-A Sunn theme is several files laid side by side into one wide bar, and each theme is one dropdown
-entry. Every setting above treats the bar as one wide image: **Fit (contain)** fits the entire bar,
-**Fill (crop)** may leave only the middle section on screen, a 90° rotation stacks the sections
-vertically, and a horizontal flip reverses their order. **Fit to artwork** gives you the bar at its
-authored size, 1536×256 for a typical three-section theme. Some packs carry a transparent strip
-along the top, which Sunn uses to hang the art over the game world. Panel Master trims it so the art
-sits flush and **Fit to artwork** measures only what you see. **Tile** repeats the whole bar, not
-each section, and is capped so one panel cannot cost hundreds of textures (past the cap you get
-fewer, larger repeats). A tiled bar keeps its transparent strip, so it shows its gaps.
+A Sunn theme is several files laid side by side into one wide bar, and Panel Master treats the bar
+as one image: a 90° rotation stacks the sections, a flip reverses their order, and **Fit to
+artwork** gives you the bar at its authored size, 1536×256 for a typical three-section theme. The
+transparent strip some packs carry along the top is trimmed so the art sits flush, except under
+**Tile**, which repeats the whole bar and so shows its gaps.
 
 #### Using your own artwork
 
 Any picture can become panel artwork, but it has to be a `.tga` or `.blp` inside an addon folder,
 addressed the way the game addresses it, e.g. `Interface\AddOns\MyStuff\art\crest.tga`. The game
-cannot read `.png` or `.jpg`, and a path it cannot resolve draws nothing and raises no error.
+cannot read `.png` or `.jpg`, and a path it cannot resolve draws nothing and raises no error. A good
+file is a 32-bit TGA with a truly transparent background, square, with a power of two on both
+sides, since WoW cannot wrap any other size and **Tile** needs to.
 
-The converter this addon's own art was made with is yours to use, and you do not have to be a
+The converter this addon's own art was made with is yours to use, and you don't have to be a
 developer to run it. It turns any image into the TGA the client wants, upscaling a source that is too
-small, adding transparency if the image has none, and cleaning up the halo an upscaler smears along
-every edge:
-
-```bash
-python3 tools/artwork/artwork_cleaner.py --single ~/Pictures/crest.png
-python3 tools/artwork/artwork_cleaner.py --batch  ~/Pictures/art ~/my-wow-art
-```
-
-`--single` writes the `.tga` beside the image; `--batch` converts a whole tree into a folder of your
-choosing. It needs Python with [Pillow](https://python-pillow.org/) and numpy, and lives in the
-[source repo](https://github.com/tusharsaxena/PanelMaster), not in the addon you downloaded. Put the
-result in a folder under `Interface\AddOns\` and point **Custom texture path** at it.
-
-A good file is a 32-bit TGA with an alpha channel, square, with a power of two on both sides, since
-WoW cannot wrap any other size and **Tile** needs to. Make the background truly transparent (alpha 0,
-not white or black), because the panel's own fill shows through it.
+small and adding transparency if the image has none. It lives in the
+[source repo](https://github.com/tusharsaxena/PanelMaster), not in the addon you downloaded, and
+[the artwork guide](https://github.com/tusharsaxena/PanelMaster/blob/master/docs/artwork-spec.md)
+shows how to run it and how to pick good sources. Put the result in a folder under
+`Interface\AddOns\` and point **Custom texture path** at it.
 
 To get a piece added to the bundled set, open an issue. The art has to be redistributable: CC0, MIT
 and public domain are fine; non-commercial or no-derivatives licenses are not, and neither is traced
-Blizzard art. The full conversion guide, including how to pick good sources, is in
-[the artwork guide](https://github.com/tusharsaxena/PanelMaster/blob/master/docs/artwork-spec.md).
+Blizzard art.
 
 ## FAQ
 
@@ -308,7 +266,7 @@ list lives. If it looks like a bug, follow [Reporting a bug](#reporting-a-bug) a
 
 | Version | Date | Highlights |
 |---------|------|------------|
-| 2.1.0 | 2026-12-17 | - Added a label to panels: one line of text such as "Damage Meter", in the font, size, outline and color you choose, pinned to any corner, edge or the middle, from the new **Label** tab or `/pm panel <name> labelText`<br>- A panel can sit behind another frame. Name it in **Target frame** or press **Pick a frame**, and the panel takes that frame's size and place, follows it when it moves or resizes, and hides when it hides, with a padding for each side<br>- The **Fade unless hovered** option now fades over a fraction of a second instead of snapping, and panels fade in when they show and out when they hide, timed (or turned off) on the new General > **Window** tab<br>- Dragging the Width, Height, Panel scale and offset sliders moves the panel as you drag, and a mouse-wheel nudge on them is now saved<br>- Checked with lint, the unit tests and the complexity scan. Panel Master has no offline performance scenarios, so performance was not measured for this release |
+| 2.1.0 | 2026-12-17 | - Added a label to panels: one line of text such as "Damage Meter", in the font, size, outline and color you choose, pinned to any corner, edge or the middle, from the new **Label** tab or `/pm panel name labelText`<br>- A panel can sit behind another frame. Name it in **Target frame** or press **Pick a frame**, and the panel takes that frame's size and place, follows it when it moves or resizes, and hides when it hides, with a padding for each side<br>- The **Fade unless hovered** option now fades over a fraction of a second instead of snapping, and panels fade in when they show and out when they hide, timed (or turned off) on the new General > **Window** tab<br>- Dragging the Width, Height, Panel scale and offset sliders moves the panel as you drag, and a mouse-wheel nudge on them is now saved<br>- Checked with lint, the unit tests and the complexity scan. Panel Master has no offline performance scenarios, so performance was not measured for this release |
 | 2.0.0 | 2026-12-13 | - Added support for WoW Forever alongside Retail, and updated for game patch 12.1.7<br>- Added skins: a skin picker on your first login, `/pm skin` to open it again, and a **Skin** tab on the General page. Pick a Ka0s skin or take the look from EllesmereUI. The skin colors the unlock outlines, the debug console and, if you want, the settings pages, but never your panels<br>- Regrouped the settings pages and renamed several options. The Panels page has five tabs, and opacity and fade moved onto its **General** tab under **Visibility**<br>- While unlocked, outlines and names now draw above your action bars. Panels you unlocked before a pull lock for the fight and unlock again when it ends, and Delete, Reset and Defaults won't run in combat<br>- `/pm panels` lists each panel with its id, so `/pm panel 3 alpha 0.5` reaches a panel whose name has spaces<br>- Checked with lint, the unit tests and the complexity scan. Panel Master has no offline performance scenarios, so performance was not measured for this release |
 | 1.3.0 | 2026-10-09 | - A Frame level slider (0-100) on the Position and size tab, just under Frame strata<br>- `/pm profile` lists your profiles and `/pm profile Raid` switches to one. It refuses a profile that doesn't exist and won't switch in combat<br>- Delete and Reset in the panel editor now ask first and name the panel. The delete-all prompt names the profile, since every character on it loses those panels<br>- Panels with non-English names (Cyrillic, Chinese, Korean, accented letters) no longer clash, and the duplicate-name check ignores case in accented Latin, Greek and Cyrillic<br>- `/pm recover` repairs a panel whose position became NaN, and panel numbers now refuse `nan` and `inf`<br>- Checked with lint, the unit tests and the complexity scan. Panel Master has no offline performance scenarios, so performance was not measured for this release |
 | 1.2.0 | 2026-09-27 | - A minimap button, also in Titan Panel, ElvUI data texts and Bazooka, with a status tooltip. Left-click opens settings; right-click toggles Enabled and Locked<br>- `/pm enable` and `/pm disable` turn the addon fully off and back on without unloading it<br>- `/pm diagnostics` writes a report to attach to bug reports. It replaces the retired `/pm debug dump`<br>- Test mode is gone: unlocking now shows every panel with its outline and name. A bare `/pm` opens settings, and the settings page locks during combat<br>- Fixes: the Panels page picker and create box show again, `/pm set settings.visibility` works, combat visibility switches the moment combat starts, and `/pm recover` handles scaled panels |
