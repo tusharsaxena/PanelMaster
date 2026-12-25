@@ -9,7 +9,7 @@ The first part below is the collection's Forever quirks catalog (`forever-quirks
 from the standard and replaced wholesale on every revendor (never edit inside its markers); the
 second, `## PanelMaster-specific quirks`, is this addon's own.
 
-<!-- BEGIN VENDORED: forever quirks catalog v2.139.0 (source: WowAddonStandards) -->
+<!-- BEGIN VENDORED: forever quirks catalog v2.140.1 (source: WowAddonStandards) -->
 > Part of the **[Ka0s WoW Addon Standard](https://github.com/tusharsaxena/WowAddonStandards/blob/master/standards/STANDARDS.md)** — the split standard. This section is vendored whole into the `docs/forever-quirks.md` of every addon that ships on WoW Forever (§1), so its links are absolute. Cross-references use the `filename-§N` form (see the index's section map).
 
 ## Forever quirks
@@ -282,7 +282,7 @@ Each needs an in-game probe, recorded with the build, or a second repo, before i
     2026-11-24). *Source:* LootHistory and BankLedger, which count as **one** witness: they share one
     port research and one set of rulings, so neither is the other's second repo.
   - Whether Forever's `TooltipDataProcessor` exists and takes `AddTooltipPostCall` for the Item and
-    Currency data types. *Measured:* not measured. *Source:* LootHistory, TradeCraft and ItemSearch, each
+    Currency data types. *Measured:* not measured. *Source:* LootHistory, TradeCraft and SearchMaster, each
     unmeasured, so no witness yet.
   - Which event a talent point fires (`CHARACTER_POINTS_CHANGED`, `PLAYER_TALENT_UPDATE`,
     `TRAIT_CONFIG_UPDATED`): DropWatcher names two, RangeMaster calls it unknown. *Measured:* not
