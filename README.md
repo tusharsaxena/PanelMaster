@@ -49,6 +49,8 @@ Supports Retail and WoW Forever.
 
 ## Usage
 
+### Getting started
+
 A fresh install draws nothing, because you have no panels yet. Once you make some, they stay
 locked: they ignore the mouse, and clicks go straight through to whatever is on top. `/pm unlock`
 makes them draggable and `/pm lock` locks them again, as does **Lock frame** on General > Master
@@ -58,7 +60,8 @@ back the way it was. If you pull while unlocked, the panels lock for the fight a
 it ends. Panels, and the debug console, fade in when they show and out when they hide; General >
 Window sets how long each way takes, or turns the fade off.
 
-Setting up a panel takes five steps, in this order.
+Setting up a panel starts with these two steps. Styling it, a target frame and artwork follow under
+their own headings below.
 
 - Make it. Type `/pm new ChatBG`, or type a name into **New panel** at the top of the Panels page
    and press Enter. The panel turns up in the middle of the screen as a dark block with a
@@ -67,32 +70,53 @@ Setting up a panel takes five steps, in this order.
 - Move it into place. Unlock and drag each panel where it belongs. Dragging snaps to a four-pixel
    grid, which keeps a row of panels level; General > Moving panels makes the grid finer or turns
    snapping off. To move just one panel, tick **Unlock this panel** on its General tab instead.
-- Style it. The Panels page edits one panel at a time, under six tabs. Size and position takes
-   exact numbers, the frame strata and the frame level, while Background and border and Accent bar
-   cover the look. The Label tab writes a line of text on the panel, such as "Damage Meter", once
-   you tick **Enable label**, in the font, size, outline and color you choose, pinned to any
-   corner, edge or the middle. Opacity, and a fade that keeps the panel dim until you hover it, sit
-   on the General tab under Visibility. Any of the colors can follow your class color. Small changes
-   are quicker from chat: `/pm panel ChatBG width 420`, or `/pm panel ChatBG labelEnabled true` and
-   then `/pm panel ChatBG labelText Damage Meter` for a label.
-- Sit it behind a frame, if you want it to follow one. On the Size and position tab, type a frame's
-   name into **Target frame** (or press **Pick a frame** and click it), and the panel takes that
-   frame's size and place, follows it when it moves or resizes, and hides when it hides. The four
-   paddings set how far each side reaches past the frame. From chat: `/pm panel ChatBG attachTo
-   ChatFrame1`. **Detach**, or `attachTo none` from chat, lets go. If the frame doesn't exist yet, the panel stays where
-   you put it until it does. While unlocked, the panel's name says which frame it follows, and whether
-   that frame is hidden or hasn't turned up yet.
-- Add artwork, if you want it. The Artwork tab puts a picture inside the panel: one of the bundled
-   pieces, a Sunn art pack you already have, or a texture of your own. [Panel
-   artwork](#panel-artwork) below goes through every setting.
+
+### The Panels page
+
+The Panels page edits one panel at a time, under six tabs. Size and position takes exact numbers,
+the frame strata and the frame level, while Background and border and Accent bar cover the look. The
+Label tab writes a line of text on the panel, such as "Damage Meter", once you tick **Enable
+label**, in the font, size, outline and color you choose, pinned to any corner, edge or the middle.
+Opacity, and a fade that keeps the panel dim until you hover it, sit on the General tab under
+Visibility. Any of the colors can follow your class color. Small changes are quicker from chat: `/pm
+panel ChatBG width 420`, or `/pm panel ChatBG labelEnabled true` and then `/pm panel ChatBG
+labelText Damage Meter` for a label.
+
+The Artwork tab puts a picture inside the panel: one of the bundled pieces, a Sunn art pack you
+already have, or a texture of your own. [Panel artwork](#panel-artwork) below goes through every
+setting.
 
 Your second panel doesn't have to start from nothing: **Copy settings from panel**, on the General
 tab, copies everything from another panel except its name and position. The same tab switches a
-panel off with **Enable this panel**, and deletes or resets it, asking first. Every character shares one
-set of panels unless you give one its own profile on the Profiles page; `/pm profile Raid` switches
-to a profile called Raid, and `/pm profile` on its own lists them. The minimap button opens the
-settings on a left-click, and its right-click menu turns the addon on or off, locks or unlocks your
-panels, and opens the settings or the skin picker.
+panel off with **Enable this panel**, and deletes or resets it, asking first. From chat, `/pm delete
+ChatBG` deletes a panel and `/pm rename ChatBG Chat Backdrop` renames one.
+
+### Target frames
+
+A panel can sit behind a frame if you want it to follow one. On the Size and position tab, type a
+frame's name into **Target frame** (or press **Pick a frame** and click it), and the panel takes
+that frame's size and place, follows it when it moves or resizes, and hides when it hides. The four
+paddings set how far each side reaches past the frame. From chat: `/pm panel ChatBG attachTo
+ChatFrame1`. **Detach**, or `attachTo none` from chat, lets go. If the frame doesn't exist yet, the
+panel stays where you put it until it does. While unlocked, the panel's name says which frame it
+follows, and whether that frame is hidden or hasn't turned up yet.
+
+### The General page and profiles
+
+The General page holds what applies to every panel at once. Master controls has **Enable Ka0s
+Panel Master** (`/pm enable` and `/pm disable`), **General visibility** (always, only in combat,
+only out of combat, or never), a **Master scale** and **Master opacity** that multiply each panel's
+own, **Lock frame**, the minimap button, **Recover panels**, and **Reset position**, which puts every
+panel back in the middle of the screen. Moving panels sets the grid, the unlock outline's thickness
+and whether names show while unlocked. New panels sets the size, strata and opacity a new panel
+starts with: 240 by 120, `LOW` and fully opaque.
+
+Every character shares one set of panels unless you give one its own profile on the Profiles page;
+`/pm profile Raid` switches to a profile called Raid, and `/pm profile` on its own lists them. The
+minimap button opens the settings on a left-click, and its right-click menu turns the addon on or
+off, locks or unlocks your panels, and opens the settings or the skin picker.
+
+### Skins
 
 The first time you log in, a skin picker asks how the addon's own windows should look, and
 `/pm skin` opens it again any time. Picking a skin previews it with your panels unlocked, so you see
@@ -104,16 +128,8 @@ where text gets an outline, and copy your choice to every other Ka0s addon you h
 colors the unlock outlines and the debug console, and the settings pages too if you untick **Ignore
 settings panel**. It never touches your panels.
 
-The General page holds what applies to every panel at once. Master controls has **Enable Ka0s
-Panel Master** (`/pm enable` and `/pm disable`), **General visibility** (always, only in combat,
-only out of combat, or never), a **Master scale** and **Master opacity** that multiply each panel's
-own, **Lock frame**, the minimap button, **Recover panels**, and **Reset position**, which puts every
-panel back in the middle of the screen. Moving panels sets the grid, the unlock outline's thickness
-and whether names show while unlocked. New panels sets the size, strata and opacity a new panel
-starts with: 240 by 120, `LOW` and fully opaque.
-
 Everything is on the addon's page under Settings → AddOns, which a bare `/pm` opens, and
-`/pm help` (or `/panelmaster help`) lists every command, including `/pm delete` and `/pm rename`.
+`/pm help` (or `/panelmaster help`) lists every command.
 
 ## How panels work
 
