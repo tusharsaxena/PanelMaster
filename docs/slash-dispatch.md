@@ -181,8 +181,9 @@ at all. `artTexture` takes the id of a bundled artwork (matched however you type
 `None`, or `Custom`; `labelText` takes everything after the field name, spaces included, so a
 label needs no quoting (an empty label is set from the editor, or by turning `labelEnabled` off);
 `labelFont` takes a LibSharedMedia font name, matched however you type the capitals, and
-`labelOutline` one of `none`, `outline`, `thickoutline`; the five `art*` dropdown fields refuse anything that is not one of their values
-and print the real list back at you.
+`labelOutline` one of `none`, `outline`, `thickoutline`. `artFill`, `artRotation`, `artLayer`,
+`artBlend` and `labelOutline` refuse anything that is not in their list, `artTexture` refuses an
+unknown artwork id and `artPoint` an unknown point, and each prints the real list back at you.
 
 ## What the library owns, and what stays here
 
