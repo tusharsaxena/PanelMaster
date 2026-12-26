@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/PanelMaster",
   "addon": "PanelMaster",
-  "head": "1ae634cc36f3706533c263af8b4de1150073bca9",
+  "head": "a76a49960d67c30c25b1a2d851af503ccb5ff086",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -11,9 +11,7 @@
     "current": "master",
     "default": "master",
     "dirty": [],
-    "record": [
-      "?? docs/pre-release-checklist/"
-    ],
+    "record": [],
     "upstream": "origin/master",
     "ahead": 0,
     "behind": 0,
@@ -26,11 +24,25 @@
     "date": "2026-12-17",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 40,
+  "commits_since_tag": 42,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 397,
     "since_tag": [
+      {
+        "id": "INSTALL-2",
+        "line": 75,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner-marked 2026-10-10)",
+            "state": "cleared",
+            "date": "2026-10-10"
+          }
+        ],
+        "why": "id line changed since tag"
+      },
       {
         "id": "INSTALL-10",
         "line": 109,
@@ -240,6 +252,20 @@
         "why": "new since tag"
       },
       {
+        "id": "FOREVER-2",
+        "line": 1878,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "passed (owner, 2026-11-08)",
+            "state": "cleared",
+            "date": "2026-11-08"
+          }
+        ],
+        "why": "id line changed since tag"
+      },
+      {
         "id": "FOREVER-19",
         "line": 1913,
         "state": "cleared",
@@ -322,10 +348,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.1.0",
+    "toc": "2.2.0",
     "at_tag": "2.1.0",
-    "readme_top": "2.1.0",
-    "readme_top_date": "2026-12-17"
+    "readme_top": "2.2.0",
+    "readme_top_date": "2026-12-26"
   },
   "proposal": {
     "base": "2.1.0",
@@ -340,6 +366,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "a76a49960d",
+        "subject": "Release 2.2.0",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "35b852e50e",
+        "subject": "Release 2.1.1",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
       {
         "sha": "cca4947654",
         "subject": "TS3-1: pin the stepped unlock's edit chrome and its mid-run lock, combat and stand-down edges",
@@ -631,6 +669,13 @@
         "markers_in_file": [
           "OnUpdate"
         ]
+      },
+      {
+        "path": "core/Namespace.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
       },
       {
         "path": "core/StepperSetup.lua",
@@ -1134,7 +1179,8 @@
       "file": "core/Namespace.lua"
     },
     "files_changed": [
-      "core/Database.lua"
+      "core/Database.lua",
+      "core/Namespace.lua"
     ],
     "evidence": [],
     "note": "changed=null means migration or database files changed with no clear step; the command reads the diff (releasing-§2.B10)"
@@ -1142,6 +1188,16 @@
   "screenshots": {
     "last_commit_date": "2026-12-12",
     "visual_candidates": [
+      {
+        "sha": "a76a49960d",
+        "date": "2026-12-26",
+        "subject": "Release 2.2.0"
+      },
+      {
+        "sha": "35b852e50e",
+        "date": "2026-12-26",
+        "subject": "Release 2.1.1"
+      },
       {
         "sha": "cca4947654",
         "date": "2026-12-26",
@@ -1292,6 +1348,7 @@
       "core/Database.lua",
       "core/DebugLogSetup.lua",
       "core/LifecycleSetup.lua",
+      "core/Namespace.lua",
       "core/StepperSetup.lua",
       "libs/LibKa0s/Callout.lua",
       "libs/LibKa0s/CalloutSettings.lua",
