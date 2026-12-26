@@ -134,6 +134,18 @@ the same size whether you have two panels or twenty. The controls, in full:
 | Font, Font size, Font color / Use class color, Font outline, Font shadow (under the *Label* tab's **Font** heading) | The canonical font block, composed by `O.FontGroup` with `fromSkin = false`: any LibSharedMedia font (a font that is no longer installed draws in the game's standard face), 6 to 48 points, the color or your class color, None / Outline / Thick outline (Outline by default), and a one-pixel black drop shadow. |
 | Label position | Which of the nine points of the panel the label is pinned to. The label's own matching point goes there, and the text justifies toward that edge. |
 | Label X offset, Label Y offset | Nudge the label from its position, -512 to 512. |
+| Artwork | Which piece, under the *Artwork* tab's **Image** heading: **None** (the default), one of the bundled pieces, a Sunn theme you have installed, or **Custom path…** for your own file. |
+| Custom texture path | The texture to draw when **Custom path…** is picked. Switching to a bundled piece and back keeps what you typed. |
+| Fit to artwork | A button beside the custom texture path box that resizes the panel to the art's exact pixel size, taking scale and rotation into account: a bundled piece gives 1024×1024, or 512×512 at scale 0.5, and a three-section Sunn bar turned 90° gives 256×1536. With no artwork, or art that is not installed, it says so and changes nothing. Same as `/pm panel <name> fitart`. |
+| Fill | **Native size** draws the art at its authored pixel size; **Stretch** fills the panel exactly and ignores scale; **Fill (crop)** covers the panel and crops the overflow; **Fit (contain)**, the default, fits the whole image inside the panel; **Tile** repeats it across the panel. |
+| Artwork scale | 0.1 to 4. On **Fill (crop)** it zooms the crop; **Stretch** ignores it. |
+| Artwork position, Artwork X offset, Artwork Y offset | Where the art sits in the panel. Only **Native size** and **Fit (contain)** use them; the other fills cover the panel, so there is nothing to move. |
+| Draw layer | **Behind background**, **Above background** (the default), or **Above border and accent**. |
+| Rotation, Flip horizontal, Flip vertical | Quarter turns and a horizontal and vertical mirror. The flips apply first, then the rotation. |
+| Artwork opacity | How solid the art is, on top of the panel's own opacity. |
+| Blend mode | **Normal** paints over the panel and obeys the image's transparency. **Glow** adds the art's light instead: it can only brighten, and reads as a lit emblem over a dark panel. |
+| Artwork color / Use class color | Tints the art. The white-on-black pieces get their color from the tint. |
+| Desaturate | Drains the art to grayscale before the tint, so tinting full-color art gives a clean version of your color instead of mud. Off by default. |
 | Defaults (the page's own button, not the editor's) | On the **Panels** page this means *delete every panel* — your settings are left alone. It asks first, and nothing goes until you say yes. |
 
 **Two opacities, and they do different things.** Each color carries its own opacity, which affects
@@ -296,7 +308,7 @@ the press and at the top of `OnAccept`, through `NS.Slash.RefusedInCombat` (`set
 the editor's **Delete panel…** and **Reset panel…** (`delete panel`, `reset panel`), the Panels page
 **Defaults** (`delete panels`), and **Reset all settings** and the header **Defaults** (`reset
 profile`). The library prints its one gray notice per combat and writes the `Cfg` line; this addon
-adds no sentence. `/pm resetall` and `/pm deleteall` open the same two shared popups but keep the
+adds no sentence. `/pm resetall` and `/pm panel deleteall` open the same two shared popups but keep the
 verb's own rule, so those popups refuse on accept only when the opener passed
 `NS.Slash.FROM_SETTINGS` as their `data`. `tests/test_confirm_combat.lua` pins all of it.
 

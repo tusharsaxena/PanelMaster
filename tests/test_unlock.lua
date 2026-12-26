@@ -462,3 +462,111 @@ test("Unlock: test mode (unlocked) never shows the player's real name", function
   end)
   fresh()
 end)
+
+-- test-sim 2026-12-26 TS-1 (docs/test-sim/2026-12-26/): above C.RENDER_STEP_ABOVE panels an unlock is
+-- a stepped repaint (Canvas:RenderAllSoon, LibKa0s-Stepper-1.0), so the edit chrome arrives over a few
+-- frames. These cases pin what the unlock view draws at the run's end, and what a lock, a combat start
+-- or a stand-down that lands one step into the run leaves behind. The suite's mock has no
+-- C_Timer.NewTimer, so, as tests/test_canvas.lua's stepped cases do, they lend it one that queues onto
+-- the kit's timer list.
+local function withSteps(fn)
+  local CT = T.mocks.C_Timer
+  local real = CT.NewTimer
+  CT.NewTimer = function(delay, cb)
+    local t = { fn = cb, delay = delay }
+    t.Cancel = function()
+      local q = T.mocks.__timers
+      for i = #q, 1, -1 do if q[i] == t then table.remove(q, i) end end
+    end
+    T.mocks.__timers[#T.mocks.__timers + 1] = t
+    return t
+  end
+  local ok, err = pcall(fn)
+  CT.NewTimer = real
+  T.mocks.__fireTimers()
+  if not ok then error(err, 0) end
+end
+
+local CONST = NS.Constants
+
+local function seedMany()
+  fresh()
+  local ids = {}
+  for i = 1, CONST.RENDER_STEP_ABOVE + 5 do ids[i] = R:New(("Many %02d"):format(i)).id end
+  T.mocks.__fireTimers()
+  return ids
+end
+
+-- How many of `ids` wear the edit chrome: the outline shown and the panel taking the drag.
+local function armedCount(ids)
+  local n = 0
+  for _, id in ipairs(ids) do
+    local f = Canvas:FrameFor(id)
+    local o = f and f.overlay
+    if f and f:IsMouseEnabled() and o and o.edges.TOP:IsShown() then n = n + 1 end
+  end
+  return n
+end
+
+local function drain()
+  local steps = 0
+  while #T.mocks.__timers > 0 and steps < 50 do
+    T.mocks.__fireTimers()
+    steps = steps + 1
+  end
+  return steps
+end
+
+test("Unlock among many panels: no outline in the caller's frame, every panel outlined and draggable after the steps", function()
+  -- red under: a renderStep (modules/Canvas.lua) that stops at C.RENDER_STEP_MAX without rescheduling,
+  -- which leaves every panel past the first step locked and unoutlined.
+  local ids = seedMany()
+  withSteps(function()
+    U:SetUnlocked(true)
+    assertEqual(armedCount(ids), 0, "the unlock outlined panels in the caller's frame")
+    assertTrue(drain() >= 2, "the unlock of many panels took one step")
+    assertEqual(armedCount(ids), #ids, "a panel was left without its outline or its drag")
+  end)
+  U:SetUnlocked(false)
+  R:DeleteAll()
+end)
+
+-- One step into an unlock's run, `edge` lands; then nothing may stay outlined or draggable once the
+-- timers drain, and `atOnce` cases must already hold in the edge's own frame.
+local function edgeMidRun(edge, atOnce)
+  local ids = seedMany()
+  withSteps(function()
+    U:SetUnlocked(true)
+    T.mocks.__fireTimers()
+    assertTrue(armedCount(ids) > 0, "the first step outlined nothing, so this case cannot fail")
+    edge()
+    if atOnce then assertEqual(armedCount(ids), 0, "a panel stayed outlined or draggable in the edge's frame") end
+    drain()
+    assertEqual(armedCount(ids), 0, "a later step outlined or armed a panel after the edge")
+  end)
+end
+
+test("Unlock among many panels: a lock, combat start or stand-down one step into the run leaves no panel outlined or draggable", function()
+  -- red under: a U:LockForCombat (modules/Unlock.lua) or an NS.StandDown (core/LifecycleSetup.lua)
+  -- that repaints through the stepped Canvas:RenderAllSoon rather than the one-frame RenderAll, which
+  -- leaves the first step's panels outlined and draggable in the fight's or the stand-down's frame;
+  -- and a U:SetUnlocked(false) that does not repaint, which leaves them so for good. (A RenderAll
+  -- that does not cancel the stepper is not red here: each later step's Render reads the live lock
+  -- state, so the stale queue strips the panels it reaches.)
+  -- The lock is the player's own act, so its repaint is stepped too: it is checked once the timers
+  -- drain. Combat and the stand-down are one-frame edges, so they are checked in their own frame.
+  edgeMidRun(function() U:SetUnlocked(false) end, false)
+  fresh()
+  edgeMidRun(function()
+    T.mocks.__inCombat = true
+    NS.addon:OnRegenDisabled()
+  end, true)
+  T.mocks.__inCombat = false
+  U:DropPending("test")
+  fresh()
+  edgeMidRun(function() NS.Schema:Set(NS.Schema.ENABLED_PATH, false) end, true)
+  NS.Schema:Set(NS.Schema.ENABLED_PATH, true)
+  U:SetUnlocked(false)
+  R:DeleteAll()
+  fresh()
+end)

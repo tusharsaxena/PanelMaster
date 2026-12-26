@@ -86,7 +86,7 @@ end
 -- of this addon's. The degradation stub answers false (settings/OptionsSetup.lua), since with no
 -- library there is no lock to refuse under.
 --
--- `/pm resetall` and `/pm deleteall` open the same two shared popups, and a slash verb is not the
+-- `/pm resetall` and `/pm panel deleteall` open the same two shared popups, and a slash verb is not the
 -- options surface: it keeps the addon's own combat rule, which refuses neither. So those two
 -- popups are refused on accept only when the `data` the opener passed is FROM_SETTINGS. The
 -- editor's per-panel Delete and Reset popups open from nowhere else, so their accept always asks.
