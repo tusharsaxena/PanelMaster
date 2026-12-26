@@ -8,7 +8,7 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-1353%2F1353_passing-green)
 
-![Panel Master: Plain backdrop panels behind your UI](https://media.forgecdn.net/attachments/2387/41/panelmaster-showcase-gif.gif)
+![Panel Master: Plain backdrop panels behind your UI](https://media.forgecdn.net/attachments/2505/262/panelmaster-showcase-webp.webp)
 
 Panel Master draws plain backdrop panels behind your UI, so separate frames read as deliberate
 groups.
@@ -25,27 +25,27 @@ Supports Retail and WoW Forever.
 
 **_Give your UI a backdrop_**
 
-![Give your UI a backdrop](https://media.forgecdn.net/attachments/2387/42/panelmaster-showcase-01-jpg.jpg)
+![Give your UI a backdrop](https://media.forgecdn.net/attachments/2505/263/panelmaster-showcase-01-jpg.jpg)
 
 **_As many panels as you want_**
 
-![As many panels as you want](https://media.forgecdn.net/attachments/2387/43/panelmaster-showcase-02-jpg.jpg)
+![As many panels as you want](https://media.forgecdn.net/attachments/2505/264/panelmaster-showcase-02-jpg.jpg)
 
 **_Put a picture in any panel_**
 
-![Put a picture in any panel](https://media.forgecdn.net/attachments/2387/44/panelmaster-showcase-03-jpg.jpg)
+![Put a picture in any panel](https://media.forgecdn.net/attachments/2505/265/panelmaster-showcase-03-jpg.jpg)
 
 **_101 pieces, ready to use_**
 
-![101 pieces, ready to use](https://media.forgecdn.net/attachments/2387/45/panelmaster-showcase-04-jpg.jpg)
+![101 pieces, ready to use](https://media.forgecdn.net/attachments/2505/266/panelmaster-showcase-04-jpg.jpg)
 
 **_Your class color, on any panel_**
 
-![Your class color, on any panel](https://media.forgecdn.net/attachments/2387/46/panelmaster-showcase-05-jpg.jpg)
+![Your class color, on any panel](https://media.forgecdn.net/attachments/2505/267/panelmaster-showcase-05-jpg.jpg)
 
 **_Nine skins, your panels untouched_**
 
-![Nine skins, your panels untouched](https://media.forgecdn.net/attachments/2387/47/panelmaster-showcase-06-jpg.jpg)
+![Nine skins, your panels untouched](https://media.forgecdn.net/attachments/2505/268/panelmaster-showcase-06-jpg.jpg)
 
 ## Usage
 
