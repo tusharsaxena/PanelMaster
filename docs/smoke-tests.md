@@ -72,7 +72,7 @@ client and is run when one is available, not per release.
 
 - **INSTALL-1. First login.** On a fresh install, log in → no Lua error, and nothing at all on screen:
   a fresh install draws no panels. Result: pass (owner-marked 2026-10-10)
-- **INSTALL-2. Version.** `/pm version` → `[PM] v` followed by the TOC's `## Version`, e.g. `[PM] v2.1.0`. Result: pass (owner-marked 2026-10-10)
+- **INSTALL-2. Version.** `/pm version` → `[PM] v` followed by the TOC's `## Version`, e.g. `[PM] v2.1.1`. Result: pass (owner-marked 2026-10-10)
 - **INSTALL-3. Empty panel list.** `/pm panels` on a fresh profile → "No panels yet", suggesting
   `/pm new`. Result: pass (owner-marked 2026-10-10)
 - **INSTALL-4. No raw string keys on any surface.** Walk `/pm config` (landing page, **General**,
@@ -93,11 +93,11 @@ client and is run when one is available, not per release.
   `[Preview]` line to look for. Result: pass (owner-marked 2026-10-10)
 - **INSTALL-8. The `[Init]` line reports the packaged version.** In the **installed** copy under
   `Interface/AddOns/PanelMaster/` (never the repo), set `PanelMaster.toc`'s `## Version:` to
-  `2.1.0-smoke`. Log in, `/pm debug on`, read the `[Init]` line in the console (it is not echoed
+  `2.1.1-smoke`. Log in, `/pm debug on`, read the `[Init]` line in the console (it is not echoed
   to chat), then `/pm version`; afterwards restore the TOC and `/reload` → the `[Init]` line reads
-  `PanelMaster v2.1.0-smoke, schema v3, profile '<yours>', N panels` and `/pm version` reads
-  `[PM] v2.1.0-smoke`. **Fail:** an `[Init]` line reading `v2.1.0` while `/pm version` reads
-  `v2.1.0-smoke`: the manifest read had not resolved when the line was built, and that line is the
+  `PanelMaster v2.1.1-smoke, schema v3, profile '<yours>', N panels` and `/pm version` reads
+  `[PM] v2.1.1-smoke`. **Fail:** an `[Init]` line reading `v2.1.1` while `/pm version` reads
+  `v2.1.1-smoke`: the manifest read had not resolved when the line was built, and that line is the
   one a user pastes into a bug report. `tests/test_database.lua` proves the line's content against a
   mock; only the client can witness the timing. Result: not run (re-opened by R3-FRIZ: schema v3)
 - **INSTALL-9. A clean load with the LibKa0s v1.75.0 payload.** Enable only PanelMaster and its
@@ -118,7 +118,7 @@ client and is run when one is available, not per release.
 - **SLASH-1. Bare `/pm`.** `/pm` → the settings window opens on the **Ka0s Panel Master** landing
   page, not a sub-page, and nothing prints. Result: pass (owner-marked 2026-10-10)
 - **SLASH-2. Help index.** `/pm help` → a header `v<the TOC's ## Version> — slash commands (/panelmaster is an
-  alias for /pm)`, e.g. `v2.1.0 — slash commands (...)`, then one row per command indented two spaces, every line prefixed with a cyan `[PM]`,
+  alias for /pm)`, e.g. `v2.1.1 — slash commands (...)`, then one row per command indented two spaces, every line prefixed with a cyan `[PM]`,
   no trailing colons, and a `profile` row reading *List profiles, or switch to one: profile
   <name>*. Result: pass (owner-marked 2026-10-10)
 - **SLASH-3. Landing list matches help.** `/pm config` → the landing page shows the logo, the tagline
@@ -1875,7 +1875,7 @@ above: a fresh client start, a few styled panels, the Skin tab at `/pm config` �
 Forever's SavedVariables are `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/PanelMaster.lua`. Props: none beyond the client; Sunn - Viewport Art and a pack only for the part of FOREVER-5 that names them.
 
 - **FOREVER-1. The AddOns list.** At character select → **Ka0s Panel Master** is listed with its logo and is **not** marked *Out of date*, and "Load out of date AddOns" does not need to be ticked for it to load. Result: passed (owner, 2026-11-08)
-- **FOREVER-2. A fresh install loads clean.** With no `PanelMaster.lua` in Forever's SavedVariables, log in → zero Lua errors and nothing on screen (a fresh install draws no panels, as INSTALL-1); `/pm version` → `[PM] v` followed by the TOC's `## Version`, e.g. `[PM] v2.1.0`. Result: passed (owner, 2026-11-08)
+- **FOREVER-2. A fresh install loads clean.** With no `PanelMaster.lua` in Forever's SavedVariables, log in → zero Lua errors and nothing on screen (a fresh install draws no panels, as INSTALL-1); `/pm version` → `[PM] v` followed by the TOC's `## Version`, e.g. `[PM] v2.1.1`. Result: passed (owner, 2026-11-08)
 - **FOREVER-3. Create, move and resize.** `/pm new Forever`, `/pm unlock` → the panel appears at screen center with its outline and name. Drag it → it follows the mouse and stays where you drop it. On **Panels**, change **Width** and **Height** → it resizes at once. `/pm lock` → the outline and name go, and a click on the frame behind the panel lands there (FRAME-3). Result: passed (owner, 2026-11-08)
 - **FOREVER-4. Colors and border.** On the panel's **Appearance** tab change the background color and opacity, the border texture and the border color → each takes effect at once with no error. Result: passed (owner, 2026-11-08)
 - **FOREVER-5. Artwork.** On **Artwork**, pick `Class: Death Knight`, then step through several bundled entries → each draws (ART-1). If Sunn - Viewport Art and a pack are installed, its entries are listed and one draws (ART-14); if not, no Sunn entries appear and nothing errors (ART-13). Result: passed (owner, 2026-11-08)

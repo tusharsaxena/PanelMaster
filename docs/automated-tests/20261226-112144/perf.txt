@@ -1,0 +1,40 @@
+budget: panelsPageFirstOpen open ok ms=0.736/100 bytes=241159/247900 api=17/18 frames=10/11 widgets=7/8
+budget: panelsPageFirstFill frame ok ms=0.449/32 bytes=291275/299700 api=11/11 frames=0/0 widgets=23/24
+budget: tabGeneral transition ok ms=1.315/32 bytes=342606/349500 api=3/4 frames=0/0 widgets=23/24
+budget: tabGeneralBack transition ok ms=0.542/32 bytes=72693/74200 api=3/4 frames=0/0 widgets=0/0
+budget: tabSizeandposition transition ok ms=2.346/32 bytes=605389/617500 api=3/4 frames=0/0 widgets=45/46
+budget: tabSizeandpositionBack transition ok ms=1.055/32 bytes=68597/70000 api=3/4 frames=0/0 widgets=0/0
+budget: tabBackgroundandborder transition ok ms=1.736/32 bytes=294710/300700 api=3/4 frames=0/0 widgets=23/24
+budget: tabBackgroundandborderBack transition ok ms=0.965/32 bytes=70909/72400 api=3/4 frames=0/0 widgets=0/0
+budget: tabAccentbar transition ok ms=2.256/32 bytes=685798/699600 api=3/4 frames=0/0 widgets=39/40
+budget: tabAccentbarBack transition ok ms=0.752/32 bytes=72933/74400 api=3/4 frames=0/0 widgets=0/0
+budget: tabArtwork transition ok ms=2.467/32 bytes=570370/581800 api=3/4 frames=0/0 widgets=47/48
+budget: tabArtworkBack transition ok ms=1.378/32 bytes=68949/70400 api=3/4 frames=0/0 widgets=0/0
+budget: tabLabel transition ok ms=3.072/32 bytes=848542/865600 api=3/4 frames=0/0 widgets=33/34
+budget: tabLabelBack transition ok ms=1.010/32 bytes=71165/72600 api=3/4 frames=0/0 widgets=0/0
+budget: pickerChange transition ok ms=1.794/32 bytes=284413/290200 api=0/0 frames=0/0 widgets=23/24
+budget: panelsStructural repaint ok ms=1.568/32 bytes=316995/323400 api=1/2 frames=0/0 widgets=23/24
+budget: panelsScalar frame ok ms=0.078/32 bytes=192/200 api=0/0 frames=0/0 widgets=0/0
+budget: artworkList frame ok ms=0.014/32 bytes=0/0 api=0/0 rows=103/106 frames=0/0 widgets=0/0
+budget: generalPageFirstOpen open ok ms=1.005/100 bytes=372883/377300 api=8/9 frames=6/7 widgets=24/25
+budget: generalPageRerender repaint ok ms=2.306/32 bytes=270171/276500 api=2/3 frames=0/0 widgets=22/23
+budget: renderAll1 frame ok ms=0.470/32 bytes=12192/12500 api=1/2 frames=0/0 widgets=0/0
+budget: unlockFirst1 frame ok ms=0.462/32 bytes=58080/59300 api=5/6 frames=1/2 widgets=0/0
+budget: unlockAgain1 frame ok ms=0.738/32 bytes=20464/20900 api=4/5 frames=0/0 widgets=0/0
+budget: profileSwitch1 frame ok ms=1.560/32 bytes=301275/307200 api=2/3 frames=0/0 widgets=23/24
+budget: renderAll10 frame ok ms=0.897/32 bytes=122696/125200 api=10/11 frames=0/0 widgets=0/0
+budget: unlockFirst10 frame ok ms=1.678/32 bytes=255328/260500 api=40/41 frames=9/10 widgets=0/0
+budget: unlockAgain10 frame ok ms=2.155/32 bytes=197152/201100 api=31/32 frames=0/0 widgets=0/0
+budget: profileSwitch10 frame ok ms=2.898/32 bytes=424675/433200 api=11/12 frames=0/0 widgets=23/24
+budget: renderAll40 frame ok ms=4.001/32 bytes=495440/505400 api=40/41 frames=0/0 widgets=0/0
+budget: unlockFirst40 frame ok ms=0.096/32 bytes=912/1000 api=1/2 frames=0/0 widgets=0/0
+budget: unlockFirstSteps40 step ok ms=1.165/10 bytes=982122/1002900 api=205/210 steps=5/6 frames=30/31 widgets=0/0
+budget: unlockAgain40 frame ok ms=0.145/32 bytes=912/1000 api=1/2 frames=0/0 widgets=0/0
+budget: profileSwitch40 frame ok ms=4.967/32 bytes=326675/333300 api=1/2 frames=0/0 widgets=23/24
+budget: profileSwitchSteps40 step ok ms=1.678/10 bytes=521642/533200 api=95/97 steps=5/6 frames=0/0 widgets=0/0
+budget: reportPanels frame ok ms=2.398/32 bytes=194921/198700 api=98/102 frames=17/18 lines=41/42 widgets=0/0
+budget: reportDiagnostics frame ok ms=15.311/32 bytes=842678/859000 api=53/55 frames=1/2 lines=327/335 queued=326/335 widgets=0/0
+budget: reportDiagnosticsSteps40 step ok ms=1.374/10 bytes=112222/114500 api=680/694 steps=7/8 frames=0/0 widgets=0/0
+budget: reportPanels120 frame ok ms=2.941/32 bytes=40969/44200 api=1/2 frames=0/0 queued=121/=121 widgets=0/0
+budget: reportPanelsSteps120 step ok ms=0.678/10 bytes=71479/73000 api=254/260 steps=3/=3 frames=0/0 widgets=0/0
+budget: 39 checks, 0 over (factor 2)

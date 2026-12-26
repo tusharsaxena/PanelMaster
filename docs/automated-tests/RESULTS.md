@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261226-112144`](20261226-112144/) | `1ae634c` | clean | 2.1.0 → 2.1.1 | 0/0 | 98 | 1353/1/1354 | pass (budgets 39/39) | 24757 | 3155 | 7.3 | 2.0 | 15 | 0 | **green** |
 | [`20261217-221938`](20261217-221938/) | `d0cb214` | clean | 2.0.0 → 2.1.0 | 0/0 | 96 | 1323/1/1324 | skip | 23782 | 2989 | 7.4 | 2.1 | 15 | 0 | **green** |
 | [`20261210-233338`](20261210-233338/) | `6c2035f` | clean | 1.3.0 → 2.0.0 | 0/0 | 89 | 1241/1/1242 | skip | 21681 | 2764 | 7.3 | 2.0 | 15 | 0 | **green** |
 | [`20261209-220142`](20261209-220142/) | `ca0708e` | clean | 1.3.0 | 0/0 | 89 | 1241/1/1242 | skip | 21681 | 2764 | 7.3 | 2.0 | 15 | 0 | **green** |
@@ -64,18 +65,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**1324 cases** — 1323 passed, 0 failed, 1 skipped. The generated inventory
-[`20261217-221938/test-cases.md`](20261217-221938/test-cases.md) is the authority on which cases existed at this run;
+**1354 cases** — 1353 passed, 0 failed, 1 skipped. The generated inventory
+[`20261226-112144/test-cases.md`](20261226-112144/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **1242 → 1324** since the previous run.
+Moved **1324 → 1354** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 96 files** (`luacheck .`).
+**0 warnings / 0 errors over 98 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 5 path(s) from it — `libs/`, `docs/audits/`, `docs/reviews/`, `_dev/`, `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -84,16 +85,65 @@ to whoever thinks to open `.luacheckrc`.
 
 ## Perf
 
-**This repo ships no `tests/perf.lua`, so `perf` is a permanent `skip`** — the first of
-`automated-tests-§3`'s two sanctioned reasons, *nothing to run*, rather than a ratified
-`performance-§12` no-combat-path exemption. The record is therefore **silent about runtime
-cost**: nothing in this file says this addon is fast or cheap, only that the question was
-never asked.
+**0 scenarios** from `tests/perf.lua`; the measurements are in
+[`20261226-112144/perf.json`](20261226-112144/perf.json).
+
+This run's `tests/perf.lua` printed no scenario table this generator could read, so the
+names are in [`20261226-112144/perf.txt`](20261226-112144/perf.txt) rather than here.
+
+**Frame budgets: 39 of 39 checks within budget** (`performance-§13`; the kit's
+`perf_budget.lua`: ms against the budget times the machine factor, the other figures against
+their ceilings).
+
+| Check | Kind | Result | Figures |
+|---|---|---|---|
+| `panelsPageFirstOpen` | open | ok | `ms=0.736/100 bytes=241159/247900 api=17/18 frames=10/11 widgets=7/8` |
+| `panelsPageFirstFill` | frame | ok | `ms=0.449/32 bytes=291275/299700 api=11/11 frames=0/0 widgets=23/24` |
+| `tabGeneral` | transition | ok | `ms=1.315/32 bytes=342606/349500 api=3/4 frames=0/0 widgets=23/24` |
+| `tabGeneralBack` | transition | ok | `ms=0.542/32 bytes=72693/74200 api=3/4 frames=0/0 widgets=0/0` |
+| `tabSizeandposition` | transition | ok | `ms=2.346/32 bytes=605389/617500 api=3/4 frames=0/0 widgets=45/46` |
+| `tabSizeandpositionBack` | transition | ok | `ms=1.055/32 bytes=68597/70000 api=3/4 frames=0/0 widgets=0/0` |
+| `tabBackgroundandborder` | transition | ok | `ms=1.736/32 bytes=294710/300700 api=3/4 frames=0/0 widgets=23/24` |
+| `tabBackgroundandborderBack` | transition | ok | `ms=0.965/32 bytes=70909/72400 api=3/4 frames=0/0 widgets=0/0` |
+| `tabAccentbar` | transition | ok | `ms=2.256/32 bytes=685798/699600 api=3/4 frames=0/0 widgets=39/40` |
+| `tabAccentbarBack` | transition | ok | `ms=0.752/32 bytes=72933/74400 api=3/4 frames=0/0 widgets=0/0` |
+| `tabArtwork` | transition | ok | `ms=2.467/32 bytes=570370/581800 api=3/4 frames=0/0 widgets=47/48` |
+| `tabArtworkBack` | transition | ok | `ms=1.378/32 bytes=68949/70400 api=3/4 frames=0/0 widgets=0/0` |
+| `tabLabel` | transition | ok | `ms=3.072/32 bytes=848542/865600 api=3/4 frames=0/0 widgets=33/34` |
+| `tabLabelBack` | transition | ok | `ms=1.010/32 bytes=71165/72600 api=3/4 frames=0/0 widgets=0/0` |
+| `pickerChange` | transition | ok | `ms=1.794/32 bytes=284413/290200 api=0/0 frames=0/0 widgets=23/24` |
+| `panelsStructural` | repaint | ok | `ms=1.568/32 bytes=316995/323400 api=1/2 frames=0/0 widgets=23/24` |
+| `panelsScalar` | frame | ok | `ms=0.078/32 bytes=192/200 api=0/0 frames=0/0 widgets=0/0` |
+| `artworkList` | frame | ok | `ms=0.014/32 bytes=0/0 api=0/0 rows=103/106 frames=0/0 widgets=0/0` |
+| `generalPageFirstOpen` | open | ok | `ms=1.005/100 bytes=372883/377300 api=8/9 frames=6/7 widgets=24/25` |
+| `generalPageRerender` | repaint | ok | `ms=2.306/32 bytes=270171/276500 api=2/3 frames=0/0 widgets=22/23` |
+| `renderAll1` | frame | ok | `ms=0.470/32 bytes=12192/12500 api=1/2 frames=0/0 widgets=0/0` |
+| `unlockFirst1` | frame | ok | `ms=0.462/32 bytes=58080/59300 api=5/6 frames=1/2 widgets=0/0` |
+| `unlockAgain1` | frame | ok | `ms=0.738/32 bytes=20464/20900 api=4/5 frames=0/0 widgets=0/0` |
+| `profileSwitch1` | frame | ok | `ms=1.560/32 bytes=301275/307200 api=2/3 frames=0/0 widgets=23/24` |
+| `renderAll10` | frame | ok | `ms=0.897/32 bytes=122696/125200 api=10/11 frames=0/0 widgets=0/0` |
+| `unlockFirst10` | frame | ok | `ms=1.678/32 bytes=255328/260500 api=40/41 frames=9/10 widgets=0/0` |
+| `unlockAgain10` | frame | ok | `ms=2.155/32 bytes=197152/201100 api=31/32 frames=0/0 widgets=0/0` |
+| `profileSwitch10` | frame | ok | `ms=2.898/32 bytes=424675/433200 api=11/12 frames=0/0 widgets=23/24` |
+| `renderAll40` | frame | ok | `ms=4.001/32 bytes=495440/505400 api=40/41 frames=0/0 widgets=0/0` |
+| `unlockFirst40` | frame | ok | `ms=0.096/32 bytes=912/1000 api=1/2 frames=0/0 widgets=0/0` |
+| `unlockFirstSteps40` | step | ok | `ms=1.165/10 bytes=982122/1002900 api=205/210 steps=5/6 frames=30/31 widgets=0/0` |
+| `unlockAgain40` | frame | ok | `ms=0.145/32 bytes=912/1000 api=1/2 frames=0/0 widgets=0/0` |
+| `profileSwitch40` | frame | ok | `ms=4.967/32 bytes=326675/333300 api=1/2 frames=0/0 widgets=23/24` |
+| `profileSwitchSteps40` | step | ok | `ms=1.678/10 bytes=521642/533200 api=95/97 steps=5/6 frames=0/0 widgets=0/0` |
+| `reportPanels` | frame | ok | `ms=2.398/32 bytes=194921/198700 api=98/102 frames=17/18 lines=41/42 widgets=0/0` |
+| `reportDiagnostics` | frame | ok | `ms=15.311/32 bytes=842678/859000 api=53/55 frames=1/2 lines=327/335 queued=326/335 widgets=0/0` |
+| `reportDiagnosticsSteps40` | step | ok | `ms=1.374/10 bytes=112222/114500 api=680/694 steps=7/8 frames=0/0 widgets=0/0` |
+| `reportPanels120` | frame | ok | `ms=2.941/32 bytes=40969/44200 api=1/2 frames=0/0 queued=121/=121 widgets=0/0` |
+| `reportPanelsSteps120` | step | ok | `ms=0.678/10 bytes=71479/73000 api=254/260 steps=3/=3 frames=0/0 widgets=0/0` |
+
+`perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
+thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261217-221938`](20261217-221938/) — **this run's measurement, not its diff.** Max CCN **15** across 2989
-functions, **0** of them warned on; 5 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261226-112144`](20261226-112144/) — **this run's measurement, not its diff.** Max CCN **15** across 3155
+functions, **0** of them warned on; 7 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -112,10 +162,12 @@ None.
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-| 1000–1500 (on notice) | `modules/Canvas.lua` | 1116 | **Newly crossed (2.1.0 release run); Accepted.** 961 at the 2.0.0 release run, 1116 now: feature growth, not tangle, from the animated mouseover fade (PM-8), the live slider preview `Canvas:Preview` (PM-5), the label and attach hooks (PM-2, PM-13; their bodies already live in `modules/PanelLabel.lua` and `modules/PanelAttach.lua`) and the fader routing (FF-2). Seam: the mouseover fade driver (`Canvas.RestingAlpha` to `Canvas.SetMouseoverTracked`, about 150 lines) lifts out whole into its own module. Re-check trigger 1200. |
+| 1000–1500 (on notice) | `modules/Canvas.lua` | 1197 | **Newly crossed (2.1.0 release run); Accepted.** 961 at the 2.0.0 release run, 1116 now: feature growth, not tangle, from the animated mouseover fade (PM-8), the live slider preview `Canvas:Preview` (PM-5), the label and attach hooks (PM-2, PM-13; their bodies already live in `modules/PanelLabel.lua` and `modules/PanelAttach.lua`) and the fader routing (FF-2). Seam: the mouseover fade driver (`Canvas.RestingAlpha` to `Canvas.SetMouseoverTracked`, about 150 lines) lifts out whole into its own module. Re-check trigger 1200. |
 | 1000–1500 (on notice) | `modules/Registry.lua` | 1052 | **Newly crossed (2.1.0 release run); Accepted.** 991 at the 2.0.0 release run, 1052 now: the label and attach fields' repairs and sanitizing (PM-2, PM-13). Seam: the per-field `REPAIR` table with `R.SanitizeField` and `R.Sanitize` lifts out whole into a sibling. Re-check trigger 1150. |
-| 1000–1500 (on notice) | `settings/PanelEditorTabs.lua` | 1003 | **Newly crossed (2.1.0 release run); Accepted.** 916 at the 2.0.0 release run, 1003 now: the wiring for the attach rows (PM-13) and the Label tab (PM-2), whose bodies already live in `settings/PanelEditorAttach.lua` and `settings/PanelEditorLabel.lua`, and the live slider preview (PM-5). Seam: another tab body lifts out to a sibling, as those two did. Re-check trigger 1100. |
+| 1000–1500 (on notice) | `settings/PanelEditorTabs.lua` | 1005 | **Newly crossed (2.1.0 release run); Accepted.** 916 at the 2.0.0 release run, 1003 now: the wiring for the attach rows (PM-13) and the Label tab (PM-2), whose bodies already live in `settings/PanelEditorAttach.lua` and `settings/PanelEditorLabel.lua`, and the live slider preview (PM-5). Seam: another tab body lifts out to a sibling, as those two did. Re-check trigger 1100. |
 | 1000–1500 (on notice) | `settings/Schema.lua` | 1022 | **Newly crossed (2.1.0 release run); Accepted.** 984 at the 2.0.0 release run, 1022 now: the General > Window tab's fade rows (FF-2). Seam: `hostSchemaStub` (about 230 lines) lifts out whole into a sibling, the move PrettyChat made with `settings/SchemaStub.lua`. Re-check trigger 1100. |
+| 1000–1500 (on notice) | `tests/test_libka0s.lua` | 1046 | **Newly crossed (2.1.1 release run [`20261226-112144`](20261226-112144/)).** 829 at the 2.1.0 release, 1046 now (+217): the PL-R and IR-R cases for the library seams this addon newly opts into (the idle font preload and picker warm, stepped reports, the [TIMING] lines and the long-frame watch, `/pm diagnostics` a step a frame). Case count, one subject (the LibKa0s adoption); the degraded install already lives in `tests/test_libka0s_degraded.lua`, and the timing and report cases are the seam for a third sibling if it grows. Re-check at 1300. |
+| 1000–1500 (on notice) | `tests/test_panels_page.lua` | 1178 | **Newly crossed (2.1.1 release run [`20261226-112144`](20261226-112144/)).** 976 at the 2.1.0 release, 1178 now (+202): PL-R's tab-body cache and the partial first show and first fill of the Panels page (d843548, 6d95b22, d2da6a9, 152684f). Case count, one subject (the Panels page); the first-show and first-fill cases are the seam for a `tests/test_panels_page_fill.lua` sibling if it grows again. Re-check at 1300. |
 | 1000–1500 (on notice) | `tests/test_slash.lua` | 1263 | **Accepted ×3: owed a fix or a tracked deviation ID (anti-pattern #53).** Unchanged at 1263 since the 2.0.0 release run (933 at the 1.2.0 release, 1167 at the 1.3.0 release run): case growth rather than tangle, from the `/pm profile` verb (`9bceeab`, +150), the session-row sweep on Reset all (`3060ec4`, +54), the delete-all profile name (`5c42c0d`, +19), `/pm panels` and `/pm panel <name>` through `D:Report` (`67608bf`, `17cbe86`) and the per-panel id in `/pm panels` (`2e889c0`). This 2.1.0 release run is the third in a row to carry it as Accepted (1.3.0, 2.0.0, 2.1.0), so it now needs the fix (seam: the profile-verb cases lift out whole into a sibling suite) or a deviation ID; neither exists yet. Re-check trigger 1300, 37 lines away. |
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
