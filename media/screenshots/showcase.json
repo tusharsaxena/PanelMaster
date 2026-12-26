@@ -382,49 +382,49 @@
   "published": {
     "curseforge": {
       "projectId": 1642836,
-      "date": "2026-12-12",
+      "date": "2026-12-27",
       "images": [
         {
-          "id": 2387041,
-          "file": "showcase.gif",
+          "id": 2505262,
+          "file": "showcase.webp",
           "title": "Panel Master: Plain backdrop panels behind your UI",
-          "url": "https://media.forgecdn.net/attachments/2387/41/panelmaster-showcase-gif.gif"
+          "url": "https://media.forgecdn.net/attachments/2505/262/panelmaster-showcase-webp.webp"
         },
         {
-          "id": 2387042,
+          "id": 2505263,
           "file": "01-hero.jpg",
           "title": "Give your UI a backdrop",
-          "url": "https://media.forgecdn.net/attachments/2387/42/panelmaster-showcase-01-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/263/panelmaster-showcase-01-jpg.jpg"
         },
         {
-          "id": 2387043,
+          "id": 2505264,
           "file": "02-panel-editor.jpg",
           "title": "As many panels as you want",
-          "url": "https://media.forgecdn.net/attachments/2387/43/panelmaster-showcase-02-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/264/panelmaster-showcase-02-jpg.jpg"
         },
         {
-          "id": 2387044,
+          "id": 2505265,
           "file": "03-artwork.jpg",
           "title": "Put a picture in any panel",
-          "url": "https://media.forgecdn.net/attachments/2387/44/panelmaster-showcase-03-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/265/panelmaster-showcase-03-jpg.jpg"
         },
         {
-          "id": 2387045,
+          "id": 2505266,
           "file": "04-artwork-set.jpg",
           "title": "101 pieces, ready to use",
-          "url": "https://media.forgecdn.net/attachments/2387/45/panelmaster-showcase-04-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/266/panelmaster-showcase-04-jpg.jpg"
         },
         {
-          "id": 2387046,
+          "id": 2505267,
           "file": "05-class-color.jpg",
           "title": "Your class color, on any panel",
-          "url": "https://media.forgecdn.net/attachments/2387/46/panelmaster-showcase-05-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/267/panelmaster-showcase-05-jpg.jpg"
         },
         {
-          "id": 2387047,
+          "id": 2505268,
           "file": "06-skins.jpg",
           "title": "Nine skins, your panels untouched",
-          "url": "https://media.forgecdn.net/attachments/2387/47/panelmaster-showcase-06-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/268/panelmaster-showcase-06-jpg.jpg"
         }
       ]
     }
