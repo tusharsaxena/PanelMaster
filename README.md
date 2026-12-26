@@ -176,7 +176,7 @@ enhanced by the author. The originals are published under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and the upscales ship under the same
 license. If you reuse them, credit the source and keep them under CC BY-SA 4.0.
 
-![Bundled artwork](https://media.forgecdn.net/attachments/2387/45/panelmaster-showcase-04-jpg.jpg)
+![Bundled artwork](https://media.forgecdn.net/attachments/2505/266/panelmaster-showcase-04-jpg.jpg)
 
 #### Sunn - Viewport Art packs
 
