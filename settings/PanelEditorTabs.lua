@@ -370,6 +370,12 @@ local function buildPanelEditor(ctx, parent, rec)
     return { borderStyle = f.style, borderSize = f.size, borderColor = f.color,
              useClassColorBorder = f.flag }
   end
+  -- What a new panel opens on, for the default the library says in each composed row's tooltip
+  -- (LibKa0s v1.148.0, LibKa0s#168): the composer's own defaults are the skin's, not a panel's.
+  local function borderDefaults(f)
+    return { borderStyle = C.PANEL_TEMPLATE[f.style], borderSize = C.PANEL_TEMPLATE[f.size],
+             useClassColorBorder = C.PANEL_TEMPLATE[f.flag] }
+  end
 
   -- Two controls to a line IS the canonical layout (rows 1 and 3 carry startsLine). O.RenderField is
   -- settings/Panel.lua's wrap (dropdowns join the scroll-close registry), and its makers push their
@@ -672,6 +678,7 @@ local function buildPanelEditor(ctx, parent, rec)
       bind = bind,
       fromSkin = false,   -- a panel's look is the player's content (A8; owner U-23, 2026-11-20)
       keys = borderKeys(border),
+      defaults = borderDefaults(border),
       tooltips = borderTips(
         "The edge style drawn around the panel. 'Solid' is a plain outline; 'None' removes it.",
         "Border thickness. 0 removes the border entirely."),
@@ -729,6 +736,8 @@ local function buildPanelEditor(ctx, parent, rec)
       fromSkin = false,   -- a panel's look is the player's content (A8; owner U-23, 2026-11-20)
       keys = { barTexture = "accentTexture", barAlpha = "accentAlpha", barColor = "accentColor",
                useClassColorBar = "accentClassColor" },
+      defaults = { barTexture = C.PANEL_TEMPLATE.accentTexture, barAlpha = C.PANEL_TEMPLATE.accentAlpha,
+                   useClassColorBar = C.PANEL_TEMPLATE.accentClassColor },
       tooltips = {
         barTexture       = "The texture the accent bar is drawn with, from your LibSharedMedia "
           .. "status-bar textures. 'Solid' is a flat color.",
@@ -763,6 +772,7 @@ local function buildPanelEditor(ctx, parent, rec)
       bind = bind,
       fromSkin = false,   -- a panel's look is the player's content (A8; owner U-23, 2026-11-20)
       keys = borderKeys(barBorder),
+      defaults = borderDefaults(barBorder),
       tooltips = borderTips(
         "The edge style drawn around the accent bar. 'None' removes it, as does a thickness of 0.",
         "Thickness of the accent bar's own border. 0 removes it entirely."),

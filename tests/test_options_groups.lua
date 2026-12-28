@@ -200,17 +200,28 @@ local function companionTip(what)
     .. "applies \226\128\148 a class color at low opacity looks just as washed out as any other."
 end
 
+-- The library ends a composed row's body with its default (LibKa0s v1.148.0, LibKa0s#168). It must be
+-- what a new panel opens on, C.PANEL_TEMPLATE's value, never the composer's own. A swatch has none: its
+-- default is a table.
+local function saysDefault(e)
+  if not e.said then return e.tip end
+  local v = NS.Constants.PANEL_TEMPLATE[e.field]
+  if type(v) == "boolean" then v = v and "on" or "off" end
+  if e.field:find("Size$") then v = v .. " px" end
+  return e.tip .. " Default: " .. tostring(v) .. "."
+end
+
 -- One row of the expectation table per control, in the order the tab draws them. An entry with no
 -- `field` is a control outside the three blocks, pinned by label only so the block's position on
 -- its tab is pinned too.
 local BORDER = {
-  { label = "Border style", type = "Ka0sMedia_Border", field = "borderTexture", media = "border",
+  { label = "Border style", type = "Ka0sMedia_Border", field = "borderTexture", media = "border", said = true,
     tip = "The edge style drawn around the panel. 'Solid' is a plain outline; 'None' removes it." },
   { label = "Border thickness (px)", type = "Slider", field = "borderSize", min = 0, max = 32, step = 1,
-    tip = "Border thickness. 0 removes the border entirely." },
+    said = true, tip = "Border thickness. 0 removes the border entirely." },
   { label = "Border color", type = "ColorPicker", field = "borderColor", tip = SWATCH_TIP },
   { label = "Use class color", type = "CheckBox", field = "borderClassColor",
-    tip = companionTip("border color") },
+    said = true, tip = companionTip("border color") },
   { label = "Border offset", type = "Slider", field = "borderOffset", min = -32, max = 32, step = 1,
     tip = "How far the border sits from the panel's edge. Positive pushes it outward, "
       .. "negative pulls it inward." },
@@ -218,14 +229,14 @@ local BORDER = {
 
 local BAR = {
   { label = "Bar texture", type = "Ka0sMedia_Statusbar", field = "accentTexture", media = "statusbar",
-    tip = "The texture the accent bar is drawn with, from your LibSharedMedia status-bar textures. "
+    said = true, tip = "The texture the accent bar is drawn with, from your LibSharedMedia status-bar textures. "
       .. "'Solid' is a flat color." },
   { label = "Bar opacity", type = "Slider", field = "accentAlpha", min = 0, max = 1, step = 0.05,
-    tip = "How solid the accent bar's fill is. Multiplies with the opacity in the bar color below and "
+    said = true, tip = "How solid the accent bar's fill is. Multiplies with the opacity in the bar color below and "
       .. "with the panel's own opacity, so a faded panel fades its bars with it." },
   { label = "Bar color", type = "ColorPicker", field = "accentColor", tip = SWATCH_TIP },
   { label = "Use class color", type = "CheckBox", field = "accentClassColor",
-    tip = companionTip("bar color") },
+    said = true, tip = companionTip("bar color") },
   { label = "Bar thickness", type = "Slider", field = "accentThickness", min = 1, max = 32, step = 1,
     tip = "How thick the accent bar is, in UI units." },
   { label = "Bar offset", type = "Slider", field = "accentOffset", min = -32, max = 32, step = 1,
@@ -235,12 +246,12 @@ local BAR = {
 
 local BAR_BORDER = {
   { label = "Border style", type = "Ka0sMedia_Border", field = "accentBorderTexture", media = "border",
-    tip = "The edge style drawn around the accent bar. 'None' removes it, as does a thickness of 0." },
+    said = true, tip = "The edge style drawn around the accent bar. 'None' removes it, as does a thickness of 0." },
   { label = "Border thickness (px)", type = "Slider", field = "accentBorderSize", min = 0, max = 32,
-    step = 1, tip = "Thickness of the accent bar's own border. 0 removes it entirely." },
+    step = 1, said = true, tip = "Thickness of the accent bar's own border. 0 removes it entirely." },
   { label = "Border color", type = "ColorPicker", field = "accentBorderColor", tip = SWATCH_TIP },
   { label = "Use class color", type = "CheckBox", field = "accentBorderClassColor",
-    tip = companionTip("border color") },
+    said = true, tip = companionTip("border color") },
   { label = "Border offset", type = "Slider", field = "accentBorderOffset", min = -32, max = 32,
     step = 1, tip = "How far the bar's border sits from the bar. Positive pushes it outward, "
       .. "negative inward." },
@@ -355,7 +366,7 @@ local function assertControl(w, e, rec)
   assertEqual(w.relativeWidth, 0.5, e.field .. " is not a half-width control")
   local title, body = tooltipOf(w)
   assertEqual(title, e.label, e.field .. "'s tooltip is titled wrongly")
-  assertEqual(body, e.tip, e.field .. "'s tooltip body changed")
+  assertEqual(body, saysDefault(e), e.field .. "'s tooltip body changed")
   if e.type == "Slider" then
     assertEqual(w.min, e.min, e.field .. " slider minimum")
     assertEqual(w.max, e.max, e.field .. " slider maximum")

@@ -871,10 +871,12 @@ end
 
 --- Compose the Window tab (LibKa0s#98, options-ui: after the addon's own General tabs, before Skin)
 --- and splice it in front of the first Appearance row, so the strip reads Master controls, Moving
---- panels, New panels, Window, Skin. The three rows are the library's (O.FadeRows: its words, its
+--- panels, New panels, Window, Skin. The rows are the library's (O.FadeRows: its words, its
 --- 0 to 1 s range in 0.05 steps, its 0.2 s defaults), at this addon's paths `settings.fade`,
---- `settings.fadeIn` and `settings.fadeOut`, whose defaults live in defaults/Profile.lua. No
---- onChange: the fader reads the profile at every show and hide (NS.Compat.RegisterFade).
+--- `settings.fadeIn` and `settings.fadeOut`, then Tool window scale (`settings.toolScale`, 0.5 to 2,
+--- LibKa0s#167: the size of the library's own windows); their defaults live in defaults/Profile.lua.
+--- No onChange of ours: the fader reads the profile at every show and hide (NS.Compat.RegisterFade),
+--- and the scale row carries the library's own, which resizes the open windows.
 ---
 --- Called from settings/OptionsSetup.lua's live arm, after S:InstallMaster. Idempotent; answers
 --- whether the rows arrived (the degraded stub's FadeRows answers none).
@@ -884,15 +886,16 @@ end
 function S:InstallWindow(H)
   if S.__windowInstalled then return true end
   if not (H and type(H.FadeRows) == "function") then return false end
-  local rows = H.FadeRows{ base = "settings", page = "general" }
+  local rows = H.FadeRows{ base = "settings", page = "general", toolScale = true }
   if type(rows) ~= "table" or #rows == 0 then return false end
   -- Range validation from each row's own bounds, as S:InstallMaster builds it for the composed
-  -- rows, so `/pm set settings.fadeIn 5` refuses at the write seam. `fmt` for the slash output.
+  -- rows, so `/pm set settings.fadeIn 5` refuses at the write seam. `fmt` for the slash output:
+  -- the scale is a factor, the two durations are seconds.
   for _, row in ipairs(rows) do
     if row.type == "number" and row.min and row.max then
       local lo, hi = row.min, row.max
       row.validate = function(v) return type(v) == "number" and v >= lo and v <= hi end
-      row.fmt = "%.2f s"
+      row.fmt = row.key == "toolScale" and "%.2f" or "%.2f s"
     elseif row.type == "bool" then
       row.validate = function(v) return type(v) == "boolean" end
     end

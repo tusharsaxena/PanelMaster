@@ -372,8 +372,8 @@ test("Degraded install: the schema loses the composed Master controls and Window
                                      OptionsCompose = true })
     local live, degraded = NS.Schema.Schema, degradedNS.Schema.Schema
 
-    -- And the Window tab's three rows (FF-2, LibKa0s#98), composed by O.FadeRows for the same
-    -- reason: the stub answers none, and the `settings.fade*` defaults stay, so `/pm set` still
+    -- And the Window tab's four rows (FF-2, LibKa0s#98; RV-PM, LibKa0s#167), composed by O.FadeRows for the same
+    -- reason: the stub answers none, and the `settings.fade*` and `toolScale` defaults stay, so `/pm set` still
     -- reaches the stored values through the runtime's raw path.
     local master, window = 0, 0
     for _, row in ipairs(live) do
@@ -381,7 +381,7 @@ test("Degraded install: the schema loses the composed Master controls and Window
       if row.group == "Window" then window = window + 1 end
     end
     assertTrue(master > 0, "the live schema has no Master controls rows to lose")
-    assertEqual(window, 3, "the live schema's Window tab is not the library's three rows")
+    assertEqual(window, 4, "the live schema's Window tab is not the library's four rows")
     assertEqual(#degraded, #live - master - window,
       "the degraded schema is not exactly the live one minus the composed blocks")
     assertFalse(degradedNS.Schema:InstallWindow(degradedNS.Helpers),

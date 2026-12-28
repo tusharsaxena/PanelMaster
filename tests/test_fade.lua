@@ -1,6 +1,6 @@
 -- tests/test_fade.lua — the fade (LibKa0s#98, FF-2 of Ka0sAddonsCommonTasks
--- docs/2026-12-15-FADE_AND_FOLDED_MARKER): the General page's Window tab, the config the library
--- reads, and every panel shown and hidden through the fader (show fades in, hide fades out, a show
+-- docs/2026-12-15-FADE_AND_FOLDED_MARKER): the General page's Window tab (its fourth row, Tool
+-- window scale, is LibKa0s#167's), the config the library reads, and every panel shown and hidden through the fader (show fades in, hide fades out, a show
 -- mid-fade-out reverses it, 0 s and the switch off are instant), the unlock view's show, an
 -- unlock mid fade-out turning it round and an unlocked faded panel fading in to full, the mouseover
 -- driver standing aside mid-fade, a re-render mid-fade, a delete mid-fade, and the debug console
@@ -11,8 +11,8 @@
 
 local T = _G.PM_TEST
 local NS, mocks = T.NS, T.mocks
-local test, assertEqual, assertTrue, assertFalse, assertNear =
-  T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNear
+local test, assertEqual, assertTrue, assertFalse, assertNear, assertNil =
+  T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNear, T.assertNil
 local R, Canvas, U, S = NS.Registry, NS.Canvas, NS.Unlock, NS.Schema
 local W = mocks.LibStub("LibKa0s-Widgets-1.0")
 local OWNER = "PanelMaster"
@@ -54,26 +54,87 @@ end
 
 -- ── The Window tab ──────────────────────────────────────────────────────────────
 
-test("Window tab: the library's three rows sit between New panels and Skin, at settings.fade*", function()
-  -- red under: no S:InstallWindow (the three rows are absent from the schema and the page).
+test("Window tab: the library's rows sit between New panels and Skin, at settings.fade*", function()
+  -- red under: no S:InstallWindow (the rows are absent from the schema and the page).
   local idx, lastNew, firstSkin = {}, 0, nil
   for i, row in ipairs(S.ProfileRows()) do
     idx[row.path] = i
     if row.group == "New panels" then lastNew = i end
     if row.group == "Appearance" and not firstSkin then firstSkin = i end
   end
-  local paths = { "settings.fade", "settings.fadeIn", "settings.fadeOut" }
+  local paths = { "settings.fade", "settings.fadeIn", "settings.fadeOut", "settings.toolScale" }
   for n, path in ipairs(paths) do
     local i = idx[path]
     assertTrue(i ~= nil, path .. " is not on the General page")
     assertEqual(i, lastNew + n, path .. " is not in the Window tab's slot after New panels")
     assertEqual(S:FindRow(path).group, "Window")
   end
-  assertEqual(firstSkin, lastNew + 4, "the Skin tab's rows do not follow the Window tab")
+  assertEqual(firstSkin, lastNew + 5, "the Skin tab's rows do not follow the Window tab")
   assertEqual(S:Default("settings.fade"), true)
   assertNear(S:Default("settings.fadeIn"), 0.2)
   assertNear(S:Default("settings.fadeOut"), 0.2)
   assertEqual(S:FindRow("settings.fadeIn").max, 1)
+end)
+
+-- LibKa0s#167 (v1.148.0): FadeRows' opt-in fourth row.
+test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function()
+  -- red under: FadeRows without `toolScale = true` (three rows), or no `settings.toolScale` default.
+  local rows = {}
+  for _, r in ipairs(S.ProfileRows()) do
+    if r.group == "Window" then rows[#rows + 1] = r end
+  end
+  assertEqual(#rows, 4)
+  local row = rows[4]
+  assertEqual(row.path, "settings.toolScale"); assertEqual(row.type, "number")
+  assertEqual(row.label, "Tool window scale")
+  assertEqual(row.default, 1); assertEqual(row.min, 0.5); assertEqual(row.max, 2)
+  assertNear(row.step, 0.05)
+  assertNil(row.disabledIf, "the fade switch does not dim it")
+  assertEqual(row.fmt, "%.2f", "a factor, not seconds")
+  assertEqual(rows[3].fmt, "%.2f s", "the durations keep their unit")
+  assertEqual(settings().toolScale, 1, "the profile default")
+  assertEqual(W.ToolScale(OWNER), 1)
+  local ok, err = pcall(function()
+    assertTrue((S:Set("settings.toolScale", 1.5)))
+    assertNear(W.ToolScale(OWNER), 1.5)
+    assertFalse((S:Set("settings.toolScale", 3)), "a scale of 3 was accepted")
+  end)
+  S:Set("settings.toolScale", 1)
+  if not ok then error(err, 0) end
+end)
+
+test("window tab: a new Tool window scale reaches the open debug console at once", function()
+  -- red under: a host onChange put over the library's (the console keeps its size until reopened).
+  NS.DebugLog:Show()
+  local f = NS.DebugLog._frameForTest
+  assertTrue(f ~= nil and f:IsShown(), "the console is open")
+  local setScale, getScale, got = rawget(f, "SetScale"), rawget(f, "GetScale"), {}
+  f.SetScale = function(_, s) got[#got + 1] = s end
+  f.GetScale = function() return got[#got] or 1 end
+  S:Set("settings.toolScale", 1.5)
+  S:Set("settings.toolScale", 1)
+  f.SetScale, f.GetScale = setScale, getScale
+  NS.DebugLog:Hide()
+  assertEqual(#got, 2, "resized on each write, while open")
+  assertNear(got[1], 1.5); assertNear(got[2], 1)
+end)
+
+-- LibKa0s#168 (v1.148.0): the library adds "Default: <value>." to a composed row's tooltip at the hover.
+test("window tab: a composed row's tooltip says its default once", function()
+  -- red under: a row rebuilt without the library's stamp, or words that already say the default.
+  local H = NS.Helpers
+  local ctx, tip = H.__panelFor("general"), mocks.GameTooltip
+  for path, want in pairs({ ["settings.scale"] = "Default: 1.", ["settings.fadeIn"] = "Default: 0.2 seconds.",
+                            ["settings.toolScale"] = "Default: 1." }) do
+    local widget, body = H.RenderField(ctx, S:FindRow(path), H.EnsureScroll(ctx)), ""
+    local saved = rawget(tip, "AddLine")
+    tip.AddLine = function(_, text) body = body .. tostring(text) end
+    widget:__fire("OnEnter")
+    tip.AddLine = saved
+    local _, n = body:gsub("Default: ", "")
+    assertEqual(n, 1, path .. ": " .. body)
+    assertTrue(body:find(want, 1, true) ~= nil, path .. ": " .. body)
+  end
 end)
 
 test("Window tab: the fader reads the active profile's three settings, and the range holds", function()
@@ -96,13 +157,14 @@ test("Window tab: the fader reads the active profile's three settings, and the r
   if not ok then error(err, 0) end
 end)
 
-test("Window tab: the General page's Defaults puts the three rows back", function()
-  -- red under: no S:InstallWindow (the three rows never join the General page's rows, so the page's
+test("Window tab: the General page's Defaults puts the four rows back", function()
+  -- red under: no S:InstallWindow (the rows never join the General page's rows, so the page's
   -- Defaults walk never reaches them and a changed fade survives the reset).
   local ok, err = pcall(function()
     local st = settings()
-    st.fade, st.fadeIn, st.fadeOut = false, 0.75, 0
+    st.fade, st.fadeIn, st.fadeOut, st.toolScale = false, 0.75, 0, 1.5
     NS.Helpers.RestoreDefaults("general", nil)
+    assertEqual(st.toolScale, 1, "the page reset left the tool windows scaled")
     assertEqual(st.fade, true, "the page reset left the fade switched off")
     assertNear(st.fadeIn, 0.2); assertNear(st.fadeOut, 0.2)
   end)

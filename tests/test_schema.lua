@@ -56,7 +56,7 @@ test("Schema: EVERY row declares a group, and a label and a type with it", funct
 end)
 
 test("Schema: every row has a tooltip", function()
-  -- `desc` counts: the Window tab's three rows are the library's (O.FadeRows) and carry its words
+  -- `desc` counts: the Window tab's rows are the library's (O.FadeRows) and carry its words
   -- there, which the flow engine draws as the tooltip (`row.tooltip or row.desc`).
   for _, row in ipairs(S.Schema) do
     local tip = row.tooltip or row.desc
@@ -281,9 +281,9 @@ test("Schema: the General page's tabs are the designed partition, in strip order
     { tab = "Master controls", count = 7 },
     { tab = "Moving panels",   count = 4 },
     { tab = "New panels",      count = 4 },
-    -- The Window tab (FF-2, LibKa0s#98): the library's three fade rows, after the addon's own
-    -- tabs and before Skin (options-ui, standard v2.133.0).
-    { tab = "Window",          count = 3 },
+    -- The Window tab (FF-2, LibKa0s#98): the library's three fade rows and Tool window scale
+    -- (LibKa0s#167), after the addon's own tabs and before Skin (options-ui, standard v2.133.0).
+    { tab = "Window",          count = 4 },
     -- The Skin tab (skinning-§3): the eight skipRender skin.* rows (skin.outline joined at LibKa0s
     -- v1.82.0, PM-01 of the skin fonts run), drawn by O.AppearanceTab, whose key is this group's
     -- name, so the entry takes the group's place on the strip.

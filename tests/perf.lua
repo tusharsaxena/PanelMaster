@@ -92,7 +92,9 @@ local CEIL = {
   panelsPageFirstFill    = { bytes = 299700, api = 11, widgets = 24, frames = 0 },
   tabGeneral             = { bytes = 349500, api = 4, widgets = 24, frames = 0 },
   tabSizeandposition     = { bytes = 617500, api = 4, widgets = 46, frames = 0 },
-  tabBackgroundandborder = { bytes = 300700, api = 4, widgets = 24, frames = 0 },
+  -- RV-PM (LibKa0s v1.148.0, 2026-12-28): each composed row carries the default sentence's stamp and
+  -- each block its panel defaults (294710 -> 301118 bytes; API calls and widgets unchanged).
+  tabBackgroundandborder = { bytes = 307200, api = 4, widgets = 24, frames = 0 },
   tabAccentbar           = { bytes = 699600, api = 4, widgets = 40, frames = 0 },
   tabArtwork             = { bytes = 581800, api = 4, widgets = 48, frames = 0 },
   tabLabel               = { bytes = 865600, api = 4, widgets = 34, frames = 0 },
