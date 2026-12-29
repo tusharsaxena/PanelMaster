@@ -97,6 +97,8 @@ local PROFILE_PIN = {
   ["settings.fade"] = "{default=true,type=\"bool\"}",
   ["settings.fadeIn"] = "{default=0.20000000000000001,max=1,min=0,step=0.050000000000000003,type=\"number\"}",
   ["settings.fadeOut"] = "{default=0.20000000000000001,max=1,min=0,step=0.050000000000000003,type=\"number\"}",
+  -- Tool window scale (RV-PM, LibKa0s#167): FadeRows' fourth row, a new key on the same terms.
+  ["settings.toolScale"] = "{default=1,max=2,min=0.5,step=0.050000000000000003,type=\"number\"}",
   ["settings.gridSize"] = "{default=4,max=64,min=1,step=1,type=\"number\"}",
   ["settings.scale"] = "{default=1,max=2,min=0.5,step=0.050000000000000003,type=\"number\"}",
   ["settings.showLabels"] = "{default=true,type=\"bool\"}",

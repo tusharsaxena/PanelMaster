@@ -90,7 +90,7 @@ end
 local FADE_OWNER = addonName   -- the folder name: the owner the Window tab's rows and the console use
 
 --- Register this addon's fade settings with the library: `source` is a table, or a function
---- answering one, holding `fade`, `fadeIn` and `fadeOut` (read at every show and hide).
+--- answering one, holding `fade`, `fadeIn`, `fadeOut` and `toolScale` (read at every show and hide).
 function Compat.RegisterFade(source)
   if WidgetsLib and WidgetsLib.RegisterFade then WidgetsLib.RegisterFade(FADE_OWNER, source) end
 end

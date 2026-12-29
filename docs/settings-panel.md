@@ -54,6 +54,7 @@ game's own Settings ▸ AddOns list.
 | New panels | Default frame strata | The layer new panels start in. Its tooltip is the library's `O.StrataTooltip(C.STRATA)`, after the row's own sentences, so it says what `DIALOG` and above cover (`frame-layering-§1`). |
 | New panels | Default opacity | How see-through new panels start out. |
 | Window | Fade windows and displays, Fade-in duration (s), Fade-out duration (s) | The library's three rows (`O.FadeRows`, LibKa0s v1.134.0, LibKa0s#98) at `settings.fade`, `settings.fadeIn` and `settings.fadeOut`: every panel fades in when it shows (General visibility, the master switch, its own Enabled tick, unlocking) and out when it hides, and so do the debug console and the skin picker (in only). On by default, 0.2 s each way; the sliders run 0 to 1 s in 0.05 s steps, 0 is no fade, and both are grayed while the fade is off. The words are the library's. A deleted panel goes at once, never with a fade. |
+| Window | Tool window scale | The library's fourth row (`O.FadeRows{ toolScale = true }`, LibKa0s#167) at `settings.toolScale`, 0.5 to 2, step 0.05, default 1. Scales the debug console, copy and skin picker windows; separate from Master scale. A change resizes the open ones at once, each around its own center. Its tooltip is the library's and also names its export, simulator, performance and icon windows, which this addon has none of. |
 | Skin | Skin source, the skins, Font and texture, the Scope, Copy to every Ka0s addon… | The library's Skin tab (`O.AppearanceTab`), drawn for this addon's skin owner: where the look comes from (the Ka0s skins or EllesmereUI), which of the nine Ka0s skins, a font and a texture over the skin's default (each with its reset button), the **Font outline** (All text, HUD text only, the default, or Off), **Ignore settings panel** (on for a new profile) and **Ignore fonts**, and the copy to every other loaded Ka0s addon that uses skins. It changes the settings pages (while the panel is not ignored), the debug console and the unlock overlay, never the panels themselves. |
 
 Every **Moving panels** tooltip ends on the same sentence, because the switch those rows depend on is
@@ -207,7 +208,7 @@ addon's adoption. `tests/test_panels_page.lua` holds the group, its `Show` under
 
 | Page | Tabs | Rows per tab |
 |---|---|---|
-| General | **Master controls**, **Moving panels**, **New panels**, **Window**, **Skin** | 7, 4, 4, 3, 8 — 26 schema rows; the Window tab's 3 are composed by `O.FadeRows`, and the Skin tab's 8 are `skipRender` and drawn by the library's tab |
+| General | **Master controls**, **Moving panels**, **New panels**, **Window**, **Skin** | 7, 4, 4, 4, 8 — 27 schema rows; the Window tab's 4 are composed by `O.FadeRows`, and the Skin tab's 8 are `skipRender` and drawn by the library's tab |
 | Panels | **General**, **Size and position**, **Background and border**, **Accent bar**, **Artwork**, **Label** | 9, 15, 6, 11, 16, 10 — bespoke controls, not schema rows. `General` carries the six page-wide acts and the three **Visibility** controls, and is **first**, which is what `options-ui-§14` requires of the escape it grants (standard v2.40.0); the chrome band keeps the picker and the create box, one row. |
 | Profiles | none | AceDBOptions' own page |
 
@@ -406,7 +407,9 @@ typed-out blocks showed: the media lists from `NS.Compat.MediaList` (with this a
 **Bar opacity** as a 0–1 ratio rather than a percentage. The retune is **structural only**
 (`values`, `min`, `max`, `isPercent`); this page's tooltips reach each block through the composer's
 `tooltips`, keyed by canonical leaf (`options-ui-§16`), and a case in `tests/test_options_groups.lua`
-holds that no tune table carries a `tooltip`. Two things follow the
+holds that no tune table carries a `tooltip`. Each block also passes `defaults` from
+`C.PANEL_TEMPLATE`, because the library ends a composed row's tooltip with its default (LibKa0s v1.148.0,
+LibKa0s#168) and the composer's own are the skin's, not what a new panel opens on. Two things follow the
 library rather than the old code, because no row field can express them. A composed swatch keeps its
 label while its companion is ticked instead of gaining a gray `(opacity)` suffix; its tooltip already
 says the alpha still applies, in `O.CLASS_COLOR_NOTE`'s words. And a live color drag commits through
