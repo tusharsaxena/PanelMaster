@@ -270,11 +270,12 @@ Total.
 - Unlock among many panels: no outline in the caller's frame, every panel outlined and draggable after the steps
 - Unlock among many panels: a lock, combat start or stand-down one step into the run leaves no panel outlined or draggable
 
-### test_fade.lua (18)
+### test_fade.lua (19)
 
 - Window tab: the library's rows sit between New panels and Skin, at settings.fade*
 - window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
 - window tab: a new Tool window scale reaches the open debug console at once
+- window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale
 - window tab: a composed row's tooltip says its default once
 - Window tab: the fader reads the active profile's three settings, and the range holds
 - Window tab: the General page's Defaults puts the four rows back
@@ -1565,7 +1566,7 @@ Total.
 | test_panel_schema.lua | 21 |
 | test_canvas.lua | 41 |
 | test_unlock.lua | 32 |
-| test_fade.lua | 18 |
+| test_fade.lua | 19 |
 | test_layers.lua | 21 |
 | test_media.lua | 92 |
 | test_accent.lua | 65 |
@@ -1619,4 +1620,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1357** |
+| **Total** | **1358** |

@@ -119,6 +119,20 @@ test("window tab: a new Tool window scale reaches the open debug console at once
   assertNear(got[1], 1.5); assertNear(got[2], 1)
 end)
 
+-- LibKa0s#179 (v1.149.0): the tooltip is composed from the windows settings/Schema.lua names. This addon
+-- opens three of the library's seven, and its Master controls hold a Master scale row.
+test("window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale", function()
+  -- red under: `toolScale = true` (no window named), a window this addon cannot open named, one it
+  -- opens left out, or masterScale left out.
+  local tip = S:FindRow("settings.toolScale").desc
+  for word, here in pairs({ ["debug console"] = true, copy = true, ["skin picker"] = true, simulator = false,
+                            performance = false, export = false, icon = false }) do
+    assertEqual(tip:find(word, 1, true) ~= nil, here, word .. ": " .. tip)
+  end
+  assertEqual(S:FindRow("settings.scale").label, "Master scale", "the row the last sentence speaks of")
+  assertEqual(tip, "Scales this addon's debug console, copy and skin picker windows. Separate from Master scale.")
+end)
+
 -- LibKa0s#168 (v1.148.0): the library adds "Default: <value>." to a composed row's tooltip at the hover.
 test("window tab: a composed row's tooltip says its default once", function()
   -- red under: a row rebuilt without the library's stamp, or words that already say the default.

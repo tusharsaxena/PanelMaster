@@ -20,7 +20,7 @@ client and is run when one is available, not per release.
 | SLASH-1 to 10 | Slash commands | Bare `/pm`, help and the landing list, unknown verbs, `set` clamps and refusals, `/pm list`, the `/pm panels` and `/pm panel <name>` reports in the debug console |
 | FRAME-1 to 39 | Panels | Create, drag, lock, click-through, snapping, default sizes, master scale, recovery, frame names, rename, copy, reset, delete, layering (unlock outline, popups over high panels, above-all art); many panels repainted over a few frames, few panels and the loading screen in one |
 | LOOK-1 to 33 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade, fading down on lock |
-| FADE-1 to 13 | Fade | The General > Window tab (LibKa0s#98): panels and the debug console fading in and out, a reversal by a double toggle, 0 s and the switch off instant, the unlock view, a delete, a combat edge; an unlock mid fade-out turning it round, and an unlocked faded panel fading in to full; Tool window scale and a composed row's default sentence (RV-PM, LibKa0s v1.148.0) |
+| FADE-1 to 14 | Fade | The General > Window tab (LibKa0s#98): panels and the debug console fading in and out, a reversal by a double toggle, 0 s and the switch off instant, the unlock view, a delete, a combat edge; an unlock mid fade-out turning it round, and an unlocked faded panel fading in to full; Tool window scale and a composed row's default sentence (RV-PM, LibKa0s v1.148.0); the windows Tool window scale's tooltip names (FADE-14, R2-PM, LibKa0s v1.149.0) |
 | ACCENT-1 to 14 | Accent bar | The BenikUI-style strip: edges, size, color, texture, its border, opacity |
 | LABEL-1 to 12 | Text label | A panel's own line of text (#2): the Label tab, font block, color, position, truncation, layering, click-through, the CLI, copy and delete, a missing font, non-ASCII text |
 | ATTACH-1 to 17 | Attach to a frame | A panel sized and placed by a target frame with per-side padding (#13): by name and by picker, padding, following moves and resizes, hiding with the target, a missing target found later, detach, panel-to-panel and the loop guard, the drag refusal, chat, combat, reload, diagnostics, copy and disable, a frame that refuses the anchor; under the unlock view, a hidden target, the overlay name's attach state and a waiting panel's drag; a label following a resized target; the panel fading out after its target and in with it |
@@ -501,6 +501,11 @@ unlock view through the fader (`docs/rendering.md`, *Showing and hiding*).
   **Border style** → `Default: Solid.`, and Accent bar → **Bar texture** → `Default: Blizzard.`: what a new
   panel opens on. **Fail:** no default, the default twice, a default a new
   panel does not open on, or a Lua error. Result: pass (owner-marked 2026-12-29)
+- **FADE-14. Tool window scale names this addon's windows (R2-PM, LibKa0s#179).** Both clients. General →
+  **Window** → hover **Tool window scale** → "Scales this addon's debug console, copy and skin picker windows.
+  Separate from Master scale.", then "Default: 1." Open each: `/pm debug`, the console's Copy and `/pm skin`.
+  **Fail:** an export, simulator, performance or icon window named, one of the three missing, or a Lua
+  error. Result:
 
 ## ACCENT
 
@@ -2087,3 +2092,7 @@ Owed by the LibKa0s v1.148.0 re-vendor (RV-PM, Ka0sAddonsCommonTasks `docs/2026-
 `docs/revendor/2026-12-28-v1.148.0/`): FADE-12 (Tool window scale) and FADE-13 (a composed row's default
 sentence), new, each with an empty `Result:` line. No signed check changed its steps: FADE-1's three rows
 are as they were, with a fourth below them.
+
+Owed by the LibKa0s v1.149.0 re-vendor (R2-PM, Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`,
+`docs/revendor/2026-12-29-v1.149.0/`): FADE-14 (the windows Tool window scale's tooltip names), new, with an
+empty `Result:` line. No signed check changed its steps or its expected result.
