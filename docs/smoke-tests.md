@@ -493,14 +493,14 @@ unlock view through the fader (`docs/rendering.md`, *Showing and hiding*).
   (`/pm skin`) → both are larger, and each opens where it did before. No panel changes size. Fold the
   console → its title bar stays put. `/pm get settings.toolScale` → `1.50`, with no `s`. Set the row back
   to 1 → every open window returns to its size. **Fail:** a window that jumps, one that opens somewhere
-  else or off screen, a panel that changes size, or a Lua error. Result:
+  else or off screen, a panel that changes size, or a Lua error. Result: pass (owner-marked 2026-12-29)
 - **FADE-13. A composed row's tooltip says its default (RV-PM, LibKa0s#168).** Both clients. Hover three rows
   the library composes: General → Master controls → **Master scale**, General → Window → **Fade-in duration
   (s)** and **Tool window scale**. Each tooltip gives the default once (`Default: 1.`, `Default: 0.2
   seconds.` and `Default: 1.`), before any "Needs ..." line. Then Panels → Background and border →
   **Border style** → `Default: Solid.`, and Accent bar → **Bar texture** → `Default: Blizzard.`: what a new
   panel opens on. **Fail:** no default, the default twice, a default a new
-  panel does not open on, or a Lua error. Result:
+  panel does not open on, or a Lua error. Result: pass (owner-marked 2026-12-29)
 
 ## ACCENT
 
