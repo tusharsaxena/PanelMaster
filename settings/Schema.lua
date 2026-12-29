@@ -869,6 +869,10 @@ function S:InstallMaster(H)
   return true
 end
 
+-- What the scale row's tooltip names (LibKa0s#179): the library windows this addon opens and no others,
+-- so one added here one day joins the list. masterScale because Master controls hold a Master scale row.
+local TOOL_SCALE = { windows = { "debugConsole", "copy", "skinPicker" }, masterScale = true }
+
 --- Compose the Window tab (LibKa0s#98, options-ui: after the addon's own General tabs, before Skin)
 --- and splice it in front of the first Appearance row, so the strip reads Master controls, Moving
 --- panels, New panels, Window, Skin. The rows are the library's (O.FadeRows: its words, its
@@ -886,7 +890,7 @@ end
 function S:InstallWindow(H)
   if S.__windowInstalled then return true end
   if not (H and type(H.FadeRows) == "function") then return false end
-  local rows = H.FadeRows{ base = "settings", page = "general", toolScale = true }
+  local rows = H.FadeRows{ base = "settings", page = "general", toolScale = TOOL_SCALE }
   if type(rows) ~= "table" or #rows == 0 then return false end
   -- Range validation from each row's own bounds, as S:InstallMaster builds it for the composed
   -- rows, so `/pm set settings.fadeIn 5` refuses at the write seam. `fmt` for the slash output:
