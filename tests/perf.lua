@@ -20,7 +20,7 @@
 -- structural repaint and the scalar refresh. The General page (schema-composed) gets its first draw
 -- and a dirty re-render. Then the HUD work a player action causes in one frame, at 1, 10 and 40
 -- panels: RenderAll, the first unlock (one overlay per panel), a later unlock, and a profile switch
--- with the Panels page shown. The two report verbs that walk SavedVariables (`/pm panels`,
+-- with the Panels page shown. At 40 panels, the combat edge and one frame of the hover fade. The two report verbs that walk SavedVariables (`/pm panels`,
 -- `/pm diagnostics`) and `Artwork.List`. Unlock is the addon's preview (preview-mode's unlock
 -- exception), so there is no separate test or sim start. Stepped work has its own `step` rows: the
 -- Panels page's first fill, the repaint at 40 panels (`...Steps40`), a long `/pm panels` report

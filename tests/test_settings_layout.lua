@@ -446,6 +446,7 @@ test("Layout: every hand-drawn Panels row states its default, and what it needs 
         .. "Needs Fade unless hovered.",
     },
     ["Size and position"] = {
+      ["Target frame"] = "whenever an addon loads. Default: empty.",
       ["Left padding (px)"] = "Default: 0 px. Needs Target frame.",
       ["Bottom padding (px)"] = "Default: 0 px. Needs Target frame.",
       ["Width (px)"] = FRAME .. "240 px.", ["Height (px)"] = FRAME .. "120 px.",
@@ -461,6 +462,7 @@ test("Layout: every hand-drawn Panels row states its default, and what it needs 
     },
     ["Artwork"] = {
       ["Artwork"] = "Default: None.",
+      ["Custom texture path"] = "with no error. Default: empty." .. ART,
       ["Fill"] = "Default: Fit (contain)." .. ART, ["Artwork scale"] = "Default: 1." .. ART,
       ["Artwork anchor point"] = "Default: CENTER." .. ART,
       ["Draw layer"] = "Default: Above background." .. ART,

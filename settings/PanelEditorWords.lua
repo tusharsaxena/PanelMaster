@@ -53,7 +53,7 @@ end
 for _, field in ipairs({ "accentEdges", "accentThickness", "accentOffset", "accentBorderOffset" }) do
   TAIL[field] = "Needs Enable accent bar."
 end
-for _, field in ipairs({ "artFill", "artScale", "artPoint", "artLayer", "artX", "artY", "artRotation",
+for _, field in ipairs({ "artCustomPath", "artFill", "artScale", "artPoint", "artLayer", "artX", "artY", "artRotation",
                          "artFlipH", "artFlipV", "artAlpha", "artBlend", "artColor", "artClassColor",
                          "artDesaturate" }) do
   TAIL[field] = "Needs Artwork."

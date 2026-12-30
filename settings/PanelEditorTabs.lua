@@ -867,12 +867,12 @@ local function buildPanelEditor(ctx, parent, rec)
     local function applyArtPathOff(live) pathBox:SetDisabled(E.UNREAD.artPath(live)) end
     applyArtPathOff(rec)
     saveBox(ctx, rec, pathBox, "artCustomPath")
-    attachTooltip(pathBox, "Custom texture path",
+    attachTooltip(pathBox, "Custom texture path", E.RowTooltip("artCustomPath",
       "A texture file of your own, given as a full path \226\128\148 either one of the game's own, "
       .. "like " .. emphasis("Interface\\DialogFrame\\UI-DialogBox-Gold-Dragon") .. ", or your own, like "
       .. emphasis("Interface\\AddOns\\MyAddon\\art\\logo.tga") .. ". Only used while Artwork is set "
       .. "to 'Custom path\226\128\166'. Press Enter or click Save to apply.\n\nWoW loads TGA and BLP files whose width and height are "
-      .. "both powers of two. Anything else draws as a green square or as nothing, with no error.")
+      .. "both powers of two. Anything else draws as a green square or as nothing, with no error."))
     artPathRow:AddChild(pathBox)
     addRefresher(ctx, rec, applyArtPathOff)
 

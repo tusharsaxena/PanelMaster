@@ -64,12 +64,12 @@ function E.__attachSection(k)
   -- Picking a frame or pressing Detach while a name is typed and not saved leaves the typed name in
   -- the box, still marked not saved; Escape shows what is stored.
   k.saveBox(ctx, rec, nameBox, "attachTo")
-  k.attachTooltip(nameBox, "Target frame",
+  k.attachTooltip(nameBox, "Target frame", E.RowTooltip("attachTo",
     "The name of a frame for this panel to sit behind, such as ChatFrame1 or another panel's "
     .. "frame name. While that frame exists, the panel is sized and placed by it, follows it when it "
     .. "moves or resizes, and hides while it is hidden. Press Enter or click Save to apply; "
     .. "empty the box and save to detach.\n\nUntil the frame exists (its addon not loaded yet, or a mistyped name) the panel "
-    .. "uses its own size and position, and it looks again whenever an addon loads.")
+    .. "uses its own size and position, and it looks again whenever an addon loads."))
   nameRow:AddChild(nameBox)
 
   k.editorSpacer(k.group, k.ROW_GAP)
