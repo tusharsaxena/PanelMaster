@@ -38,7 +38,7 @@ Every show and hide of a panel goes through the library's fader (LibKa0s#98, `NS
 in `core/Compat.lua`), timed by the General page's **Window** tab: a show fades in from 0, a hide
 fades out and then hides, a show during a fade-out turns it round from the alpha reached, and 0 s or
 the switch off is instant. `applySpec` (`modules/Canvas.lua`) routes `spec.shown` through it, so the
-enabled flag, the visibility rules (combat, group, the attach hide with its target) and the
+enabled flag, the visibility rules (combat, the attach hide with its target) and the
 addon's stand-down all fade; a new frame is built hidden, so its first show fades in too. Without the
 library the seam is a plain `SetShown`.
 
@@ -108,7 +108,8 @@ bars.
 Each bar is a **frame**, not a bare texture, because it can carry a border of its own: a backdrop
 needs a frame to live on. The fill is a texture filling that frame, and the bar's border gets a
 further child frame so it can be offset — the same shape as the panel's border, built **lazily**
-since it ships at size 0 and most panels never use it. Without that laziness every panel would carry
+the first time a bar is painted with a border. It ships at size 1, so most panels do build it; a player
+who sets the size to 0 never does. Without that laziness every panel would carry
 four more frames created for nothing.
 
 #### Text label
@@ -191,7 +192,7 @@ against resize in the headless harness instead of by launching the client and sq
 A catalog row is `{ id, category, label, file, w, h }`, and **every row is
 generated** by `tools/artwork/update_catalog.py` from what is actually in `media/artwork/`. That
 script's scan is also imported and reused by `tools/artwork/make_poster.py`, so the catalog and the
-README's contact sheet are two renderings of one list and cannot disagree about what shipped:
+contact sheet it draws are two renderings of one list and cannot disagree about what shipped:
 
 - `id` is the **stored** value and part of the saved-variables contract. It is never renamed —
   renaming one degrades every panel using it to "no artwork" on the next load, silently.

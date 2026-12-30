@@ -91,22 +91,26 @@ tag=$(grep -oE 'Bundles \[LibKa0s\]\([^)]*\) v[0-9]+\.[0-9]+\.[0-9]+' CLAUDE.md 
         | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+')
 rm -rf "/tmp/libka0s-$tag" && mkdir -p "/tmp/libka0s-$tag"
 git -C ../LibKa0s archive "$tag" | tar -x -C "/tmp/libka0s-$tag"
-diff -r --strip-trailing-cr "/tmp/libka0s-$tag/LibKa0s" libs/LibKa0s   # MUST be empty
+diff -r --strip-trailing-cr "/tmp/libka0s-$tag/LibKa0s" libs/LibKa0s   # MUST show only the pruned files
 diff -r --strip-trailing-cr "/tmp/libka0s-$tag/testkit" tests/_kit     # MUST be empty
 ```
 
 `tests/test_vendor_sync.lua` asks exactly this question inside the suite — it greps the tag out of
 `CLAUDE.md` and reads that blob out of git — so **a green suite has already answered it**, and the
-block above is only the by-eye version for when you want to see the hunks. Which leaves the
+block above is only the by-eye version for when you want to see the hunks. The library half is not
+literally empty: it prints an `Only in` line for each file this addon prunes, the undeclared icons
+under `media/icons/` and the Forever-only files the tag's `LibKa0sForever.xml` lists, with that file
+itself (`LibKa0s forever: no.` in `CLAUDE.md`). Any other line, and any changed hunk, is drift; the
+same goes for the working-tree library diffs above. Which leaves the
 working-tree diffs above answering a real but different question: *how far behind the library is
 this addon?* That is release planning, not a gate.
 
 
 | Result | What it means | What to do |
 |---|---|---|
-| Both empty | The vendored copies are exactly what the library ships. | Nothing. |
+| Both empty, the pruned files aside | The vendored copies are exactly what the library ships. | Nothing. |
 | Content empty, bytes differ | A **line-ending** divergence, not a code one. Both repos are client-bound and pin `* text=auto eol=crlf` in an explicit `.gitattributes` (line-endings-§2), so the two sides should agree; if the bytes differ, one working tree has drifted from its own repo's policy — typically a file written by a tool that bypasses git's filters (see closed issue [`LIBKA0S-09`](https://github.com/tusharsaxena/PanelMaster/issues/33)). | Re-normalize whichever side drifted — `git add --renormalize .`. **Never** edit `libs/`, and note that re-vendoring will not converge it either: it just moves the wrong endings downstream. |
-| Content differs | A real **fork** in a vendored folder, which is the forbidden state. | Re-vendor: `cp -r ../LibKa0s/LibKa0s/. libs/LibKa0s/`, whole-folder, never a file at a time, **then** `lua ../LibKa0s/tools/prune-icons.lua .` to cut `media/icons/` back to the `CLAUDE.md` declaration. Every major but Core itself resolves `LibKa0s-Core-1.0` before registering and refuse against an older minor than they name, so a partial copy silently loses whole modules. If the fork was a fix, it belongs upstream in `../LibKa0s` and comes back through a re-vendor. |
+| Content differs | A real **fork** in a vendored folder, which is the forbidden state. | Re-vendor: `cp -r ../LibKa0s/LibKa0s/. libs/LibKa0s/`, whole-folder, never a file at a time, **then** `lua ../LibKa0s/tools/prune-icons.lua .` to cut `media/icons/` back to the `CLAUDE.md` declaration, and delete the files `LibKa0sForever.xml` lists and that file itself, which `LibKa0s forever: no.` leaves out (`/dev-copilot:wow-revendor-libka0s` does both). Every major but Core itself and Export resolves `LibKa0s-Core-1.0` before registering and refuses against an older minor than it names, so a partial copy silently loses whole modules. If the fork was a fix, it belongs upstream in `../LibKa0s` and comes back through a re-vendor. |
 
 A fifth check answers "which LibKa0s is this?" without grepping minors out of source: the
 `Bundles [LibKa0s] vX.Y.Z (MIT).` provenance line in the root **`CLAUDE.md`**, which moves with every
@@ -119,12 +123,12 @@ behind by a copy without the prune, or one the declaration names and the folder 
 
 ## The artwork gate
 
-Two committed files are **generated from `media/artwork/`**: the catalog block in
-`modules/Artwork.lua` and the contact sheet at `media/poster/artwork-poster.png`.
-Neither gate above can see either one go stale. `luacheck` only walks Lua, and the harness derives
+Three committed files are **generated from `media/artwork/`**: the catalog block in
+`modules/Artwork.lua`, the contact sheet at `media/poster/artwork-poster.png` and the showcase deck's
+grid at `media/poster/artwork-showcase.png`. Neither gate above can see any of them go stale. `luacheck` only walks Lua, and the harness derives
 its load list from the TOC and cannot shell out to Python — so a piece added, renamed or deleted
 without a regeneration leaves the suite green while the addon and its own README describe a set that
-no longer exists. Run both whenever anything under `media/artwork/` has moved:
+no longer exists. Run all three whenever anything under `media/artwork/` has moved:
 
 ```sh
 python3 tools/artwork/update_catalog.py --check   # exit 1 if modules/Artwork.lua is out of date
@@ -359,11 +363,12 @@ override one by one; the *Mock fidelity that is load-bearing* list below is the 
   point fails the suite instead of hiding in it.
 - `_kit/loader.lua` reproduces the TOC's two varargs by calling each chunk as
   `chunk("PanelMaster", NS)` under an environment where WoW globals resolve to the mock table first
-  and fall back to real `_G`. Both are passed to every file; only the seven that use the folder
-  name bind it — `core/EnvSetup.lua`, `core/CoreSetup.lua`, `core/MediaSetup.lua`,
-  `core/Namespace.lua`, `core/Database.lua`, `core/DebugLogSetup.lua` and `core/PanelMaster.lua`,
-  each handing it to a vendored library that cannot know which folder it was copied into. The
-  rest open `local _, NS = ...` (`M4c-06`).
+  and fall back to real `_G`. Both are passed to every file; only the fourteen that use the folder
+  name bind it — in `core/`, `Namespace.lua`, `EnvSetup.lua`, `Database.lua`, `PanelMaster.lua`,
+  `MediaSetup.lua`, `LauncherSetup.lua`, `LifecycleSetup.lua`, `CoreSetup.lua`, `Compat.lua`,
+  `DebugLogSetup.lua` and `SkinSetup.lua`, and beyond it `modules/Registry.lua`,
+  `settings/Schema.lua` and `settings/OptionsSetup.lua` — nearly all to hand it to a vendored library
+  that cannot know which folder it was copied into. The rest open `local _, NS = ...` (`M4c-06`).
 - `wow_mock.lua` stubs time, combat, metadata and UI APIs plus a universal frame.
 
 ### The degradation stubs, and the gate over them
@@ -387,6 +392,9 @@ table, and Schema for its library half. `tests/run.lua` tells it where to look w
 **instance** `lib:New(descriptor)` returned and not the library table LibStub answers for the same
 name. Core, Slash and Lifecycle (and Schema's instance half) use the two-table form, and the suite's
 header says why for each.
+
+The Skin seam has a ninth case of its own shape: its degraded facade is checked against every name in
+the library's `VOCAB`, and the few members that must answer a value are checked for it.
 
 A member left out on purpose goes in that case's `ignore` list **with its reason**, because otherwise
 a deliberate omission and a bug read identically.

@@ -149,7 +149,7 @@ grep -rn "ScheduleRepeatingTimer\|ScheduleTimer" core modules settings
 
 The sweep reads this addon's own code. The vendored `libs/LibKa0s/OptionsSkinPickerRows.lua` also sets a throttled `OnUpdate`, from v1.83.0, only while the skin picker's rows are drawn locked; it removes itself once the lock clears, and it does no per-panel work.
 
-### `RegisterEvent` — 5 hits
+### `RegisterEvent` — 6 registrations
 
 | Site | Event | Work | Runs in combat? |
 |---|---|---|---|
@@ -158,6 +158,7 @@ The sweep reads this addon's own code. The vendored `libs/LibKa0s/OptionsSkinPic
 | `core/LifecycleSetup.lua` (handler `addon:OnRegenEnabled`, `core/PanelMaster.lua`) | `PLAYER_REGEN_ENABLED` | `NS.Unlock:ResumePending()`, then `NS.Canvas:RenderForCombat(false)` | fires on **leaving** combat, by definition |
 | `core/SkinSetup.lua`, `NS.MaybeShowSkinPicker` | `PLAYER_REGEN_ENABLED` | the first-run skin picker's combat hold: one-shot, on a private target, made only while a start waits out combat | fires on **leaving** combat, by definition |
 | `core/LifecycleSetup.lua` (handler `addon:OnRegenDisabled`, `core/PanelMaster.lua`) | `PLAYER_REGEN_DISABLED` | `NS.Unlock:LockForCombat()` — returns at once unless an unlock is up, else a `RenderAll` that puts it away — then `NS.Canvas:RenderForCombat(true)` — one table read, and a `RenderAll` only when `settings.visibility` is `inCombat` or `outOfCombat` | fires on **entering** combat; it is the pull itself, not work during the fight |
+| `core/LifecycleSetup.lua` (handler `addon:OnAddonLoaded`, `core/PanelMaster.lua`) | `ADDON_LOADED` | `NS.PanelAttach.Settle()`: panels waiting for a target frame look for it again (#13) | when an addon loads on demand, rarely in a fight |
 
 ### `C_Timer` — 0 hits
 

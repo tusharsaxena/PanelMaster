@@ -9,8 +9,11 @@ section; this file is the local how-to.
 ```sh
 tests/_kit/run-automated-tests.sh                            # all four, writes a bundle
 tests/_kit/run-automated-tests.sh --suite complexity          # a subset
-tests/_kit/run-automated-tests.sh --suite lint --suite tests --no-bundle   # the green gate; writes nothing
+tests/_kit/run-automated-tests.sh --suite lint --suite tests --no-bundle   # lint and the Retail test run; writes nothing
+KA0S_KIT_CLIENT=forever tests/_kit/run-automated-tests.sh --suite tests --no-bundle   # the tests as WoW Forever
 ```
+
+The whole green gate is five commands, listed in [`../testing.md`](../testing.md) ▸ *The green gate*.
 
 The runner is **vendored** from `LibKa0s`'s `testkit/` and is byte-identical in every Ka0s addon.
 Never edit `tests/_kit/` — a kit fix goes upstream and is re-vendored, and a local patch is reverted
@@ -24,7 +27,7 @@ silently by the next re-vendor.
 | Suite | Command | Gates the commit? | Gates the tag? |
 |---|---|---|---|
 | `lint` | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | **yes** | **yes** |
-| `tests` | `lua tests/run.lua` | **yes** | **yes** |
+| `tests` | `lua tests/run.lua`, then `KA0S_KIT_CLIENT=forever lua tests/run.lua` | **yes**, both profiles | **yes**, both profiles |
 | `perf` | `lua tests/perf.lua` | no — recorded only | **yes** |
 | `complexity` | `bash tests/_kit/run-automated-tests.sh --suite complexity` (`lizard -l lua -L 1500` over the kit's sighted shadow, at the kit revision the `CLAUDE.md` provenance line pins; a function-count parity mismatch is a fail) | no — recorded only | **yes** |
 
@@ -42,8 +45,8 @@ it, and nothing should.
 **A missing tool is a skip, not a failure**, and the skip is recorded with its reason — so a green
 run that measured nothing cannot be mistaken for a green run that measured everything. At the
 release gate a skip is **NOT EVALUATED** rather than passed. The one exception is an addon that
-ships no `tests/perf.lua`, which is this one: `perf: skip` passes the release gate and **must** be
-stated in the release notes.
+ships no `tests/perf.lua`, and this addon is not one: it has shipped the scenario since 2026-12-20, so
+`perf` must be measured and pass at the release gate.
 
 ## What is here
 

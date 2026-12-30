@@ -68,7 +68,7 @@ tab (`options-ui-§21`).
 
 **The Skin tab is the library's** (skinning-§3). `settings/Panel.lua` builds its entry once with
 `O.AppearanceTab({ owner, get = NS.SkinChoice, set = NS.WriteSkinChoice })` and hands it to
-`O.RenderTabbedSchema` as a host tab; its key, `Appearance`, is the group of the seven `skipRender`
+`O.RenderTabbedSchema` as a host tab; its key, `Appearance`, is the group of the eight `skipRender`
 `skin.*` rows (`settings/Schema.lua`), so it takes that group's place on the strip, **last**, since
 there is no Keybindings tab here. The same call passes `untabbedSkipRender`, which keeps the hidden,
 all-`skipRender` `panel.*` rows' group from drawing an empty **Panel** tab. The first-run skin
@@ -395,7 +395,7 @@ opacity are already the two controls that decide how solid the fill is.
 **How the page composes blocks it cannot put in a schema.** A panel is a registry record with no
 `path`, so these rows are not settings. The composers take a `bind` in place of a path: the
 record-backed arm LibKa0s v1.31.0 added for this page (OptionsCompose minor 4, read by OptionsWidgets
-minor 15). One bind serves all three blocks. It reads the live record by id, writes through
+minor 15). One bind serves all four blocks (the two borders, the bar and the label's font). It reads the live record by id, writes through
 `NS.Registry:Set` like every other control on the page, and converts colors between the record's
 `{ r, g, b, a }` arrays and the named keys the library's codec reads. The rows are drawn two to a line
 with `O.RenderField` into the editor's own rows and never enter `NS.Schema.Schema`, so the CLI keeps
@@ -419,18 +419,18 @@ decision, 2026-09-12), and every swatch's tooltip says the opacity still applies
 
 **The editor's sliders write once per gesture, and the geometry ones preview live** ([#5](https://github.com/tusharsaxena/PanelMaster/issues/5)). `numberField` in `settings/PanelEditorTabs.lua` never writes from `OnValueChanged`, which fires on every step of a drag. For the five fields in `E.PREVIEW_FIELDS` (**Width**, **Height**, **Panel scale**, **X offset** and **Y offset**) each step paints the panel frame alone through `NS.Canvas:Preview`: a shallow copy of the record with the one field replaced (repaired by `Registry.SanitizeField`), drawn through `Canvas.BuildSpec` like any render, so the border, accent bars and artwork follow the previewed size. Nothing is stored and nothing goes on the bus. The release (`OnMouseUp`, which the edit box's Enter also fires) commits once: one `NS.Registry:Set` and one `MSG.PANEL`. A change with no release, a mouse-wheel nudge, is committed by a debounce `C.EDITOR_COMMIT_DELAY` (0.3 s) after the last change; before #5 a wheel change moved the slider and never reached the record. The debounce re-arms rather than commits while the left button is down, so a drag held still mid-gesture is not split into two writes. While a value is pending, the slider's `MSG.PANEL` refresher leaves it alone, so a repaint from elsewhere cannot snap it back under the cursor. A refused write sends no message, so the commit repaints the frame from the record itself. The other sliders (Frame level, Panel opacity, the artwork's) keep the same one-write rule but show their change on release. AceGUI has no cancel gesture, so a preview has no revert path: the next render of the panel from any path draws the stored record.
 
-The library-less stub in `settings/OptionsSetup.lua` answers `BorderGroup` and `BarGroup` with an
-empty row list, so a degraded install draws none of the three blocks rather than raising, which is
+The library-less stub in `settings/OptionsSetup.lua` answers `BorderGroup`, `BarGroup` and `FontGroup`
+with an empty row list, so a degraded install draws none of the four blocks rather than raising, which is
 `options-ui-§1`'s ruling for composed content. `tests/test_options_groups.lua` holds the result: no
-hand-written block on the page, the three composer calls bound, no `options-ui-§16` row in
+hand-written block on the page, the three composer calls in `PanelEditorTabs.lua` bound, no `options-ui-§16` row in
 `ARCHITECTURE.md` ▸ *Documented deviations*, and a control-by-control characterization of what the
 composed blocks draw and write.
 The **General** page has no color, font, border or bar row at all, so `§16` does not engage there.
 
 The class-color intent `options-ui-§17` requires per control is declared in `C.COLOR_CLASS_SOURCE`,
-one entry per color. The three composed swatches also carry it on their rows (`classColor = { source =
+one entry per color. The four composed swatches also carry it on their rows (`classColor = { source =
 C.COLOR_CLASS_SOURCE.<field> }`, stamped as `classColorSource`); the two hand-drawn ones have no row, so
-the map is their only declaration. All five entries are
+the map is their only declaration. All six entries are
 `"player"` — a panel is chrome and tracks no unit — and the map is what an audit reads.
 
 Counts come from `settings/Schema.lua` and `settings/PanelEditorTabs.lua`, and are pinned by the

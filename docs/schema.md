@@ -145,7 +145,7 @@ an older build's sample panels) are deliberately absent from `PANEL_TEMPLATE` an
 from `PANEL_FIELD_TYPE`, so neither is a settable field.
 
 `core/Constants.lua`'s `PANEL_TEMPLATE` is the single definition of that shape — the shipped default
-AND the source every missing field is repaired from. Four sibling maps derive everything else from
+AND the source every missing field is repaired from. Six sibling maps derive everything else from
 it, so adding a field is one template entry plus one row in whichever of these applies:
 
 | Map | Drives |
@@ -171,7 +171,7 @@ adopted — `RAID_CLASS_COLORS` is the table every other UI on the player's scre
 so the source did not change, only who owns it, and the library also memoizes the player's answer on
 success where this copy never did. What stays host-side is the two things the library cannot know:
 which flag pairs with which color (`COLOR_FIELDS`), and whose class each color means
-(`COLOR_CLASS_SOURCE`). All five are `"player"`, and the argument is the same for every one: a panel
+(`COLOR_CLASS_SOURCE`). All six are `"player"`, and the argument is the same for every one: a panel
 is chrome — it is a backdrop the player put behind their own UI, it tracks no unit, and it has no
 unit token to ask about. The declaration is per field anyway, because that is what an audit reads,
 and because the day a panel gains a tracked unit the change is one row.
@@ -179,10 +179,10 @@ and because the day a panel gains a tracked unit the change is one row.
 Because the alpha is still the user's, the color picker stays **enabled** while class color is on —
 and `disabledIf` on a color row is now forbidden outright (anti-pattern #74). It is the only control
 that sets opacity, so graying it out contradicted its own tooltip and left a washed-out class color
-unfixable. On the two hand-drawn swatches (Background color, Artwork color) the label gains an
-`(opacity)` suffix to say which half is live. The three composed ones (both border colors and Bar
-color, [#48](https://github.com/tusharsaxena/PanelMaster/issues/48)) keep the canonical label, and
-every swatch's tooltip carries the collection's own sentence for it (`H.CLASS_COLOR_NOTE`) rather than
+unfixable. Every swatch keeps its label while its companion is ticked: the two hand-drawn ones
+(Background color, Artwork color) and the four composed ones (both border colors and Bar color,
+[#48](https://github.com/tusharsaxena/PanelMaster/issues/48), and the label's Font color). None gains
+an `(opacity)` suffix (owner's decision, 2026-09-12), and every swatch's tooltip carries the collection's own sentence for it (`H.CLASS_COLOR_NOTE`) rather than
 a paraphrase. The companion
 is labeled **`Use class color`**, which is the name the standard gives it. A color added later gets class-color support in
 the renderer, the CLI and the settings page from that one row — nothing re-decides "does this color
@@ -231,9 +231,9 @@ anywhere — the third time that seam has paid for itself.
 `artTexture` defaults to `"None"`, so a record that predates this change renders exactly as before —
 `BuildArtSpec` returns `nil` for it before touching anything else.
 
-The six closed lists are **not** six branches in the field parser (`settings/PanelSchema.lua`). One generic `"enum"` kind reads
-`C.PANEL_FIELD_ENUM` — four rows now, `artFill`, `artRotation`, `artLayer` and `artBlend` — so a
-further enum field later costs one row and no code; `artPoint` rides the shared `"point"` kind that
+The closed lists are **not** a branch each in the field parser (`settings/PanelSchema.lua`). One generic `"enum"` kind reads
+`C.PANEL_FIELD_ENUM` — five rows now, `artFill`, `artRotation`, `artLayer`, `artBlend` and the label's
+`labelOutline` — so a further enum field later costs one row and no code; `artPoint` rides the shared `"point"` kind that
 the panel's own anchor already uses; and `artTexture` has its own `"artwork"` kind validated
 case-insensitively against `Artwork.List()`, mirroring how `"media"` already validates against the
 live LibSharedMedia list and refuses a typo with the real list.
@@ -254,7 +254,7 @@ Two deliberate asymmetries in `Sanitize`:
 
 An **empty** `artCustomPath` is a legitimate state — Custom is picked and the path is not typed yet
 — so only a non-string falls back to the template, the same distinction the accent edge set makes.
-All five closed lists — `artFill`, `artRotation`, `artLayer`, `artBlend` and `artPoint` — snap back
+All five of the artwork's closed lists — `artFill`, `artRotation`, `artLayer`, `artBlend` and `artPoint` — snap back
 to their template default when what is stored is not a member (case-normalized, so `add` is repaired
 to `ADD`), because an unknown `artFill` would otherwise produce a nil size that lands in `SetSize` and
 aborts the rest of that panel's paint. `artBlend` is also defended a step later, in `BuildArtSpec`,
@@ -271,8 +271,8 @@ missing a field added in a later build is repaired the first time it is touched,
 SavedVariables file cannot feed a string width into `SetWidth`. Both halves read one `REPAIR` table,
 so they cannot disagree.
 
-Every `PANEL_TEMPLATE` key has a rule in that table, the five colors (`bgColor`, `borderColor`,
-`accentColor`, `accentBorderColor`, `artColor`) included: a junk color falls back to the template's,
+Every `PANEL_TEMPLATE` key has a rule in that table, the six colors (`bgColor`, `borderColor`,
+`accentColor`, `accentBorderColor`, `artColor`, `labelColor`) included: a junk color falls back to the template's,
 so a bad `accentBorderColor` repairs to black rather than white, and the editor's swatches read with
 the same fallback. The keys stored as given are declared in `R.UNREPAIRED_FIELDS` (`name`,
 `frameName`, `id` — identity, cleaned or stamped by their own verbs), and a headless property case

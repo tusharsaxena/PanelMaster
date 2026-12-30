@@ -83,13 +83,14 @@ record, `media/poster/artwork-showcase.txt`, which `--showcase --check` compares
 `/dev-copilot:wow-screenshot-showcase`: `showcase.json` (the shot list, each shot's setup and slide
 copy), `captures/raw/` (the owner's in-game captures), `captures/cleaned/` and `captures/crops/`
 (the cleaned and cropped captures, with the crop QC under `crops/qc/`), and `showcase/` (the six
-rendered 1920×1080 slides, each as a PNG master and the JPEG that was uploaded, plus `showcase.gif`
-and `social-preview.png`). The README's showcase GIF, its `## Screenshots` section and its *Bundled
+rendered 1920×1080 slides, each as a PNG master and the JPEG that was uploaded, plus the
+animated deck as `showcase.webp` and `showcase.gif`, each with a `-hires` twin, and
+`social-preview.png`). The README's animated showcase WebP, its `## Screenshots` section and its *Bundled
 artwork* image all point at the **CurseForge CDN** copies of those slides rather than at these
 paths: CurseForge serves the project page from its own CDN, so a repo-relative path renders on
 GitHub and nowhere else. Like every non-runtime asset above they are committed but excluded
 wholesale by `.pkgmeta`. These are the sources those uploads were made from; the showcase command
-renders the slides, the GIF and the social preview, and the owner supplies the captures.
+renders the slides, the animations and the social preview, and the owner supplies the captures.
 
 Both the asset requirements and the contribution rules are in
 [artwork-spec.md](artwork-spec.md) and the README; `tools/` is an **accepted, documented deviation**
