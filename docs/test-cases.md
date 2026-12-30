@@ -944,9 +944,9 @@ Total.
 - Panel: the tracking registry is emptied between rebuilds
 - Panel: deleting from the page rebuilds it exactly once (F-002)
 - Panel: renaming from the page rebuilds it exactly once
-- Panel: a rejected rename puts the old name back and does not rebuild
+- Panel: a rejected rename answers no and does not rebuild
 - Panel: creating from the page rebuilds once and lands on the NEW panel
-- Panel: a refused create leaves the typed name alone and does not rebuild
+- Panel: a refused create answers no and does not rebuild
 - Panel: deleting the LAST panel reaches the empty-state branch cleanly
 - Panel: the editor's Delete asks first, naming the panel, and deletes nothing (PM-R-05)
 - Panel: the editor's Reset asks first, naming the panel, and changes nothing (PM-R-05)
@@ -1002,6 +1002,44 @@ Total.
 - Panels page: with no C_Timer.NewTimer the first fill builds the editor at once
 - Panels page: a stand-down between the first show and its fill still fills the page
 - Panels page: a first fill whose frame lands in combat waits for combat's end
+
+### test_save_boxes.lua (35)
+
+- Panel name: typing, leaving and a page redraw store nothing and keep the text
+- Panel name: a tab click away and back keeps the unsaved text
+- Panel name: Enter stores the text, and so does the Save button
+- Panel name: Escape puts the stored text back and lets go of the keys
+- Panel name: unsaved text stays with its panel, and is there when that panel is picked again
+- Panel name: a value written elsewhere shows at once, or waits under unsaved text
+- Panel name: a profile change drops the unsaved text
+- Target frame: typing, leaving and a page redraw store nothing and keep the text
+- Target frame: a tab click away and back keeps the unsaved text
+- Target frame: Enter stores the text, and so does the Save button
+- Target frame: Escape puts the stored text back and lets go of the keys
+- Target frame: unsaved text stays with its panel, and is there when that panel is picked again
+- Target frame: a value written elsewhere shows at once, or waits under unsaved text
+- Target frame: a profile change drops the unsaved text
+- Custom texture path: typing, leaving and a page redraw store nothing and keep the text
+- Custom texture path: a tab click away and back keeps the unsaved text
+- Custom texture path: Enter stores the text, and so does the Save button
+- Custom texture path: Escape puts the stored text back and lets go of the keys
+- Custom texture path: unsaved text stays with its panel, and is there when that panel is picked again
+- Custom texture path: a value written elsewhere shows at once, or waits under unsaved text
+- Custom texture path: a profile change drops the unsaved text
+- Label text: typing, leaving and a page redraw store nothing and keep the text
+- Label text: a tab click away and back keeps the unsaved text
+- Label text: Enter stores the text, and so does the Save button
+- Label text: Escape puts the stored text back and lets go of the keys
+- Label text: unsaved text stays with its panel, and is there when that panel is picked again
+- Label text: a value written elsewhere shows at once, or waits under unsaved text
+- Label text: a profile change drops the unsaved text
+- Panel name: a taken or empty name is refused, said in chat, and stays in the box unsaved
+- Target frame: a name that would back the panel with itself is refused and stays unsaved
+- Target frame, Custom texture path and Label text: emptied and saved, each stores nothing
+- Custom texture path: while another artwork is picked the box is off and saves nothing
+- New panel: an add box, which holds unsaved text until it makes the panel and is then empty
+- New panel: a taken name is refused and stays unsaved; Escape empties the box
+- Save boxes: every EditBox the settings files make is handed to the library's save box
 
 ### test_confirm_combat.lua (6)
 
@@ -1583,6 +1621,7 @@ Total.
 | test_slash.lua | 89 |
 | test_panel.lua | 53 |
 | test_panels_page.lua | 33 |
+| test_save_boxes.lua | 35 |
 | test_confirm_combat.lua | 6 |
 | test_profiles.lua | 27 |
 | test_skinsetup.lua | 16 |
@@ -1621,4 +1660,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1359** |
+| **Total** | **1394** |
