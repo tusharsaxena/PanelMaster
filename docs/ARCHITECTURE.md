@@ -320,10 +320,10 @@ generated directories are named once each and never enumerated per run: `docs/au
 `docs/reviews/`, `docs/automated-tests/`, `docs/revendor/`, `docs/superpowers/`,
 `docs/settings/` (the frozen bundle `/dev-copilot:wow-settings` writes per run),
 `docs/debug-coverage/` (the frozen bundle `/dev-copilot:wow-debug-coverage` writes per run),
+`docs/pre-release-checklist/` (the record `/dev-copilot:wow-release-checklist` writes per run; the
+`attempt.json` beside its dated folders is a living file, not a frozen one),
 `docs/test-sim/` (the frozen bundle `/dev-copilot:wow-test-sim-mode-data` writes per run) and
-`docs/settings-rework/` (the frozen bundle `/dev-copilot:wow-settings-rework` writes per run), the
-last two named by `documentation-§3` from v2.129.0 and skipped by the kit's prose gate from kit
-revision 73.
+`docs/settings-rework/` (history: `docs/settings/` replaced it, and it gets no new bundles).
 
 ### Required (documentation-§3, Tier 1)
 
