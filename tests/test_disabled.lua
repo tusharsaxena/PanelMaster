@@ -69,6 +69,16 @@ local function featureRegistrations()
   return out
 end
 
+--- The game events among them, by name: R_on's half that the client dispatches.
+local function featureEvents()
+  local out = {}
+  for _, entry in ipairs(featureRegistrations()) do
+    local event = entry:match("^event|(.+)$")
+    if event then out[#out + 1] = event end
+  end
+  return out
+end
+
 local function survivorRegistrations()
   local out = {}
   for _, r in ipairs(mocks.__registrations()) do
@@ -309,6 +319,9 @@ test("Disabled 6: firing the events anyway writes nothing, prints nothing, shows
   -- what stops this case asserting on its own silence: an empty registry dispatches nothing whether
   -- the addon stood down or the harness lost the ability to dispatch at all.
   --
+  -- The events are READ FROM THE BASELINE, never listed here (§7 step 6: "every event in R_on"), so
+  -- one added to STAND_UP_EVENTS (core/LifecycleSetup.lua) is fired below without an edit to this case.
+  --
   -- red under: put the registrations back in NS.StandUp's list but not in NS.StandDown's, so the
   -- events stay live -- __fire then reaches a handler and the counts below stop being zero; or
   -- leave the renderer subscribed, so (b)'s registry read finds its target; or drop the master
@@ -316,6 +329,11 @@ test("Disabled 6: firing the events anyway writes nothing, prints nothing, shows
   seed()
   local canvasEv = NS.Canvas.__ev
   assertTrue(canvasEv ~= nil, "the renderer was never subscribed, so there is nothing to lose")
+  local events, namesCombatEntry = featureEvents(), false
+  for _, event in ipairs(events) do
+    if event == COMBAT_ENTRY then namesCombatEntry = true end
+  end
+  assertTrue(namesCombatEntry, "the baseline holds no " .. COMBAT_ENTRY .. ", so nothing below fires combat entry")
   S:Set(ENABLED, false)
 
   local before = svFingerprint()
@@ -323,7 +341,7 @@ test("Disabled 6: firing the events anyway writes nothing, prints nothing, shows
 
   -- (a) through the live registration set, which is what the client walks.
   local fired = 0
-  for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", COMBAT_ENTRY }) do
+  for _, event in ipairs(events) do
     fired = fired + mocks.__fire(event)
   end
   assertEqual(fired, 0, "a game event still reached a handler on a disabled addon")
@@ -344,7 +362,7 @@ test("Disabled 6: firing the events anyway writes nothing, prints nothing, shows
   -- to the method each one was last registered under (kit revision 39 keeps that handler after
   -- unregister). Each must REACH its handler -- a count of 1 -- so the no-effect assertions below
   -- are about the addon's guard and not about a harness that dispatched nothing.
-  for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", COMBAT_ENTRY }) do
+  for _, event in ipairs(events) do
     assertEqual(mocks.__fireUnconditional(NS.addon, event), 1,
       "__fireUnconditional did not reach the handler registered for " .. event)
   end
