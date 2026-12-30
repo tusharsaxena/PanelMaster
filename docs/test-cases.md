@@ -1133,13 +1133,14 @@ Total.
 - Skin unlock: the repaint touches unlocked panels only, and never the panel's own colors
 - Skin unlock: the label takes the skin's accent text role once, at creation
 
-### test_skin_picker.lua (30)
+### test_skin_picker.lua (31)
 
 - Skin picker: the spec names this owner, its seams, the General page's Skin tab, the unlock eye
 - Skin picker: an unseen profile shows it; a seen one does not
 - Skin picker: it shows once after login, two seconds in, from OnEnterWorld
 - Skin picker: the stand-down cancels an unfired login start and gives it back
 - Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once
+- Skin picker: a start held by combat shows a frame after it ends, never in its frame
 - Skin picker: a held start is dropped by the stand-down's HideSkinPicker
 - Skin picker: never while the addon is switched off
 - Skin picker: a new profile and a reset profile show it again
@@ -1240,7 +1241,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_disabled.lua (23)
+### test_disabled.lua (27)
 
 - Disabled 1: enabled, the addon registers, draws and arms its ticker
 - Disabled 3: every registration the addon owns is UNREGISTERED, not gated
@@ -1248,6 +1249,10 @@ Total.
 - Disabled 5: every frame that was shown is hidden, and stays hidden
 - Disabled 5b: an unlocked panel is hidden, stripped and undraggable while stood down (routes A, B, C)
 - Disabled 6: firing the events anyway writes nothing, prints nothing, shows nothing
+- Next frame: the loading screen's repaint runs once, a frame after the event
+- Next frame: a held unlock is replayed a frame after combat ends, and waits out a second pull
+- Next frame: the visibility repaint stays in the combat-end frame
+- Next frame: the stand-down cancels every start still owed
 - Disabled 7: every reserved verb answers, and only FEATURE verbs are refused
 - Disabled 7b: a reserved verb this addon never registered answers the SAME in both states
 - Disabled 7c: both diagnostics forms reach RunDiagnostics, each once, with no refusal
@@ -1628,14 +1633,14 @@ Total.
 | test_skin_outline.lua | 11 |
 | test_skin_literals.lua | 9 |
 | test_skin_unlock.lua | 5 |
-| test_skin_picker.lua | 30 |
+| test_skin_picker.lua | 31 |
 | test_skin_notice.lua | 4 |
 | test_skin_verb.lua | 6 |
 | test_skin_settings.lua | 7 |
 | test_glyphs.lua | 1 |
 | test_launcher.lua | 37 |
 | test_launcher_skin_entry.lua | 1 |
-| test_disabled.lua | 23 |
+| test_disabled.lua | 27 |
 | test_sunnart.lua | 53 |
 | test_libka0s.lua | 45 |
 | test_libka0s_degraded.lua | 17 |
@@ -1660,4 +1665,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1394** |
+| **Total** | **1399** |

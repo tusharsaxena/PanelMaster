@@ -154,16 +154,20 @@ The sweep reads this addon's own code. The vendored `libs/LibKa0s/OptionsSkinPic
 | Site | Event | Work | Runs in combat? |
 |---|---|---|---|
 | `core/PanelMaster.lua`, `addon:OnInitialize` | `PLAYER_LOGIN` | `NS.Panel:Register()` — builds the settings category | no — once |
-| `core/LifecycleSetup.lua` (handler `addon:OnEnterWorld`, `core/PanelMaster.lua`) | `PLAYER_ENTERING_WORLD` | `NS.Canvas:RenderAll()` | login and each zone change; not a combat path |
-| `core/LifecycleSetup.lua` (handler `addon:OnRegenEnabled`, `core/PanelMaster.lua`) | `PLAYER_REGEN_ENABLED` | `NS.Unlock:ResumePending()`, then `NS.Canvas:RenderForCombat(false)` | fires on **leaving** combat, by definition |
-| `core/SkinSetup.lua`, `NS.MaybeShowSkinPicker` | `PLAYER_REGEN_ENABLED` | the first-run skin picker's combat hold: one-shot, on a private target, made only while a start waits out combat | fires on **leaving** combat, by definition |
+| `core/LifecycleSetup.lua` (handler `addon:OnEnterWorld`, `core/PanelMaster.lua`) | `PLAYER_ENTERING_WORLD` | `NS.Canvas:RenderAll()`, a frame later (`NS.NextFrame`) | login and each zone change; not a combat path |
+| `core/LifecycleSetup.lua` (handler `addon:OnRegenEnabled`, `core/PanelMaster.lua`) | `PLAYER_REGEN_ENABLED` | `NS.Canvas:RenderForCombat(false)`, then `NS.Unlock:ResumePending()` a frame later (`NS.NextFrame`) | fires on **leaving** combat, by definition |
+| `core/SkinSetup.lua`, `NS.MaybeShowSkinPicker` | `PLAYER_REGEN_ENABLED` | the first-run skin picker's combat hold: one-shot, on a private target, made only while a start waits out combat; the picker shows a frame later (`NS.NextFrame`) | fires on **leaving** combat, by definition |
 | `core/LifecycleSetup.lua` (handler `addon:OnRegenDisabled`, `core/PanelMaster.lua`) | `PLAYER_REGEN_DISABLED` | `NS.Unlock:LockForCombat()` — returns at once unless an unlock is up, else a `RenderAll` that puts it away — then `NS.Canvas:RenderForCombat(true)` — one table read, and a `RenderAll` only when `settings.visibility` is `inCombat` or `outOfCombat` | fires on **entering** combat; it is the pull itself, not work during the fight |
 | `core/LifecycleSetup.lua` (handler `addon:OnAddonLoaded`, `core/PanelMaster.lua`) | `ADDON_LOADED` | `NS.PanelAttach.Settle()`: panels waiting for a target frame look for it again (#13) | when an addon loads on demand, rarely in a fight |
 
-### `C_Timer` — 0 hits
+### `C_Timer` — 1 site
 
-None. Every delay goes through the addon's AceTimer embed, so each one has a handle that can be
-canceled.
+| Site | Delay | Work | Runs in combat? |
+|---|---|---|---|
+| `core/LifecycleSetup.lua`, `NS.NextFrame` | one frame, **one-shot**, one per key | what the world-entry and combat-exit events owe: the loading screen's repaint, the held unlock, the skin picker a fight held; every handle is canceled by the stand-down (`NS.CancelNextFrame`) | no: the unlock and the picker ask the lockdown again and wait for the next combat exit |
+
+The command's other hits are comments. Every longer delay goes through the addon's AceTimer embed, so
+each one has a handle that can be canceled too.
 
 ### Steppers (`LibKa0s-Stepper-1.0`, `core/StepperSetup.lua`) — 2
 
@@ -241,11 +245,13 @@ on the mock:
 | — | `[TIMING]` lines (`D:OpenTimer`): `Panels page`, `Panels page fill`, `Panels tab: <name>` (`kept` or `built`), `Panels picker`; the Stepper's own run lines; the long-frame watch while logging is on; a `timing` section in `/pm diagnostics` | the owner reads the in-client cost in game |
 
 **What stays one frame, on purpose.** The loading screen's `RenderAll` (`PLAYER_ENTERING_WORLD`,
-under the loading screen, the panels' own display), the stand-up and stand-down repaints (the
+under the loading screen, the panels' own display; one frame after the event), the stand-up and stand-down repaints (the
 latch's edge must leave nothing running), and the combat edges (`RenderForCombat` and
 `Unlock:LockForCombat`: the visibility the player asked for, at the moment the fight starts or
 ends). Nothing else runs in the login, loading-screen or regen frames: `PLAYER_LOGIN` registers the
-settings category, and `PLAYER_REGEN_ENABLED`'s replayed unlock goes through the stepped repaint above 15 panels.
+settings category, and the loading screen's repaint, the replayed unlock and a skin picker held by
+combat each start a frame after their event (`NS.NextFrame`, `core/LifecycleSetup.lua`, PM-069). The
+replayed unlock goes through the stepped repaint above 15 panels.
 No login timer walks SavedVariables.
 
 **Not fixed, with the reason (deviations of this run).**

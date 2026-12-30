@@ -381,6 +381,101 @@ test("Disabled 6: firing the events anyway writes nothing, prints nothing, shows
   cleanup()
 end)
 
+-- ── the next-frame starts (performance-§13) ───────────────────────────────────
+-- The loading screen's repaint, the unlock held by a fight and the skin picker held by a fight each
+-- start a frame after the event that owes them (NS.NextFrame, core/LifecycleSetup.lua). The mock has
+-- no C_Timer.NewTimer, where a start runs at once; these cases lend it one that queues, so one
+-- mocks.__fireTimers() is one frame.
+local function withFrames(fn)
+  local CT = mocks.C_Timer
+  local real = CT.NewTimer
+  CT.NewTimer = function(delay, cb)
+    local t = { fn = cb, delay = delay }
+    t.Cancel = function()
+      local q = mocks.__timers
+      for i = #q, 1, -1 do if q[i] == t then table.remove(q, i) end end
+    end
+    mocks.__timers[#mocks.__timers + 1] = t
+    return t
+  end
+  mocks.__fireTimers()
+  local ok, err = pcall(fn)
+  CT.NewTimer = real
+  mocks.__inCombat = false
+  S:Set(ENABLED, true)
+  NS.Unlock:SetUnlocked(false)
+  mocks.__fireTimers()
+  cleanup()
+  if not ok then error(err, 0) end
+end
+
+local function rendersIn(fn)
+  local real, n = NS.Canvas.RenderAll, 0
+  NS.Canvas.RenderAll = function(...) n = n + 1; return real(...) end
+  local ok, err = pcall(fn)
+  NS.Canvas.RenderAll = real
+  if not ok then error(err, 0) end
+  return n
+end
+
+test("Next frame: the loading screen's repaint runs once, a frame after the event", function()
+  -- red under: a RenderAll called straight from addon:OnEnterWorld (core/PanelMaster.lua).
+  seed()
+  withFrames(function()
+    assertEqual(rendersIn(function()
+      mocks.__fire("PLAYER_ENTERING_WORLD")
+      mocks.__fire("PLAYER_ENTERING_WORLD")
+    end), 0, "the world-entry frame repainted the panels")
+    assertEqual(rendersIn(function() mocks.__fireTimers() end), 1, "two edges in a frame owe ONE repaint")
+  end)
+end)
+
+test("Next frame: a held unlock is replayed a frame after combat ends, and waits out a second pull", function()
+  -- red under: a ResumePending called straight from addon:OnRegenEnabled, or a start that does not
+  -- ask the lockdown again when it fires.
+  seed()
+  withFrames(function()
+    mocks.__inCombat = true
+    NS.Unlock:SetUnlocked(true)
+    mocks.__inCombat = false
+    mocks.__fire("PLAYER_REGEN_ENABLED")
+    assertFalse(NS.State.unlocked, "the unlock was replayed in the combat-end frame")
+    mocks.__inCombat = true
+    mocks.__fireTimers()
+    assertFalse(NS.State.unlocked, "a second pull got draggable panels")
+    assertTrue(NS.Unlock.__hasPending(), "the second pull dropped the held unlock")
+    mocks.__inCombat = false
+    mocks.__fire("PLAYER_REGEN_ENABLED")
+    mocks.__fireTimers()
+    assertTrue(NS.State.unlocked, "the held unlock was never replayed")
+  end)
+end)
+
+test("Next frame: the visibility repaint stays in the combat-end frame", function()
+  seed()
+  withFrames(function()
+    S:Set("settings.visibility", "outOfCombat")
+    mocks.__fireTimers()
+    local n = rendersIn(function() mocks.__fire("PLAYER_REGEN_ENABLED") end)
+    S:Set("settings.visibility", "always")
+    assertEqual(n, 1, "the visibility the player asked for waited past the edge")
+  end)
+end)
+
+test("Next frame: the stand-down cancels every start still owed", function()
+  -- red under: an NS.StandDown that does not call NS.CancelNextFrame.
+  seed()
+  withFrames(function()
+    mocks.__fire("PLAYER_ENTERING_WORLD")
+    mocks.__fire("PLAYER_REGEN_ENABLED")
+    S:Set(ENABLED, false)
+    assertEqual(#mocks.__timers(), 0, "a next-frame start outlived the stand-down")
+    assertEqual(rendersIn(function() mocks.__fireTimers() end), 0, "a canceled start repainted")
+    NS.NextFrame("late", function() error("ran on a stood-down addon") end)
+    assertEqual(#mocks.__timers(), 0, "a stood-down addon armed a start")
+  end)
+end)
+
 -- ── 7. the slash surface ───────────────────────────────────────────────────────
 
 test("Disabled 7: every reserved verb answers, and only FEATURE verbs are refused", function()

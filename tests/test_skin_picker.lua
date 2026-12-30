@@ -180,6 +180,41 @@ test("Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once", clea
   end)
 end))
 
+test("Skin picker: a start held by combat shows a frame after it ends, never in its frame", clean(function()
+  -- red under: a picker regen handler (core/SkinSetup.lua) that shows the picker itself, or a
+  -- NS.HideSkinPicker that leaves the owed start armed (performance-§13).
+  local CT = mocks.C_Timer
+  local real = CT.NewTimer
+  CT.NewTimer = function(delay, cb)
+    local t = { fn = cb, delay = delay }
+    t.Cancel = function()
+      local q = mocks.__timers
+      for i = #q, 1, -1 do if q[i] == t then table.remove(q, i) end end
+    end
+    mocks.__timers[#mocks.__timers + 1] = t
+    return t
+  end
+  local ok, err = pcall(spying, function(calls)
+    local function heldThenOver()
+      mocks.__inCombat = true
+      NS.MaybeShowSkinPicker()
+      mocks.__inCombat = false
+      mocks.__fireEvent("PLAYER_REGEN_ENABLED")
+    end
+    mocks.__fireTimers()
+    heldThenOver()
+    assertEqual(#calls, 0, "the picker was built in the combat-end frame")
+    NS.HideSkinPicker()
+    mocks.__fireTimers()
+    assertEqual(#calls, 0, "a hidden picker's owed start showed it")
+    heldThenOver()
+    mocks.__fireTimers()
+    assertEqual(#calls, 1, "the frame after combat shows it")
+  end)
+  CT.NewTimer = real
+  if not ok then error(err, 0) end
+end))
+
 test("Skin picker: a held start is dropped by the stand-down's HideSkinPicker", clean(function()
   spying(function(calls)
     mocks.__inCombat = true

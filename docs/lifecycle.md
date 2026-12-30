@@ -25,6 +25,7 @@ second teardown path beside the first is the anti-pattern (#85), not an implemen
 |---|---|
 | The renderer's three bus subscriptions | `Canvas:Disable()` — actually unregistered, and the target dropped. Not gated: a handler that early-returns still pays the dispatch. |
 | `PLAYER_ENTERING_WORLD`, `PLAYER_REGEN_ENABLED`, `PLAYER_REGEN_DISABLED`, `ADDON_LOADED` | `NS.StandDown` unregisters each by name; `NS.StandUp` re-registers them. `ADDON_LOADED` is the attach re-resolve (#13). |
+| A start owed to the next frame: the loading screen's repaint, the held unlock, the held skin picker | `NS.StandDown` calls `NS.CancelNextFrame()`, which cancels every handle `NS.NextFrame` holds; `NS.NextFrame` arms nothing while the latch is down. |
 | A frame pick in progress (#13) | `NS.StandDown` calls `Compat.StopFramePick()`, which ends the LibKa0s picker with no callback. |
 | The attach hooks on a target frame (#13) | `HookScript` has no unhook, so `PanelAttach.TargetChanged` is gated on `NS.Lifecycle:IsDown()` (`slash-commands-§7`'s one-way carve-out); `NS.StandUp`'s `RenderAll` re-attaches every panel. |
 | The shared 10Hz mouseover `OnUpdate` | Through the show ladder: `Canvas:Render` passes `spec.shown and spec.mouseover`, so the tracked set empties and `SetMouseoverTracked` takes the script off the driver frame. |

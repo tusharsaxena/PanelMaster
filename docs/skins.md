@@ -46,7 +46,7 @@ addon draws).
 - **The first-run skin picker.** `NS.MaybeShowSkinPicker` shows the library's `O.SkinPicker` while
   the profile's `skin.pickerSeen` is false and the latch is up: once per session two seconds after
   the first `PLAYER_ENTERING_WORLD`, and after every profile event; in combat it waits for
-  `PLAYER_REGEN_ENABLED`. It is titled *Choose a skin*, with this addon's label (`NS.BRAND`, from
+  `PLAYER_REGEN_ENABLED` and shows a frame later. It is titled *Choose a skin*, with this addon's label (`NS.BRAND`, from
   `RegisterOwner`) on its own line above the dropdown (the library's `frame.ownerLabel`). Its eye is the **unlock
   mode** (`spec.preview`, LibKa0s OptionsSkinPicker 11, R6-PV of Ka0sAddonsCommonTasks
   `docs/2026-11-03-SMOKE_ROUND6/`, which overturned the no-eye ruling X6): the addon has no window

@@ -94,6 +94,36 @@ function NS.IsAddonEnabled()
   return NS.Schema:Get(NS.Schema.ENABLED_PATH) ~= false
 end
 
+-- ── Work owed to the frame after an event (performance-§13) ─────────────────────
+-- The frames of PLAYER_ENTERING_WORLD and PLAYER_REGEN_ENABLED already carry every addon's own work,
+-- so what this addon owes at those edges starts a frame later: the loading screen's repaint and the
+-- held unlock (core/PanelMaster.lua), and the first-run skin picker held by a fight
+-- (core/SkinSetup.lua). Each start is a handle kept here by key, so asking twice in a frame starts
+-- once, and NS.StandDown cancels whatever is still owed (slash-commands-§7: no bare C_Timer.After).
+local nextFrame = {}
+
+--- Cancel the start owed under `key`, or every one of them without a key.
+function NS.CancelNextFrame(key)
+  for k, handle in pairs(nextFrame) do
+    if key == nil or k == key then
+      handle:Cancel()
+      nextFrame[k] = nil
+    end
+  end
+end
+
+--- Run `fn` on the next frame, in place of a start still owed under the same `key`. A stood-down
+--- addon owes nothing, so it arms nothing. Without C_Timer.NewTimer, `fn` runs at once.
+function NS.NextFrame(key, fn)
+  NS.CancelNextFrame(key)
+  if NS.Lifecycle and NS.Lifecycle:IsDown() then return end
+  if not (C_Timer and C_Timer.NewTimer) then fn() return end
+  nextFrame[key] = C_Timer.NewTimer(0, function()
+    nextFrame[key] = nil
+    fn()
+  end)
+end
+
 --- Tear the addon's FEATURES down. Called by the latch on the empty -> non-empty edge, and never
 --- directly: a caller that reaches past the latch is the bare stand-up/stand-down the latch exists
 --- to make unreachable.
@@ -104,6 +134,8 @@ end
 --- does the bus subscription go, because a RenderAll after the teardown would be a render nothing
 --- asked for.
 function NS.StandDown()
+  -- First, so no start owed to the next frame can run after the teardown.
+  NS.CancelNextFrame()
   if NS.Canvas then
     NS.Canvas:RenderAll()
     NS.Canvas:Disable()

@@ -117,11 +117,18 @@ end
 --
 -- Registered by NS.StandUp and unregistered by NS.StandDown, so a disabled addon does not watch for
 -- it at all (slash-commands-§7).
+--
+-- The repaint itself starts a frame later (NS.NextFrame, core/LifecycleSetup.lua): it is one
+-- RenderAll, never stepped, but the event's own frame is every addon's (performance-§13).
+local function repaintWorld()
+  if NS.Canvas and NS.Canvas.RenderAll then NS.Canvas:RenderAll() end
+end
+
 function addon:OnEnterWorld()
   -- The loading-screen edge (debug-logging-§8): the renderer's own "rendered" line follows it, so a
   -- pasted log says WHY a repaint ran, not only that it did.
   NS.Debug("Canvas", "entered world: repainting")
-  if NS.Canvas and NS.Canvas.RenderAll then NS.Canvas:RenderAll() end
+  NS.NextFrame("enterWorld", repaintWorld)
   -- The first-run skin picker (core/SkinSetup.lua), once per session, on a profile that has not
   -- closed it: two seconds in, off the login spike, on a timer the stand-down cancels. The stored
   -- skin was applied in OnInitialize; in combat the start holds for PLAYER_REGEN_ENABLED.
@@ -144,11 +151,18 @@ end
 -- pull starts is put away at PLAYER_REGEN_DISABLED onto the same queue (U:LockForCombat), so it is
 -- replayed here too.
 --
--- The pending unlock is resumed FIRST, then the combat repaint runs with `false` passed explicitly:
--- the event is the truth of the transition, so the render does not re-ask a combat API about it.
-function addon:OnRegenEnabled()
+-- The combat repaint runs here, in the event's frame, with `false` passed explicitly: the event is
+-- the truth of the transition, so the render does not re-ask a combat API about it. The held unlock is
+-- replayed a frame later (NS.NextFrame, performance-§13), and it asks the lockdown again first: a pull
+-- in between keeps the queue for the next combat exit.
+local function resumeUnlock()
+  if InCombatLockdown and InCombatLockdown() then return end
   if NS.Unlock and NS.Unlock.ResumePending then NS.Unlock:ResumePending() end
+end
+
+function addon:OnRegenEnabled()
   if NS.Canvas and NS.Canvas.RenderForCombat then NS.Canvas:RenderForCombat(false) end
+  NS.NextFrame("resume", resumeUnlock)
 end
 
 -- Leaving combat has a second job above, and entering it the mirror of that one (below). Both go through

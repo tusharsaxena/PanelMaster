@@ -235,7 +235,8 @@ end
 -- stands up registers), after OnInitialize applied the stored skin; and again after every profile
 -- event (core/Database.lua), because a new, copied or reset profile carries its own `pickerSeen`.
 -- Never while the addon stands down, and never in combat: a start in combat is held for the
--- PLAYER_REGEN_ENABLED edge on a one-shot private target, one at most (LootHistory's idiom). The
+-- PLAYER_REGEN_ENABLED edge on a one-shot private target, one at most (LootHistory's idiom), and
+-- shows a frame after it (NS.NextFrame). The
 -- library's queue waits out combat before it shows the NEXT owner's picker, but a first call with
 -- nothing up shows at once, whatever the lockdown, so this addon's own start is held here.
 --
@@ -391,6 +392,7 @@ end
 function NS.HideSkinPicker()
   dropPickerDeferral()
   dropPickerTimer()
+  NS.CancelNextFrame("picker")
   NS.CancelSkinNoticeRetry()
   local O = NS.Helpers
   if not (O and type(O.HideSkinPicker) == "function") then return end
@@ -415,7 +417,9 @@ function NS.MaybeShowSkinPicker()
     if not pickerTarget then return nil end
     NS.SafeRegisterEvent(pickerTarget, "PLAYER_REGEN_ENABLED", function()
       dropPickerDeferral()
-      NS.MaybeShowSkinPicker()
+      -- A frame after combat ends, never in its frame (performance-§13); the call asks the
+      -- lockdown again, so a pull in between holds the start once more.
+      NS.NextFrame("picker", NS.MaybeShowSkinPicker)
     end, NS.State and NS.State.rejectedEvents)
     return nil
   end
