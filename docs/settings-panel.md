@@ -47,20 +47,22 @@ game's own Settings ▸ AddOns list.
 | Master controls | Reset position | A button under the tab rather than a setting: puts every panel back in the middle of the screen. Sizes, colors and artwork are left alone. Its tooltip is the composer's `resetPositionTooltip`: *"Move every panel back to the middle of the screen."* |
 | Master controls | Reset all settings | The other button: resets this profile to the addon's defaults — settings **and** panels. It asks first. The same thing `/pm resetall`, the header **Defaults** button and **Profiles → Reset Profile** do, and its tooltip says so: *"Reset the current profile to its defaults — the same thing Profiles -> Reset Profile does. Your other profiles are not affected."* |
 | Moving panels | Show names while unlocked | Print each panel's name across it while unlocked. Beside it on the same line, because both set how an unlocked panel looks. |
-| Moving panels | Unlock outline thickness | How thick the gold outline around an unlocked panel is, in UI units. Raise it if you are hunting for a small panel on a busy screen. |
+| Moving panels | Unlock outline thickness (px) | How thick the gold outline around an unlocked panel is, in pixels. Raise it if you are hunting for a small panel on a busy screen. |
 | Moving panels | Snap to grid | Round a dragged panel's position to the grid size beside it. |
-| Moving panels | Grid size | How coarse that grid is, in UI units. |
-| New panels | Default width, Default height | The size new panels start at. Existing panels are not touched. |
+| Moving panels | Grid size (px) | The grid a dragged panel snaps to, in pixels. Grayed while **Snap to grid** is off. |
+| New panels | Default width (px), Default height (px) | The size new panels start at. Existing panels are not touched. |
 | New panels | Default frame strata | The layer new panels start in. Its tooltip is the library's `O.StrataTooltip(C.STRATA)`, after the row's own sentences, so it says what `DIALOG` and above cover (`frame-layering-§1`). |
-| New panels | Default opacity | How see-through new panels start out. |
+| New panels | Default opacity | How see-through new panels start out, as a percent. |
 | Window | Fade windows and displays, Fade-in duration (s), Fade-out duration (s) | The library's three rows (`O.FadeRows`, LibKa0s v1.134.0, LibKa0s#98) at `settings.fade`, `settings.fadeIn` and `settings.fadeOut`: every panel fades in when it shows (General visibility, the master switch, its own Enabled tick, unlocking) and out when it hides, and so do the debug console and the skin picker (in only). On by default, 0.2 s each way; the sliders run 0 to 1 s in 0.05 s steps, 0 is no fade, and both are grayed while the fade is off. The words are the library's. A deleted panel goes at once, never with a fade. |
 | Window | Tool window scale | The library's fourth row (`O.FadeRows{ toolScale = { windows, masterScale } }`, LibKa0s#167, #179) at `settings.toolScale`, 0.5 to 2, step 0.05, default 1. Scales the debug console, copy and skin picker windows; separate from Master scale. A change resizes the open ones at once, each around its own center. Its tooltip is the library's, composed from the windows `settings/Schema.lua`'s `TOOL_SCALE` names: "Scales this addon's debug console, copy and skin picker windows. Separate from Master scale." |
 | Skin | Skin source, the skins, Font and texture, the Scope, Copy to every Ka0s addon… | The library's Skin tab (`O.AppearanceTab`), drawn for this addon's skin owner: where the look comes from (the Ka0s skins or EllesmereUI), which of the nine Ka0s skins, a font and a texture over the skin's default (each with its reset button), the **Font outline** (All text, HUD text only, the default, or Off), **Ignore settings panel** (on for a new profile) and **Ignore fonts**, and the copy to every other loaded Ka0s addon that uses skins. It changes the settings pages (while the panel is not ignored), the debug console and the unlock overlay, never the panels themselves. |
 
-Every **Moving panels** tooltip ends on the same sentence, because the switch those rows depend on is
+Every **Moving panels** tooltip carries the same sentence, because the switch those rows depend on is
 a fixed element of another tab (`options-ui-§15`): *"These only matter while panels are unlocked:
 untick Lock frame on the General page > Master controls, or tick Unlock this panel on Panels >
-General."* Every **New panels** tooltip ends on *"Panels are made on the Panels page."*, and the
+General."* Every **New panels** tooltip carries *"Panels are made on the Panels page."*. After it
+comes the default (*"Default: 4 px."*, `options-ui-§32`), and last of all what the row needs (*"Needs
+Snap to grid."*). The
 Panels page's **New panel** box and **Reset panel…** button point back: *"New panels start at the
 size, layer and opacity set on the General page > New panels."* Location strings are written
 `<Page> > <Tab>` with an ASCII `>`, and say *the General page* because the Panels page has a General

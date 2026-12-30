@@ -430,7 +430,7 @@ local MOVING_NOTE = "These only matter while panels are unlocked: untick Lock fr
 
 test("Layout: Moving panels pairs each switch with what it governs", function()
   -- The flow engine pairs consecutive rows of a group, so this order IS the two lines:
-  -- [Show names while unlocked][Unlock outline thickness] / [Snap to grid][Grid size].
+  -- [Show names while unlocked][Unlock outline thickness (px)] / [Snap to grid][Grid size (px)].
   local want = { "settings.showLabels", "settings.unlockOutlineSize",
                  "settings.snapToGrid", "settings.gridSize" }
   local got = {}
@@ -443,8 +443,47 @@ test("Layout: Moving panels pairs each switch with what it governs", function()
     local row = NS.Schema:FindRow(path)
     assertTrue(not row.startsLine and not row.wide and not row.solo,
       path .. " forces a line break, so the pairing above is not what renders")
-    assertTrue(endsWith(row.tooltip, MOVING_NOTE), path .. " lost the unlock cross-reference")
+    assertTrue(row.tooltip:find(MOVING_NOTE .. " Default: ", 1, true) ~= nil,
+      path .. " lost the unlock cross-reference, or its default sentence does not follow it")
   end
+end)
+
+-- options-ui-§21 (units), §32 (a setting's tooltip states its default) and §33 (opacity is a percent):
+-- docs/settings/2026-12-30, D-5 and D-6. The sentence is the library's own reading of the row, so a
+-- default that moves without its words is red here.
+-- red under: any of the eight losing its default sentence or its unit; a default changed in the row and
+-- not in the tooltip; Default opacity drawn as 0 to 1; Grid size live while Snap to grid is off.
+test("Layout: the Moving panels and New panels rows state their unit and their default", function()
+  local LABELS = {
+    ["settings.showLabels"] = "Show names while unlocked",
+    ["settings.unlockOutlineSize"] = "Unlock outline thickness (px)",
+    ["settings.snapToGrid"] = "Snap to grid",
+    ["settings.gridSize"] = "Grid size (px)",
+    ["settings.defaultWidth"] = "Default width (px)",
+    ["settings.defaultHeight"] = "Default height (px)",
+    ["settings.defaultStrata"] = "Default frame strata",
+    ["settings.defaultAlpha"] = "Default opacity",
+  }
+  local lib = T.mocks.LibStub("LibKa0s-Options-1.0")
+  for path, label in pairs(LABELS) do
+    local row = NS.Schema:FindRow(path)
+    assertEqual(row.label, label)
+    local tail = path == "settings.gridSize" and " Needs Snap to grid." or ""
+    local want = " " .. lib.__defaultSentence(row) .. tail
+    assertTrue(endsWith(row.tooltip, want), ("%s does not end on '%s': %s"):format(path, want, row.tooltip))
+    assertTrue(row.tooltip:find("UI units", 1, true) == nil, path .. " still counts in UI units")
+  end
+  assertEqual(NS.Schema:FindRow("settings.defaultAlpha").isPercent, true, "Default opacity is not a percent")
+  local grid = NS.Schema:FindRow("settings.gridSize")
+  local s = NS.db.profile.settings
+  local was = s.snapToGrid
+  s.snapToGrid = false
+  local off = grid.disabledIf(grid)
+  s.snapToGrid = true
+  local on = grid.disabledIf(grid)
+  s.snapToGrid = was
+  assertEqual(off, true, "Grid size stays live while Snap to grid is off")
+  assertEqual(on, false, "Grid size is gray while Snap to grid is on")
 end)
 
 test("Layout: each New panels default says where panels are made", function()

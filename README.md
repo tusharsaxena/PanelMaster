@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-1399%2F1399_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-1400%2F1400_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Panel Master: Plain backdrop panels behind your UI](https://media.forgecdn.net/attachments/2505/262/panelmaster-showcase-webp.webp)
 
@@ -244,7 +244,7 @@ Blizzard art.
 | The addon will not let me create a panel with a name | Two panels cannot share a frame name, and the frame name ignores punctuation and spacing, so "Chat BG" and "Chat-BG" clash. A name can also look free: a panel *created* as "Alpha" and later renamed still holds `PanelMaster_Panel_Alpha`, and the message names the panel holding it. Only creating is refused for this, never renaming. |
 | I renamed a panel and want to know its frame name | It still reflects the name the panel was *created* with. Hover the **Panel name** box in the settings window to see it. |
 | I cannot address a panel whose name has spaces | `/pm panel` and `/pm rename` read only the first word as the name. Use the id `/pm panels` prints beside each name instead: `/pm panel 3 alpha 0.5`. |
-| I dragged a panel and it jumped somewhere slightly different | Snap to grid is on. Untick **Snap to grid**, or lower **Grid size**, on the General page > Moving panels. |
+| I dragged a panel and it jumped somewhere slightly different | Snap to grid is on. Untick **Snap to grid**, or lower **Grid size (px)**, on the General page > Moving panels. |
 | Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |
 
 ## Reporting a bug

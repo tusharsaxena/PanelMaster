@@ -43,8 +43,8 @@ No other tab gains, loses or moves a row.
 | D-2 | SC-2 | build | | | | open | |
 | D-3 | SC-3 | build | | | | open | |
 | D-4 | SC-4 | fixed | | | | open | |
-| D-5 | SR-1 to SR-3 | fix | | | | open | |
-| D-6 | SR-4 to SR-6 | fix | | | | open | |
+| D-5 | SR-1 to SR-3 | fix | `settings/Schema.lua` | `tests/test_settings_layout.lua` | PANEL-52 | done | SETTINGS D-5, D-6 |
+| D-6 | SR-4 to SR-6 | fix | `settings/Schema.lua` | `tests/test_settings_layout.lua` | PANEL-52 | done | SETTINGS D-5, D-6 |
 | D-7 | SR-7 to SR-9 | fix | | | | open | |
 | D-8 | SR-10 to SR-15 | fix | | | | open | |
 | D-9 | SR-16, SR-17 | fix | | | | open | |

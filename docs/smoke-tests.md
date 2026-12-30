@@ -25,7 +25,7 @@ client and is run when one is available, not per release.
 | LABEL-1 to 13 | Text label | A panel's own line of text (#2): the Label tab, font block, color, position, truncation, layering, click-through, the CLI, copy and delete, a missing font, non-ASCII text; the Label text save box |
 | ATTACH-1 to 18 | Attach to a frame | A panel sized and placed by a target frame with per-side padding (#13): by name and by picker, padding, following moves and resizes, hiding with the target, a missing target found later, detach, panel-to-panel and the loop guard, the drag refusal, chat, combat, reload, diagnostics, copy and disable, a frame that refuses the anchor; under the unlock view, a hidden target, the overlay name's attach state and a waiting panel's drag; a label following a resized target; the panel fading out after its target and in with it; the Target frame save box |
 | ART-1 to 31 | Artwork | The bundled catalog, fills, layers, color, custom paths, Sunn Viewport Art packs; the Custom texture path save box |
-| PANEL-1 to 51 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library, the geometry sliders' live preview and its one write per gesture; the Panels page's first open (band first, editor next frame), kept tabs on a click back, a picker change and a skin switch rebuilding them, the Artwork list after an art pack change; a General tab's first visit drawn above the fold first; the New panel and Panel name save boxes, and unsaved text through a redraw and a profile switch |
+| PANEL-1 to 52 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library, the geometry sliders' live preview and its one write per gesture; the Panels page's first open (band first, editor next frame), kept tabs on a click back, a picker change and a skin switch rebuilding them, the Artwork list after an art pack change; a General tab's first visit drawn above the fold first; the New panel and Panel name save boxes, and unsaved text through a redraw and a profile switch |
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
 | STATE-1 to 8 | Enable and disable | The master switch, live and refused verbs while disabled, the total stand-down, a disable during a stepped repaint |
 | COMBAT-1 to 10 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it, a settings confirmation refused in combat; a held unlock replayed a frame after combat, and kept by a quick second pull |
@@ -54,6 +54,14 @@ client and is run when one is available, not per release.
   **Screen anchor point**, *Show on mouseover only* → **Fade unless hovered**, the Artwork heading
   *Appearance* → **Color and blending**, and the Accent bar heading *Bar* is gone. **Recover panels**
   moved from the old *Editing* tab to **Master controls**.
+- **Labels renamed on 2026-12-31 (settings review, `docs/settings/2026-12-30/`).** The same applies: read the
+  new label where an older check quotes the old one. A size, thickness, offset or padding says its unit, so
+  *Grid size* → **Grid size (px)**, *Width* → **Width (px)**, *Bar thickness* → **Bar thickness (px)** and so
+  on (a panel's own **X offset** and **Y offset** keep their names); *Screen anchor point* → **Anchor point**,
+  with a second row now carrying the old name; *Artwork position* → **Artwork anchor point**; *Label
+  position* → **Label anchor point**; the Label tab's *Font outline* → **Font flags**. Opacities read as a
+  percent. A row that does nothing right now is gray, so turn on what it needs first (**Enable accent
+  bar**, **Enable label**, an artwork, a target frame).
 - `<name>` in a step means any panel you have made. `/pm panel <name> ...` reads only the first
   word as the name, so use a one-word panel for those steps (FRAME-1's `Chat BG` cannot be addressed
   there). Several themes need two or three panels; make them with `/pm new <name>`.
@@ -1118,6 +1126,15 @@ and at least one art pack; skip those without it.
   both profiles are unchanged. Type again without saving, then use **Profiles → Reset Profile** on a spare profile →
   the page holds none of it. Last, type again and `/reload` → it is gone. **Fail:** text shown on another
   panel or carried into another profile, or a Lua error. Result:
+- **PANEL-52. Moving panels and New panels state unit and default (settings review, D-5 and D-6).** Both
+  clients. **General › Moving panels** → the lines read **Show names while unlocked | Unlock outline
+  thickness (px)** and **Snap to grid | Grid size (px)**. Untick **Snap to grid** → **Grid size (px)** goes
+  gray at once; tick it → it is live again at the value it had. Hover each of the four → the tooltip says
+  its default (on, 2 px, on, 4 px), and Grid size's ends *"Needs Snap to grid."* **New panels** → **Default
+  width (px)**, **Default height (px)**, **Default frame strata**, **Default opacity**, the last read as a
+  percent; each tooltip says its default (240 px, 120 px, LOW, 100%). Set the opacity to 50% and make a
+  panel → it is half see-through, and `/pm get settings.defaultAlpha` says 0.50. **Fail:** a slider still
+  live under its switch, a missing default, or a Lua error. Result:
 
 ## PROFILE
 

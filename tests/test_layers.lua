@@ -384,8 +384,10 @@ test("the Default frame strata row's tooltip is the library's O.StrataTooltip ov
   assertTrue(row ~= nil, "no settings.defaultStrata row")
   local tip = NS.Helpers.StrataTooltip(C.STRATA)
   assertTrue(tip ~= "", "the live library answered an empty strata tooltip")
-  assertTrue(row.tooltip:sub(-#tip) == tip,
-    "the row's tooltip does not end on O.StrataTooltip(C.STRATA): " .. tostring(row.tooltip))
+  -- The default sentence closes it, after what the row does (options-ui-§32).
+  local want = tip .. " Default: LOW."
+  assertTrue(row.tooltip:sub(-#want) == want,
+    "the row's tooltip does not end on O.StrataTooltip(C.STRATA) and its default: " .. tostring(row.tooltip))
 end)
 
 test("the panel editor's Frame strata row reads O.StrataTooltip, and Frame level says panels interleave", function()
