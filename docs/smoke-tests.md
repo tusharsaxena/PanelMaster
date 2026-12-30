@@ -2210,6 +2210,11 @@ Owed by the save box run (SB-PM-01 and SB-PM-02, Ka0sAddonsCommonTasks `docs/202
 an empty `Result:` line. PANEL-18's **Okay** button is now the **Save** button inside the box, which PANEL-49
 checks; its other steps and its recorded result stand.
 
+Owed by the settings review (`docs/settings/2026-12-30/`): PANEL-52 to PANEL-56, new, each with an empty
+`Result:` line. Labels moved on the General and Panels pages (*Labels renamed on 2026-12-31*, above), and a row
+that does nothing right now is gray. No signed check changed what it expects to happen on screen, so they keep
+their recorded results.
+
 Owed by PM-069 (`docs/audits/2026-12-31/`): FRAME-40, COMBAT-10 and SKIN-50, new, each with an empty
 `Result:` line. The checks they sit beside (FRAME-39, COMBAT-2, COMBAT-8, SKIN-48) keep their steps and
 their recorded results.

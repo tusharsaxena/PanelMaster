@@ -1,4 +1,4 @@
-Status: building
+Status: closed
 Lenses: coverage, layout, words
 
 # 04 - Plan (2026-12-30)
@@ -42,16 +42,16 @@ No other tab gains, loses or moves a row.
 
 | Decision | Findings | Ruling | Files | Test | Smoke row | Status | Commit |
 |---|---|---|---|---|---|---|---|
-| D-1 | SC-1 | build | `settings/PanelEditorTabs.lua` | `tests/test_settings_layout.lua` | PANEL-53 | done | SETTINGS D-1, D-7 to D-12 |
-| D-2 | SC-2 | build | `core/Constants.lua`, `modules/Registry.lua`, `modules/Canvas.lua`, `settings/PanelEditorTabs.lua` | `tests/test_canvas.lua`, `tests/test_settings_layout.lua` | PANEL-55 | done | SETTINGS D-2 |
-| D-3 | SC-3 | build | `core/Constants.lua`, `modules/Registry.lua`, `modules/Canvas.lua`, `modules/CanvasMouseover.lua`, `settings/PanelEditorTabs.lua` | `tests/test_media.lua`, `tests/test_settings_layout.lua` | PANEL-56 | done | SETTINGS D-3 |
-| D-4 | SC-4 | fixed | | | | open | |
-| D-5 | SR-1 to SR-3 | fix | `settings/Schema.lua` | `tests/test_settings_layout.lua` | PANEL-52 | done | SETTINGS D-5, D-6 |
-| D-6 | SR-4 to SR-6 | fix | `settings/Schema.lua` | `tests/test_settings_layout.lua` | PANEL-52 | done | SETTINGS D-5, D-6 |
-| D-7 | SR-7 to SR-9 | fix | `settings/PanelEditorTabs.lua`, `settings/PanelEditorWords.lua` | `tests/test_settings_layout.lua`, `tests/test_panels_page.lua` | PANEL-54 | done | SETTINGS D-1, D-7 to D-12 |
-| D-8 | SR-10 to SR-15 | fix | `settings/PanelEditorTabs.lua`, `settings/PanelEditorAttach.lua`, `modules/Unlock.lua` | `tests/test_settings_layout.lua`, `tests/test_attach.lua` | PANEL-54 | done | SETTINGS D-1, D-7 to D-12 |
-| D-9 | SR-16, SR-17 | fix | `settings/PanelEditorTabs.lua`, `settings/PanelEditor.lua` | `tests/test_settings_layout.lua`, `tests/test_options_groups.lua` | PANEL-54 | done | SETTINGS D-1, D-7 to D-12 |
-| D-10 | SR-18 to SR-21 | fix | `settings/PanelEditorTabs.lua`, `settings/PanelEditor.lua` | `tests/test_settings_layout.lua`, `tests/test_options_groups.lua` | PANEL-54 | done | SETTINGS D-1, D-7 to D-12 |
-| D-11 | SR-22 to SR-27 | fix | `settings/PanelEditorTabs.lua` | `tests/test_settings_layout.lua` | PANEL-54 | done | SETTINGS D-1, D-7 to D-12 |
-| D-12 | SR-28 to SR-33 | fix | `settings/PanelEditorLabel.lua` | `tests/test_settings_layout.lua`, `tests/test_save_boxes.lua` | PANEL-54 | done | SETTINGS D-1, D-7 to D-12 |
-| D-13 | SR-34 | report | | | | open | |
+| D-1 | SC-1 | build | `settings/PanelEditorTabs.lua` | `tests/test_settings_layout.lua` | PANEL-53 | done | d9186c9 |
+| D-2 | SC-2 | build | `core/Constants.lua`, `modules/Registry.lua`, `modules/Canvas.lua`, `settings/PanelEditorTabs.lua` | `tests/test_canvas.lua`, `tests/test_settings_layout.lua` | PANEL-55 | done | dea827b |
+| D-3 | SC-3 | build | `core/Constants.lua`, `modules/Registry.lua`, `modules/Canvas.lua`, `modules/CanvasMouseover.lua`, `settings/PanelEditorTabs.lua` | `tests/test_media.lua`, `tests/test_settings_layout.lua` | PANEL-56 | done | 736cac1 |
+| D-4 | SC-4 | fixed | `docs/settings-panel.md` | none, a document | none | done | SETTINGS D-4, D-13 |
+| D-5 | SR-1 to SR-3 | fix | `settings/Schema.lua` | `tests/test_settings_layout.lua` | PANEL-52 | done | 96108a3 |
+| D-6 | SR-4 to SR-6 | fix | `settings/Schema.lua` | `tests/test_settings_layout.lua` | PANEL-52 | done | 96108a3 |
+| D-7 | SR-7 to SR-9 | fix | `settings/PanelEditorTabs.lua`, `settings/PanelEditorWords.lua` | `tests/test_settings_layout.lua`, `tests/test_panels_page.lua` | PANEL-54 | done | d9186c9 |
+| D-8 | SR-10 to SR-15 | fix | `settings/PanelEditorTabs.lua`, `settings/PanelEditorAttach.lua`, `modules/Unlock.lua` | `tests/test_settings_layout.lua`, `tests/test_attach.lua` | PANEL-54 | done | d9186c9, 037a909 |
+| D-9 | SR-16, SR-17 | fix | `settings/PanelEditorTabs.lua`, `settings/PanelEditor.lua` | `tests/test_settings_layout.lua`, `tests/test_options_groups.lua` | PANEL-54 | done | d9186c9 |
+| D-10 | SR-18 to SR-21 | fix | `settings/PanelEditorTabs.lua`, `settings/PanelEditor.lua` | `tests/test_settings_layout.lua`, `tests/test_options_groups.lua` | PANEL-54 | done | d9186c9 |
+| D-11 | SR-22 to SR-27 | fix | `settings/PanelEditorTabs.lua` | `tests/test_settings_layout.lua` | PANEL-54 | done | d9186c9, 037a909 |
+| D-12 | SR-28 to SR-33 | fix | `settings/PanelEditorLabel.lua` | `tests/test_settings_layout.lua`, `tests/test_save_boxes.lua` | PANEL-54 | done | d9186c9 |
+| D-13 | SR-34 | report | none here | none | none | done, for the library | SETTINGS D-4, D-13 |
