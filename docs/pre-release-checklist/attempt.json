@@ -528,6 +528,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "README:Tool window scale never named",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Should the README say that General > Window can resize the addon's own windows, with one sentence about Tool window scale?",
+      "evidence": "README.md:112",
+      "before": "The setting is new since 2.2.0 (settings/Schema.lua:893) and the README never names it. General > Window is described only as the place that times the fade.",
+      "after": "Added to The General page and profiles, after the New panels sentence: **Tool window scale**, under Window, makes the debug console, its copy window and the skin picker larger or smaller, and leaves your panels alone.",
+      "recommendation": "Yes. It is new in this release, and the sub-section stays well under its word limit.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
