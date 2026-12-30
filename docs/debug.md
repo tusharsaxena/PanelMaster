@@ -260,7 +260,7 @@ Every other tag below is this addon's own.
 | `TIMING` | the library (`D:OpenTimer`, the Stepper's sink), through `settings/Panel.lua`, `settings/PanelEditor.lua` and `core/StepperSetup.lua` | One line per timed open or transition: `Panels page[ (first)]: <ms> ms (band <ms>, fill <ms>) heap <+MB> MB`, `Panels page fill`, `Panels tab: <name>` ending `kept` or `built`, and `Panels picker`, each saying `(over the <N> ms budget)` past 50 ms (an open) or 16 ms (a transition). A stepped run writes one `<name>: <n> steps, <ms> ms of steps in all, largest step <ms> ms` line (`PanelMaster repaint`, `PanelMaster Panels first fill`) and one per step over twice its 5 ms budget. While logging is on, the long-frame watch writes `long frame: <ms> ms (last work: ...)` for a frame over 100 ms. `/pm diagnostics` ends with a `timing` section of the counts (PL-R-PanelMaster) |
 
 **Repeating paths.** The only steady-state repeating path is the shared 10Hz mouseover `OnUpdate`
-(`modules/Canvas.lua`), which runs every frame for the moment a fade takes. It writes nothing per tick, and the one error it can swallow is a single
+(`modules/CanvasMouseover.lua`), which runs every frame for the moment a fade takes. It writes nothing per tick, and the one error it can swallow is a single
 line (`NS.DebugOnce`). The other repeats are driven by the player or by edges: a General-page slider writes one `[Set]` line per drag, on release (the library's commit), followed by the `[Canvas]` rebuild it caused, and a panel editor slider also writes one `[Set]` line per gesture, on release or a moment after a wheel nudge (#5); a combat edge or a loading screen writes its edge line and one rebuild. None of them logs
 when nothing happened.
 

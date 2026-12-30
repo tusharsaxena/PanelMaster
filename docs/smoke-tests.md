@@ -4,7 +4,7 @@ In-client checks for what the headless suite ([`testing.md`](testing.md)) cannot
 actually looks, dragging with a real mouse, layering against other addons' frames, the settings
 window, the debug console, combat, a second character and a missing library. The unit suites cover
 the logic; this page covers the pixels. Run it before tagging a release, after any change to
-`modules/Canvas.lua`, `modules/Artwork.lua`, `modules/ArtworkGeometry.lua`, `modules/Unlock.lua`,
+`modules/Canvas.lua`, `modules/CanvasMouseover.lua`, `modules/Artwork.lua`, `modules/ArtworkGeometry.lua`, `modules/Unlock.lua`,
 `settings/Panel.lua`, `settings/PanelEditor.lua` or `settings/PanelEditorTabs.lua`, and whenever the
 `## Interface:` is bumped. Start from the state in **Before you start**, turn debug logging on where a
 step says so, and record each check on its `Result:` line (date, PASS or FAIL, who, and what you saw

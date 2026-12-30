@@ -51,7 +51,7 @@ The no-combat-path exemption is the narrow, recorded exit from the wiring MUST. 
 criterion **(a)** — *no `OnUpdate` handler, no repeating ticker, and no event handler doing more
 than occasional work while the player is in combat* — proven by a committed whole-repo sweep.
 
-**This addon has an `OnUpdate` handler, and it runs in combat.** `modules/Canvas.lua`'s `mouseoverTick` is the
+**This addon has an `OnUpdate` handler, and it runs in combat.** `modules/CanvasMouseover.lua`'s `mouseoverTick` is the
 tick and `ensureMouseoverDriver` installs it on a single shared driver, the first time any panel is tracked for
 mouseover:
 
@@ -145,7 +145,7 @@ grep -rn "ScheduleRepeatingTimer\|ScheduleTimer" core modules settings
 
 | Site | Per-tick work | Runs in combat? |
 |---|---|---|
-| `modules/Canvas.lua`, `mouseoverTick` | 10Hz gate (skipped while a fade runs, at most 0.3 s), then `updateMouseover`: one `MouseIsOver` + an alpha step + `SetAlpha` per mouseover-tracked panel | **yes**, whenever any panel has *Fade unless hovered* ticked |
+| `modules/CanvasMouseover.lua`, `mouseoverTick` | 10Hz gate (skipped while a fade runs, at most 0.3 s), then `updateMouseover`: one `MouseIsOver` + an alpha step + `SetAlpha` per mouseover-tracked panel | **yes**, whenever any panel has *Fade unless hovered* ticked |
 
 The sweep reads this addon's own code. The vendored `libs/LibKa0s/OptionsSkinPickerRows.lua` also sets a throttled `OnUpdate`, from v1.83.0, only while the skin picker's rows are drawn locked; it removes itself once the lock clears, and it does no per-panel work.
 

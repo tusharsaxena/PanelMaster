@@ -819,7 +819,7 @@ Total.
 - Schema seam: the live seam is the library's instance, and NS.Schema's names answer it
 - Schema: the grid-size slider and the write seam share one maximum
 
-### test_slash.lua (89)
+### test_slash.lua (81)
 
 - Slash.Register: registers both the short verb and the full-name alias
 - Slash.Version: prefers the TOC metadata over the in-code fallback
@@ -902,6 +902,9 @@ Total.
 - Disabled: the live verbs are never refused (slash-commands-§2)
 - Disabled: the gate is the VERB TABLE's, so the live set is the standard's own
 - Disabled: the refusal is the COLLECTION'S line, built by the library (slash-commands-§7)
+
+### test_slash_profile.lua (8)
+
 - COMMANDS: `profile` sits beside the settings verbs, described through NS.L
 - COMMANDS: the verb order is pinned, twenty-two verbs
 - Profile verb: bare `/pm profile` lists the profiles, current marked, then the hint
@@ -1623,7 +1626,8 @@ Total.
 | test_library_debug.lua | 11 |
 | test_diagnostics.lua | 22 |
 | test_schema.lua | 50 |
-| test_slash.lua | 89 |
+| test_slash.lua | 81 |
+| test_slash_profile.lua | 8 |
 | test_panel.lua | 53 |
 | test_panels_page.lua | 33 |
 | test_save_boxes.lua | 35 |

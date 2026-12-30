@@ -811,7 +811,7 @@ end)
 -- Locking a faded panel is how the player leaves the unlock view, and #8 says the panel "fades
 -- down from here rather than snapping" (TS-6 of docs/test-sim/2026-12-14/).
 -- red under: `f.__fadeAlpha = spec.alpha` removed from updateMouseover's unlocked branch
--- (modules/Canvas.lua), which leaves the reached alpha at the faded floor so the lock snaps to it.
+-- (modules/CanvasMouseover.lua), which leaves the reached alpha at the faded floor so the lock snaps to it.
 test("Canvas: locking a faded panel fades it down from full instead of snapping", function()
   fresh()
   local rec = R:New("Fader", { mouseover = true, mouseoverAlpha = 0, alpha = 1 })

@@ -171,7 +171,7 @@ The call is wrapped in `pcall`.
 
 **When the API is absent.** `false` when the global is missing, the frame is `nil` or the call errors.
 
-**Who calls it.** `modules/Canvas.lua`'s `updateMouseover`, the mouseover fade. The panel never enables mouse input,
+**Who calls it.** `modules/CanvasMouseover.lua`'s `updateMouseover`, the mouseover fade. The panel never enables mouse input,
 because a backdrop that took the mouse would stop being click-through; this shim answers the question
 without claiming the input.
 

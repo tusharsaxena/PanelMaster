@@ -124,6 +124,9 @@ modules\PanelLabel.lua
 # PanelLabel at call time too.
 modules\PanelAttach.lua
 modules\Canvas.lua
+# The resting alpha and the mouseover fade, peeled out of Canvas (layout-§1). AFTER it by convention:
+# the two share NS.Canvas and reach each other only at call time.
+modules\CanvasMouseover.lua
 modules\Unlock.lua
 modules\Diagnostics.lua
 

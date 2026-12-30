@@ -143,7 +143,7 @@ end
 -- Default's is the {1, 0.82, 0, 0.9} gold the outline was typed as; every other skin draws its own
 -- accent at 0.9. Raw SetColorTexture from a token read, which the facade does not record, so a skin
 -- switch repaints it through U:Reskin below. Read here, on a decorate, and never on the 10Hz
--- mouseover path (modules/Canvas.lua).
+-- mouseover path (modules/CanvasMouseover.lua).
 local function paintOutline(o)
   local r, g, b, a = NS.Skin.Color("list.dropLine")
   for _, tex in pairs(o.edges) do tex:SetColorTexture(r, g, b, a) end
