@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-1358%2F1358_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-1359%2F1359_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Panel Master: Plain backdrop panels behind your UI](https://media.forgecdn.net/attachments/2505/262/panelmaster-showcase-webp.webp)
 

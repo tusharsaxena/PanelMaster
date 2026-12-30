@@ -88,6 +88,10 @@ end
 function NS:RegisterProfileCallbacks()
   if not (NS.db and NS.db.RegisterCallback) then return end
   local function reload()
+    -- Text typed into a settings box and not saved goes first (options-ui-§36): it was typed under the
+    -- profile that is gone, and the rebuild ReloadProfile starts below would bring it back into a box
+    -- of the new one, whose panels can carry the same ids.
+    if NS.Helpers and NS.Helpers.DropSaveDrafts then NS.Helpers.DropSaveDrafts() end
     -- A shown first-run skin picker goes down FIRST, unseen (core/SkinSetup.lua): its pending
     -- preview is put back before the new profile's skin is applied, so that profile's whole choice
     -- is what ApplySkinChoice leaves worn. It shows again below when the new profile has not seen it.

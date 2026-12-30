@@ -1012,7 +1012,7 @@ Total.
 - Confirm: out of combat each settings control opens its popup marked as a settings opening
 - Confirm in combat: /pm resetall and /pm deleteall keep their own rule and still act
 
-### test_profiles.lua (26)
+### test_profiles.lua (27)
 
 - Registry.CopyFrom: copies appearance across
 - Registry.CopyFrom: does NOT copy position
@@ -1033,6 +1033,7 @@ Total.
 - Database: a profile switch drops a queued per-panel unlock but keeps a queued global one
 - Database: the profile reload goes through Registry, keeping one sender
 - Profiles: swapping frame names across ids creates no second named frame
+- Profiles: a switch, a copy and a reset each drop the boxes' unsaved text, before the panels reload
 - Panel: the Profiles subcategory is registered
 - Panel: Profiles registers AceDB's own options table
 - Panel: the Profiles page carries the framework contract like every other
@@ -1583,7 +1584,7 @@ Total.
 | test_panel.lua | 53 |
 | test_panels_page.lua | 33 |
 | test_confirm_combat.lua | 6 |
-| test_profiles.lua | 26 |
+| test_profiles.lua | 27 |
 | test_skinsetup.lua | 16 |
 | test_skin_outline.lua | 11 |
 | test_skin_literals.lua | 9 |
@@ -1620,4 +1621,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1358** |
+| **Total** | **1359** |

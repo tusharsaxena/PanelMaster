@@ -313,6 +313,26 @@ test("Profiles: swapping frame names across ids creates no second named frame", 
   if not ok then error(err, 0) end
 end)
 
+-- Unsaved text in the settings boxes was typed under the profile that is gone (options-ui-§36).
+test("Profiles: a switch, a copy and a reset each drop the boxes' unsaved text, before the panels reload", function()
+  -- red under: no DropSaveDrafts in the profile handler, or one after ReloadProfile, whose rebuild
+  -- would have brought the old profile's text back into the new profile's boxes.
+  local H, order = NS.Helpers, {}
+  local drop, reload = H.DropSaveDrafts, R.ReloadProfile
+  H.DropSaveDrafts = function(rows) order[#order + 1] = rows == nil and "drop" or "some"; return drop(rows) end
+  R.ReloadProfile = function(...) order[#order + 1] = "reload"; return reload(...) end
+  local ok, err = pcall(function()
+    T.mocks.__switchProfile("Drafts")
+    NS.db.__fire("OnProfileCopied", NS.db, "Elsewhere")
+    NS.db:ResetProfile()
+  end)
+  H.DropSaveDrafts, R.ReloadProfile = drop, reload
+  T.mocks.__switchProfile("Mock - Realm")
+  fresh()
+  if not ok then error(err, 0) end
+  assertEqual(table.concat(order, ","), "drop,reload,drop,reload,drop,reload")
+end)
+
 -- ── The Profiles settings page ──────────────────────────────────────────────────
 
 test("Panel: the Profiles subcategory is registered", function()

@@ -169,6 +169,11 @@ if not lib then
     KeepDefer = function()
       return function(fn) if type(fn) == "function" then fn() end return true end, noop, false
     end,
+    -- The save box (OptionsSaveBox minor 1, LibKa0s v1.151.0). Each answers what the live member
+    -- answers with nothing to act on: no box made, no state, no unsaved text to drop. The Panels page,
+    -- the one caller of SaveBox, is never drawn on this arm.
+    SaveBox = function() return nil end, SaveBoxState = function() return nil end,
+    DropSaveDrafts = noop,
     -- NO `__`-PREFIXED LIBRARY INTERNALS BELOW, and their absence is a decision rather than an
     -- oversight. Twelve of them used to sit here -- __pages, __panels, __panelFor, the six chrome
     -- band primitives, __tabArtHeight and __resetTabArtHeight -- and the only reason recorded for
