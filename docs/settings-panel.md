@@ -105,6 +105,7 @@ the same size whether you have two panels or twenty. The controls, in full:
 | Delete panel… | Remove the panel. It asks first, naming the panel: *Delete the panel "<name>"? This cannot be undone.* |
 | Panel name | Rename the panel. A save box: Enter or Save applies, and a taken or empty name is refused and stays in the box. Its tooltip shows the frame name other addons can anchor to — renaming does not change it. |
 | Copy settings from panel | Copy everything from another panel except its name and its position (anchor and offsets): size and scale, layer, opacity and fade, background, border, accent bar, artwork, label, and whether it is enabled. This panel stays where it is. |
+| Panel visibility | When this panel is shown: **Always**, **Only in combat** or **Only out of combat**, under the *General* tab's **Visibility** heading. It works together with **General visibility** on the General page, which still applies to every panel, so a panel shows only when both allow it. An unlocked panel shows either way. Copied by *Copy style from*. |
 | Panel opacity | How visible the whole panel is: background, border, accent bars and artwork together, under the *General* tab's **Visibility** heading. Multiplies with the opacity in each color, and **Master opacity** on the General page > Master controls multiplies it in turn. |
 | Faded opacity | How visible it is the rest of the time. 0 hides it completely. Sits beside *Panel opacity*, because you choose one against the other. Needs *Fade unless hovered*. |
 | Fade unless hovered | Keep the panel faded until your cursor is over it. Alone on the line under the two sliders. |
@@ -224,7 +225,7 @@ addon's adoption. `tests/test_panels_page.lua` holds the group, its `Show` under
 | Page | Tabs | Rows per tab |
 |---|---|---|
 | General | **Master controls**, **Moving panels**, **New panels**, **Window**, **Skin** | 7, 4, 4, 4, 8 — 27 schema rows; the Window tab's 4 are composed by `O.FadeRows`, and the Skin tab's 8 are `skipRender` and drawn by the library's tab |
-| Panels | **General**, **Size and position**, **Background and border**, **Accent bar**, **Artwork**, **Label** | 9, 16, 6, 11, 16, 10 — bespoke controls, not schema rows. `General` carries the six page-wide acts and the three **Visibility** controls, and is **first**, which is what `options-ui-§14` requires of the escape it grants (standard v2.40.0); the chrome band keeps the picker and the create box, one row. |
+| Panels | **General**, **Size and position**, **Background and border**, **Accent bar**, **Artwork**, **Label** | 9, 16, 6, 11, 16, 10 — bespoke controls, not schema rows. `General` carries the six page-wide acts and the **Visibility** controls, and is **first**, which is what `options-ui-§14` requires of the escape it grants (standard v2.40.0); the chrome band keeps the picker and the create box, one row. |
 | Profiles | none | AceDBOptions' own page |
 
 A **color** is one control in those counts even though it emits two widgets (the swatch and its
@@ -349,7 +350,7 @@ spacer under the heading and, above every heading but a tab's first, its 10 px g
 What sits under each, line by line:
 
 - **General.** *Panel*: [Panel name][Copy settings from panel] / [Enable this panel][Unlock this
-  panel]. *Visibility*: *Panel opacity*, then [Fade unless hovered][Faded opacity].
+  panel]. *Visibility*: [Panel visibility][Panel opacity], then [Fade unless hovered][Faded opacity].
   Then [Reset panel…][Delete panel…] with no heading (`options-ui-§7`, *No heading over an act*),
   set off from *Visibility* by the same gap that sits above a heading, so the acts do not read as
   part of it. *Panel* is the band picker's own noun; the identity block cannot sit unheaded,
@@ -476,8 +477,8 @@ its drawer:
   rows now are. No stored path moved.
 
   Since 2026-12-31 the switch **leads the row it governs**: [Fade unless hovered][Faded opacity], with
-  the slider gray while the switch is off, and *Panel opacity*, which applies either way, on the line
-  above (`docs/settings/2026-12-30/`, D-7). Before that the two sliders shared a row with the switch
+  the slider gray while the switch is off, and *Panel visibility* and *Panel opacity*, which apply
+  either way, on the line above (`docs/settings/2026-12-30/`, D-7). Before that the two sliders shared a row with the switch
   alone below them, so the switch came after a row that did nothing until it was ticked.
 
 **Unlock panels** left the Editing (now *Moving panels*) tab in the settings-revamp pass and is `Lock frame` on Master
@@ -575,7 +576,7 @@ panel's **Visibility** block between the toggles and the acts:
 | 1 | **Panel name**, **Copy settings from panel** |
 | 2 | **Enable this panel**, **Unlock this panel** |
 | heading | **Visibility** |
-| 3 | **Panel opacity** |
+| 3 | **Panel visibility**, **Panel opacity** |
 | 4 | **Fade unless hovered**, **Faded opacity** |
 | 5 | **Reset panel…**, **Delete panel…** (no heading) |
 

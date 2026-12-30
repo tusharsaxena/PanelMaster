@@ -376,6 +376,85 @@ test("Canvas.BuildSpec: general visibility gates the panel alongside the two ena
   assertFalse(Canvas.BuildSpec(rec, { visibility = "always", enabled = false }, false).shown)
 end)
 
+-- One panel's own rule (docs/settings/2026-12-30, D-2), beside General visibility.
+-- red under: BuildSpec not reading rec.visibility, or reading it INSTEAD of the general setting.
+test("Canvas.BuildSpec: a panel's own visibility combines with General visibility", function()
+  local function shown(own, general, inCombat)
+    return Canvas.BuildSpec({ visibility = own }, { visibility = general }, inCombat).shown
+  end
+  -- The default, and a record that predates the field, show exactly when they did.
+  assertEqual(C.PANEL_TEMPLATE.visibility, "always")
+  assertTrue(shown(nil, "always", false)); assertTrue(shown("always", "always", true))
+  assertTrue(shown("inCombat", "always", true)); assertFalse(shown("inCombat", "always", false))
+  assertFalse(shown("outOfCombat", "always", true)); assertTrue(shown("outOfCombat", "always", false))
+  -- Both rules have to say yes.
+  assertFalse(shown("inCombat", "never", true)); assertFalse(shown("inCombat", "outOfCombat", true))
+  assertFalse(shown("inCombat", "outOfCombat", false)); assertFalse(shown("always", "inCombat", false))
+  -- And it cannot bring back a panel its own switch turned off.
+  assertFalse(Canvas.BuildSpec({ enabled = false, visibility = "inCombat" }, {}, true).shown)
+end)
+
+-- red under: the edge repainting every panel for one panel's rule, a repaint when no panel uses it, the
+-- edge's own truth not handed to the render, or a disabled panel painted.
+test("Canvas.RenderForCombat: repaints only the panels whose own visibility depends on combat", function()
+  local settings = NS.db.profile.settings
+  local was = settings.visibility
+  settings.visibility = "always"
+  R:DeleteAll()
+  local plain, fight, calm = R:New("Plain"), R:New("Fight"), R:New("Calm")
+  local off = R:New("Off")
+  local painted = {}
+  local real = Canvas.Render
+  Canvas.Render = function(self, id, inCombat)
+    painted[#painted + 1] = R:Get(id).name
+    return real(self, id, inCombat)
+  end
+  local ok, err = pcall(function()
+    assertFalse(Canvas:RenderForCombat(true), "an edge with no panel using it repainted")
+    assertEqual(#painted, 0)
+    R:Set(fight.id, "visibility", "inCombat")
+    R:Set(calm.id, "visibility", "outOfCombat")
+    R:Set(off.id, "visibility", "inCombat"); R:Set(off.id, "enabled", false)
+    assertFalse(Canvas:FrameFor(fight.id).__spec.shown, "shown out of combat")
+    for i = #painted, 1, -1 do painted[i] = nil end
+    assertTrue(Canvas:RenderForCombat(true))
+    assertEqual(table.concat(painted, ","), "Fight,Calm")
+    assertTrue(Canvas:FrameFor(fight.id).__spec.shown, "the fight's panel did not appear")
+    assertFalse(Canvas:FrameFor(calm.id).__spec.shown, "the calm panel stayed up")
+    assertTrue(Canvas:FrameFor(plain.id).__spec.shown, "the edge touched a panel shown always")
+    assertTrue(Canvas:RenderForCombat(false))
+    assertFalse(Canvas:FrameFor(fight.id).__spec.shown, "the fight's panel outlived the fight")
+    assertTrue(Canvas:FrameFor(calm.id).__spec.shown)
+    -- Under Never no panel can show, so the edge paints nothing.
+    settings.visibility = "never"
+    assertFalse(Canvas:RenderForCombat(true))
+    settings.visibility = "always"
+    -- Unlocking shows it out of combat all the same: a panel you cannot see cannot be placed.
+    NS.Unlock:SetPanelUnlocked(fight.id, true)
+    assertTrue(Canvas:FrameFor(fight.id):IsShown(), "an unlocked panel stayed hidden by its own rule")
+    NS.Unlock:SetPanelUnlocked(fight.id, false)
+  end)
+  Canvas.Render = real
+  settings.visibility = was
+  R:DeleteAll()
+  if not ok then error(err, 0) end
+end)
+
+-- red under: enumMatch comparing case by case, or the field left out of ENUM_FIELDS.
+test("Registry: visibility takes its three words in any case, refuses never, and is copied", function()
+  R:DeleteAll()
+  local a, b = R:New("One"), R:New("Two")
+  assertTrue((R:Set(a.id, "visibility", "INCOMBAT")))
+  assertEqual(R:Get(a.id).visibility, "inCombat")
+  local ok, why = R:Set(a.id, "visibility", "never")
+  assertFalse(ok and true or false)
+  assertEqual(why, "expected one of: always, inCombat, outOfCombat")
+  assertTrue((R:CopyFrom(b.id, a.id)))
+  assertEqual(R:Get(b.id).visibility, "inCombat", "the copy left the visibility behind")
+  assertEqual(R.SanitizeField("visibility", "sometimes"), "always")
+  R:DeleteAll()
+end)
+
 test("Canvas.BuildSpec: master scale MULTIPLIES the panel's own rather than replacing it", function()
   -- Dies under `spec.scale = masterScale(settings)`: the per-panel value would vanish and this
   -- would read 2 instead of 3.

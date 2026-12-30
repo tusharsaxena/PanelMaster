@@ -60,8 +60,8 @@ profile-scoped) and `defaults/Global.lua` (`schemaVersion = 0` and LibDBIcon's `
 `settings/Schema.lua` holds **27 rows in 5 tabs** (as measured 2026-12-28) — `Master controls` (7, composed), `Moving panels` (4),
 `New panels` (4), `Window` (4, composed by `O.FadeRows`: the fade, LibKa0s#98, and Tool window scale, LibKa0s#167) and the Skin tab's eight `skin.*` rows (all `skipRender`, drawn by the library's
 `O.AppearanceTab`; [skins.md](skins.md)) — on a `LibKa0s-Schema-1.0` runtime behind this addon's own seam names, and is the
-sole sender of `SettingsChanged`. The same runtime also holds the **66 per-panel `panel.<field>`
-rows** (as measured 2026-12-16: one per `C.PANEL_FIELD_ORDER` field except `name`) that `settings/PanelSchema.lua` generates (below); they are hidden from every profile
+sole sender of `SettingsChanged`. The same runtime also holds the **67 per-panel `panel.<field>`
+rows** (as measured 2026-12-31: one per `C.PANEL_FIELD_ORDER` field except `name`) that `settings/PanelSchema.lua` generates (below); they are hidden from every profile
 surface. `global.minimap.shown` is the one `db.global` row, and it inverts.
 
 **The panel registry (`architecture-§5`).** The panel set is the addon's one structural registry:
@@ -224,7 +224,7 @@ the `tests/test_launcher.lua` cases that hold it, are in [schema.md](schema.md).
 | Event | Handler | Why |
 |---|---|---|
 | `PLAYER_ENTERING_WORLD` | `NS.ArmSkinPicker()`, and `Canvas:RenderAll()` a frame later (`NS.NextFrame`) | Panels are drawn here, not at `OnEnable`: every panel is anchored to `UIParent`, and `UIParent`'s final size and the frame anchors are settled by this event, not that early. (Off-screen recovery is on demand only, `/pm recover`.) The first-run skin picker's login start is armed here, once per session, two seconds in (`core/SkinSetup.lua`). |
-| `PLAYER_REGEN_ENABLED` | `Canvas:RenderForCombat(false)`, then `Unlock:ResumePending()` a frame later (`NS.NextFrame`) | Replays a combat-deferred unlock (one requested in combat, or one put away at the pull), and repaints if `settings.visibility` is one of the two modes that depend on the combat state. |
+| `PLAYER_REGEN_ENABLED` | `Canvas:RenderForCombat(false)`, then `Unlock:ResumePending()` a frame later (`NS.NextFrame`) | Replays a combat-deferred unlock (one requested in combat, or one put away at the pull), and repaints for the visibility rules that depend on the combat state: every panel when `settings.visibility` does, else only the panels whose own `visibility` does. |
 | `PLAYER_REGEN_DISABLED` | `Unlock:LockForCombat()`, then `Canvas:RenderForCombat(true)` | Puts away an unlock made before the pull, onto the queue `PLAYER_REGEN_ENABLED` replays, so no panel is draggable in combat. Then the other half of the general-visibility rule (`options-ui-§15`). Panels are non-secure, so showing or hiding one at the start of a pull needs no gate. |
 | `ADDON_LOADED` | `PanelAttach.Settle()` | A panel attached to a frame that did not exist yet ([#13](https://github.com/tusharsaxena/PanelMaster/issues/13)) looks again: the frame may belong to the addon that just loaded. Only panels already drawn are retried, so nothing paints before the first `PLAYER_ENTERING_WORLD`. |
 | `PLAYER_LOGIN` | `Panel:Register()` | A second **eager** attempt at settings-category registration. Subscribed from `OnInitialize`, not `OnEnable`: AceAddon runs `OnEnable` from inside its own `PLAYER_LOGIN` handler, and subscribing mid-dispatch misses that firing. |

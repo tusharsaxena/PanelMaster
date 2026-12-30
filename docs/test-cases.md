@@ -191,7 +191,7 @@ Total.
 - Panel rows: R:Reset drops a key the template does not declare, as the wipe did
 - Panel rows: a library-less Schema load drives the same panel writes
 
-### test_canvas.lua (41)
+### test_canvas.lua (44)
 
 - Canvas.BuildSpec: carries the record's geometry through
 - Canvas.BuildSpec: repairs invalid values rather than passing them to a frame
@@ -225,6 +225,9 @@ Total.
 - Canvas: one level apart is enough to separate two panels completely
 - Canvas.VisibilityShows: the two combat modes are the answers a boolean could not give
 - Canvas.BuildSpec: general visibility gates the panel alongside the two enables
+- Canvas.BuildSpec: a panel's own visibility combines with General visibility
+- Canvas.RenderForCombat: repaints only the panels whose own visibility depends on combat
+- Registry: visibility takes its three words in any case, refuses never, and is copied
 - Canvas.BuildSpec: master scale MULTIPLIES the panel's own rather than replacing it
 - Canvas.BuildSpec: master alpha fades the panel AND its mouseover floor
 - Canvas.RenderForCombat: repaints only for the two settings that depend on combat
@@ -1616,7 +1619,7 @@ Total.
 | test_envsetup.lua | 4 |
 | test_registry.lua | 54 |
 | test_panel_schema.lua | 21 |
-| test_canvas.lua | 41 |
+| test_canvas.lua | 44 |
 | test_unlock.lua | 32 |
 | test_fade.lua | 19 |
 | test_layers.lua | 21 |
@@ -1674,4 +1677,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1404** |
+| **Total** | **1407** |

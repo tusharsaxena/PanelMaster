@@ -184,6 +184,9 @@ local PANEL_PIN = {
   level = "0",
   mouseover = "false",
   mouseoverAlpha = "0",
+  -- Added 2026-12-31 by the settings review (D-2). A profile without it is filled with "always", which is
+  -- what every panel did before the field existed.
+  visibility = '"always"',
   name = "\"Panel\"",
   padBottom = "0",
   padLeft = "0",

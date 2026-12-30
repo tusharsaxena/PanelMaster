@@ -32,6 +32,7 @@ E.UNIT = {
 
 -- Field → the option list whose label a dropdown shows for the stored token.
 local OPTIONS = {
+  visibility = C.PANEL_VISIBILITY_OPTIONS,
   artFill = C.ART_FILL_OPTIONS, artRotation = C.ART_ROTATION_OPTIONS,
   artLayer = C.ART_LAYER_OPTIONS, artBlend = C.ART_BLEND_OPTIONS,
 }

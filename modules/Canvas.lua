@@ -192,11 +192,13 @@ function Canvas.BuildSpec(rec, settings, inCombat)
     -- made a rename swap frames. NS.Registry owns the fallback for a record that predates the stored
     -- field, so this stays the one reader rather than a second copy of the rule.
     frameName = NS.Registry.FrameName(rec),
-    -- Three independent switches folded into one answer: the addon-wide master, the addon-wide
-    -- visibility rule (options-ui-§15) and the panel's own.
+    -- Four independent switches folded into one answer: the addon-wide master, the addon-wide
+    -- visibility rule (options-ui-§15), the panel's own enable and its own visibility rule. The two
+    -- rules combine: a panel shown only in combat stays hidden under General visibility's Never.
     shown     = (settings.enabled ~= false)
                 and Canvas.VisibilityShows(settings.visibility, inCombat)
-                and (rec.enabled ~= false),
+                and (rec.enabled ~= false)
+                and Canvas.VisibilityShows(rec.visibility, inCombat),
   }
   addGeometry(spec, rec, settings)
   addAppearance(spec, rec, settings)
@@ -982,9 +984,27 @@ end
 -- Published for tests/perf.lua, which measures one step at a time.
 Canvas.__renderStep = renderStep
 
--- Repaint on a combat transition, and ONLY when the general-visibility setting is one of the two
--- that depend on it (options-ui-§15). `Always` and `Never` answer the same thing in and out of
--- combat, so the common case costs one table read per pull instead of a full RenderAll.
+-- Whether a visibility rule answers differently in and out of combat.
+local function readsCombat(mode) return mode == "inCombat" or mode == "outOfCombat" end
+
+-- Repaint the drawn panels whose OWN visibility depends on combat (docs/settings/2026-12-30, D-2), and
+-- answer how many. One pass over the record list and one read each; with none choosing it, nothing is
+-- painted. A disabled panel is skipped, since it stays hidden either way.
+local function renderOwnForCombat(inCombat)
+  local n = 0
+  for _, rec in ipairs(NS.Registry:All()) do
+    if readsCombat(rec.visibility) and rec.enabled ~= false and active[rec.id] then
+      Canvas:Render(rec.id, inCombat)
+      n = n + 1
+    end
+  end
+  return n
+end
+
+-- Repaint on a combat transition, and ONLY when a visibility rule depends on it: every panel when the
+-- general-visibility setting does (options-ui-§15), else only the panels whose own rule does. `Always`
+-- and `Never` answer the same thing in and out of combat, so the common case costs one read per panel
+-- per pull instead of a full RenderAll, and under `Never` no panel's own rule can show it.
 --
 -- Returns whether it repainted, which is the part a headless test can see: the alternative is a
 -- case that asserts on frame state and passes for the wrong reason when nothing was drawn at all.
@@ -993,7 +1013,15 @@ Canvas.__renderStep = renderStep
 -- at PLAYER_REGEN_DISABLED no combat API reliably reads true yet, so the event is the answer.
 function Canvas:RenderForCombat(inCombat)
   local mode = currentSettings().visibility
-  if mode ~= "inCombat" and mode ~= "outOfCombat" then return false end
+  if mode == "never" then return false end
+  if not readsCombat(mode) then
+    local n = renderOwnForCombat(inCombat)
+    if n > 0 then
+      NS.Debug("Canvas", "combat %s: repainted %s panel(s) with their own visibility",
+        inCombat and "entered" or "left", n)
+    end
+    return n > 0
+  end
   -- The combat edge, logged only when the renderer acts on it (debug-logging-§8: an edge the addon
   -- does not react to needs no line), so "Always" stays silent across a whole dungeon of pulls.
   NS.Debug("Canvas", "combat %s: repainting for visibility '%s'", inCombat and "entered" or "left", mode)

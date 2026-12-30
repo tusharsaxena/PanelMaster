@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-1404%2F1404_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-1407%2F1407_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Panel Master: Plain backdrop panels behind your UI](https://media.forgecdn.net/attachments/2505/262/panelmaster-showcase-webp.webp)
 
@@ -77,8 +77,8 @@ The Panels page edits one panel at a time, under six tabs. Size and position tak
 the frame strata and the frame level, while Background and border and Accent bar cover the look. The
 Label tab writes a line of text on the panel, such as "Damage Meter", once you tick **Enable
 label**, in the font, size, outline and color you choose, pinned to any corner, edge or the middle.
-Opacity, and a fade that keeps the panel dim until you hover it, sit on the General tab under
-Visibility. Any of the colors can follow your class color. Small changes are quicker from chat: `/pm
+Opacity, a fade that keeps the panel dim until you hover it, and the choice to show the panel only
+in combat or only out of it sit on the General tab under Visibility. Any of the colors can follow your class color. Small changes are quicker from chat: `/pm
 panel ChatBG width 420`, or `/pm panel ChatBG labelEnabled true` and then `/pm panel ChatBG
 labelText Damage Meter` for a label.
 

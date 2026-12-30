@@ -489,8 +489,8 @@ local function buildPanelEditor(ctx, parent, rec)
       #order == 0
         and "Make another panel first, then you can copy its settings onto this one."
         or ("Copy everything from another panel except its name and its position (anchor and "
-            .. "offsets): size and scale, layer, opacity and fade, background, border, accent bar, "
-            .. "artwork, label, and whether it is enabled. This panel stays where it is."))
+            .. "offsets): size and scale, layer, visibility, opacity and fade, background, border, accent "
+            .. "bar, artwork, label, and whether it is enabled. This panel stays where it is."))
     identityRow:AddChild(copyFrom)
 
     local toggleRow = editorRow(group)
@@ -548,7 +548,13 @@ local function buildPanelEditor(ctx, parent, rec)
     -- cannot simply be folded into the background color's alpha, however much the two look alike.
     -- Master opacity on the General page multiplies it in turn, and its tooltip says so
     -- (options-ui-§21, *Rows a Master row multiplies*).
+    --
+    -- Panel visibility leads the block: whether the panel shows at all comes before how strongly. Its
+    -- words and values are General visibility's, without Never (options-ui-§21, *Shared family names*).
     local opacityRow = editorRow(group)
+    optionDropdown(opacityRow, "Panel visibility", "visibility", C.PANEL_VISIBILITY_OPTIONS,
+      "When this panel is shown. General visibility on the General page > Master controls still applies "
+      .. "to every panel.")
     numberField(opacityRow, "Panel opacity", "alpha", 0, 1, 0.05,
       "How visible the whole panel is: background, border, accent bars and artwork together. "
       .. "Multiplies with the opacity set in each color. This is also the opacity a mouseover panel "

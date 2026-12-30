@@ -43,7 +43,7 @@ No other tab gains, loses or moves a row.
 | Decision | Findings | Ruling | Files | Test | Smoke row | Status | Commit |
 |---|---|---|---|---|---|---|---|
 | D-1 | SC-1 | build | `settings/PanelEditorTabs.lua` | `tests/test_settings_layout.lua` | PANEL-53 | done | SETTINGS D-1, D-7 to D-12 |
-| D-2 | SC-2 | build | | | | open | |
+| D-2 | SC-2 | build | `core/Constants.lua`, `modules/Registry.lua`, `modules/Canvas.lua`, `settings/PanelEditorTabs.lua` | `tests/test_canvas.lua`, `tests/test_settings_layout.lua` | PANEL-55 | done | SETTINGS D-2 |
 | D-3 | SC-3 | build | | | | open | |
 | D-4 | SC-4 | fixed | | | | open | |
 | D-5 | SR-1 to SR-3 | fix | `settings/Schema.lua` | `tests/test_settings_layout.lua` | PANEL-52 | done | SETTINGS D-5, D-6 |

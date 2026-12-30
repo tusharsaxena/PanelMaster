@@ -21,10 +21,11 @@ The canvas repaints that one panel and the open editor refreshes in place. `Reco
 `Canvas.BuildSpec(record, settings, inCombat)` is **pure**: record + settings + the combat state →
 exactly what the frame should look like, with every value already validated and clamped. All of
 "what does this panel render as" is therefore unit-testable headlessly, and `applySpec` is a thin,
-uninteresting application of the result. `spec.shown` folds **three** independent switches into one
+uninteresting application of the result. `spec.shown` folds **four** independent switches into one
 answer so no call site has to remember them: the addon-wide master (`settings.enabled`), the
 addon-wide general-visibility rule (`settings.visibility`, decided by the separately published and
-equally pure `Canvas.VisibilityShows(mode, inCombat)`), and the panel's own `enabled`. `inCombat` is
+equally pure `Canvas.VisibilityShows(mode, inCombat)`), the panel's own `enabled`, and the panel's own `visibility`,
+decided by the same function. The two rules combine, so a panel shows only when both say yes. `inCombat` is
 an input rather than something read inside, which is what keeps the rule assertable; a caller that
 omits it gets the out-of-combat answer, which is what every profile written before `visibility`
 existed already meant.
@@ -213,8 +214,9 @@ Panels are **non-secure** frames, so the render path is not combat-gated at all:
 recoloring and hiding a plain backdrop frame is legal in combat, and gating it would mean a panel
 that visibly failed to follow a settings change mid-pull. That is also what lets the combat
 transition itself drive a repaint — `Canvas:RenderForCombat` runs on both regen events and repaints
-**only** when `settings.visibility` is `inCombat` or `outOfCombat`, since `Always` and `Never`
-answer the same thing either side of a pull and the common case is meant to cost one table read.
+**only** when a rule reads combat, since `Always` and `Never` answer the same thing either side of a
+pull: every panel when `settings.visibility` is `inCombat` or `outOfCombat`, else only the panels whose
+own `visibility` is. The common case is meant to cost one table read per panel and paint nothing.
 Each handler passes the transition's own truth (`true` entering, `false` leaving) rather than letting
 the render re-ask: `PLAYER_REGEN_DISABLED` fires before lockdown begins, so a render that asked then
 drew the out-of-combat look for the whole fight. Every other render reads `Compat.InCombat()`, which

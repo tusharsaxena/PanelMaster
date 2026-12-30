@@ -166,9 +166,9 @@ function addon:OnRegenEnabled()
 end
 
 -- Leaving combat has a second job above, and entering it the mirror of that one (below). Both go through
--- RenderForCombat, which repaints only when the general-visibility setting is one of the two that
--- actually depend on the combat state — so the overwhelmingly common "Always" costs one table read
--- per pull rather than a repaint of every panel.
+-- RenderForCombat, which repaints only when a visibility rule actually depends on the combat state:
+-- every panel for the general setting, else only the panels whose own Panel visibility does. So the
+-- overwhelmingly common "Always" costs one read per panel per pull rather than a repaint of them all.
 --
 -- `true` is passed EXPLICITLY because PLAYER_REGEN_DISABLED fires before lockdown begins and before
 -- the combat flag can be relied on, so a render that re-read the state here drew the out-of-combat

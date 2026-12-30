@@ -142,7 +142,7 @@ test("Layout: the Panels page's tabs draw their designed lines and headings", fu
         "Panel name | Copy settings from panel",
         "Enable this panel | Unlock this panel",
         "# Visibility",
-        "Panel opacity",
+        "Panel visibility | Panel opacity",
         "Fade unless hovered | Faded opacity",
         "[Reset panel" .. ELLIPSIS .. "] | [Delete panel" .. ELLIPSIS .. "]",
       } },
@@ -340,8 +340,8 @@ test("Layout: the General tab's reworded labels and tooltips", function()
 
     local _, copy = tooltipOf(assert(find(widgets, "Copy settings from panel")))
     assertEqual(copy, "Copy everything from another panel except its name and its position (anchor "
-      .. "and offsets): size and scale, layer, opacity and fade, background, border, accent bar, "
-      .. "artwork, label, and whether it is enabled. This panel stays where it is.")
+      .. "and offsets): size and scale, layer, visibility, opacity and fade, background, border, accent "
+      .. "bar, artwork, label, and whether it is enabled. This panel stays where it is.")
 
     assertEqual((tooltipOf(assert(find(widgets, "Enable this panel")))), "Enable this panel")
     assertEqual((tooltipOf(assert(find(widgets, "Unlock this panel")))), "Unlock this panel")
@@ -435,6 +435,7 @@ test("Layout: every hand-drawn Panels row states its default, and what it needs 
   local ENDS = {
     ["General"] = {
       ["Enable this panel"] = "Default: on.", ["Unlock this panel"] = "Default: off.",
+      ["Panel visibility"] = "Default: Always.",
       ["Panel opacity"] = "Default: 100%. Multiplied by Master opacity" .. MASTER,
       ["Fade unless hovered"] = "Default: off.",
       ["Faded opacity"] = "0% hides it completely. Default: 0%. Needs Fade unless hovered.",

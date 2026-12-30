@@ -259,6 +259,14 @@ C.ART_BLEND_SET, C.ART_BLEND_OPTIONS = enumTables(C.ART_BLEND, {
   "Normal", "Glow",
 })
 
+-- When ONE panel is shown (docs/settings/2026-12-30, D-2), in General visibility's own stored words and
+-- its order, so `/pm` reads the same in both places. No `never`: *Enable this panel* answers that
+-- (options-ui-§21). Canvas.VisibilityShows reads both.
+C.PANEL_VISIBILITY = { "always", "inCombat", "outOfCombat" }
+C.PANEL_VISIBILITY_SET, C.PANEL_VISIBILITY_OPTIONS = enumTables(C.PANEL_VISIBILITY, {
+  "Always", "Only in combat", "Only out of combat",
+})
+
 -- Artwork scale bounds. The floor is not 0: a zero-scale image is invisible, which is what
 -- artTexture = "None" already says, and an invisible-but-selected artwork reads as a bug. The
 -- ceiling is generous because FILL and STATIC legitimately zoom well past the panel.
@@ -385,6 +393,8 @@ C.MAX_PANEL_LEVEL = 100
 C.PANEL_TEMPLATE = {
   name        = "Panel",
   enabled     = true,
+  -- "always", so a panel that predates the field is shown exactly when it was.
+  visibility  = "always",
   width       = 240,
   height      = 120,
   -- CENTER at 0,0 — a new panel appears in the middle of the screen, where it is impossible to miss.
@@ -620,7 +630,7 @@ C.COLOR_CLASS_SOURCE = {
 -- Derived from the template's own values where the type is unambiguous; colors and media names are
 -- called out because a Lua array is a `table` and a media name is a free string with a live list.
 C.PANEL_FIELD_TYPE = {
-  name = "string", enabled = "boolean",
+  name = "string", enabled = "boolean", visibility = "enum",
   width = "number", height = "number", x = "number", y = "number",
   point = "point", relPoint = "point",
   strata = "strata", level = "number", scale = "number",
@@ -670,6 +680,7 @@ C.PANEL_FIELD_TYPE = {
 -- rather than five near-identical branches in Registry:Set, so the next closed-list field costs a
 -- row here and nothing else. The array order is also the order the rejection message lists.
 C.PANEL_FIELD_ENUM = {
+  visibility  = C.PANEL_VISIBILITY,
   artFill     = C.ART_FILL,
   artRotation = C.ART_ROTATION,
   artLayer    = C.ART_LAYER,
@@ -690,7 +701,7 @@ C.PANEL_FIELD_MEDIA = {
 -- Ordered field list for `/pm panel <name>`, so the dump reads in a stable, sensible order rather
 -- than pairs() order (which is arbitrary and changes between runs).
 C.PANEL_FIELD_ORDER = {
-  "name", "enabled", "width", "height", "point", "relPoint", "x", "y",
+  "name", "enabled", "visibility", "width", "height", "point", "relPoint", "x", "y",
   "attachTo", "padLeft", "padRight", "padTop", "padBottom",
   "strata", "level", "scale", "alpha",
   "bgTexture", "bgColor", "bgClassColor",

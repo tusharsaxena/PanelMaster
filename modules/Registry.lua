@@ -123,21 +123,19 @@ end
 --
 -- The coercion is chosen from the list's OWN element type rather than declared per field, because
 -- the two cases already in play need different ones: artRotation stores numbers (`90`, so that
--- `artRotation / 90` is arithmetic rather than a parse) and the rest store upper-case tokens. A CLI
+-- `artRotation / 90` is arithmetic rather than a parse) and the rest store tokens, matched in any case
+-- (`visibility` stores General visibility's `inCombat`, the others upper-case words). A CLI
 -- argument is always a string, so without this a typed `90` could never equal the stored 90.
 local function enumMatch(field, value)
   local list = C.PANEL_FIELD_ENUM[field]
   if not list then return nil, nil end
 
+  local tokens = type(list[1]) ~= "number"
   local wanted
-  if type(list[1]) == "number" then
-    wanted = tonumber(value)
-  else
-    wanted = tostring(value):upper()
-  end
+  if tokens then wanted = tostring(value):upper() else wanted = tonumber(value) end
 
   for _, candidate in ipairs(list) do
-    if candidate == wanted then return candidate, list end
+    if (tokens and candidate:upper() or candidate) == wanted then return candidate, list end
   end
   return nil, list
 end
@@ -230,7 +228,7 @@ local POINT_FIELDS = { "point", "relPoint", "artPoint", "labelPoint" }
 -- enumMatch also normalizes case, so a lower-case token typed straight into the file is repaired
 -- rather than discarded. artBlend is one of them: BuildArtSpec also guards it, but the stored value
 -- must be a member too, or CopyFrom carries the junk on to the next panel.
-local ENUM_FIELDS = { "artFill", "artRotation", "artLayer", "artBlend", "labelOutline" }
+local ENUM_FIELDS = { "visibility", "artFill", "artRotation", "artLayer", "artBlend", "labelOutline" }
 
 -- Flags coerced to a real boolean. `enabled` is NOT one of them — nil means enabled there, which is
 -- the opposite default and is written out as REPAIR.enabled below.

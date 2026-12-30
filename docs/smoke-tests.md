@@ -25,7 +25,7 @@ client and is run when one is available, not per release.
 | LABEL-1 to 13 | Text label | A panel's own line of text (#2): the Label tab, font block, color, position, truncation, layering, click-through, the CLI, copy and delete, a missing font, non-ASCII text; the Label text save box |
 | ATTACH-1 to 18 | Attach to a frame | A panel sized and placed by a target frame with per-side padding (#13): by name and by picker, padding, following moves and resizes, hiding with the target, a missing target found later, detach, panel-to-panel and the loop guard, the drag refusal, chat, combat, reload, diagnostics, copy and disable, a frame that refuses the anchor; under the unlock view, a hidden target, the overlay name's attach state and a waiting panel's drag; a label following a resized target; the panel fading out after its target and in with it; the Target frame save box |
 | ART-1 to 31 | Artwork | The bundled catalog, fills, layers, color, custom paths, Sunn Viewport Art packs; the Custom texture path save box |
-| PANEL-1 to 54 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library, the geometry sliders' live preview and its one write per gesture; the Panels page's first open (band first, editor next frame), kept tabs on a click back, a picker change and a skin switch rebuilding them, the Artwork list after an art pack change; a General tab's first visit drawn above the fold first; the New panel and Panel name save boxes, and unsaved text through a redraw and a profile switch |
+| PANEL-1 to 55 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library, the geometry sliders' live preview and its one write per gesture; the Panels page's first open (band first, editor next frame), kept tabs on a click back, a picker change and a skin switch rebuilding them, the Artwork list after an art pack change; a General tab's first visit drawn above the fold first; the New panel and Panel name save boxes, and unsaved text through a redraw and a profile switch |
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
 | STATE-1 to 8 | Enable and disable | The master switch, live and refused verbs while disabled, the total stand-down, a disable during a stepped repaint |
 | COMBAT-1 to 10 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it, a settings confirmation refused in combat; a held unlock replayed a frame after combat, and kept by a quick second pull |
@@ -1152,6 +1152,14 @@ and at least one art pack; skip those without it.
   is ticked. Hover a few rows on each tab → each says *"Default: …"*, and a row that needs another says so last
   (*"Needs Enable accent bar."*). Every opacity reads as a percent. **Fail:** a gray row that stays gray, a
   live row that does nothing, a missing default, or a Lua error. Result:
+- **PANEL-55. One panel shown only in combat (settings review, D-2).** Both clients. Two panels, **Fight** and
+  **Calm**, beside a third left alone. **General › Visibility › Panel visibility** → **Only in combat** on
+  Fight (it goes at once), **Only out of combat** on Calm. Pull a training dummy → Fight fades in, Calm fades
+  out, the third does not move; leave combat → the other way round. `/pm unlock` out of combat → Fight shows
+  with its outline and name; `/pm lock` → it goes. On the General page set **General visibility** to
+  **Never** → all three are hidden, in combat too; back to **Always**. `/reload` → both choices kept.
+  `/pm panel Fight visibility always` → it stays up. **Fail:** a panel that misses the pull or stays after
+  it, a flicker on the third panel, or a Lua error. Result:
 
 ## PROFILE
 

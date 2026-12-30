@@ -103,7 +103,7 @@ rebinding turns the suite red instead of quietly un-hiding buttons.
 #### The panel record
 
 ```lua
-{ id, name, frameName, enabled, width, height, point, relPoint, x, y, strata, level, scale, alpha,
+{ id, name, frameName, enabled, visibility, width, height, point, relPoint, x, y, strata, level, scale, alpha,
   bgTexture,     bgColor,    bgClassColor,
   borderTexture, borderSize, borderOffset, borderColor, borderClassColor,
   mouseover, mouseoverAlpha,
@@ -118,6 +118,11 @@ rebinding turns the suite red instead of quietly un-hiding buttons.
   labelOutline, labelShadow, labelPoint, labelX, labelY,
   attachTo, padLeft, padRight, padTop, padBottom }
 ```
+
+`visibility` (settings review 2026-12-30, D-2) is an enum over `C.PANEL_VISIBILITY`: `always` (the
+default, so no stored record moves), `inCombat` or `outOfCombat`, General visibility's own stored words
+without `never`, which is what `enabled` is for. A token is matched in any case, so
+`/pm panel <name> visibility incombat` works.
 
 The attach fields ([#13](https://github.com/tusharsaxena/PanelMaster/issues/13)) are additive in the
 same way: `attachTo` empty (not attached) and the four paddings 0, so no stored record moves.
@@ -373,7 +378,7 @@ errors as well as unresolved paths. The profile reset's row count stays host-sid
 
 **Every per-panel field is a schema row, addressed by the panel id**
 ([#54](https://github.com/tusharsaxena/PanelMaster/issues/54)). `settings/PanelSchema.lua` generates
-one row per `C.PANEL_FIELD_ORDER` field except `name` (66 rows as measured 2026-12-16) from the field tables in
+one row per `C.PANEL_FIELD_ORDER` field except `name` (67 rows as measured 2026-12-31) from the field tables in
 `core/Constants.lua`, so a new field gets its row with no edit there:
 
 - **Path and default.** `panel.<field>`, defaulting to `C.PANEL_TEMPLATE[field]`. `S:Register`
