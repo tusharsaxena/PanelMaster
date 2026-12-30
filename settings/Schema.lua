@@ -945,8 +945,8 @@ function S:ReadPath(root, path) return SchemaLib.Read(root, path) end
 S.BulkBegin, S.BulkEnd = R.BulkBegin, R.BulkEnd
 
 -- A profile reset's row count. AceDB fires OnProfileReset AFTER it has replaced the profile, so the
--- rows it changed can only be counted against a picture taken before: Sl:DoResetAll takes one, and
--- the handler compares. The Profiles page's own Reset Profile takes none, and its line carries no
+-- rows it changed can only be counted against a picture taken before: Sl:DoResetAll takes one while
+-- logging is on, and the handler compares. The Profiles page's own Reset Profile takes none, and its line carries no
 -- count (debug-logging-§10: the count MAY be omitted where it is not cheap). Session-only rows live
 -- in NS.State, which AceDB never sees, so the profile reset changes none of them and the count
 -- skips them; the OnProfileReset handler sweeps them afterwards, inside a bracket, which keeps them

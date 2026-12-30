@@ -312,7 +312,7 @@ local function previewEnter(why)
   if type(InCombatLockdown) == "function" and InCombatLockdown()
     and not (NS.Lifecycle and NS.Lifecycle:IsDown()) then
     NS.Print("|cff808080no skin preview in combat \226\128\148 the panels stay locked|r")
-    NS.Debug("Unlock", "skin picker preview (%s) refused: in combat", tostring(why))
+    NS.Debug("Unlock", "skin picker preview (%s) refused: in combat", why)
     return false
   end
   local found = {}

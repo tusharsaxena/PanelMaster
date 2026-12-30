@@ -214,7 +214,7 @@ end
 local function safeRun(fn, tag)
   local ok, err = pcall(fn)
   if not ok then
-    NS.DebugOnce(tag, err, "Panel", "%s failed: %s", tostring(tag), tostring(err))
+    NS.DebugOnce(tag, err, "Panel", "%s failed: %s", tag, err)
   end
 end
 

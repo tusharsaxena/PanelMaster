@@ -532,7 +532,7 @@ end
 function U:DropPending(reason)
   local n = dropHeld()
   -- A hold discarded rather than flushed: the line says where it went (debug-logging-§8).
-  if n > 0 then NS.Debug("Unlock", "dropped %d held unlock(s): %s", n, tostring(reason)) end
+  if n > 0 then NS.Debug("Unlock", "dropped %d held unlock(s): %s", n, reason) end
   return n
 end
 

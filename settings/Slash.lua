@@ -38,8 +38,9 @@ Sl.RESET_ALL_TEXT = "this profile reset to defaults"
 ---
 --- It is logged ONCE, by that same handler: `[Set] reset profile 'X' to defaults (N rows)`
 --- (debug-logging-§10). The snapshot taken here is what lets the handler count the rows the reset
---- CHANGED, and the bracket, reporting `profileReset`, keeps anything the reset runs from adding a
---- line of its own. The handler consumes the snapshot when it logs, so a consumed snapshot means the
+--- CHANGED, and it is taken only while logging is on, because the count is for that line alone
+--- (debug-logging-§4). The bracket, reporting `profileReset`, keeps anything the reset runs from adding
+--- a line of its own. The handler clears `resetPending` as it logs, so a cleared mark means the
 --- reset landed and was logged: anything that raises after that (the reload, the sweep) marks the
 --- bracket and reaches the caller without a second line. A reset that raised before the handler
 --- never logged, so the bracket logs instead.
@@ -47,10 +48,11 @@ function Sl:DoResetAll()
   local db, S = NS.db, NS.Schema
   if db and db.ResetProfile then
     S.BulkBegin("reset", "all")
-    S.resetSnapshot = S:SnapshotPersisted()
+    S.resetPending = true
+    S.resetSnapshot = NS.State.debug and S:SnapshotPersisted() or nil
     local ok, err = pcall(db.ResetProfile, db)
-    local logged = S.resetSnapshot == nil   -- the handler consumes it as it logs the reset
-    S.resetSnapshot = nil
+    local logged = S.resetPending == nil   -- the handler clears it as it logs the reset
+    S.resetPending, S.resetSnapshot = nil, nil
     S.BulkEnd("reset", "all", nil, err, { profileReset = logged })
     if not ok then error(err, 0) end
   end

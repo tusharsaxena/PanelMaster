@@ -99,7 +99,7 @@ local SUITES = {
   "test_mediasetup", "test_envsetup",
   "test_registry", "test_panel_schema", "test_canvas", "test_unlock", "test_fade", "test_layers", "test_media",
   "test_accent", "test_artwork", "test_artwork_geometry", "test_label", "test_attach",
-  "test_database", "test_debuglog", "test_library_debug", "test_diagnostics",
+  "test_database", "test_debuglog", "test_library_debug", "test_debug_trace", "test_diagnostics",
   "test_schema", "test_slash", "test_slash_profile", "test_panel", "test_panels_page", "test_save_boxes", "test_confirm_combat", "test_profiles",
   -- The LibKa0s-Skin-1.0 seam, after the page and profile suites: it renders the General page's
   -- Skin tab and switches and resets the profile, putting the skin back on Ka0s Default after each case.

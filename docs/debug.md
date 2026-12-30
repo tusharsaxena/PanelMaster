@@ -175,7 +175,7 @@ older build left on the record, which the reset drops). The two position verbs c
 the `point` / `relPoint` / `x` / `y` fields they rewrote, across every panel (`R:Recover` only ever
 clamps `x` and `y`); they still return the panels moved, which is what their callers print. For
 `resetall` N is the persisted schema rows that read back differently from the snapshot
-`Sl:DoResetAll` takes before `db:ResetProfile()`. The Profiles page's own Reset Profile takes no
+`Sl:DoResetAll` takes before `db:ResetProfile()`, which it takes only while logging is on. The Profiles page's own Reset Profile takes no
 snapshot, so its line carries no count, which the rule permits.
 
 **The reset-all count covers settings rows only, not panels.** The reset takes the profile's panel

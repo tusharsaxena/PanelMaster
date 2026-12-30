@@ -73,6 +73,13 @@ local function writeRecord(rec, entries, opts)
   return done, err, why
 end
 
+-- The name a bulk act's one `[Set]` line gives its scope, or nil while logging is off: nothing else
+-- reads it, so nothing builds it then (debug-logging-§4).
+local function actScope(fmt, ...)
+  if not (NS.State and NS.State.debug) then return nil end
+  return fmt:format(...)
+end
+
 -- Depth of the multi-record sweeps in flight (Recover, ResetPositions). While one runs, the
 -- per-record announce is held back, and the sweep sends ONE PanelsChanged at the end: a repaint per
 -- record before the repaint of all of them would be a storm for one button press.
@@ -594,7 +601,7 @@ function R:Reset(key)
   -- template does not declare, left by an older build -- count into the same N. The announce is a
   -- field-level one, not a structural one: the SET of panels is unchanged, so the targeted repaint is
   -- the honest message, and the settings editor refreshes its stale widgets itself.
-  seam().BulkRun("reset", ("'%s'"):format(rec.name), function()
+  seam().BulkRun("reset", actScope("'%s'", rec.name), function()
     seam().BulkAdd(stripUndeclared(rec))
     writeRecord(rec, entries)
   end)
@@ -640,7 +647,7 @@ function R:CopyFrom(targetKey, sourceKey)
   -- A bulk copy: ONE [Set] line, N the fields it changed (debug-logging-§10). The seam copies each
   -- value on the way in, so the two panels never share a color array.
   writeRecord(target, entries,
-    { act = "copy", scope = ("from '%s' to '%s'"):format(source.name, target.name) })
+    { act = "copy", scope = actScope("from '%s' to '%s'", source.name, target.name) })
   return true, source.name
 end
 
@@ -872,7 +879,7 @@ function R:Set(key, field, value)
   local ok, err, why = seam().Set("panel." .. field, value, rec.id)
   if not ok then
     why = why or err
-    NS.Debug("Panel", "set '%s'.%s refused: %s", rec.name, field, tostring(why))
+    NS.Debug("Panel", "set '%s'.%s refused: %s", rec.name, field, why)
     return false, why
   end
   return true

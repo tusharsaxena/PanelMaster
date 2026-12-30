@@ -1,10 +1,11 @@
 # Panel Master: debug coverage, plan, 2026-12-30
 
-Status: awaiting rulings
+Status: building
 
 ## The rulings
 
-None yet. The ten questions are in `docs/pre-release-checklist/attempt.json`, under the `debug` step, with these ids.
+2026-12-31, by the owner: "yes, as recommended" to all ten, DC-1 to DC-10. The answers are in
+`docs/pre-release-checklist/attempt.json`, under the `debug` step, with these ids.
 
 ## The ledger
 
