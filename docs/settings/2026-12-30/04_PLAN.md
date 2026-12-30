@@ -1,20 +1,34 @@
-Status: awaiting rulings
+Status: building
 Lenses: coverage, layout, words
 
 # 04 - Plan (2026-12-30)
 
 ## Rulings
 
-None yet. The questions are saved in `docs/pre-release-checklist/attempt.json` under the `settings` step, one for each
-decision in `03_PROPOSAL.md`.
+The owner answered all thirteen on 2026-12-31, each "yes, as recommended". The answers are in
+`docs/pre-release-checklist/attempt.json` under the `settings` step.
+
+- D-1 to D-3: **build**, in the form `03_PROPOSAL.md` recommends.
+- D-4: **fixed**, all seventeen rows.
+- D-5 to D-12: **fix**.
+- D-13: **report** on LibKa0s. The pre-release run filed it with its other library findings; nothing changes here.
 
 ## Final layout
 
-Worked out from the answers, before any code.
+Every answer took the recommendation, so the target panel in `03_PROPOSAL.md` is the final one. On the two tabs with
+new rows:
+
+- **Panels > General > Visibility:** Panel visibility, Panel opacity / Fade unless hovered, Faded opacity / Hover
+  fade-in duration (seconds), Hover fade-out duration (seconds). Six rows.
+- **Panels > Size and position > Position:** Anchor point, Screen anchor point / X offset, Y offset. Four rows.
+
+No other tab gains, loses or moves a row.
 
 ## Claude's calls
 
 - No layout question: nothing is misplaced.
+- The new record fields are `visibility`, `mouseoverFadeIn` and `mouseoverFadeOut`. The first stores the words
+  *General visibility* stores (`always`, `inCombat`, `outOfCombat`), so `/pm` reads the same in both places.
 - The seventeen fixed values are one question, because a yes changes one document and no code.
 - The two hover fade times are one question, because one without the other makes no sense.
 - *X offset* and *Y offset* under Position keep the glossary's bare names, with the unit in the tooltip. An offset that
@@ -25,16 +39,16 @@ Worked out from the answers, before any code.
 
 | Decision | Findings | Ruling | Files | Test | Smoke row | Status | Commit |
 |---|---|---|---|---|---|---|---|
-| D-1 | SC-1 | | | | | open | |
-| D-2 | SC-2 | | | | | open | |
-| D-3 | SC-3 | | | | | open | |
-| D-4 | SC-4 | | | | | open | |
-| D-5 | SR-1 to SR-3 | | | | | open | |
-| D-6 | SR-4 to SR-6 | | | | | open | |
-| D-7 | SR-7 to SR-9 | | | | | open | |
-| D-8 | SR-10 to SR-15 | | | | | open | |
-| D-9 | SR-16, SR-17 | | | | | open | |
-| D-10 | SR-18 to SR-21 | | | | | open | |
-| D-11 | SR-22 to SR-27 | | | | | open | |
-| D-12 | SR-28 to SR-33 | | | | | open | |
-| D-13 | SR-34 | | | | | open | |
+| D-1 | SC-1 | build | | | | open | |
+| D-2 | SC-2 | build | | | | open | |
+| D-3 | SC-3 | build | | | | open | |
+| D-4 | SC-4 | fixed | | | | open | |
+| D-5 | SR-1 to SR-3 | fix | | | | open | |
+| D-6 | SR-4 to SR-6 | fix | | | | open | |
+| D-7 | SR-7 to SR-9 | fix | | | | open | |
+| D-8 | SR-10 to SR-15 | fix | | | | open | |
+| D-9 | SR-16, SR-17 | fix | | | | open | |
+| D-10 | SR-18 to SR-21 | fix | | | | open | |
+| D-11 | SR-22 to SR-27 | fix | | | | open | |
+| D-12 | SR-28 to SR-33 | fix | | | | open | |
+| D-13 | SR-34 | report | | | | open | |
