@@ -21,13 +21,13 @@ local C = NS.Constants
 
 -- k: { ctx, rec, group, O, acquire, attachTooltip, addRefresher, saveBox, editorRow, editorSpacer, ROW_GAP,
 --      heading, numberField, tokenDropdown, boolField, renderBlock, retune, bind, mediaValues,
---      SWATCH_TIP, companionTip }
+--      SWATCH_TIP, companionTip, grayWhile, grayRows }
 function E.__labelTab(k)
   local rec, ctx, O = k.rec, k.ctx, k.O
 
   local enableRow = k.editorRow(k.group)
-  -- The dependency stated in words, as Enable accent bar states it: the rows below stay live while
-  -- this is off, so a label can be set up before it is shown.
+  -- As on the Accent bar tab: the rows below say *Needs Enable label.* and gray while this is off
+  -- (options-ui-§32), because nothing reads them then.
   k.boolField(enableRow, "Enable label", "labelEnabled",
     "Draw a line of text inside this panel, styled and placed on its own. Everything below on "
     .. "this tab applies only while this is ticked, and only once the text is not empty.")
@@ -38,11 +38,13 @@ function E.__labelTab(k)
   local textBox = k.acquire("EditBox")
   textBox:SetLabel("Label text")
   textBox:SetRelativeWidth(1.0)
+  -- Before the save box, which reads the disabled state for its Save button; the refresher keeps order.
+  k.grayWhile(E.UNREAD.label, { textBox })
   k.saveBox(ctx, rec, textBox, "labelText")
-  k.attachTooltip(textBox, "Label text",
+  k.attachTooltip(textBox, "Label text", E.RowTooltip("labelText",
     "The words drawn on the panel. One line: text wider than the panel is cut short with an "
     .. "ellipsis rather than wrapped. Press Enter or click Save to apply.\n\nFrom chat, everything after the "
-    .. "field name is the text, so /pm panel <name> labelText Damage Meter needs no quotes.")
+    .. "field name is the text, so /pm panel <name> labelText Damage Meter needs no quotes."))
   textRow:AddChild(textBox)
 
   k.heading("Font", true)
@@ -52,7 +54,7 @@ function E.__labelTab(k)
   -- skin restyles it (A8; owner U-23, 2026-11-20), which also drops the three skin companions.
   --
   -- The tune is structure only (no words; tests/test_options_groups.lua): the live LibSharedMedia
-  -- font list, this addon's named size bounds, and the outline row's own three tokens. The composer's
+  -- font list, this addon's named size bounds, and the flags row's own three tokens. The composer's
   -- flag list carries Monochrome, which the batch ruled out, and stores the client's flag strings,
   -- whose "none" is the empty string nobody can type at the CLI; the label stores C.LABEL_OUTLINES.
   local fontTune = {
@@ -61,42 +63,46 @@ function E.__labelTab(k)
     labelOutline  = { values = C.LABEL_OUTLINE_LABELS, sorting = C.LABEL_OUTLINES },
   }
   E.__tunes.font = fontTune
-  k.renderBlock(k.retune(O.FontGroup({
+  k.renderBlock(k.grayRows(E.UNREAD.label, k.retune(O.FontGroup({
     bind = k.bind,
+    needs = "Enable label",
     fromSkin = false,   -- a panel's look is the player's content (A8; owner U-23, 2026-11-20)
     keys = { font = "labelFont", fontSize = "labelFontSize", fontColor = "labelColor",
              useClassColorFont = "labelClassColor", fontFlags = "labelOutline",
              fontShadow = "labelShadow" },
-    labels = { fontFlags = "Font outline" },
     defaults = { font = C.PANEL_TEMPLATE.labelFont, fontSize = C.PANEL_TEMPLATE.labelFontSize,
-                 fontFlags = C.PANEL_TEMPLATE.labelOutline },
+                 fontFlags = C.PANEL_TEMPLATE.labelOutline,
+                 useClassColorFont = C.PANEL_TEMPLATE.labelClassColor,
+                 fontShadow = C.PANEL_TEMPLATE.labelShadow },
     tooltips = {
       font              = "The face the label is drawn in, from your LibSharedMedia fonts. A font "
         .. "that is no longer installed draws in the game's standard face.",
-      fontSize          = "How tall the label's text is.",
       fontColor         = k.SWATCH_TIP,
-      useClassColorFont = k.companionTip("label color"),
+      useClassColorFont = k.companionTip("font color"),
       fontFlags         = "An outline around each letter, which keeps the label readable over a "
         .. "busy background or artwork.",
       fontShadow        = "Draw a soft shadow behind the text, for legibility over bright art.",
     },
     classColor = { source = C.COLOR_CLASS_SOURCE.labelColor },
-  }), fontTune))
+  }), fontTune)))
 
   k.heading("Position", true)
 
   local pointRow = k.editorRow(k.group)
-  k.tokenDropdown(pointRow, "Label position", "labelPoint", C.POINTS,
-    "Which part of the panel the label is pinned to, and what the offsets below are measured "
-    .. "from. The label's own matching point goes there, so Top left puts the label's top-left "
-    .. "corner on the panel's and reads its text from the left edge.")
+  local point = k.tokenDropdown(pointRow, "Label anchor point", "labelPoint", C.POINTS,
+    "The point of the label pinned to the same point of the panel, and what the offsets below are "
+    .. "measured from. TOPLEFT puts the label's top left corner on the panel's and reads its text from "
+    .. "the left edge.")
 
   k.editorSpacer(k.group, k.ROW_GAP)
   local offsetRow = k.editorRow(k.group)
-  k.numberField(offsetRow, "Label X offset", "labelX", C.MIN_LABEL_OFFSET, C.MAX_LABEL_OFFSET, 1,
-    "Nudge the label horizontally from its position. Positive moves it right.")
-  k.numberField(offsetRow, "Label Y offset", "labelY", C.MIN_LABEL_OFFSET, C.MAX_LABEL_OFFSET, 1,
-    "Nudge the label vertically from its position. Positive moves it up.")
+  local offX = k.numberField(offsetRow, "Label X offset (px)", "labelX",
+    C.MIN_LABEL_OFFSET, C.MAX_LABEL_OFFSET, 1,
+    "Nudge the label horizontally from its anchor point. Positive moves it right.")
+  local offY = k.numberField(offsetRow, "Label Y offset (px)", "labelY",
+    C.MIN_LABEL_OFFSET, C.MAX_LABEL_OFFSET, 1,
+    "Nudge the label vertically from its anchor point. Positive moves it up.")
+  k.grayWhile(E.UNREAD.label, { point, offX, offY })
 
   k.editorSpacer(k.group, k.ROW_GAP)
 end

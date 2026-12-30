@@ -12,11 +12,11 @@ local _, NS = ...
 --   Target frame           the typed global name (a save box: Enter or Save applies; empty detaches)
 --   Pick a frame | Detach  LibKa0s' frame picker, and the clear
 --   (status)               attached, waiting for the frame, or not attached
---   Left | Right padding   how far each side reaches past the target's
+--   Left | Right padding   how far each side reaches past the target's, gray while not attached
 --   Top | Bottom padding
 --
--- E.IsAttached answers whether the panel is attached, which the tab uses to gray out Width, Height,
--- Screen anchor point and the two offsets. The render's own resolve, not the record's name alone,
+-- E.IsAttached answers whether the panel is attached, which the tab uses to gray out the size, the two
+-- anchor points and the two offsets (and, the other way round, the paddings). The render's own resolve, not the record's name alone,
 -- because a target that does not exist yet leaves the panel on exactly that manual
 -- geometry, and it stays editable then.
 
@@ -50,7 +50,7 @@ local function statusText(live)
 end
 
 -- k: { ctx, rec, group, acquire, attachTooltip, addRefresher, saveBox, editorRow, editorSpacer, ROW_GAP,
---      heading, numberField, makePairButton }
+--      heading, numberField, makePairButton, grayWhile }
 function E.__attachSection(k)
   local rec, ctx = k.rec, k.ctx
   local print = NS.Print
@@ -109,15 +109,17 @@ function E.__attachSection(k)
   k.addRefresher(ctx, rec, applyStatus)
 
   local PAD_TIP = "How far this side of the panel reaches past the same side of the target frame. "
-    .. "Positive makes a margin around the frame; negative pulls the side in. Applies only while "
-    .. "the panel is attached."
+    .. "Positive makes a margin around the frame; negative pulls the side in."
   k.editorSpacer(k.group, k.ROW_GAP)
   local padRowH = k.editorRow(k.group)
-  k.numberField(padRowH, "Left padding", "padLeft", C.MIN_ATTACH_PAD, C.MAX_ATTACH_PAD, 1, PAD_TIP)
-  k.numberField(padRowH, "Right padding", "padRight", C.MIN_ATTACH_PAD, C.MAX_ATTACH_PAD, 1, PAD_TIP)
+  local function pad(row, label, field)
+    return k.numberField(row, label, field, C.MIN_ATTACH_PAD, C.MAX_ATTACH_PAD, 1, PAD_TIP)
+  end
+  local left = pad(padRowH, "Left padding (px)", "padLeft")
+  local right = pad(padRowH, "Right padding (px)", "padRight")
   k.editorSpacer(k.group, k.ROW_GAP)
   local padRowV = k.editorRow(k.group)
-  k.numberField(padRowV, "Top padding", "padTop", C.MIN_ATTACH_PAD, C.MAX_ATTACH_PAD, 1, PAD_TIP)
-  k.numberField(padRowV, "Bottom padding", "padBottom", C.MIN_ATTACH_PAD, C.MAX_ATTACH_PAD, 1,
-    PAD_TIP)
+  local top = pad(padRowV, "Top padding (px)", "padTop")
+  local bottom = pad(padRowV, "Bottom padding (px)", "padBottom")
+  k.grayWhile(E.UNREAD.attach, { left, right, top, bottom })
 end

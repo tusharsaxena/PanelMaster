@@ -113,8 +113,8 @@ the same size whether you have two panels or twenty. The controls, in full:
 | Detach | Clears *Target frame*. Disabled while there is nothing to detach. While unlocked, an attached panel shows its outline and its name followed by its state, *(attached to <frame>)*, *(attached to <frame>, which is hidden)* or *(waiting for <frame>)*, and it cannot be dragged (a waiting panel can). One whose target is hidden shows while unlocked and hides again on lock. |
 | Left / Right / Top / Bottom padding | How far that side of the panel reaches past the target's same side, -256 to 256, in the panel's own scaled units: positive is a margin, negative pulls the side in. They preview live while dragged. |
 | Width, Height | The panel's size, under the *Size and position* tab's **Size** heading. Disabled while the panel is attached. |
-| Screen anchor point | Which corner or edge of the screen the offsets are measured from. Alone on its line under **Position**, above the offsets it is the origin of. |
-| X offset, Y offset | Where the panel sits, measured from the screen anchor point. |
+| Anchor point, Screen anchor point | The two points a panel hangs from, side by side under **Position**, above the offsets measured from them. **Anchor point** is the point of the panel (`point`), **Screen anchor point** the point of the screen it is pinned to (`relPoint`). Both start at CENTER, and dragging a panel writes both. Until 2026-12-31 there was one row, named for the screen's point and writing the panel's own; the screen's point could be set only from chat. |
+| X offset, Y offset | Where the panel sits, in pixels, measured from the screen anchor point. |
 | Frame strata | Which layer the panel sits in, beside **Frame level** under the **Layer** heading. Its tooltip is the library's `O.StrataTooltip(C.STRATA)`: the tiers, and what `DIALOG` and above cover (confirmation popups, the debug console, the Settings window) and what `FULLSCREEN_DIALOG` and `TOOLTIP` cover (dropdowns and tooltips). |
 | Frame level | Orders panels that share a frame strata, 0 to 100: a higher level draws entirely in front of a lower one (*Panel levels are strided* in [data-flow.md](data-flow.md)). Strata decides first. Panels on the same strata **and** level can **interleave**: parts of one may show through the other, because both get the same base and their rungs alternate. Give overlapping panels different levels. Same field as `/pm panel <name> level <n>`. |
 | Panel scale | Magnifies the whole panel — its size, its border, its accent bars and its artwork — as one piece, the way the game's own UI scale does. Not the same as changing Width and Height: those resize the panel and leave the border and bars at the thickness you set. Width and Height keep showing the numbers you typed; what changes is how big they turn out on screen. A scaled panel is anchored in its own scaled units, so it also shifts relative to its anchor — nudge the offsets afterwards if it matters. **Master scale** on the General page > Master controls multiplies it. |
@@ -123,29 +123,29 @@ the same size whether you have two panels or twenty. The controls, in full:
 | Border style | Any border style LibSharedMedia knows about, or **None** for no border. |
 | Border thickness (px) | Thickness. Starts at 0 — the accent bar defines the edge instead. |
 | Border color / Use class color | The border color, or your class color. The opacity you set applies either way. |
-| Border offset | How far the border sits from the panel's edge. Positive pushes it out, negative pulls it in. |
-| Enable accent bar | Draw a thin strip along the panel's edges. **On** by default. It leads the tab with no heading of its own, and its tooltip says that everything below on the tab applies only while it is ticked. |
+| Border offset (px) | How far the border sits from the panel's edge. Positive pushes it out, negative pulls it in. |
+| Enable accent bar | Draw a thin strip along the panel's edges. **On** by default. It leads the tab with no heading of its own, and its tooltip says that everything below on the tab applies only while it is ticked. While it is off, everything below is gray. |
 | Bar texture | Any status-bar texture LibSharedMedia knows about. |
-| Bar opacity | How solid the bar's own fill is, on top of the opacity in the bar color. |
+| Bar opacity | How solid the bar's own fill is, as a percent, on top of the opacity in the bar color. |
 | Bar color / Use class color | The bar color. Class color is **on** by default. |
-| Bar thickness | How thick the bar is, in UI units. |
-| Bar offset | How far the bar sits from the panel. 0 sits flush (the default), positive detaches it, negative overlaps the panel. |
+| Bar thickness (px) | How thick the bar is. |
+| Bar offset (px) | How far the bar sits from the panel. 0 sits flush (the default), positive detaches it, negative overlaps the panel. |
 | Edges | Which edges get a bar — Top, Bottom, Left, Right, in any combination. Left and right bars turn the texture a quarter turn, so a bar reads the same way round whichever edge it is on. |
-| Border style, Border thickness (px), Border color / Use class color, Border offset (under the *Accent bar* tab's **Border** heading) | The bar's own outline, with the same four controls the panel's border has. Defaults to a 1px black hairline. |
-| Enable label | Draw a line of text inside the panel ([#2](https://github.com/tusharsaxena/PanelMaster/issues/2)). **Off** by default. It leads the *Label* tab with no heading, like *Enable accent bar*; nothing draws while the text below is empty. |
+| Border style, Border thickness (px), Border color / Use class color, Border offset (px) (under the *Accent bar* tab's **Border** heading) | The bar's own outline, with the same four controls the panel's border has. Defaults to a 1px black hairline. |
+| Enable label | Draw a line of text inside the panel ([#2](https://github.com/tusharsaxena/PanelMaster/issues/2)). **Off** by default. It leads the *Label* tab with no heading, like *Enable accent bar*; nothing draws while the text below is empty. While it is off, everything below is gray. |
 | Label text | The words, one line. Text wider than the panel is cut short with an ellipsis rather than wrapped. A save box: Enter or Save applies. Held to 128 characters; a line break becomes a space, and spaces at either end are dropped. |
-| Font, Font size, Font color / Use class color, Font outline, Font shadow (under the *Label* tab's **Font** heading) | The canonical font block, composed by `O.FontGroup` with `fromSkin = false`: any LibSharedMedia font (a font that is no longer installed draws in the game's standard face), 6 to 48 points, the color or your class color, None / Outline / Thick outline (Outline by default), and a one-pixel black drop shadow. |
-| Label position | Which of the nine points of the panel the label is pinned to. The label's own matching point goes there, and the text justifies toward that edge. |
-| Label X offset, Label Y offset | Nudge the label from its position, -512 to 512. |
-| Artwork | Which piece, under the *Artwork* tab's **Image** heading: **None** (the default), one of the bundled pieces, a Sunn theme you have installed, or **Custom path…** for your own file. |
+| Font, Font size, Font color / Use class color, Font flags, Font shadow (under the *Label* tab's **Font** heading) | The canonical font block, composed by `O.FontGroup` with `fromSkin = false`: any LibSharedMedia font (a font that is no longer installed draws in the game's standard face), 6 to 48 points, the color or your class color, None / Outline / Thick outline (Outline by default), and a one-pixel black drop shadow. |
+| Label anchor point | Which of the nine points of the panel the label is pinned to. The label's own matching point goes there, and the text justifies toward that edge. |
+| Label X offset (px), Label Y offset (px) | Nudge the label from its anchor point, -512 to 512. |
+| Artwork | Which piece, under the *Artwork* tab's **Image** heading: **None** (the default), one of the bundled pieces, a Sunn theme you have installed, or **Custom path…** for your own file. While it is None, everything below on the tab is gray. |
 | Custom texture path | The texture to draw when **Custom path…** is picked. A save box, off while any other artwork is picked. Switching to a bundled piece and back keeps what you typed. |
 | Fit to artwork | A button beside the custom texture path box that resizes the panel to the art's exact pixel size, taking scale and rotation into account: a bundled piece gives 1024×1024, or 512×512 at scale 0.5, and a three-section Sunn bar turned 90° gives 256×1536. With no artwork, or art that is not installed, it says so and changes nothing. Same as `/pm panel <name> fitart`. |
 | Fill | **Native size** draws the art at its authored pixel size; **Stretch** fills the panel exactly and ignores scale; **Fill (crop)** covers the panel and crops the overflow; **Fit (contain)**, the default, fits the whole image inside the panel; **Tile** repeats it across the panel. |
-| Artwork scale | 0.1 to 4. On **Fill (crop)** it zooms the crop; **Stretch** ignores it. |
-| Artwork position, Artwork X offset, Artwork Y offset | Where the art sits in the panel. Only **Native size** and **Fit (contain)** use them; the other fills cover the panel, so there is nothing to move. |
+| Artwork scale | 0.1 to 4. On **Fill (crop)** it zooms the crop; **Stretch** ignores it, so it is gray there. |
+| Artwork anchor point, Artwork X offset (px), Artwork Y offset (px) | Where the art sits in the panel: the point of the artwork pinned to the same point of the panel, and a nudge from it. Only **Native size** and **Fit (contain)** use them; the other fills cover the panel, so there is nothing to move and the three are gray. |
 | Draw layer | **Behind background**, **Above background** (the default), or **Above border and accent**. |
 | Rotation, Flip horizontal, Flip vertical | Quarter turns and a horizontal and vertical mirror. The flips apply first, then the rotation. |
-| Artwork opacity | How solid the art is, on top of the panel's own opacity. |
+| Artwork opacity | How solid the art is, as a percent, on top of the panel's own opacity. |
 | Blend mode | **Normal** paints over the panel and obeys the image's transparency. **Glow** adds the art's light instead: it can only brighten, and reads as a lit emblem over a dark panel. |
 | Artwork color / Use class color | Tints the art. The white-on-black pieces get their color from the tint. |
 | Desaturate | Drains the art to grayscale before the tint, so tinting full-color art gives a clean version of your color instead of mud. Off by default. |
@@ -154,7 +154,20 @@ the same size whether you have two panels or twenty. The controls, in full:
 **Two opacities, and they do different things.** Each color carries its own opacity, which affects
 only what that color paints — so you can have a see-through fill inside a solid border. **Panel
 opacity** is on top of that and fades the whole panel at once, and it is the level a mouseover panel
-fades *up* to.
+fades *up* to. Every opacity slider on the two pages reads as a percent; the stored value, and what
+`/pm` prints and takes, stays 0 to 1.
+
+**What a tooltip says, and when a row is gray** (`options-ui-§21`, `§32`; `docs/settings/2026-12-30/`).
+A row's tooltip says what the row changes, then its default, then one closing sentence when it has one:
+*"Needs Enable accent bar."*, or *"Multiplied by Master scale on the General page > Master controls."*. A
+row that nothing reads right now is gray and keeps its value: the paddings while the panel is not
+attached (and the size, anchor and offset rows while it is), **Faded opacity** while **Fade unless
+hovered** is off, the Accent bar and Label tabs below their switch, and the Artwork tab below an empty
+**Artwork** or, for the scale and the placement, under a fill that ignores them. Both live in
+`settings/PanelEditorWords.lua`: `E.RowTooltip` reads the default from `C.PANEL_TEMPLATE`, so a changed
+default changes its sentence, and `E.UNREAD` holds the questions the tabs gray by. The composed blocks
+say theirs through the composer's `defaults` and `needs`. A swatch is never grayed by its class-color
+companion (`options-ui-§17`), only with its whole tab. A color has no default sentence.
 
 ## The tab strip
 
@@ -211,7 +224,7 @@ addon's adoption. `tests/test_panels_page.lua` holds the group, its `Show` under
 | Page | Tabs | Rows per tab |
 |---|---|---|
 | General | **Master controls**, **Moving panels**, **New panels**, **Window**, **Skin** | 7, 4, 4, 4, 8 — 27 schema rows; the Window tab's 4 are composed by `O.FadeRows`, and the Skin tab's 8 are `skipRender` and drawn by the library's tab |
-| Panels | **General**, **Size and position**, **Background and border**, **Accent bar**, **Artwork**, **Label** | 9, 15, 6, 11, 16, 10 — bespoke controls, not schema rows. `General` carries the six page-wide acts and the three **Visibility** controls, and is **first**, which is what `options-ui-§14` requires of the escape it grants (standard v2.40.0); the chrome band keeps the picker and the create box, one row. |
+| Panels | **General**, **Size and position**, **Background and border**, **Accent bar**, **Artwork**, **Label** | 9, 16, 6, 11, 16, 10 — bespoke controls, not schema rows. `General` carries the six page-wide acts and the three **Visibility** controls, and is **first**, which is what `options-ui-§14` requires of the escape it grants (standard v2.40.0); the chrome band keeps the picker and the create box, one row. |
 | Profiles | none | AceDBOptions' own page |
 
 A **color** is one control in those counts even though it emits two widgets (the swatch and its
@@ -336,7 +349,7 @@ spacer under the heading and, above every heading but a tab's first, its 10 px g
 What sits under each, line by line:
 
 - **General.** *Panel*: [Panel name][Copy settings from panel] / [Enable this panel][Unlock this
-  panel]. *Visibility*: [Panel opacity][Faded opacity] / *Fade unless hovered* alone below them.
+  panel]. *Visibility*: *Panel opacity*, then [Fade unless hovered][Faded opacity].
   Then [Reset panel…][Delete panel…] with no heading (`options-ui-§7`, *No heading over an act*),
   set off from *Visibility* by the same gap that sits above a heading, so the acts do not read as
   part of it. *Panel* is the band picker's own noun; the identity block cannot sit unheaded,
@@ -344,11 +357,11 @@ What sits under each, line by line:
 - **Size and position.** *Attach to a frame* (#13) first, because while the panel is attached it
   decides everything below: *Target frame* full width, then [Pick a frame][Detach], a status line
   (attached, waiting for the frame, or not attached), then [Left padding][Right padding] / [Top
-  padding][Bottom padding]. While the panel is attached, Width, Height, Screen anchor point and the
-  two offsets are disabled: they are kept, untouched, as what draws the panel once it is detached or
+  padding][Bottom padding], gray while the panel is not attached. While it is attached, Width, Height,
+  the two anchor points and the two offsets are disabled: they are kept, untouched, as what draws the panel once it is detached or
   its target goes missing. *Size*: [Width][Height], then *Panel scale* full width directly below the
-  two it is contrasted with. *Position*: *Screen anchor point* alone on its line, then [X offset][Y
-  offset] — the origin first, then the nudge from it. *Layer*: [Frame strata][Frame level] on one
+  two it is contrasted with. *Position*: [Anchor point][Screen anchor point], then [X
+  offset][Y offset] — the two points the panel hangs from first, then the nudge from them. *Layer*: [Frame strata][Frame level] on one
   line, because they are one subject.
 - **Accent bar.** *Enable accent bar* leads the tab with no heading: it is the one master switch
   everything below depends on, which `options-ui-§7` lets sit above the first subsection. *Edges*
@@ -356,16 +369,16 @@ What sits under each, line by line:
   composed bar group, unchanged inside) and *Border* (the composed border group). No heading restates
   the tab's own *Accent bar* stem, which is why the old *Bar* heading went.
 - **Artwork.** *Image*: the art picker, then [Custom texture path][Fit to artwork]. *Layout*:
-  [Fill][Artwork scale] / [Artwork position][Draw layer] / [Artwork X offset][Artwork Y offset] — the
-  sizing pair together, the position directly above the offsets it anchors, and the draw layer (a
+  [Fill][Artwork scale] / [Artwork anchor point][Draw layer] / [Artwork X offset][Artwork Y offset] — the
+  sizing pair together, the anchor point directly above the offsets it anchors, and the draw layer (a
   stacking choice) with the placement. *Orientation*: *Rotation* alone, then [Flip horizontal][Flip
   vertical] — the flips apply before the turn. *Color and blending*: [Artwork opacity][Blend mode] /
   [Artwork color][Use class color] / *Desaturate*, under the color it pre-conditions. It was
   *Appearance*, which named nothing on a tab that is all appearance.
 - **Label.** *Enable label* leads unheaded, as *Enable accent bar* does. *Text*: *Label text* full
   width. *Font*: the composed font block, [Font][Font size] / [Font color][Use class color] / [Font
-  outline][Font shadow]; the flags row is named *Font outline* because it stores only the outline.
-  *Position*: *Label position* alone, then [Label X offset][Label Y offset]. Drawn by
+  flags][Font shadow], under the library's labels.
+  *Position*: *Label anchor point* alone, then [Label X offset][Label Y offset]. Drawn by
   `settings/PanelEditorLabel.lua` with `settings/PanelEditorTabs.lua`'s makers.
 
 The **Edges** one replaces a hand-rolled gold `|cffffd100Edges|r` Label that stood in for a heading,
@@ -376,7 +389,7 @@ The border and bar blocks are **composed** (`options-ui-§16`): `O.BorderGroup` 
 and again for the accent bar's own border, `O.BarGroup` for the accent bar, each with `spec.bind`
 over the panel record ([#48](https://github.com/tusharsaxena/PanelMaster/issues/48)). So each carries
 the canonical row set and order: **Border style**, **Border thickness (px)**, **Border color**, **Use
-class color**, and then this addon's own **Border offset** *after* them rather than among them; **Bar
+class color**, and then this addon's own **Border offset (px)** *after* them rather than among them; **Bar
 texture**, **Bar opacity**, **Bar color**, **Use class color**, then bar thickness and bar offset.
 **Bar opacity** is a stored field of its own (`accentAlpha`) multiplied into the bar color's alpha.
 The panel-wide opacity could not stand in for it, because that one fades background, border and bars
@@ -384,7 +397,7 @@ together.
 
 The label's **Font** block is composed the same way, by `O.FontGroup` with `fromSkin = false`
 ([#2](https://github.com/tusharsaxena/PanelMaster/issues/2)): **Font**, **Font size**, **Font
-color**, **Use class color**, **Font outline** and **Font shadow**. Its tune swaps the composer's
+color**, **Use class color**, **Font flags** and **Font shadow**. Its tune swaps the composer's
 flags list for the label's own three outline tokens (`C.LABEL_OUTLINES`: `NONE`, `OUTLINE`,
 `THICKOUTLINE`), because the composer's list carries Monochrome, which the batch ruled out, and stores
 the client's empty string for "none", which nobody can type at the CLI. There is no label opacity row:
@@ -405,8 +418,8 @@ reaching these fields through `/pm panel <name> set`.
 
 Composed rows are plain tables, and the page retunes them before drawing so a player sees what the
 typed-out blocks showed: the media lists from `NS.Compat.MediaList` (with this addon's `None` and
-`Solid`, in that order), the Constants ranges (a border here reaches 32 px, not the composer's 16), and
-**Bar opacity** as a 0–1 ratio rather than a percentage. The retune is **structural only**
+`Solid`, in that order) and the Constants ranges (a border here reaches 32 px, not the composer's 16).
+**Bar opacity** reads as the composer's percent, like every opacity on the page. The retune is **structural only**
 (`values`, `min`, `max`, `isPercent`); this page's tooltips reach each block through the composer's
 `tooltips`, keyed by canonical leaf (`options-ui-§16`), and a case in `tests/test_options_groups.lua`
 holds that no tune table carries a `tooltip`. Each block also passes `defaults` from
@@ -462,12 +475,10 @@ its drawer:
   The tab state is session-only, so a session left on the old tab heals to *General*, where the
   rows now are. No stored path moved.
 
-  The two sliders **share a row** and the switch sits **alone below them**. They are the same
-  question asked twice — how visible, and how visible while the cursor is elsewhere — on the same
-  `0..1` scale, so one is chosen against the other and they belong side by side. The switch decides
-  whether the second is consulted at all; beside a slider it reads as governing *that* slider, and
-  on its own line it governs the line above, which is what it does. It was the other way round:
-  *Panel opacity* alone, then *Faded opacity* paired with the checkbox.
+  Since 2026-12-31 the switch **leads the row it governs**: [Fade unless hovered][Faded opacity], with
+  the slider gray while the switch is off, and *Panel opacity*, which applies either way, on the line
+  above (`docs/settings/2026-12-30/`, D-7). Before that the two sliders shared a row with the switch
+  alone below them, so the switch came after a row that did nothing until it was ticked.
 
 **Unlock panels** left the Editing (now *Moving panels*) tab in the settings-revamp pass and is `Lock frame` on Master
 controls now. The four rows it used to lead still only mean anything while the panels are unlocked,
@@ -564,8 +575,8 @@ panel's **Visibility** block between the toggles and the acts:
 | 1 | **Panel name**, **Copy settings from panel** |
 | 2 | **Enable this panel**, **Unlock this panel** |
 | heading | **Visibility** |
-| 3 | **Panel opacity**, **Faded opacity** |
-| 4 | **Fade unless hovered** |
+| 3 | **Panel opacity** |
+| 4 | **Fade unless hovered**, **Faded opacity** |
 | 5 | **Reset panel…**, **Delete panel…** (no heading) |
 
 **That tab existed, was deleted, and is back — and the standard moved first both times.** Under the

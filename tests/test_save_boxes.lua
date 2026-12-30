@@ -43,6 +43,10 @@ local function onPage(row, body)
     if row.field and row.field ~= "name" then
       assertTrue(R:Set(one.id, row.field, row.old)); assertTrue(R:Set(two.id, row.field, row.old))
     end
+    -- The Label text box is off while the label is (docs/settings/2026-12-30, D-12).
+    if row.field == "labelText" then
+      R:Set(one.id, "labelEnabled", true); R:Set(two.id, "labelEnabled", true)
+    end
     if row.field == "artCustomPath" then
       R:Set(one.id, "artTexture", NS.Constants.ARTWORK_CUSTOM); R:Set(two.id, "artTexture", NS.Constants.ARTWORK_CUSTOM)
     end

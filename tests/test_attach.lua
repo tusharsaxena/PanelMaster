@@ -322,6 +322,9 @@ test("Attach: an attached panel refuses the unlock drag, and says why", function
   rawset(f, "StartMoving", nil)
   assertFalse(moved, "an attached panel started moving")
   assertTrue(out:find("attached to PMTestDock", 1, true) ~= nil, "no refusal: " .. out)
+  -- options-ui-§21: a location string starts at its page (docs/settings/2026-12-30, SR-15).
+  assertTrue(out:find("(Panels > Size and position > Attach to a frame,", 1, true) ~= nil,
+    "the refusal does not say where the target is set: " .. out)
   local before = R:Get(rec.id).x
   f:GetScript("OnDragStop")(f)
   assertEqual(R:Get(rec.id).x, before, "a drag stop wrote a target-relative offset")

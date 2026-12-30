@@ -87,6 +87,9 @@ end
 -- is the verb's frame alone now (53 API calls, from 383: the 326 lines it queues are no longer
 -- written there; bytes 842162, from about 930000), and reportDiagnosticsSteps40 holds the fill:
 -- 7 steps of at most 50 lines (REPORT_STEP_LINES), 680 API calls in all.
+-- 2026-12-31, the settings review (docs/settings/2026-12-30): tabArtwork's bytes, from 581800. Every row
+-- under Artwork now carries a default sentence and is held for graying, so the tab allocates about 9 KB
+-- more on its first visit; it makes no more widgets, and a click back is unchanged.
 local CEIL = {
   panelsPageFirstOpen    = { bytes = 247900, api = 18, widgets = 8, frames = 11 },
   panelsPageFirstFill    = { bytes = 299700, api = 11, widgets = 24, frames = 0 },
@@ -96,7 +99,7 @@ local CEIL = {
   -- each block its panel defaults (294710 -> 301118 bytes; API calls and widgets unchanged).
   tabBackgroundandborder = { bytes = 307200, api = 4, widgets = 24, frames = 0 },
   tabAccentbar           = { bytes = 699600, api = 4, widgets = 40, frames = 0 },
-  tabArtwork             = { bytes = 581800, api = 4, widgets = 48, frames = 0 },
+  tabArtwork             = { bytes = 597100, api = 4, widgets = 48, frames = 0 },
   tabLabel               = { bytes = 865600, api = 4, widgets = 34, frames = 0 },
   tabGeneralBack             = { bytes = 74200, api = 4, widgets = 0, frames = 0 },
   tabSizeandpositionBack     = { bytes = 70000, api = 4, widgets = 0, frames = 0 },

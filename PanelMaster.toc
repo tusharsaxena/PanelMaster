@@ -148,6 +148,9 @@ settings\PanelEditorTabs.lua
 # The editor's Label tab (#2), drawn with PanelEditorTabs.lua's makers. Either order relative to it:
 # it publishes E.__labelTab at file load and the editor reads it at build time. Before Panel.lua.
 settings\PanelEditorLabel.lua
+# What the editor's rows say (their default and what they need) and when they gray. Reads Constants at
+# file load and the other editor files at call time, so any order among them works. Before Panel.lua.
+settings\PanelEditorWords.lua
 # The Size and position tab's Attach to a frame block (#13), drawn with PanelEditorTabs.lua's makers.
 # Either order relative to it: it publishes E.__attachSection at file load and the editor reads it at
 # build time. Before Panel.lua.

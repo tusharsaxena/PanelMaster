@@ -142,8 +142,8 @@ test("Layout: the Panels page's tabs draw their designed lines and headings", fu
         "Panel name | Copy settings from panel",
         "Enable this panel | Unlock this panel",
         "# Visibility",
-        "Panel opacity | Faded opacity",
-        "Fade unless hovered",
+        "Panel opacity",
+        "Fade unless hovered | Faded opacity",
         "[Reset panel" .. ELLIPSIS .. "] | [Delete panel" .. ELLIPSIS .. "]",
       } },
       -- Attach to a frame (#13) first: while attached it decides the size and position below.
@@ -152,13 +152,13 @@ test("Layout: the Panels page's tabs draw their designed lines and headings", fu
         "Target frame",
         "[Pick a frame] | [Detach]",
         "<Label>",
-        "Left padding | Right padding",
-        "Top padding | Bottom padding",
+        "Left padding (px) | Right padding (px)",
+        "Top padding (px) | Bottom padding (px)",
         "# Size",
-        "Width | Height",
+        "Width (px) | Height (px)",
         "Panel scale",
         "# Position",
-        "Screen anchor point",
+        "Anchor point | Screen anchor point",
         "X offset | Y offset",
         "# Layer",
         "Frame strata | Frame level",
@@ -170,7 +170,7 @@ test("Layout: the Panels page's tabs draw their designed lines and headings", fu
         "# Border",
         "Border style | Border thickness (px)",
         "Border color | Use class color",
-        "Border offset",
+        "Border offset (px)",
       } },
       { "Accent bar", {
         "Enable accent bar",
@@ -179,11 +179,11 @@ test("Layout: the Panels page's tabs draw their designed lines and headings", fu
         "# Fill",
         "Bar texture | Bar opacity",
         "Bar color | Use class color",
-        "Bar thickness | Bar offset",
+        "Bar thickness (px) | Bar offset (px)",
         "# Border",
         "Border style | Border thickness (px)",
         "Border color | Use class color",
-        "Border offset",
+        "Border offset (px)",
       } },
       { "Artwork", {
         "# Image",
@@ -191,8 +191,8 @@ test("Layout: the Panels page's tabs draw their designed lines and headings", fu
         "Custom texture path | [Fit to artwork]",
         "# Layout",
         "Fill | Artwork scale",
-        "Artwork position | Draw layer",
-        "Artwork X offset | Artwork Y offset",
+        "Artwork anchor point | Draw layer",
+        "Artwork X offset (px) | Artwork Y offset (px)",
         "# Orientation",
         "Rotation",
         "Flip horizontal | Flip vertical",
@@ -202,7 +202,7 @@ test("Layout: the Panels page's tabs draw their designed lines and headings", fu
         "Desaturate",
       } },
       -- The text label (#2): the master switch unheaded, then three subjects; the font block is the
-      -- composed options-ui-§16 one, its flags row named for what it stores.
+      -- composed options-ui-§16 one, under the library's own labels.
       { "Label", {
         "Enable label",
         "# Text",
@@ -210,10 +210,10 @@ test("Layout: the Panels page's tabs draw their designed lines and headings", fu
         "# Font",
         "Font | Font size",
         "Font color | Use class color",
-        "Font outline | Font shadow",
+        "Font flags | Font shadow",
         "# Position",
-        "Label position",
-        "Label X offset | Label Y offset",
+        "Label anchor point",
+        "Label X offset (px) | Label Y offset (px)",
       } },
     }
     assertEqual(#E.TABS, #DESIGN, "the editor has a different number of tabs than designed")
@@ -388,7 +388,7 @@ test("Layout: the Size and position, Accent bar, Artwork and Visibility tooltips
   withPanels(function(ctx)
     local _, size = renderTab(ctx, "Size and position")
     local _, strataTip = tooltipOf(assert(find(size, "Frame strata")))
-    assertEqual(strataTip, NS.Helpers.StrataTooltip(C.STRATA),
+    assertEqual(strataTip, NS.Helpers.StrataTooltip(C.STRATA) .. " Default: LOW.",
       "the editor's Frame strata row does not carry the library's one strata tooltip")
     -- options-ui-§21, *Rows a Master row multiplies*.
     local _, scale = tooltipOf(assert(find(size, "Panel scale")))
@@ -397,10 +397,11 @@ test("Layout: the Size and position, Accent bar, Artwork and Visibility tooltips
 
     local _, accent = renderTab(ctx, "Accent bar")
     local _, enable = tooltipOf(assert(find(accent, "Enable accent bar")))
-    assertTrue(endsWith(enable, "Everything below on this tab applies only while this is ticked."),
+    assertTrue(endsWith(enable, "Everything below on this tab applies only while this is ticked. "
+      .. "Default: on."),
       "the Enable accent bar tooltip does not state the dependency: " .. tostring(enable))
-    local _, thick = tooltipOf(assert(find(accent, "Bar thickness")))
-    assertEqual(thick, "How thick the accent bar is, in UI units.")
+    local _, thick = tooltipOf(assert(find(accent, "Bar thickness (px)")))
+    assertEqual(thick, "How thick the accent bar is, in pixels. Default: 5 px. Needs Enable accent bar.")
 
     local _, art = renderTab(ctx, "Artwork")
     local _, fit = tooltipOf(assert(find(art, "[Fit to artwork]")))
@@ -414,12 +415,205 @@ test("Layout: the Size and position, Accent bar, Artwork and Visibility tooltips
     assertTrue(startsWith(opacity, "How visible the whole panel is: background, border, accent "
       .. "bars and artwork together."), "the Panel opacity tooltip understates its reach")
     assertTrue(endsWith(opacity, "This is also the opacity a mouseover panel fades up to. "
-      .. "Multiplied by Master opacity on the General page > Master controls."),
+      .. "Default: 100%. Multiplied by Master opacity on the General page > Master controls."),
       "the Panel opacity tooltip does not end on Master opacity: " .. tostring(opacity))
     -- options-ui-§21, *Dependent rows*: same tab as its parent, so no location tail.
     local _, faded = tooltipOf(assert(find(general, "Faded opacity")))
     assertTrue(endsWith(faded, " Needs Fade unless hovered."),
       "the Faded opacity tooltip does not end on its parent in the 'Needs' form: " .. tostring(faded))
+  end)
+end)
+
+-- options-ui-§21 and §32, docs/settings/2026-12-30 D-1 and D-7 to D-12: what each hand-drawn row's
+-- tooltip ENDS on. Written out, not derived, so a default that moves in C.PANEL_TEMPLATE or a tail that is
+-- dropped is red here. The composed rows are held by tests/test_options_groups.lua.
+-- red under: a maker attaching the words without E.RowTooltip; a field missing from its tail or unit table.
+test("Layout: every hand-drawn Panels row states its default, and what it needs last", function()
+  local MASTER = " on the General page > Master controls."
+  local ACCENT, LABEL, ART = " Needs Enable accent bar.", " Needs Enable label.", " Needs Artwork."
+  local FRAME = "Not read while the panel is attached to a frame. Default: "
+  local ENDS = {
+    ["General"] = {
+      ["Enable this panel"] = "Default: on.", ["Unlock this panel"] = "Default: off.",
+      ["Panel opacity"] = "Default: 100%. Multiplied by Master opacity" .. MASTER,
+      ["Fade unless hovered"] = "Default: off.",
+      ["Faded opacity"] = "0% hides it completely. Default: 0%. Needs Fade unless hovered.",
+    },
+    ["Size and position"] = {
+      ["Left padding (px)"] = "Default: 0 px. Needs Target frame.",
+      ["Bottom padding (px)"] = "Default: 0 px. Needs Target frame.",
+      ["Width (px)"] = FRAME .. "240 px.", ["Height (px)"] = FRAME .. "120 px.",
+      ["Panel scale"] = "Default: 1. Multiplied by Master scale" .. MASTER,
+      ["Anchor point"] = FRAME .. "CENTER.", ["Screen anchor point"] = FRAME .. "CENTER.",
+      ["X offset"] = FRAME .. "0 px.", ["Y offset"] = FRAME .. "0 px.",
+      ["Frame level"] = "Default: 0.",
+    },
+    ["Background and border"] = { ["Background texture"] = "Default: Solid." },
+    ["Accent bar"] = {
+      ["Top"] = "Default: on." .. ACCENT, ["Bottom"] = "Default: off." .. ACCENT,
+      ["Left"] = "Default: off." .. ACCENT, ["Right"] = "Default: off." .. ACCENT,
+    },
+    ["Artwork"] = {
+      ["Artwork"] = "Default: None.",
+      ["Fill"] = "Default: Fit (contain)." .. ART, ["Artwork scale"] = "Default: 1." .. ART,
+      ["Artwork anchor point"] = "Default: CENTER." .. ART,
+      ["Draw layer"] = "Default: Above background." .. ART,
+      ["Artwork X offset (px)"] = "Default: 0 px." .. ART, ["Artwork Y offset (px)"] = "Default: 0 px." .. ART,
+      ["Rotation"] = "Default: 0\194\176." .. ART,
+      ["Flip horizontal"] = "Default: off." .. ART, ["Flip vertical"] = "Default: off." .. ART,
+      ["Artwork opacity"] = "Default: 100%." .. ART, ["Blend mode"] = "Default: Normal." .. ART,
+      ["Use class color"] = "Default: off." .. ART, ["Desaturate"] = "Default: off." .. ART,
+      ["Artwork color"] = ART,
+    },
+    ["Label"] = {
+      ["Enable label"] = "Default: off.", ["Label text"] = "Default: empty." .. LABEL,
+      ["Label anchor point"] = "Default: CENTER." .. LABEL,
+      ["Label X offset (px)"] = "Default: 0 px." .. LABEL, ["Label Y offset (px)"] = "Default: 0 px." .. LABEL,
+    },
+  }
+  withPanels(function(ctx)
+    for tab, rows in pairs(ENDS) do
+      local _, widgets = renderTab(ctx, tab)
+      for label, want in pairs(rows) do
+        local _, body = tooltipOf(assert(find(widgets, label), tab .. " drew no " .. label))
+        assertTrue(endsWith(body, want), ("%s > %s does not end on '%s': %s"):format(tab, label, want,
+          tostring(body)))
+        assertTrue(body:find("UI units", 1, true) == nil, label .. " still counts in UI units")
+      end
+    end
+    local _, art = renderTab(ctx, "Artwork")
+    local _, fill = tooltipOf(assert(find(art, "Fill")))
+    assertTrue(fill:find("Stretch ignores Artwork scale", 1, true) ~= nil, "Fill names no such row as Scale")
+    local _, general = renderTab(ctx, "General")
+    for _, label in ipairs({ "Panel opacity", "Faded opacity" }) do
+      assertEqual(assert(find(general, label)).isPercent, true, label .. " is not a percent")
+    end
+    assertEqual(assert(find(art, "Artwork opacity")).isPercent, true, "Artwork opacity is not a percent")
+  end)
+end)
+
+-- options-ui-§32: a row nothing reads right now is gray, and follows the record without a rebuild.
+-- Each step writes one field through the registry and runs the page's refreshers, as MSG.PANEL does.
+-- red under: a tab dropping grayWhile or grayRows; a new row left out of its group; an E.UNREAD
+-- question reading the wrong field.
+test("Layout: a Panels row that does nothing right now is gray, and comes back with what it needs", function()
+  withPanels(function(ctx, rec)
+    local widgets
+    local function open(tab)
+      local _, made = renderTab(ctx, tab)
+      widgets = made
+    end
+    local function set(field, value)
+      assertTrue(NS.Registry:Set(rec.id, field, value), "the registry refused " .. field)
+      for _, fn in ipairs(ctx.refreshers) do fn() end
+    end
+    -- Every control carrying a value, but the ones named live.
+    local VALUE = { CheckBox = true, Slider = true, Dropdown = true, ColorPicker = true, EditBox = true }
+    local function assertGray(what, want, live)
+      local seen = 0
+      for _, w in ipairs(widgets) do
+        if VALUE[w.type] and w.labelText and not (live and live[w.labelText]) then
+          seen = seen + 1
+          assertEqual(w.disabled and true or false, want, what .. ": " .. w.labelText)
+        end
+      end
+      assertTrue(seen > 0, what .. " checked no control")
+    end
+
+    open("Accent bar")
+    local SWITCH = { ["Enable accent bar"] = true }
+    assertGray("the accent bar on", false)
+    set("accentEnabled", false)
+    assertGray("the accent bar off", true, SWITCH)
+    assertTrue(not find(widgets, "Enable accent bar").disabled, "the switch grayed itself")
+    set("accentEnabled", true)
+    assertGray("the accent bar on again", false)
+
+    open("Label")
+    assertGray("the label off", true, { ["Enable label"] = true })
+    set("labelEnabled", true)
+    assertGray("the label on", false)
+
+    open("General")
+    assertTrue(find(widgets, "Faded opacity").disabled, "Faded opacity is live with no fade")
+    set("mouseover", true)
+    assertTrue(not find(widgets, "Faded opacity").disabled, "Faded opacity stayed gray under its switch")
+
+    open("Artwork")
+    local PATH = { ["Artwork"] = true, ["Custom texture path"] = true }
+    assertGray("no artwork", true, { ["Artwork"] = true })
+    assertTrue(find(widgets, "[Fit to artwork]").disabled, "Fit to artwork is live with no artwork")
+    set("artTexture", "Custom")
+    set("artFill", "FIT")
+    assertGray("a custom artwork under Fit", false)
+    set("artFill", "STRETCH")
+    local PLACED = { ["Artwork anchor point"] = true, ["Artwork X offset (px)"] = true,
+                     ["Artwork Y offset (px)"] = true }
+    for label in pairs(PLACED) do
+      assertTrue(find(widgets, label).disabled, label .. " is live under Stretch")
+    end
+    assertTrue(find(widgets, "Artwork scale").disabled, "Artwork scale is live under Stretch")
+    for _, fill in ipairs({ "FILL", "TILE" }) do
+      set("artFill", fill)
+      assertTrue(not find(widgets, "Artwork scale").disabled, "Artwork scale is gray under " .. fill)
+      for label in pairs(PLACED) do
+        assertTrue(find(widgets, label).disabled, label .. " is live under " .. fill)
+      end
+    end
+    set("artFill", "STATIC")
+    assertGray("a custom artwork at its native size", false, PATH)
+  end)
+end)
+
+-- The size and position rows and the paddings gray the opposite way round (#13, D-8).
+-- red under: either group dropping its grayWhile, or the new anchor row left out of `geometry`.
+test("Layout: the paddings are gray while not attached, the size and position rows while attached", function()
+  local target = T.mocks.CreateFrame("Frame", "PMTestLayoutDock")
+  target:SetSize(200, 100)
+  target:Show()
+  rawset(_G, "PMTestLayoutDock", target)
+  local PADS = { "Left padding (px)", "Right padding (px)", "Top padding (px)", "Bottom padding (px)" }
+  local GEOMETRY = { "Width (px)", "Height (px)", "Anchor point", "Screen anchor point", "X offset", "Y offset" }
+  local ok, err = pcall(withPanels, function(ctx, rec)
+    local _, widgets = renderTab(ctx, "Size and position")
+    local function assertState(attached)
+      for _, label in ipairs(PADS) do
+        assertEqual(find(widgets, label).disabled and true or false, not attached, label)
+      end
+      for _, label in ipairs(GEOMETRY) do
+        assertEqual(find(widgets, label).disabled and true or false, attached, label)
+      end
+      assertTrue(not find(widgets, "Panel scale").disabled, "Panel scale is read either way")
+    end
+    assertState(false)
+    NS.Registry:Set(rec.id, "attachTo", "PMTestLayoutDock")
+    for _, fn in ipairs(ctx.refreshers) do fn() end
+    assertState(true)
+    NS.Registry:Set(rec.id, "attachTo", "")
+    for _, fn in ipairs(ctx.refreshers) do fn() end
+    assertState(false)
+  end)
+  rawset(_G, "PMTestLayoutDock", nil)
+  if not ok then error(err, 0) end
+end)
+
+-- A panel hangs from two points (options-ui-§33, docs/settings/2026-12-30 D-1). The page used to offer
+-- one row, named for the screen's point and writing the panel's own.
+-- red under: the new row writing `point`, or the old row writing both.
+test("Layout: the two anchor rows write one point each, and the panel hangs from both", function()
+  withPanels(function(ctx, rec)
+    local _, widgets = renderTab(ctx, "Size and position")
+    assert(find(widgets, "Anchor point")):__fire("OnValueChanged", "TOPLEFT")
+    local live = NS.Registry:Get(rec.id)
+    assertEqual(live.point, "TOPLEFT")
+    assertEqual(live.relPoint, "CENTER", "Anchor point moved the screen's point too")
+    assert(find(widgets, "Screen anchor point")):__fire("OnValueChanged", "TOPRIGHT")
+    live = NS.Registry:Get(rec.id)
+    assertEqual(live.point, "TOPLEFT", "Screen anchor point moved the panel's own point")
+    assertEqual(live.relPoint, "TOPRIGHT")
+    local point, _, relPoint = NS.Canvas:FrameFor(rec.id):GetPoint(1)
+    assertEqual(point, "TOPLEFT")
+    assertEqual(relPoint, "TOPRIGHT", "the panel does not hang from the screen point picked")
   end)
 end)
 

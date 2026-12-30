@@ -93,8 +93,8 @@ test("Constants: no slider in the panel editor decides its own bounds", function
   f:close()
 
   local expected = {
-    ['"Width", "width"']      = "C.MIN_SIZE, C.MAX_SIZE",
-    ['"Height", "height"']    = "C.MIN_SIZE, C.MAX_SIZE",
+    ['"Width (px)", "width"'] = "C.MIN_SIZE, C.MAX_SIZE",
+    ['"Height (px)", "height"'] = "C.MIN_SIZE, C.MAX_SIZE",
     ['"X offset", "x"']       = "-C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE",
     ['"Y offset", "y"']       = "-C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE",
     ['"Frame level", "level"'] = "C.MIN_PANEL_LEVEL, C.MAX_PANEL_LEVEL",

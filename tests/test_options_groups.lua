@@ -203,12 +203,17 @@ end
 -- The library ends a composed row's body with its default (LibKa0s v1.148.0, LibKa0s#168). It must be
 -- what a new panel opens on, C.PANEL_TEMPLATE's value, never the composer's own. A swatch has none: its
 -- default is a table.
+--
+-- This addon's own rows after the mandated four say theirs through E.RowTooltip, in the same words. Then
+-- the accent bar's rows close on the switch they need (options-ui-§21; docs/settings/2026-12-30, D-10).
 local function saysDefault(e)
-  if not e.said then return e.tip end
+  local tail = e.field:find("^accent") and " Needs Enable accent bar." or ""
+  if not e.said then return e.tip .. tail end
   local v = NS.Constants.PANEL_TEMPLATE[e.field]
   if type(v) == "boolean" then v = v and "on" or "off" end
-  if e.field:find("Size$") then v = v .. " px" end
-  return e.tip .. " Default: " .. tostring(v) .. "."
+  if e.percent then v = (v * 100) .. "%" end
+  if e.label:find("(px)", 1, true) then v = v .. " px" end
+  return e.tip .. " Default: " .. tostring(v) .. "." .. tail
 end
 
 -- One row of the expectation table per control, in the order the tab draws them. An entry with no
@@ -222,8 +227,8 @@ local BORDER = {
   { label = "Border color", type = "ColorPicker", field = "borderColor", tip = SWATCH_TIP },
   { label = "Use class color", type = "CheckBox", field = "borderClassColor",
     said = true, tip = companionTip("border color") },
-  { label = "Border offset", type = "Slider", field = "borderOffset", min = -32, max = 32, step = 1,
-    tip = "How far the border sits from the panel's edge. Positive pushes it outward, "
+  { label = "Border offset (px)", type = "Slider", field = "borderOffset", min = -32, max = 32, step = 1,
+    said = true, tip = "How far the border sits from the panel's edge. Positive pushes it outward, "
       .. "negative pulls it inward." },
 }
 
@@ -232,15 +237,15 @@ local BAR = {
     said = true, tip = "The texture the accent bar is drawn with, from your LibSharedMedia status-bar textures. "
       .. "'Solid' is a flat color." },
   { label = "Bar opacity", type = "Slider", field = "accentAlpha", min = 0, max = 1, step = 0.05,
-    said = true, tip = "How solid the accent bar's fill is. Multiplies with the opacity in the bar color below and "
+    percent = true, said = true, tip = "How solid the accent bar's fill is. Multiplies with the opacity in the bar color below and "
       .. "with the panel's own opacity, so a faded panel fades its bars with it." },
   { label = "Bar color", type = "ColorPicker", field = "accentColor", tip = SWATCH_TIP },
   { label = "Use class color", type = "CheckBox", field = "accentClassColor",
     said = true, tip = companionTip("bar color") },
-  { label = "Bar thickness", type = "Slider", field = "accentThickness", min = 1, max = 32, step = 1,
-    tip = "How thick the accent bar is, in UI units." },
-  { label = "Bar offset", type = "Slider", field = "accentOffset", min = -32, max = 32, step = 1,
-    tip = "How far the bar sits from the panel's edge. Positive detaches it from the panel, "
+  { label = "Bar thickness (px)", type = "Slider", field = "accentThickness", min = 1, max = 32, step = 1,
+    said = true, tip = "How thick the accent bar is, in pixels." },
+  { label = "Bar offset (px)", type = "Slider", field = "accentOffset", min = -32, max = 32, step = 1,
+    said = true, tip = "How far the bar sits from the panel's edge. Positive detaches it from the panel, "
       .. "which is the look this is modeled on; 0 sits flush; negative overlaps the panel." },
 }
 
@@ -252,8 +257,8 @@ local BAR_BORDER = {
   { label = "Border color", type = "ColorPicker", field = "accentBorderColor", tip = SWATCH_TIP },
   { label = "Use class color", type = "CheckBox", field = "accentBorderClassColor",
     said = true, tip = companionTip("border color") },
-  { label = "Border offset", type = "Slider", field = "accentBorderOffset", min = -32, max = 32,
-    step = 1, tip = "How far the bar's border sits from the bar. Positive pushes it outward, "
+  { label = "Border offset (px)", type = "Slider", field = "accentBorderOffset", min = -32, max = 32,
+    step = 1, said = true, tip = "How far the bar's border sits from the bar. Positive pushes it outward, "
       .. "negative inward." },
 }
 
@@ -371,7 +376,7 @@ local function assertControl(w, e, rec)
     assertEqual(w.min, e.min, e.field .. " slider minimum")
     assertEqual(w.max, e.max, e.field .. " slider maximum")
     assertNear(w.step, e.step, 1e-9, e.field .. " slider step")
-    assertTrue(not w.isPercent, e.field .. " renders as a percentage")
+    assertEqual(w.isPercent and true or false, e.percent or false, e.field .. " reads in the wrong unit")
   end
   if e.type == "ColorPicker" then
     assertTrue(w.hasAlpha == true, e.field .. " lost its alpha channel")

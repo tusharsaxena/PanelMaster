@@ -977,7 +977,7 @@ Total.
 - Panels page: the band's block is shown even when AceGUI hands it back from the pool
 - Panels page: a size change re-lays the band's row out
 - Panels page: the create box is labeled for the act, not for its contents
-- Panels page: the two opacity sliders share a row, and the switch is below
+- Panels page: Fade unless hovered leads Faded opacity on its line, below Panel opacity
 - Panels page: an unknown active tab heals to the first one rather than drawing nothing
 - Panels page: creating and picking a panel are ABOVE the strip, in the chrome band
 - Panels page: the panel-wide acts are on the General FIRST tab, and the band keeps the picker
@@ -991,7 +991,7 @@ Total.
 - Panels page: every color declares WHOSE class it means, and all five are the player's
 - Panels page: the per-panel Unlock tick tracks global, per-panel and deferred unlocks
 - Panels page: the geometry sliders are the preview set, and only they
-- Panels page: dragging Left padding re-anchors an attached panel live and writes once, on release
+- Panels page: dragging Left padding (px) re-anchors an attached panel live and writes once, on release
 - Panels page: a live preview of an unlocked panel keeps its outline and its drag
 - Panels page: dragging Width paints the frame live and writes once, on release
 - Panels page: a change with no release (the wheel) commits after the debounce
@@ -1497,7 +1497,7 @@ Total.
 - Settings guard: every stored profile path keeps its default, type and range
 - Settings guard: every panel record field keeps its template default
 
-### test_settings_layout.lua (15)
+### test_settings_layout.lua (19)
 
 - Layout: the Panels page's tabs draw their designed lines and headings
 - Layout: every editor heading is the library's Section, drawn into the editor, never the page scroll
@@ -1507,6 +1507,10 @@ Total.
 - Layout: the General tab's reworded labels and tooltips
 - Layout: the copy tooltip's exclusions are exactly what Registry.CopyFrom skips
 - Layout: the Size and position, Accent bar, Artwork and Visibility tooltips
+- Layout: every hand-drawn Panels row states its default, and what it needs last
+- Layout: a Panels row that does nothing right now is gray, and comes back with what it needs
+- Layout: the paddings are gray while not attached, the size and position rows while attached
+- Layout: the two anchor rows write one point each, and the panel hangs from both
 - Layout: Moving panels pairs each switch with what it governs
 - Layout: the Moving panels and New panels rows state their unit and their default
 - Layout: each New panels default says where panels are made
@@ -1656,7 +1660,7 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_options_groups.lua | 17 |
 | test_settings_guard.lua | 2 |
-| test_settings_layout.lua | 15 |
+| test_settings_layout.lua | 19 |
 | test_register.lua | 1 |
 | test_docs.lua | 1 |
 | test_lintconfig.lua | 4 |
@@ -1670,4 +1674,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1400** |
+| **Total** | **1404** |

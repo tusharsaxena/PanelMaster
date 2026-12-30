@@ -151,6 +151,9 @@ local EDITOR_TOP_GAP     = 16
 -- dropdown from the editor and the second compensated that dropdown for having no label; the picker
 -- is in the chrome band now, carries a label, and is not above the editor at all.
 
+-- Why the size and position rows can be gray: the target frame decides both while it is attached (#13).
+local NOT_ATTACHED = "Not read while the panel is attached to a frame."
+
 -- One panel's editor: a single group holding the panel's geometry, layer, color and visibility
 -- fields. Every control writes through NS.Registry:Set, which is the same seam the CLI and the drag
 -- handler use.
@@ -191,6 +194,7 @@ local function buildPanelEditor(ctx, parent, rec)
     local s = acquire("Slider")
     s:SetLabel(label)
     s:SetRelativeWidth(rel or 0.5)
+    if E.UNIT[field] == "%" then s:SetIsPercent(true) end
     -- Bounds and value are set together, every time, because the span depends on the value: see
     -- E.SliderSpan. Re-run on refresh too, or a drag that pushes x past the nominal reach would
     -- leave the slider unable to show where the panel actually is.
@@ -234,7 +238,7 @@ local function buildPanelEditor(ctx, parent, rec)
       arm()
     end)
     s:SetCallback("OnMouseUp", function(_, _, v) commit(v) end)
-    if tooltip then attachTooltip(s, label, tooltip) end
+    attachTooltip(s, label, E.RowTooltip(field, tooltip))
     row:AddChild(s)
     addRefresher(ctx, rec, function(live)
       if pending == nil then apply(live) end
@@ -252,7 +256,7 @@ local function buildPanelEditor(ctx, parent, rec)
     dd:SetList(list, order)
     dd:SetValue(rec[field])
     dd:SetCallback("OnValueChanged", function(_, _, key) NS.Registry:Set(rec.id, field, key) end)
-    if tooltip then attachTooltip(dd, label, tooltip) end
+    attachTooltip(dd, label, E.RowTooltip(field, tooltip))
     row:AddChild(dd)
     addRefresher(ctx, rec, function(live) dd:SetValue(live[field]) end)
     return dd
@@ -279,7 +283,7 @@ local function buildPanelEditor(ctx, parent, rec)
     dd:SetList(list, order)
     dd:SetValue(rec[field])
     dd:SetCallback("OnValueChanged", function(_, _, key) NS.Registry:Set(rec.id, field, key) end)
-    if tooltip then attachTooltip(dd, label, tooltip) end
+    attachTooltip(dd, label, E.RowTooltip(field, tooltip))
     row:AddChild(dd)
     addRefresher(ctx, rec, function(live) dd:SetValue(live[field]) end)
     return dd
@@ -295,10 +299,28 @@ local function buildPanelEditor(ctx, parent, rec)
     cb:SetCallback("OnValueChanged", function(_, _, v)
       NS.Registry:Set(rec.id, field, v and true or false)
     end)
-    attachTooltip(cb, label, tooltip)
+    attachTooltip(cb, label, E.RowTooltip(field, tooltip))
     row:AddChild(cb)
     addRefresher(ctx, rec, function(live) cb:SetValue(live[field] and true or false) end)
     return cb
+  end
+
+  -- Gray `widgets` while nothing reads them: `unread` is one of E.UNREAD's questions about the live
+  -- record (options-ui-§32). Now, and again on every MSG.PANEL, after the refreshers the widgets' own
+  -- makers registered. A grayed row keeps its value.
+  local function grayWhile(unread, widgets)
+    local function apply(live)
+      local off = unread(live) and true or false
+      for i = 1, #widgets do widgets[i]:SetDisabled(off) end
+    end
+    apply(rec)
+    addRefresher(ctx, rec, apply)
+  end
+  -- The same for composed rows, through the library's own key: the row's refresher asks again.
+  local function grayRows(unread, rows)
+    local function off() return unread(NS.Registry:Get(rec.id) or rec) and true or false end
+    for _, row in ipairs(rows) do row.disabledIf = off end
+    return rows
   end
 
   -- ── The three canonical blocks, COMPOSED (options-ui-§16, PanelMaster#48) ──
@@ -327,7 +349,7 @@ local function buildPanelEditor(ctx, parent, rec)
 
   -- Composed rows are plain tables, retuned so a player sees what the typed-out blocks showed:
   -- NS.Compat.MediaList's media in its own order (ordered-array `values`), the Constants ranges (a
-  -- border reaches C.MAX_BORDER, 32, not 16), and Bar opacity as a 0-1 ratio. STRUCTURE ONLY: a tune
+  -- border reaches C.MAX_BORDER, 32, not 16). STRUCTURE ONLY: a tune
   -- table carries `values`, `min`, `max` and `isPercent` and never a word. This page's tooltips go to
   -- the composer as `tooltips`, keyed by canonical leaf (options-ui-§16, OptionsCompose minor 10),
   -- and tests/test_options_groups.lua holds that no tune table carries a `tooltip`.
@@ -482,7 +504,7 @@ local function buildPanelEditor(ctx, parent, rec)
       NS.Registry:Set(rec.id, "enabled", v and true or false)
     end)
     attachTooltip(enabled, "Enable this panel",
-      "Draw this panel. Unticking hides it without deleting it.")
+      E.RowTooltip("enabled", "Draw this panel. Unticking hides it without deleting it."))
     toggleRow:AddChild(enabled)
     -- The one control here that wants the scalar tier: `/pm panel <name> enabled false`, a Reset
     -- and a CopyFrom all broadcast MSG.PANEL without rebuilding, and the checkbox has to follow.
@@ -507,23 +529,18 @@ local function buildPanelEditor(ctx, parent, rec)
       if result == nil then widget:SetValue(false) end
     end)
     attachTooltip(unlocked, "Unlock this panel",
-      "Give just this panel a drag handle and a name label, so it can be moved. "
-      .. "Session-only \226\128\148 always locked again after a reload. Grayed out while Lock "
-      .. "frame is unticked \226\128\148 every panel is already unlocked.")
+      -- Session state, so no template field holds its default: it starts off at every load.
+      E.RowTooltip("unlocked", "Give just this panel a drag handle and a name label, so it can be moved. "
+        .. "Session-only \226\128\148 always locked again after a reload. Grayed out while Lock "
+        .. "frame is unticked \226\128\148 every panel is already unlocked.", false))
     toggleRow:AddChild(unlocked)
 
     heading("Visibility", true)
 
-    -- THE TWO SLIDERS PAIR, and the switch goes under them. They are the same question asked
-    -- twice — how visible is this panel, and how visible while the cursor is elsewhere — both on
-    -- the same 0..1 scale, and a reader setting one is choosing it AGAINST the other. Side by side
-    -- is where that comparison can be made.
-    --
-    -- It was the other arrangement: Panel opacity alone, then Faded opacity paired with the
-    -- checkbox. That split the two numbers across lines and gave the checkbox a slider to look
-    -- like a companion to — a checkbox beside a slider reads as governing THAT slider, and this
-    -- one governs whether the second number is consulted at all. On its own line it governs the
-    -- line above it, which is what it does.
+    -- The switch leads what it governs (docs/settings/2026-12-30, D-7): Fade unless hovered, then the
+    -- faded opacity on its own line, which is gray while the switch is off. The two opacities shared
+    -- a line before, with the switch under them; that put the switch after a row that did nothing
+    -- until it was ticked.
     --
     -- "Panel opacity", not "Background opacity". It is the FRAME's alpha, so it fades the border,
     -- the accent bars and the artwork as well as the fill, and it multiplies with the alpha already
@@ -535,16 +552,16 @@ local function buildPanelEditor(ctx, parent, rec)
     numberField(opacityRow, "Panel opacity", "alpha", 0, 1, 0.05,
       "How visible the whole panel is: background, border, accent bars and artwork together. "
       .. "Multiplies with the opacity set in each color. This is also the opacity a mouseover panel "
-      .. "fades up to. Multiplied by Master opacity on the General page > Master controls.")
-    -- Same tab as its parent, so the dependent tail carries no location (options-ui-§21).
-    numberField(opacityRow, "Faded opacity", "mouseoverAlpha", 0, 1, 0.05,
-      "How visible the panel is while the cursor is elsewhere. 0 hides it completely. "
-      .. "Needs Fade unless hovered.")
+      .. "fades up to.")
 
     editorSpacer(group, EDITOR_ROW_GAP)
     local mouseoverRow = editorRow(group)
     boolField(mouseoverRow, "Fade unless hovered", "mouseover",
       "Keep the panel faded until the cursor is over it. The panel still never takes your clicks.")
+    grayWhile(E.UNREAD.fade, {
+      numberField(mouseoverRow, "Faded opacity", "mouseoverAlpha", 0, 1, 0.05,
+        "How visible the panel is while the cursor is elsewhere. 0% hides it completely."),
+    })
 
     -- The acts close the tab, unheaded, after a subsection-sized gap (see EDITOR_HEADING_GAP).
     editorSpacer(group, EDITOR_HEADING_GAP)
@@ -569,13 +586,14 @@ local function buildPanelEditor(ctx, parent, rec)
   -- headings (options-ui-§7), in the order every Size and position tab in the collection uses.
   sections[TAB_POSITION] = function()
     -- Attach to a frame (#13) FIRST: while the panel is attached it decides the size and the
-    -- position below, which gray out (lockGeometry) and stay as the fallback. Drawn by
+    -- position below, which gray out (E.UNREAD.geometry) and stay as the fallback. Drawn by
     -- settings/PanelEditorAttach.lua with this function's makers.
     E.__attachSection({
       ctx = ctx, rec = rec, group = group, acquire = acquire,
       attachTooltip = attachTooltip, addRefresher = addRefresher, saveBox = saveBox,
       editorRow = editorRow, editorSpacer = editorSpacer, ROW_GAP = EDITOR_ROW_GAP,
       heading = heading, numberField = numberField, makePairButton = makePairButton,
+      grayWhile = grayWhile,
     })
     local geometry = {}
     local function geo(w) geometry[#geometry + 1] = w; return w end
@@ -583,8 +601,11 @@ local function buildPanelEditor(ctx, parent, rec)
     heading("Size", true)
 
     local sizeRow = editorRow(group)
-    geo(numberField(sizeRow, "Width", "width", C.MIN_SIZE, C.MAX_SIZE))
-    geo(numberField(sizeRow, "Height", "height", C.MIN_SIZE, C.MAX_SIZE))
+    -- Each geometry tooltip says why the row can be gray (options-ui-§32).
+    geo(numberField(sizeRow, "Width (px)", "width", C.MIN_SIZE, C.MAX_SIZE, 1,
+      "Width of the panel, in pixels. " .. NOT_ATTACHED))
+    geo(numberField(sizeRow, "Height (px)", "height", C.MIN_SIZE, C.MAX_SIZE, 1,
+      "Height of the panel, in pixels. " .. NOT_ATTACHED))
 
     editorSpacer(group, EDITOR_ROW_GAP)
     -- Full width, spanning both columns, directly under the Width and Height its tooltip contrasts
@@ -601,31 +622,30 @@ local function buildPanelEditor(ctx, parent, rec)
       .. "magnifies all of it together, the way the game's own UI scale does.\n\nWidth and Height "
       .. "keep reading the numbers you typed; what changes is how big those turn out on screen. The "
       .. "panel is anchored in its own scaled units, so a scaled panel also moves relative to its "
-      .. "anchor \226\128\148 nudge the offsets afterwards if it matters.\n\nMultiplied by Master "
-      .. "scale on the General page > Master controls.", 1.0)
+      .. "anchor \226\128\148 nudge the offsets afterwards if it matters.", 1.0)
 
     heading("Position", true)
 
-    -- The origin first, then the nudge from it: the anchor alone on its line above the offsets it
-    -- is the origin of. "Screen anchor point" names what it anchors to (one screen point, the
-    -- collection's form for a single anchor); the stored `point` and its values are unchanged.
+    -- The origin first, then the nudge from it. A panel hangs from TWO points, its own (`point`) and
+    -- one of the screen's (`relPoint`), so the line holds both (options-ui-§33; docs/settings/2026-12-30,
+    -- D-1). Until then there was one dropdown, named for the screen's point and writing the panel's own.
     local anchorRow = editorRow(group)
-    geo(tokenDropdown(anchorRow, "Screen anchor point", "point", C.POINTS,
-      "Which corner or edge of the screen the offsets are measured from."))
+    geo(tokenDropdown(anchorRow, "Anchor point", "point", C.POINTS,
+      "The point of the panel pinned to the screen. " .. NOT_ATTACHED))
+    geo(tokenDropdown(anchorRow, "Screen anchor point", "relPoint", C.POINTS,
+      "The point of the screen the panel is pinned to, and what the offsets below are measured from. "
+      .. NOT_ATTACHED))
 
     editorSpacer(group, EDITOR_ROW_GAP)
     local offsetRow = editorRow(group)
-    geo(numberField(offsetRow, "X offset", "x", -C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE))
-    geo(numberField(offsetRow, "Y offset", "y", -C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE))
+    geo(numberField(offsetRow, "X offset", "x", -C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE, 1,
+      "Horizontal offset from the anchor, in pixels. " .. NOT_ATTACHED))
+    geo(numberField(offsetRow, "Y offset", "y", -C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE, 1,
+      "Vertical offset from the anchor, in pixels. " .. NOT_ATTACHED))
 
     -- Grayed out while the panel is attached (#13): the target decides its size and place then, and
     -- these are kept, untouched, as what draws it once it is detached or the target goes missing.
-    local function lockGeometry(live)
-      local attached = E.IsAttached(live.id)
-      for _, w in ipairs(geometry) do w:SetDisabled(attached) end
-    end
-    lockGeometry(rec)
-    addRefresher(ctx, rec, lockGeometry)
+    grayWhile(E.UNREAD.geometry, geometry)
 
     heading("Layer", true)
 
@@ -681,10 +701,10 @@ local function buildPanelEditor(ctx, parent, rec)
         "The edge style drawn around the panel. 'Solid' is a plain outline; 'None' removes it.",
         "Border thickness. 0 removes the border entirely."),
       classColor = { source = C.COLOR_CLASS_SOURCE.borderColor },
-      extra = { { field = "borderOffset", type = "number", label = "Border offset",
+      extra = { { field = "borderOffset", type = "number", label = "Border offset (px)",
                   min = C.MIN_BORDER_OFFSET, max = C.MAX_BORDER_OFFSET, step = 1,
-                  tooltip = "How far the border sits from the panel's edge. Positive pushes it "
-                    .. "outward, negative pulls it inward." } },
+                  tooltip = E.RowTooltip("borderOffset", "How far the border sits from the panel's "
+                    .. "edge. Positive pushes it outward, negative pulls it inward.") } },
     }), tune))
   end
 
@@ -703,8 +723,8 @@ local function buildPanelEditor(ctx, parent, rec)
   -- names options-ui-§16 gives them.
   sections[TAB_ACCENT] = function()
     local accentRow = editorRow(group)
-    -- The dependency stated in words only: the rows below stay enabled while this is off, and
-    -- graying them would be a behavior change, not a layout one.
+    -- The rows below say *Needs Enable accent bar.* and gray while this is off (options-ui-§32): with
+    -- no bar drawn, nothing on the tab is read, its swatches included.
     boolField(accentRow, "Enable accent bar", "accentEnabled",
       "Draw a thin colored strip along the panel's edges, in the style of BenikUI's panels. "
       .. "Everything below on this tab applies only while this is ticked.")
@@ -712,7 +732,7 @@ local function buildPanelEditor(ctx, parent, rec)
     heading("Edges", true)
 
     local edgeRow = editorRow(group)
-    makeEdgeChecks(ctx, edgeRow, rec)
+    grayWhile(E.UNREAD.accent, makeEdgeChecks(ctx, edgeRow, rec))
 
     heading("Fill", true)
 
@@ -726,11 +746,11 @@ local function buildPanelEditor(ctx, parent, rec)
     -- collection. It multiplies the bar color's own alpha; modules/Canvas.lua does the composition.
     local barTune = {
       accentTexture = { values = mediaValues("statusbar") },
-      accentAlpha   = { isPercent = false },
     }
     E.__tunes.bar = barTune
-    renderBlock(retune(O.BarGroup({
+    renderBlock(grayRows(E.UNREAD.accent, retune(O.BarGroup({
       bind = bind,
+      needs = "Enable accent bar",
       fromSkin = false,   -- a panel's look is the player's content (A8; owner U-23, 2026-11-20)
       keys = { barTexture = "accentTexture", barAlpha = "accentAlpha", barColor = "accentColor",
                useClassColorBar = "accentClassColor" },
@@ -747,16 +767,16 @@ local function buildPanelEditor(ctx, parent, rec)
       },
       classColor = { source = C.COLOR_CLASS_SOURCE.accentColor },
       extra = {
-        { field = "accentThickness", type = "number", label = "Bar thickness",
+        { field = "accentThickness", type = "number", label = "Bar thickness (px)",
           min = C.MIN_ACCENT_THICKNESS, max = C.MAX_ACCENT_THICKNESS, step = 1,
-          tooltip = "How thick the accent bar is, in UI units." },
-        { field = "accentOffset", type = "number", label = "Bar offset",
+          tooltip = E.RowTooltip("accentThickness", "How thick the accent bar is, in pixels.") },
+        { field = "accentOffset", type = "number", label = "Bar offset (px)",
           min = C.MIN_ACCENT_OFFSET, max = C.MAX_ACCENT_OFFSET, step = 1,
-          tooltip = "How far the bar sits from the panel's edge. Positive detaches it from the "
-            .. "panel, which is the look this is modeled on; 0 sits flush; negative overlaps the "
-            .. "panel." },
+          tooltip = E.RowTooltip("accentOffset", "How far the bar sits from the panel's edge. Positive "
+            .. "detaches it from the panel, which is the look this is modeled on; 0 sits flush; "
+            .. "negative overlaps the panel.") },
       },
-    }), barTune))
+    }), barTune)))
 
     heading("Border", true)
 
@@ -766,8 +786,9 @@ local function buildPanelEditor(ctx, parent, rec)
                         color = "accentBorderColor", flag = "accentBorderClassColor" }
     local barBorderTune = borderTune(barBorder)
     E.__tunes.barBorder = barBorderTune
-    renderBlock(retune(O.BorderGroup({
+    renderBlock(grayRows(E.UNREAD.accent, retune(O.BorderGroup({
       bind = bind,
+      needs = "Enable accent bar",
       fromSkin = false,   -- a panel's look is the player's content (A8; owner U-23, 2026-11-20)
       keys = borderKeys(barBorder),
       defaults = borderDefaults(barBorder),
@@ -775,11 +796,11 @@ local function buildPanelEditor(ctx, parent, rec)
         "The edge style drawn around the accent bar. 'None' removes it, as does a thickness of 0.",
         "Thickness of the accent bar's own border. 0 removes it entirely."),
       classColor = { source = C.COLOR_CLASS_SOURCE.accentBorderColor },
-      extra = { { field = "accentBorderOffset", type = "number", label = "Border offset",
+      extra = { { field = "accentBorderOffset", type = "number", label = "Border offset (px)",
                   min = C.MIN_BORDER_OFFSET, max = C.MAX_BORDER_OFFSET, step = 1,
-                  tooltip = "How far the bar's border sits from the bar. Positive pushes it "
-                    .. "outward, negative inward." } },
-    }), barBorderTune))
+                  tooltip = E.RowTooltip("accentBorderOffset", "How far the bar's border sits from "
+                    .. "the bar. Positive pushes it outward, negative inward.") } },
+    }), barBorderTune)))
   end
 
   -- Artwork is drawn INTO the panel the three tabs before it describe, which is why it sits
@@ -790,8 +811,13 @@ local function buildPanelEditor(ctx, parent, rec)
     -- The longest tab on the page, and four subjects deep: which image, where it sits, which way
     -- it faces, and how its color blends. options-ui-§7 wants a heading per subject: Image, Layout,
     -- Orientation, then Color and blending (item 020: the old "Appearance" named nothing on a tab
-    -- that is all appearance, and Draw layer moved up beside Artwork position, where stacking
+    -- that is all appearance, and Draw layer moved up beside the anchor point, where stacking
     -- belongs with placement).
+    --
+    -- Everything under *Artwork* grays while it is None, and the scale and the placement rows while the
+    -- chosen fill ignores them (E.UNREAD; docs/settings/2026-12-30, D-11). One group per question.
+    local whole, sized, placed = {}, {}, {}
+    local function art(w) whole[#whole + 1] = w; return w end
     heading("Image")
 
     -- Full width. Catalog labels carry their whole derived category, so a row reads
@@ -822,9 +848,7 @@ local function buildPanelEditor(ctx, parent, rec)
     pathBox:SetRelativeWidth(BUTTON_PAIR_REL)
     -- The disabled state tracks artTexture: a stale one would let you type into a box whose contents
     -- nothing reads. The text, and what a write from elsewhere does to it, is the save box's.
-    local function applyArtPathOff(live)
-      pathBox:SetDisabled(live.artTexture ~= C.ARTWORK_CUSTOM)
-    end
+    local function applyArtPathOff(live) pathBox:SetDisabled(E.UNREAD.artPath(live)) end
     applyArtPathOff(rec)
     saveBox(ctx, rec, pathBox, "artCustomPath")
     attachTooltip(pathBox, "Custom texture path",
@@ -852,6 +876,7 @@ local function buildPanelEditor(ctx, parent, rec)
         print(w)
       end
     end)
+    art(fitBtn)
     attachTooltip(fitBtn, "Fit to artwork",
       "Overwrites this panel's Width and Height (Panels > Size and position) with the artwork's "
       .. emphasis("exact pixel size") .. ".\n\nA bundled piece is "
@@ -868,7 +893,7 @@ local function buildPanelEditor(ctx, parent, rec)
     -- draw layer beside it -- a stacking choice, so it belongs with placement -- and then the
     -- offsets, directly under the position they are measured from.
     local artFillRow = editorRow(group)
-    optionDropdown(artFillRow, "Fill", "artFill", C.ART_FILL_OPTIONS,
+    art(optionDropdown(artFillRow, "Fill", "artFill", C.ART_FILL_OPTIONS,
       "How the image is sized inside the panel.\n\n"
       .. emphasis("Native size") .. " draws it at its authored pixel size, aspect intact.\n"
       .. emphasis("Stretch") .. " matches the panel exactly and distorts the aspect to do it.\n"
@@ -877,8 +902,8 @@ local function buildPanelEditor(ctx, parent, rec)
       .. emphasis("Fit (contain)") .. " shows the whole image with the aspect intact, leaving space on "
       .. "two sides.\n"
       .. emphasis("Tile") .. " repeats it at native size across the panel.\n\n"
-      .. "Stretch ignores Scale \226\128\148 a scaled stretch is really Fill or Native size.")
-    numberField(artFillRow, "Artwork scale", "artScale", C.MIN_ART_SCALE, C.MAX_ART_SCALE, 0.05,
+      .. "Stretch ignores Artwork scale \226\128\148 a scaled stretch is really Fill or Native size."))
+    sized[1] = numberField(artFillRow, "Artwork scale", "artScale", C.MIN_ART_SCALE, C.MAX_ART_SCALE, 0.05,
       "Size multiplier for the artwork.\n\nIgnored entirely by Stretch, which always matches the "
       .. "panel exactly. Under Fill and Tile the art still covers the panel, so this changes what you "
       .. "SEE rather than how big the art is drawn: above 1 Fill crops tighter (it zooms in) and Tile "
@@ -886,30 +911,30 @@ local function buildPanelEditor(ctx, parent, rec)
 
     editorSpacer(group, EDITOR_ROW_GAP)
     local artPointRow = editorRow(group)
-    tokenDropdown(artPointRow, "Artwork position", "artPoint", C.POINTS,
-      "Which part of the panel the artwork is anchored to, and what the offsets below are measured "
-      .. "from.\n\nIgnored by Stretch, Fill and Tile: those three cover the panel exactly, so there "
+    placed[1] = tokenDropdown(artPointRow, "Artwork anchor point", "artPoint", C.POINTS,
+      "The point of the artwork pinned to the same point of the panel, and what the offsets below are "
+      .. "measured from.\n\nIgnored by Stretch, Fill and Tile: those three cover the panel exactly, so there "
       .. "is nowhere for the art to move to.")
-    optionDropdown(artPointRow, "Draw layer", "artLayer", C.ART_LAYER_OPTIONS,
+    art(optionDropdown(artPointRow, "Draw layer", "artLayer", C.ART_LAYER_OPTIONS,
       "Where the artwork sits in the panel's stack.\n\n"
       .. emphasis("Behind background") .. " puts it under the fill, so it only shows through a "
       .. "background that is transparent or partly so \226\128\148 with a solid background it is "
       .. "invisible.\n"
       .. emphasis("Above background") .. " is the default: over the fill, under the border and accent "
       .. "bar.\n"
-      .. emphasis("Above border and accent") .. " draws it over everything, which is what a logo wants.")
+      .. emphasis("Above border and accent") .. " draws it over everything, which is what a logo wants."))
 
     editorSpacer(group, EDITOR_ROW_GAP)
     local artOffsetRow = editorRow(group)
     -- The same span as the panel's own X/Y, and for the same reason: C.EDITOR_OFFSET_RANGE is a
     -- reach, not a clamp, and E.SliderSpan widens it to whatever the record actually holds.
-    numberField(artOffsetRow, "Artwork X offset", "artX",
+    placed[2] = numberField(artOffsetRow, "Artwork X offset (px)", "artX",
       -C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE, 1,
-      "Nudge the art horizontally from its position anchor. Ignored by Stretch, Fill and Tile, which "
+      "Nudge the art horizontally from its anchor point. Ignored by Stretch, Fill and Tile, which "
       .. "have no room to move in.")
-    numberField(artOffsetRow, "Artwork Y offset", "artY",
+    placed[3] = numberField(artOffsetRow, "Artwork Y offset (px)", "artY",
       -C.EDITOR_OFFSET_RANGE, C.EDITOR_OFFSET_RANGE, 1,
-      "Nudge the art vertically from its position anchor. Ignored by Stretch, Fill and Tile, which "
+      "Nudge the art vertically from its anchor point. Ignored by Stretch, Fill and Tile, which "
       .. "have no room to move in.")
 
     heading("Orientation", true)
@@ -917,30 +942,30 @@ local function buildPanelEditor(ctx, parent, rec)
     -- Rotation and the two flips are one subject: the flips apply before the turn, so the three
     -- are read together. Rotation alone on its line, the flips paired below it.
     local artRotationRow = editorRow(group)
-    optionDropdown(artRotationRow, "Rotation", "artRotation", C.ART_ROTATION_OPTIONS,
+    art(optionDropdown(artRotationRow, "Rotation", "artRotation", C.ART_ROTATION_OPTIONS,
       "Turn the artwork. Quarter turns only: those are an exact swap of the texture's corners, with "
       .. "no blurring and no smeared edges. An arbitrary angle cannot be drawn that cleanly on a "
-      .. "cropped image, so it is not offered.")
+      .. "cropped image, so it is not offered."))
 
     editorSpacer(group, EDITOR_ROW_GAP)
     local artFlipRow = editorRow(group)
-    boolField(artFlipRow, "Flip horizontal", "artFlipH",
+    art(boolField(artFlipRow, "Flip horizontal", "artFlipH",
       "Mirror the artwork left to right. Applied BEFORE the rotation, so flipping and then turning "
-      .. "is not the same result as turning and then flipping.")
-    boolField(artFlipRow, "Flip vertical", "artFlipV",
-      "Mirror the artwork top to bottom. Applied before the rotation, like the horizontal flip.")
+      .. "is not the same result as turning and then flipping."))
+    art(boolField(artFlipRow, "Flip vertical", "artFlipV",
+      "Mirror the artwork top to bottom. Applied before the rotation, like the horizontal flip."))
 
     heading("Color and blending", true)
 
     local artOpacityRow = editorRow(group)
-    numberField(artOpacityRow, "Artwork opacity", "artAlpha", 0, 1, 0.05,
+    art(numberField(artOpacityRow, "Artwork opacity", "artAlpha", 0, 1, 0.05,
       "How visible the artwork is. Multiplies with the opacity in the artwork color AND with the "
-      .. "panel's own opacity, so a faded panel fades its art with it.")
-    optionDropdown(artOpacityRow, "Blend mode", "artBlend", C.ART_BLEND_OPTIONS,
+      .. "panel's own opacity, so a faded panel fades its art with it."))
+    art(optionDropdown(artOpacityRow, "Blend mode", "artBlend", C.ART_BLEND_OPTIONS,
       "How the artwork's pixels combine with what is behind them.\n\n"
       .. emphasis("Normal") .. " paints over the panel, obeying the image's transparency.\n"
       .. emphasis("Glow") .. " ADDS the artwork's light to the panel instead: it can only brighten, "
-      .. "never darken, and reads as a lit emblem. Strongest over a dark panel.")
+      .. "never darken, and reads as a lit emblem. Strongest over a dark panel."))
 
     editorSpacer(group, EDITOR_ROW_GAP)
     -- The color pair gets a row to ITSELF, because makeColorPair emits TWO half-width widgets — the
@@ -951,18 +976,23 @@ local function buildPanelEditor(ctx, parent, rec)
     -- so it appeared and vanished as you paged the dropdown and shoved every row below it up and down.
     -- Every piece takes a tint, and the default tint is white, so the control is always honest.
     local artColorRow = editorRow(group)
-    makeColorPair(ctx, artColorRow, rec, "artColor", "Artwork color")
+    local swatch, classCheck = makeColorPair(ctx, artColorRow, rec, "artColor", "Artwork color")
+    art(swatch)
+    art(classCheck)
 
     editorSpacer(group, EDITOR_ROW_GAP)
     -- Desaturate directly under the color it pre-conditions (its tooltip says why).
     local artToneRow = editorRow(group)
-    boolField(artToneRow, "Desaturate", "artDesaturate",
+    art(boolField(artToneRow, "Desaturate", "artDesaturate",
       "Drains the color out of the artwork before the tint is applied.\n\nThis is what makes "
       .. emphasis("Artwork color") .. " work properly on full-color art: tinting a gold-and-crimson crest "
       .. "blue only drags every hue toward blue and muddies it, but draining it to grayscale first "
-      .. "means the tint comes back as a clean blue.")
+      .. "means the tint comes back as a clean blue."))
 
     editorSpacer(group, EDITOR_ROW_GAP)
+    grayWhile(E.UNREAD.artwork, whole)
+    grayWhile(E.UNREAD.artScale, sized)
+    grayWhile(E.UNREAD.artPlace, placed)
   end
 
   -- The text label (#2): its own file, drawn with this function's makers, handed over in one table.
@@ -974,6 +1004,7 @@ local function buildPanelEditor(ctx, parent, rec)
       heading = heading, numberField = numberField, tokenDropdown = tokenDropdown,
       boolField = boolField, renderBlock = renderBlock, retune = retune, bind = bind,
       mediaValues = mediaValues, SWATCH_TIP = SWATCH_TIP, companionTip = companionTip,
+      grayWhile = grayWhile, grayRows = grayRows,
     })
   end
 
