@@ -156,3 +156,64 @@ test("trace: no debug call turns a value to text before the gate", function()
   assertTrue(calls > 30, "the scan found only " .. calls .. " debug calls")
   assertEqual(#bad, 0, "built before the gate:\n" .. table.concat(bad, "\n"))
 end)
+
+-- ── Why a panel is hidden (DC-3) ─────────────────────────────────────────────────────────────
+
+--- A shown frame under a global name, gone again when `fn(frame)` returns.
+local function withTarget(name, fn)
+  local f = mocks.CreateFrame("Frame", name)
+  f:SetSize(300, 120)
+  f:Show()
+  _G[name] = f
+  local ok, err = pcall(fn, f)
+  _G[name] = nil
+  if not ok then error(err, 0) end
+end
+
+--- The one line a full repaint writes.
+local function rendered(inCombat)
+  logging(true)
+  Canvas:RenderAll(inCombat)
+  local lines = tagged("Canvas")
+  assertEqual(#lines, 1, "a repaint wrote " .. #lines .. " [Canvas] lines")
+  return lines[1]
+end
+
+-- red under: the summary without its reasons, one reason folded into another, or a reason written
+-- when every panel is shown.
+test("trace: the repaint line says why each hidden panel is hidden", case(function()
+  local settings = NS.db.profile.settings
+  local was = settings.visibility
+  local ok, err = pcall(withTarget, "PMTraceHidden", function(target)
+    local a, b, c = R:New("One"), R:New("Two"), R:New("Three")
+    R:New("Four")
+    assertEqual(rendered(), "rendered 4 panels, 4 shown")
+    R:Set(a.id, "enabled", false)
+    assertEqual(rendered(), "rendered 4 panels, 3 shown; hidden: 1 switched off")
+    R:Set(b.id, "visibility", "inCombat")
+    R:Set(c.id, "attachTo", "PMTraceHidden")
+    target:Hide()
+    assertEqual(rendered(),
+      "rendered 4 panels, 1 shown; hidden: 1 switched off, 1 by its own visibility, 1 with its target")
+    settings.visibility = "outOfCombat"
+    -- The edge's own truth: at the pull no combat API reads true yet, so the line must take the event's.
+    assertEqual(rendered(true),
+      "rendered 4 panels, 0 shown; hidden: 1 switched off, 3 by visibility 'outOfCombat'")
+  end)
+  settings.visibility = was
+  if not ok then error(err, 0) end
+end))
+
+-- red under: the stand-down read after the panels' own switches, which would blame each panel's.
+test("trace: a stood-down repaint says so once", case(function()
+  R:New("Up"); R:New("Down", { enabled = false })
+  logging(true)
+  NS.Schema:Set(NS.Schema.ENABLED_PATH, false)
+  local ok, err = pcall(function()
+    Canvas:RenderAll()
+    local lines = tagged("Canvas")
+    assertEqual(lines[#lines], "rendered 2 panels, 0 shown; hidden: 2 stood down")
+  end)
+  NS.Schema:Set(NS.Schema.ENABLED_PATH, true)
+  if not ok then error(err, 0) end
+end))

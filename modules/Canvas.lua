@@ -886,16 +886,53 @@ local function fillWant(records)
   for _, rec in ipairs(records) do want[rec.id] = NS.Registry.FrameName(rec) end
 end
 
--- The render summary's second figure, built only once NS.DebugBuild is past the gate: how many of
--- the rendered panels the show ladder left visible. A plain function reference, never a closure
--- (see NS.DebugBuild). "rendered 4 panels, 0 shown" is the line that answers "my panels vanished"
--- -- visibility, the master switch or the stand-down rung hid them -- without a diagnostics run.
-local function renderCounts()
+--- Why the panel frame `f` draws for `rec` is hidden, in the words of the debug log, or nil when it is
+--- shown. The show decision's switches (BuildSpec, the stand-down rung, PanelAttach.Prepare) asked again,
+--- the panel's own first, because with that one off no other could show it. The paint never calls
+--- this: only a line past the debug gate does. `inCombat` as in Canvas:Render.
+function Canvas.HiddenReason(rec, f, inCombat)
+  if not (f.__spec and f.__spec.shown == false) then return nil end
+  if inCombat == nil then inCombat = NS.Compat.InCombat() end
+  local settings = currentSettings()
+  if NS.Lifecycle and NS.Lifecycle:IsDown() then return "stood down" end
+  if settings.enabled == false then return "by the master switch" end
+  if rec.enabled == false then return "switched off" end
+  if not Canvas.VisibilityShows(settings.visibility, inCombat) then
+    return ("by visibility '%s'"):format(tostring(settings.visibility))
+  end
+  if not Canvas.VisibilityShows(rec.visibility, inCombat) then return "by its own visibility" end
+  if f.__attached then return Canvas.HIDDEN_WITH_TARGET end
+  return "for another reason"
+end
+Canvas.HIDDEN_WITH_TARGET = "with its target"
+
+-- The end of the render summary: "; hidden: 1 switched off, 1 with its target", each reason once with
+-- its count, in the order the panels are listed. Empty when every panel is shown.
+local function hiddenWords(inCombat)
+  local counts, order = {}, {}
+  for _, rec in ipairs(NS.Registry:All()) do
+    local f = active[rec.id]
+    local why = f and Canvas.HiddenReason(rec, f, inCombat)
+    if why then
+      if not counts[why] then order[#order + 1] = why end
+      counts[why] = (counts[why] or 0) + 1
+    end
+  end
+  if #order == 0 then return "" end
+  for i, why in ipairs(order) do order[i] = counts[why] .. " " .. why end
+  return "; hidden: " .. table.concat(order, ", ")
+end
+
+-- The render summary's figures, built only once NS.DebugBuild is past the gate: how many of the
+-- rendered panels the show ladder left visible, and why the others are hidden. A plain function
+-- reference, never a closure (see NS.DebugBuild). "rendered 4 panels, 1 shown; hidden: 3 with its
+-- target" is the line that answers "my panels vanished" without a diagnostics run.
+local function renderCounts(inCombat)
   local shown = 0
   for _, f in pairs(active) do
     if f.__spec and f.__spec.shown then shown = shown + 1 end
   end
-  return NS.Registry:Count(), shown
+  return NS.Registry:Count(), shown, hiddenWords(inCombat)
 end
 
 -- The stepped repaint's run (Canvas:RenderAllSoon below): its stepper, made on first use, and the
@@ -914,7 +951,7 @@ function Canvas:RenderAll(inCombat)
   -- A panel attached to another panel drawn after it found no frame on its own turn (#13): one
   -- more look, for those panels alone, now that every frame exists.
   if NS.PanelAttach then NS.PanelAttach.Settle() end
-  NS.DebugBuild("Canvas", "rendered %s panels, %s shown", renderCounts)
+  NS.DebugBuild("Canvas", "rendered %s panels, %s shown%s", renderCounts, inCombat)
 end
 
 -- The stepped repaint (performance-§13: no frame the addon causes over 16 ms; 01_AUDIT, PanelMaster
@@ -964,7 +1001,7 @@ local function renderStep(budget)
   if queued < #queue then return false end
   queued = nil
   if NS.PanelAttach then NS.PanelAttach.Settle() end
-  NS.DebugBuild("Canvas", "rendered %s panels, %s shown (stepped)", renderCounts)
+  NS.DebugBuild("Canvas", "rendered %s panels, %s shown%s (stepped)", renderCounts)
   return true
 end
 

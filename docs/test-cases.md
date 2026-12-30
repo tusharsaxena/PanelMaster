@@ -745,13 +745,15 @@ Total.
 - library lines: NS.DebugOnce keys on site and key together
 - library lines: the launcher's registration and the Sunn scan land the first time logging is on
 
-### test_debug_trace.lua (5)
+### test_debug_trace.lua (7)
 
 - trace: Reset all settings copies and compares nothing while logging is off
 - trace: a reset with no snapshot still reports itself landed
 - trace: a copy and a reset name their act only while logging is on
 - trace: a migration writes its summary only while logging is on
 - trace: no debug call turns a value to text before the gate
+- trace: the repaint line says why each hidden panel is hidden
+- trace: a stood-down repaint says so once
 
 ### test_diagnostics.lua (22)
 
@@ -1641,7 +1643,7 @@ Total.
 | test_database.lua | 25 |
 | test_debuglog.lua | 52 |
 | test_library_debug.lua | 11 |
-| test_debug_trace.lua | 5 |
+| test_debug_trace.lua | 7 |
 | test_diagnostics.lua | 22 |
 | test_schema.lua | 50 |
 | test_slash.lua | 81 |
@@ -1687,4 +1689,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1413** |
+| **Total** | **1415** |
