@@ -564,9 +564,19 @@ local function buildPanelEditor(ctx, parent, rec)
     local mouseoverRow = editorRow(group)
     boolField(mouseoverRow, "Fade unless hovered", "mouseover",
       "Keep the panel faded until the cursor is over it. The panel still never takes your clicks.")
-    grayWhile(E.UNREAD.fade, {
-      numberField(mouseoverRow, "Faded opacity", "mouseoverAlpha", 0, 1, 0.05,
-        "How visible the panel is while the cursor is elsewhere. 0% hides it completely."),
+    local fadedOpacity = numberField(mouseoverRow, "Faded opacity", "mouseoverAlpha", 0, 1, 0.05,
+      "How visible the panel is while the cursor is elsewhere. 0% hides it completely.")
+
+    -- "Hover", so neither reads as the General page's Fade-in and Fade-out duration, which time a panel
+    -- showing and hiding altogether (D-3).
+    editorSpacer(group, EDITOR_ROW_GAP)
+    local fadeRow = editorRow(group)
+    local lo, hi, step = C.MIN_MOUSEOVER_FADE, C.MAX_MOUSEOVER_FADE, C.MOUSEOVER_FADE_STEP
+    grayWhile(E.UNREAD.fade, { fadedOpacity,
+      numberField(fadeRow, "Hover fade-in duration (seconds)", "mouseoverFadeIn", lo, hi, step,
+        "How long the panel takes to fade in once the cursor is over it. 0 shows it at once."),
+      numberField(fadeRow, "Hover fade-out duration (seconds)", "mouseoverFadeOut", lo, hi, step,
+        "How long the panel takes to fade out once the cursor leaves. 0 fades it at once."),
     })
 
     -- The acts close the tab, unheaded, after a subsection-sized gap (see EDITOR_HEADING_GAP).

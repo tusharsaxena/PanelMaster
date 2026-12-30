@@ -12,16 +12,16 @@ polls the cursor at 10Hz.
 The fade is **animated** ([#8](https://github.com/tusharsaxena/PanelMaster/issues/8)). Each panel
 carries the alpha its fade has reached (`f.__fadeAlpha`), and each visit moves it toward the target
 at a fixed rate: the whole way between **Faded opacity** and the panel's opacity takes
-`C.MOUSEOVER_FADE_IN` (0.15 s) rising and `C.MOUSEOVER_FADE_OUT` (0.3 s) falling, a fast reveal and
-a slower hide. A visit steps from where the fade already is, so a cursor that leaves halfway
+the panel's own `mouseoverFadeIn` rising and `mouseoverFadeOut` falling. They default to
+`C.MOUSEOVER_FADE_IN` (0.15 s) and `C.MOUSEOVER_FADE_OUT` (0.3 s), a fast reveal and a slower hide; the
+player sets either from 0 to 1 s, and 0 goes the whole way in one visit. A visit steps from where the fade already is, so a cursor that leaves halfway
 through a fade-in turns it round from there, with no restart and no jump. While any panel is
 between its two alphas the driver visits every frame with that frame's delta; once all have
 settled it drops back to the 10Hz poll. A poll that finds a new hover state steps by the one
 frame's delta, not the 0.1 s it waited, so a fade never opens with a jump. There is no second
 timer, and the step allocates nothing. A re-render (entering combat, a zone change, a settings
 drag) keeps the alpha the fade had reached, pulled into the panel's new range
-(`Canvas.RenderAlpha`), so a panel under a still cursor does not flash out and fade back in. The
-fade length is fixed rather than a per-panel setting.
+(`Canvas.RenderAlpha`), so a panel under a still cursor does not flash out and fade back in.
 
 It **polls** `MouseIsOver` rather than using `OnEnter`/`OnLeave`, because those require the frame to
 take mouse input — and a panel that takes the mouse stops being click-through, which is the one
@@ -30,7 +30,7 @@ guarantee a backdrop must never break. Polling reads the cursor without claiming
 While a panel is unlocked (globally or on its own) the fade is suspended and it is held at full
 alpha: a panel resting at 0 alpha would be impossible to find and drag. The driver records that held
 alpha as the alpha the fade has reached, so on lock the panel **fades down from full** over
-`C.MOUSEOVER_FADE_OUT` rather than snapping to its faded alpha (`tests/test_media.lua`, LOOK-33).
+its own fade-out length rather than snapping to its faded alpha (`tests/test_media.lua`, LOOK-33).
 
 #### Showing and hiding
 

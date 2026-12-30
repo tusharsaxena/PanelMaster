@@ -170,6 +170,8 @@ local CLAMPED = {
   { "borderOffset",       C.MIN_BORDER_OFFSET,    C.MAX_BORDER_OFFSET },
   { "alpha",              0,                      1 },
   { "mouseoverAlpha",     0,                      1 },
+  { "mouseoverFadeIn",    C.MIN_MOUSEOVER_FADE,   C.MAX_MOUSEOVER_FADE },
+  { "mouseoverFadeOut",   C.MIN_MOUSEOVER_FADE,   C.MAX_MOUSEOVER_FADE },
   { "accentAlpha",        0,                      1 },
   { "accentThickness",    C.MIN_ACCENT_THICKNESS, C.MAX_ACCENT_THICKNESS },
   { "accentOffset",       C.MIN_ACCENT_OFFSET,    C.MAX_ACCENT_OFFSET },

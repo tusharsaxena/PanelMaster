@@ -319,7 +319,7 @@ Total.
 - the panel editor's Frame strata row reads O.StrataTooltip, and Frame level says panels interleave
 - every strata and level write in the addon reads LAYERS
 
-### test_media.lua (92)
+### test_media.lua (93)
 
 - Util.Slugify: keeps alphanumerics and collapses everything else
 - Util.Slugify: trims leading and trailing separators
@@ -398,6 +398,7 @@ Total.
 - Canvas: a panel unlocked ON ITS OWN also suspends the fade
 - Canvas: the fade rises over C.MOUSEOVER_FADE_IN instead of snapping
 - Canvas: the fade falls over C.MOUSEOVER_FADE_OUT, slower than it rises
+- Canvas: a panel fades over its own two lengths, and 0 is at once
 - Canvas: a reversal mid-fade turns round from where it is, with no jump
 - Canvas: the driver polls at 10Hz when settled and runs every frame while fading
 - Canvas: a re-render under the cursor keeps the alpha the fade had reached
@@ -1623,7 +1624,7 @@ Total.
 | test_unlock.lua | 32 |
 | test_fade.lua | 19 |
 | test_layers.lua | 21 |
-| test_media.lua | 92 |
+| test_media.lua | 93 |
 | test_accent.lua | 65 |
 | test_artwork.lua | 50 |
 | test_artwork_geometry.lua | 52 |
@@ -1677,4 +1678,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1407** |
+| **Total** | **1408** |

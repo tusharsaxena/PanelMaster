@@ -136,6 +136,11 @@ local function addAppearance(spec, rec, settings)
   spec.mouseoverAlpha =
     mouseover and math.min(Util.Clamp(rec.mouseoverAlpha, 0, 1, 0) * masterAlpha(settings), alpha)
       or alpha
+  -- Seconds for the whole way up and down, 0 for at once.
+  spec.mouseoverFadeIn = Util.Clamp(rec.mouseoverFadeIn, C.MIN_MOUSEOVER_FADE, C.MAX_MOUSEOVER_FADE,
+    C.MOUSEOVER_FADE_IN)
+  spec.mouseoverFadeOut = Util.Clamp(rec.mouseoverFadeOut, C.MIN_MOUSEOVER_FADE, C.MAX_MOUSEOVER_FADE,
+    C.MOUSEOVER_FADE_OUT)
 end
 
 -- The accent bar's own opacity multiplied into its resolved color's alpha. A separate step rather

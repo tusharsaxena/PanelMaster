@@ -25,7 +25,7 @@ client and is run when one is available, not per release.
 | LABEL-1 to 13 | Text label | A panel's own line of text (#2): the Label tab, font block, color, position, truncation, layering, click-through, the CLI, copy and delete, a missing font, non-ASCII text; the Label text save box |
 | ATTACH-1 to 18 | Attach to a frame | A panel sized and placed by a target frame with per-side padding (#13): by name and by picker, padding, following moves and resizes, hiding with the target, a missing target found later, detach, panel-to-panel and the loop guard, the drag refusal, chat, combat, reload, diagnostics, copy and disable, a frame that refuses the anchor; under the unlock view, a hidden target, the overlay name's attach state and a waiting panel's drag; a label following a resized target; the panel fading out after its target and in with it; the Target frame save box |
 | ART-1 to 31 | Artwork | The bundled catalog, fills, layers, color, custom paths, Sunn Viewport Art packs; the Custom texture path save box |
-| PANEL-1 to 55 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library, the geometry sliders' live preview and its one write per gesture; the Panels page's first open (band first, editor next frame), kept tabs on a click back, a picker change and a skin switch rebuilding them, the Artwork list after an art pack change; a General tab's first visit drawn above the fold first; the New panel and Panel name save boxes, and unsaved text through a redraw and a profile switch |
+| PANEL-1 to 56 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library, the geometry sliders' live preview and its one write per gesture; the Panels page's first open (band first, editor next frame), kept tabs on a click back, a picker change and a skin switch rebuilding them, the Artwork list after an art pack change; a General tab's first visit drawn above the fold first; the New panel and Panel name save boxes, and unsaved text through a redraw and a profile switch |
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
 | STATE-1 to 8 | Enable and disable | The master switch, live and refused verbs while disabled, the total stand-down, a disable during a stepped repaint |
 | COMBAT-1 to 10 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it, a settings confirmation refused in combat; a held unlock replayed a frame after combat, and kept by a quick second pull |
@@ -1160,6 +1160,13 @@ and at least one art pack; skip those without it.
   **Never** → all three are hidden, in combat too; back to **Always**. `/reload` → both choices kept.
   `/pm panel Fight visibility always` → it stays up. **Fail:** a panel that misses the pull or stays after
   it, a flicker on the third panel, or a Lua error. Result:
+- **PANEL-56. How fast the hover fade runs (settings review, D-3).** Both clients. A panel with **Fade unless
+  hovered** and **Faded opacity** 0% → **Hover fade-in duration (seconds)** 0.15 and **Hover fade-out
+  duration (seconds)** 0.3, and hovering looks as in LOOK-30. Set both to 1 → a slow, smooth dissolve each way,
+  and leaving halfway turns round with no jump. Set both to 0 → the panel appears and goes at once. Untick
+  **Fade unless hovered** → **Faded opacity** and both durations go gray and keep their values. A second fading
+  panel left at the defaults keeps its own speed throughout. `/reload` → kept. **Fail:** a stutter, a panel
+  stuck halfway, one panel's speed changing another's, or a Lua error. Result:
 
 ## PROFILE
 

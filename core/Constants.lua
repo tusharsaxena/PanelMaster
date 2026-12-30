@@ -157,11 +157,18 @@ C.EDITOR_COMMIT_DELAY = 0.3
 C.RENDER_STEP_ABOVE = 15
 C.RENDER_STEP_MAX = 8
 -- How long the mouseover fade takes to cross the whole way between a panel's faded and hover
--- opacity, in seconds (#8). A fast reveal and a slower hide: the panel is there the moment you
+-- opacity, in seconds (#8), for a panel that has not set its own (`mouseoverFadeIn` and
+-- `mouseoverFadeOut`, docs/settings/2026-12-30, D-3). A fast reveal and a slower hide: the panel is there the moment you
 -- look for it, and leaving it does not make it blink out. A partial crossing (a reversal halfway)
 -- takes the matching share of the time, because the fade moves at a fixed rate, not a fixed length.
 C.MOUSEOVER_FADE_IN  = 0.15
 C.MOUSEOVER_FADE_OUT = 0.3
+-- The two rows' bounds and step, the ones the library's own fade durations have (General > Window).
+-- 0 is "at once". The ceiling also bounds how long the driver may stay on every frame after the cursor
+-- crosses a panel (docs/performance.md).
+C.MIN_MOUSEOVER_FADE  = 0
+C.MAX_MOUSEOVER_FADE  = 1
+C.MOUSEOVER_FADE_STEP = 0.05
 
 -- ── Artwork ─────────────────────────────────────────────────────────────────────
 -- There is deliberately no fixed category list here any more.
@@ -438,6 +445,8 @@ C.PANEL_TEMPLATE = {
   -- choice, not something to surprise a new user with.
   mouseover      = false,
   mouseoverAlpha = 0.0,
+  mouseoverFadeIn  = C.MOUSEOVER_FADE_IN,
+  mouseoverFadeOut = C.MOUSEOVER_FADE_OUT,
 
   -- ── Accent bar ──
   -- A thin detached strip along one or more of the panel's edges, in the style of BenikUI's panels.
@@ -639,6 +648,7 @@ C.PANEL_FIELD_TYPE = {
   bgTexture = "media", borderTexture = "media",
   bgClassColor = "boolean", borderClassColor = "boolean",
   mouseover = "boolean", mouseoverAlpha = "number",
+  mouseoverFadeIn = "number", mouseoverFadeOut = "number",
   accentEnabled = "boolean", accentEdges = "edges", accentTexture = "media",
   accentThickness = "number", accentOffset = "number",
   accentColor = "color", accentClassColor = "boolean", accentAlpha = "number",
@@ -706,7 +716,7 @@ C.PANEL_FIELD_ORDER = {
   "strata", "level", "scale", "alpha",
   "bgTexture", "bgColor", "bgClassColor",
   "borderTexture", "borderSize", "borderOffset", "borderColor", "borderClassColor",
-  "mouseover", "mouseoverAlpha",
+  "mouseover", "mouseoverAlpha", "mouseoverFadeIn", "mouseoverFadeOut",
   "accentEnabled", "accentEdges", "accentTexture", "accentAlpha",
   "accentThickness", "accentOffset",
   "accentColor", "accentClassColor",

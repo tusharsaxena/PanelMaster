@@ -28,6 +28,7 @@ E.UNIT = {
   borderOffset = "px", accentThickness = "px", accentOffset = "px", accentBorderOffset = "px",
   artX = "px", artY = "px", labelX = "px", labelY = "px",
   alpha = "%", mouseoverAlpha = "%", artAlpha = "%",
+  mouseoverFadeIn = "seconds", mouseoverFadeOut = "seconds",
 }
 
 -- Field → the option list whose label a dropdown shows for the stored token.
@@ -43,6 +44,8 @@ local TAIL = {
   alpha          = "Multiplied by Master opacity on the General page > Master controls.",
   scale          = "Multiplied by Master scale on the General page > Master controls.",
   mouseoverAlpha = "Needs Fade unless hovered.",
+  mouseoverFadeIn = "Needs Fade unless hovered.",
+  mouseoverFadeOut = "Needs Fade unless hovered.",
 }
 for _, field in ipairs({ "padLeft", "padRight", "padTop", "padBottom" }) do
   TAIL[field] = "Needs Target frame."

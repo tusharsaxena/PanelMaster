@@ -107,8 +107,9 @@ the same size whether you have two panels or twenty. The controls, in full:
 | Copy settings from panel | Copy everything from another panel except its name and its position (anchor and offsets): size and scale, layer, opacity and fade, background, border, accent bar, artwork, label, and whether it is enabled. This panel stays where it is. |
 | Panel visibility | When this panel is shown: **Always**, **Only in combat** or **Only out of combat**, under the *General* tab's **Visibility** heading. It works together with **General visibility** on the General page, which still applies to every panel, so a panel shows only when both allow it. An unlocked panel shows either way. Copied by *Copy style from*. |
 | Panel opacity | How visible the whole panel is: background, border, accent bars and artwork together, under the *General* tab's **Visibility** heading. Multiplies with the opacity in each color, and **Master opacity** on the General page > Master controls multiplies it in turn. |
-| Faded opacity | How visible it is the rest of the time. 0 hides it completely. Sits beside *Panel opacity*, because you choose one against the other. Needs *Fade unless hovered*. |
-| Fade unless hovered | Keep the panel faded until your cursor is over it. Alone on the line under the two sliders. |
+| Fade unless hovered | Keep the panel faded until your cursor is over it. Leads its line, because it is what makes the three rows after it do anything. |
+| Faded opacity | How visible it is the rest of the time. 0% hides it completely. Needs *Fade unless hovered*, and is gray without it. |
+| Hover fade-in duration (seconds), Hover fade-out duration (seconds) | How long the panel takes to fade in once the cursor is over it, and out once it leaves: 0 to 1, starting at 0.15 and 0.3. 0 is at once. Named *Hover* so they do not read as **Window**'s two durations, which time a panel showing and hiding altogether. Need *Fade unless hovered*. |
 | Target frame | The global name of a frame for the panel to sit behind (#13). While that frame exists the panel is pinned to its corners, follows it when it moves or resizes, and hides while it is hidden. A save box: Enter or Save applies; emptying the box and saving detaches. A frame that does not exist yet (its addon not loaded, or a typo) leaves the panel on its own size and position, and it looks again whenever an addon loads. A panel cannot be attached to itself or to a panel attached to it. Same field as `/pm panel <name> attachTo <frame>` (`none` detaches). |
 | Pick a frame | Starts the LibKa0s frame picker: point at a frame and left-click it; right-click or Escape cancels. It picks the nearest *named* frame. Another panel is pickable only while unlocked (a locked panel never takes the mouse). Refused in combat. Same as `/pm panel <name> pickframe`. |
 | Detach | Clears *Target frame*. Disabled while there is nothing to detach. While unlocked, an attached panel shows its outline and its name followed by its state, *(attached to <frame>)*, *(attached to <frame>, which is hidden)* or *(waiting for <frame>)*, and it cannot be dragged (a waiting panel can). One whose target is hidden shows while unlocked and hides again on lock. |
@@ -162,8 +163,8 @@ fades *up* to. Every opacity slider on the two pages reads as a percent; the sto
 A row's tooltip says what the row changes, then its default, then one closing sentence when it has one:
 *"Needs Enable accent bar."*, or *"Multiplied by Master scale on the General page > Master controls."*. A
 row that nothing reads right now is gray and keeps its value: the paddings while the panel is not
-attached (and the size, anchor and offset rows while it is), **Faded opacity** while **Fade unless
-hovered** is off, the Accent bar and Label tabs below their switch, and the Artwork tab below an empty
+attached (and the size, anchor and offset rows while it is), **Faded opacity** and the two hover
+fade durations while **Fade unless hovered** is off, the Accent bar and Label tabs below their switch, and the Artwork tab below an empty
 **Artwork** or, for the scale and the placement, under a fill that ignores them. Both live in
 `settings/PanelEditorWords.lua`: `E.RowTooltip` reads the default from `C.PANEL_TEMPLATE`, so a changed
 default changes its sentence, and `E.UNREAD` holds the questions the tabs gray by. The composed blocks
@@ -225,7 +226,7 @@ addon's adoption. `tests/test_panels_page.lua` holds the group, its `Show` under
 | Page | Tabs | Rows per tab |
 |---|---|---|
 | General | **Master controls**, **Moving panels**, **New panels**, **Window**, **Skin** | 7, 4, 4, 4, 8 — 27 schema rows; the Window tab's 4 are composed by `O.FadeRows`, and the Skin tab's 8 are `skipRender` and drawn by the library's tab |
-| Panels | **General**, **Size and position**, **Background and border**, **Accent bar**, **Artwork**, **Label** | 9, 16, 6, 11, 16, 10 — bespoke controls, not schema rows. `General` carries the six page-wide acts and the **Visibility** controls, and is **first**, which is what `options-ui-§14` requires of the escape it grants (standard v2.40.0); the chrome band keeps the picker and the create box, one row. |
+| Panels | **General**, **Size and position**, **Background and border**, **Accent bar**, **Artwork**, **Label** | 12, 16, 6, 11, 16, 10 — bespoke controls, not schema rows. `General` carries the six page-wide acts and the **Visibility** controls, and is **first**, which is what `options-ui-§14` requires of the escape it grants (standard v2.40.0); the chrome band keeps the picker and the create box, one row. |
 | Profiles | none | AceDBOptions' own page |
 
 A **color** is one control in those counts even though it emits two widgets (the swatch and its
@@ -350,7 +351,8 @@ spacer under the heading and, above every heading but a tab's first, its 10 px g
 What sits under each, line by line:
 
 - **General.** *Panel*: [Panel name][Copy settings from panel] / [Enable this panel][Unlock this
-  panel]. *Visibility*: [Panel visibility][Panel opacity], then [Fade unless hovered][Faded opacity].
+  panel]. *Visibility*: [Panel visibility][Panel opacity], then [Fade unless hovered][Faded opacity] /
+  [Hover fade-in duration (seconds)][Hover fade-out duration (seconds)].
   Then [Reset panel…][Delete panel…] with no heading (`options-ui-§7`, *No heading over an act*),
   set off from *Visibility* by the same gap that sits above a heading, so the acts do not read as
   part of it. *Panel* is the band picker's own noun; the identity block cannot sit unheaded,
@@ -578,7 +580,8 @@ panel's **Visibility** block between the toggles and the acts:
 | heading | **Visibility** |
 | 3 | **Panel visibility**, **Panel opacity** |
 | 4 | **Fade unless hovered**, **Faded opacity** |
-| 5 | **Reset panel…**, **Delete panel…** (no heading) |
+| 5 | **Hover fade-in duration (seconds)**, **Hover fade-out duration (seconds)** |
+| 6 | **Reset panel…**, **Delete panel…** (no heading) |
 
 **That tab existed, was deleted, and is back — and the standard moved first both times.** Under the
 v2.38.0 wording of `options-ui-§14`, every control applying to all of a page's tabs had to sit above

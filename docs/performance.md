@@ -4,7 +4,7 @@
 cost?"* gets an answer whether or not a harness is wired.
 
 **The answer is: the one in-combat path is two API calls per tracked panel at 10Hz, or every frame
-for the 0.3 s at most that a mouseover fade is running, the panel count is set by the player and
+for the 1 s at most that a mouseover fade is running, the panel count is set by the player and
 defaults to none, and wiring a harness to bracket that is a cost the
 measurement could not repay. That is a ratified deviation from `performance-§1`, decided
 2026-08-25 — not a `performance-§12` exemption, which this addon does not qualify for.**
@@ -72,7 +72,9 @@ stepping its alpha toward the target and setting it. Since the fade was animated
 ([#8](https://github.com/tusharsaxena/PanelMaster/issues/8), 2026-12-13) it reports whether any panel
 is still between its two alphas; while one is, the tick skips the 10Hz gate and visits every frame,
 and the first visit after every panel has settled puts it back on the poll. A full fade takes
-`C.MOUSEOVER_FADE_IN` (0.15 s) rising and `C.MOUSEOVER_FADE_OUT` (0.3 s) falling. There is no `InCombatLockdown` gate and none is wanted — the whole point of the fade
+the panel's own `mouseoverFadeIn` rising and `mouseoverFadeOut` falling: 0.15 s and 0.3 s by default
+(`C.MOUSEOVER_FADE_IN`, `C.MOUSEOVER_FADE_OUT`), and at most `C.MAX_MOUSEOVER_FADE` (1 s) since the player
+can set them (2026-12-31, `docs/settings/2026-12-30/` D-3). There is no `InCombatLockdown` gate and none is wanted — the whole point of the fade
 is that it keeps working while the player is busy.
 
 The driver exists only once a panel has **Fade unless hovered** ticked (`mouseover` defaults to
@@ -102,9 +104,11 @@ The reason is the shape of the one path, not a claim that the path does not exis
   the tracked set. There is no per-record work, no allocation, no string building, and no scan that
   grows with saved data.
 - **The rate is 10Hz except while a fade runs.** The animated fade (#8, re-argued 2026-12-13)
-  visits every frame, but only until every tracked panel has reached its target: at most 0.3 s
-  after the cursor last crosses a faded panel. Moving the cursor is the only thing that starts it,
-  so a fight with the cursor parked costs exactly what the 10Hz poll did before.
+  visits every frame, but only until every tracked panel has reached its target: at most 1 s
+  after the cursor last crosses a faded panel, and 0.3 s at the default lengths. Moving the cursor is the only thing that starts it,
+  so a fight with the cursor parked costs exactly what the 10Hz poll did before. `hoverFade10` in
+  `tests/perf.lua` holds one such frame, ten panels fading, to one API call a panel; the
+  960 bytes it counts are the mock's, which makes a closure for each `SetAlpha` it is asked for.
 - **The set is bounded by a number the player sets.** A panel joins it only with *Fade unless
   hovered* ticked, and `mouseover` defaults to `false` (`C.PANEL_TEMPLATE`, `core/Constants.lua`). With none ticked
   `ensureMouseoverDriver` is never called and the frame does not exist. Emptied afterwards, the frame
@@ -145,7 +149,7 @@ grep -rn "ScheduleRepeatingTimer\|ScheduleTimer" core modules settings
 
 | Site | Per-tick work | Runs in combat? |
 |---|---|---|
-| `modules/CanvasMouseover.lua`, `mouseoverTick` | 10Hz gate (skipped while a fade runs, at most 0.3 s), then `updateMouseover`: one `MouseIsOver` + an alpha step + `SetAlpha` per mouseover-tracked panel | **yes**, whenever any panel has *Fade unless hovered* ticked |
+| `modules/CanvasMouseover.lua`, `mouseoverTick` | 10Hz gate (skipped while a fade runs, at most 1 s), then `updateMouseover`: one `MouseIsOver` + an alpha step + `SetAlpha` per mouseover-tracked panel | **yes**, whenever any panel has *Fade unless hovered* ticked |
 
 The sweep reads this addon's own code. The vendored `libs/LibKa0s/OptionsSkinPickerRows.lua` also sets a throttled `OnUpdate`, from v1.83.0, only while the skin picker's rows are drawn locked; it removes itself once the lock clears, and it does no per-panel work.
 

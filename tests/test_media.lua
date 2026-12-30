@@ -733,6 +733,37 @@ test("Canvas: the fade falls over C.MOUSEOVER_FADE_OUT, slower than it rises", f
   assertNear(f:GetAlpha(), 0.2)
 end)
 
+-- docs/settings/2026-12-30, D-3: each panel's own two lengths.
+-- red under: stepFade reading the constants, a swapped pair, a 0 dividing instead of settling, or the
+-- two fields missing from CLAMPED.
+test("Canvas: a panel fades over its own two lengths, and 0 is at once", function()
+  fresh()
+  local slow = R:New("Slow", { mouseover = true, mouseoverAlpha = 0, alpha = 1,
+                               mouseoverFadeIn = 1, mouseoverFadeOut = 0.5 })
+  local f = Canvas:FrameFor(slow.id)
+  T.mocks.__mouseIsOver = f
+  Canvas.__updateMouseover(0.25)
+  assertNear(f:GetAlpha(), 0.25)
+  Canvas.__updateMouseover(1)
+  assertNear(f:GetAlpha(), 1)
+  T.mocks.__mouseIsOver = nil
+  Canvas.__updateMouseover(0.125)
+  assertNear(f:GetAlpha(), 0.75)
+  -- 0 both ways: the whole way in one frame, and the driver is told nothing is still moving.
+  R:Set(slow.id, "mouseoverFadeIn", 0); R:Set(slow.id, "mouseoverFadeOut", 0)
+  T.mocks.__mouseIsOver = f
+  assertFalse(Canvas.__updateMouseover(0.016), "a 0 s fade-in left the driver on every frame")
+  assertNear(f:GetAlpha(), 1)
+  T.mocks.__mouseIsOver = nil
+  assertFalse(Canvas.__updateMouseover(0.016), "a 0 s fade-out left the driver on every frame")
+  assertNear(f:GetAlpha(), 0)
+  -- Held to the row's bounds wherever the value came from.
+  assertEqual(R.Sanitize({ mouseoverFadeIn = 9, mouseoverFadeOut = -1 }).mouseoverFadeIn, C.MAX_MOUSEOVER_FADE)
+  assertEqual(R.Sanitize({ mouseoverFadeIn = 9, mouseoverFadeOut = -1 }).mouseoverFadeOut, 0)
+  assertEqual(R.Sanitize({}).mouseoverFadeIn, C.MOUSEOVER_FADE_IN)
+  assertEqual(Canvas.BuildSpec({}, {}).mouseoverFadeOut, C.MOUSEOVER_FADE_OUT)
+end)
+
 test("Canvas: a reversal mid-fade turns round from where it is, with no jump", function()
   fresh()
   local rec = R:New("Fader", { mouseover = true, mouseoverAlpha = 0, alpha = 1 })

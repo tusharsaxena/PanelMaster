@@ -1,7 +1,6 @@
 local _, NS = ...
 NS.Canvas = NS.Canvas or {}
 local Canvas = NS.Canvas
-local C = NS.Constants
 
 -- The alpha a panel rests at, and the mouseover fade that moves it: the shared OnUpdate driver, its
 -- 10Hz poll and the animated steps (#8). Peeled out of modules/Canvas.lua (PM-070, layout-§1) and
@@ -38,7 +37,7 @@ local MOUSEOVER_INTERVAL = 0.1   -- 10Hz; well under a frame budget and impercep
 -- The fade is animated (#8), and it is done by the same driver, not a second timer. Each panel
 -- carries the alpha the fade has reached (`f.__fadeAlpha`), and every visit moves it toward the
 -- target at a fixed rate: the whole way between the faded and the hover alpha takes
--- C.MOUSEOVER_FADE_IN rising and C.MOUSEOVER_FADE_OUT falling. Because a visit only ever steps from
+-- the panel's own `mouseoverFadeIn` rising and `mouseoverFadeOut` falling. Because a visit only ever steps from
 -- the alpha already reached, a cursor that leaves halfway through a fade-in turns it round from
 -- where it is: no restart, no jump. While any panel is between its two alphas the driver visits
 -- every frame, so the fade is smooth; once all have settled it drops back to the 10Hz hover poll.
@@ -63,16 +62,18 @@ function Canvas.RenderAlpha(f, spec)
 end
 
 -- One visit of one panel: step its alpha toward the target and report whether it is still moving.
--- A nil `dt` settles at once (the headless seam, which has no frame clock). Allocation-free.
+-- A nil `dt` settles at once (the headless seam, which has no frame clock), and so does a length of 0,
+-- which would otherwise divide by zero. Allocation-free.
 local function stepFade(f, spec, hovered, dt)
   local target = hovered and spec.alpha or spec.mouseoverAlpha
   local cur = f.__fadeAlpha or target
-  if dt == nil then
+  local length = hovered and spec.mouseoverFadeIn or spec.mouseoverFadeOut
+  if dt == nil or length <= 0 then
     cur = target
   elseif cur < target then
-    cur = math.min(target, cur + (spec.alpha - spec.mouseoverAlpha) * dt / C.MOUSEOVER_FADE_IN)
+    cur = math.min(target, cur + (spec.alpha - spec.mouseoverAlpha) * dt / length)
   elseif cur > target then
-    cur = math.max(target, cur - (spec.alpha - spec.mouseoverAlpha) * dt / C.MOUSEOVER_FADE_OUT)
+    cur = math.max(target, cur - (spec.alpha - spec.mouseoverAlpha) * dt / length)
   end
   f.__fadeAlpha = cur
   f:SetAlpha(cur)

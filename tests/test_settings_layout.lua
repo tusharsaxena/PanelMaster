@@ -144,6 +144,7 @@ test("Layout: the Panels page's tabs draw their designed lines and headings", fu
         "# Visibility",
         "Panel visibility | Panel opacity",
         "Fade unless hovered | Faded opacity",
+        "Hover fade-in duration (seconds) | Hover fade-out duration (seconds)",
         "[Reset panel" .. ELLIPSIS .. "] | [Delete panel" .. ELLIPSIS .. "]",
       } },
       -- Attach to a frame (#13) first: while attached it decides the size and position below.
@@ -439,6 +440,10 @@ test("Layout: every hand-drawn Panels row states its default, and what it needs 
       ["Panel opacity"] = "Default: 100%. Multiplied by Master opacity" .. MASTER,
       ["Fade unless hovered"] = "Default: off.",
       ["Faded opacity"] = "0% hides it completely. Default: 0%. Needs Fade unless hovered.",
+      ["Hover fade-in duration (seconds)"] = "0 shows it at once. Default: 0.15 seconds. "
+        .. "Needs Fade unless hovered.",
+      ["Hover fade-out duration (seconds)"] = "0 fades it at once. Default: 0.3 seconds. "
+        .. "Needs Fade unless hovered.",
     },
     ["Size and position"] = {
       ["Left padding (px)"] = "Default: 0 px. Needs Target frame.",
@@ -536,9 +541,14 @@ test("Layout: a Panels row that does nothing right now is gray, and comes back w
     assertGray("the label on", false)
 
     open("General")
-    assertTrue(find(widgets, "Faded opacity").disabled, "Faded opacity is live with no fade")
+    local FADE = { "Faded opacity", "Hover fade-in duration (seconds)", "Hover fade-out duration (seconds)" }
+    for _, label in ipairs(FADE) do
+      assertTrue(find(widgets, label).disabled, label .. " is live with no fade")
+    end
     set("mouseover", true)
-    assertTrue(not find(widgets, "Faded opacity").disabled, "Faded opacity stayed gray under its switch")
+    for _, label in ipairs(FADE) do
+      assertTrue(not find(widgets, label).disabled, label .. " stayed gray under its switch")
+    end
 
     open("Artwork")
     local PATH = { ["Artwork"] = true, ["Custom texture path"] = true }

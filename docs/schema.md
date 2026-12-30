@@ -106,7 +106,7 @@ rebinding turns the suite red instead of quietly un-hiding buttons.
 { id, name, frameName, enabled, visibility, width, height, point, relPoint, x, y, strata, level, scale, alpha,
   bgTexture,     bgColor,    bgClassColor,
   borderTexture, borderSize, borderOffset, borderColor, borderClassColor,
-  mouseover, mouseoverAlpha,
+  mouseover, mouseoverAlpha, mouseoverFadeIn, mouseoverFadeOut,
   accentEnabled, accentEdges, accentTexture, accentAlpha, accentThickness, accentOffset,
                  accentColor, accentClassColor,
   accentBorderTexture, accentBorderSize, accentBorderOffset,
@@ -123,6 +123,10 @@ rebinding turns the suite red instead of quietly un-hiding buttons.
 default, so no stored record moves), `inCombat` or `outOfCombat`, General visibility's own stored words
 without `never`, which is what `enabled` is for. A token is matched in any case, so
 `/pm panel <name> visibility incombat` works.
+
+`mouseoverFadeIn` and `mouseoverFadeOut` (the same review, D-3) are the seconds the hover fade takes
+each way, clamped to `C.MIN_MOUSEOVER_FADE`..`C.MAX_MOUSEOVER_FADE` (0 to 1). They default to the 0.15 and
+0.3 the fade had as constants, and 0 is at once.
 
 The attach fields ([#13](https://github.com/tusharsaxena/PanelMaster/issues/13)) are additive in the
 same way: `attachTo` empty (not attached) and the four paddings 0, so no stored record moves.
@@ -378,7 +382,7 @@ errors as well as unresolved paths. The profile reset's row count stays host-sid
 
 **Every per-panel field is a schema row, addressed by the panel id**
 ([#54](https://github.com/tusharsaxena/PanelMaster/issues/54)). `settings/PanelSchema.lua` generates
-one row per `C.PANEL_FIELD_ORDER` field except `name` (67 rows as measured 2026-12-31) from the field tables in
+one row per `C.PANEL_FIELD_ORDER` field except `name` (69 rows as measured 2026-12-31) from the field tables in
 `core/Constants.lua`, so a new field gets its row with no edit there:
 
 - **Path and default.** `panel.<field>`, defaulting to `C.PANEL_TEMPLATE[field]`. `S:Register`
