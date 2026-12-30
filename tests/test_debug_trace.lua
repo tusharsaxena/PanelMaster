@@ -217,3 +217,145 @@ test("trace: a stood-down repaint says so once", case(function()
   NS.Schema:Set(NS.Schema.ENABLED_PATH, true)
   if not ok then error(err, 0) end
 end))
+
+local function fire(f, script)
+  for _, fn in ipairs((f.__hooks or {})[script] or {}) do fn(f) end
+end
+
+-- ── An attached panel and its target (DC-4, DC-5) ────────────────────────────────────────────
+
+-- red under: no A.Trace at the end of a render, or its reason left out.
+test("trace: a panel says whether it is attached to its target, or why it waits", case(function()
+  local rec = R:New("Chat")
+  logging(true)
+  R:Set(rec.id, "attachTo", "PMTraceDock")
+  assertEqual(table.concat(tagged("Attach"), "|"), "'Chat' waits for PMTraceDock: no such frame yet")
+  withTarget("PMTraceDock", function()
+    NS.addon:OnAddonLoaded()
+    assertEqual(tagged("Attach")[2], "'Chat' attached to PMTraceDock")
+  end)
+  withTarget("PMTraceBad", function(bad)
+    local f = Canvas:FrameFor(rec.id)
+    local real = f.SetPoint
+    f.SetPoint = function(self, p, to, ...)
+      if to == bad then error("no") end
+      return real(self, p, to, ...)
+    end
+    local ok, err = pcall(R.Set, R, rec.id, "attachTo", "PMTraceBad")
+    f.SetPoint = nil
+    if not ok then error(err, 0) end
+    assertEqual(tagged("Attach")[3], "'Chat' waits for PMTraceBad: the client refused the anchor")
+    -- Detached, then attached to the same frame again: that is news, not a repeat.
+    R:Set(rec.id, "attachTo", "")
+    R:Set(rec.id, "attachTo", "PMTraceBad")
+    assertEqual(tagged("Attach")[4], "'Chat' attached to PMTraceBad")
+  end)
+  assertEqual(#tagged("Attach"), 4)
+end))
+
+-- red under: the trace read inside each panel's own render, where the first of two panels drawn has
+-- no frame to attach to yet. The harness puts no frame in _G, so the global is planted as Late is drawn.
+test("trace: a rebuild speaks after it has settled, not on each panel's turn", case(function()
+  local a, b = R:New("Early"), R:New("Late")
+  local name = R.FrameName(b)
+  a.attachTo = name
+  local real = Canvas.Render
+  Canvas.Render = function(self, id, ...)
+    local f = real(self, id, ...)
+    if id == b.id then _G[name] = f end
+    return f
+  end
+  logging(true)
+  local ok, err = pcall(Canvas.RenderAll, Canvas)
+  Canvas.Render, _G[name] = real, nil
+  if not ok then error(err, 0) end
+  assertEqual(table.concat(tagged("Attach"), "|"), "'Early' attached to " .. name)
+end))
+
+-- red under: no line for the hide, or a plain NS.Debug for it.
+test("trace: a panel hidden with its target says so once, however often the target comes and goes",
+  case(function()
+    withTarget("PMTraceShy", function(target)
+      local rec = R:New("Shy")
+      R:Set(rec.id, "attachTo", "PMTraceShy")
+      logging(true)
+      Canvas:Render(rec.id)
+      local function hideAndShow()
+        target:Hide(); fire(target, "OnHide")
+        target:Show(); fire(target, "OnShow")
+      end
+      hideAndShow()
+      local said = "'Shy' attached to PMTraceShy|'Shy' hidden with PMTraceShy (later hides not logged)"
+      assertEqual(table.concat(tagged("Attach"), "|"), said)
+      for _ = 1, 100 do hideAndShow() end
+      for _ = 1, 100 do NS.addon:OnAddonLoaded() end
+      assertEqual(table.concat(tagged("Attach"), "|"), said, "a target that comes and goes flooded the log")
+    end)
+  end))
+
+-- red under: the hide written for a panel that would be hidden, or drawn, whatever its target did.
+test("trace: a target's hide is not blamed for a panel off by its own switch, or unlocked", case(function()
+  withTarget("PMTraceShy", function(target)
+    local off, open = R:New("Off", { enabled = false }), R:New("Open")
+    R:Set(off.id, "attachTo", "PMTraceShy")
+    R:Set(open.id, "attachTo", "PMTraceShy")
+    U:SetPanelUnlocked(open.id, true)
+    logging(true)
+    target:Hide()
+    Canvas:RenderAll()
+    assertEqual(table.concat(tagged("Attach"), "|"),
+      "'Off' attached to PMTraceShy|'Open' attached to PMTraceShy")
+    -- Locked again, it goes with its target, and that has its line.
+    U:SetPanelUnlocked(open.id, false)
+    assertEqual(tagged("Attach")[3], "'Open' hidden with PMTraceShy (later hides not logged)")
+  end)
+end))
+
+-- red under: the flag asked after the reads. The spy is on the first of them.
+test("trace: with logging off an attached panel's trace reads and builds nothing", case(function()
+  withTarget("PMTraceDock", function(target)
+    local rec = R:New("Silent")
+    R:Set(rec.id, "attachTo", "PMTraceDock")
+    target:Hide()
+    local f = Canvas:FrameFor(rec.id)
+    local n = counting(Canvas, "HiddenReason", function()
+      Canvas:RenderAll()
+      Canvas:Render(rec.id)
+      local reads = counting(NS.PanelAttach, "TargetName", function() NS.PanelAttach.Trace(rec, f) end)
+      assertEqual(reads, 0, "the trace read the record with logging off")
+    end)
+    assertEqual(n, 0, "the trace asked why a panel is hidden with logging off")
+    assertEqual(#D.buffer, 0)
+  end)
+end))
+
+--- The `attach:` line of the diagnostics report.
+local function attachLine()
+  for _, l in ipairs(D:BuildDiagnostics().lines) do
+    local text = type(l) == "table" and (l.text or l.msg or l[2]) or tostring(l)
+    local found = text:match("attach: .*$")
+    if found then return found end
+  end
+end
+
+-- red under: the target's own state left out of modules/Diagnostics.lua's attachLine, or read
+-- without the guard for a secret (the kit's simulator raises on nothing here, so the word is what
+-- tells: a secret answer must print "unknown", never "yes").
+test("trace: the report says whether an attached panel's target is showing", case(function()
+  local rec = R:New("Told")
+  R:Set(rec.id, "attachTo", "PMTraceTold")
+  assertEqual(attachLine(), "attach: PMTraceTold found=NO target shown=- attached=NO pad L0 R0 T0 B0")
+  withTarget("PMTraceTold", function(target)
+    Canvas:Render(rec.id)
+    assertEqual(attachLine(), "attach: PMTraceTold found=yes target shown=yes attached=yes pad L0 R0 T0 B0")
+    target:Hide()
+    assertEqual(attachLine(), "attach: PMTraceTold found=yes target shown=NO attached=yes pad L0 R0 T0 B0")
+    local restore = T.installSecretValue(mocks)
+    target.IsVisible = function() return T.secret(true) end
+    local ok, line = pcall(attachLine)
+    target.IsVisible = nil
+    restore()
+    assertTrue(ok, tostring(line))
+    assertEqual(line, "attach: PMTraceTold found=yes target shown=unknown attached=yes pad L0 R0 T0 B0")
+  end)
+end))

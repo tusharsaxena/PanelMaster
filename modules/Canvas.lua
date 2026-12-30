@@ -757,7 +757,10 @@ local paint   -- defined below Canvas:Render, which is its first caller
 --
 -- `inCombat` is optional. A combat transition passes the truth its event carries (see
 -- RenderForCombat); every other caller omits it and the state is read through NS.Compat.InCombat.
-function Canvas:Render(id, inCombat)
+--
+-- `rebuilding` is a full rebuild's own call: it holds back the log's word on the panel's target
+-- frame, which the rebuild gives for every panel at once when it is done (traceAttached below).
+function Canvas:Render(id, inCombat, rebuilding)
   local rec = NS.Registry:Get(id)
   if not rec then
     -- The record is gone: retire its frame rather than leaving it on screen. This is what makes a
@@ -765,7 +768,9 @@ function Canvas:Render(id, inCombat)
     if active[id] then release(active[id]); active[id] = nil end
     return nil
   end
-  return paint(rec, inCombat)
+  local f = paint(rec, inCombat)
+  if not rebuilding and NS.PanelAttach then NS.PanelAttach.Trace(rec, f, inCombat) end
+  return f
 end
 
 -- The body of a render, for a record that has already been looked up. Split out of Canvas:Render
@@ -935,6 +940,13 @@ local function renderCounts(inCombat)
   return NS.Registry:Count(), shown, hiddenWords(inCombat)
 end
 
+-- The log's word on every attached panel, after a full rebuild has settled: a panel drawn before the
+-- one it is attached to finds no frame on its own turn, and that is not worth a line.
+local function traceAttached(inCombat)
+  if not (NS.PanelAttach and NS.State.debug) then return end
+  for _, rec in ipairs(NS.Registry:All()) do NS.PanelAttach.Trace(rec, active[rec.id], inCombat) end
+end
+
 -- The stepped repaint's run (Canvas:RenderAllSoon below): its stepper, made on first use, and the
 -- ids still to render (`queued` is nil until a run is prepared: prepareRun, below).
 local stepper, queued
@@ -947,11 +959,12 @@ function Canvas:RenderAll(inCombat)
   local records = NS.Registry:All()
   fillWant(records)
   releaseMismatched()
-  for _, rec in ipairs(records) do Canvas:Render(rec.id, inCombat) end
+  for _, rec in ipairs(records) do Canvas:Render(rec.id, inCombat, true) end
   -- A panel attached to another panel drawn after it found no frame on its own turn (#13): one
   -- more look, for those panels alone, now that every frame exists.
   if NS.PanelAttach then NS.PanelAttach.Settle() end
   NS.DebugBuild("Canvas", "rendered %s panels, %s shown%s", renderCounts, inCombat)
+  traceAttached(inCombat)
 end
 
 -- The stepped repaint (performance-§13: no frame the addon causes over 16 ms; 01_AUDIT, PanelMaster
@@ -993,7 +1006,7 @@ local function renderStep(budget)
   local done = 0
   while queued < #queue do
     queued = queued + 1
-    Canvas:Render(queue[queued])
+    Canvas:Render(queue[queued], nil, true)
     done = done + 1
     if done >= C.RENDER_STEP_MAX then break end
     if t0 and clock() - t0 >= budget then break end
@@ -1002,6 +1015,7 @@ local function renderStep(budget)
   queued = nil
   if NS.PanelAttach then NS.PanelAttach.Settle() end
   NS.DebugBuild("Canvas", "rendered %s panels, %s shown%s (stepped)", renderCounts)
+  traceAttached()
   return true
 end
 

@@ -29,7 +29,7 @@ client and is run when one is available, not per release.
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
 | STATE-1 to 8 | Enable and disable | The master switch, live and refused verbs while disabled, the total stand-down, a disable during a stepped repaint |
 | COMBAT-1 to 10 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it, a settings confirmation refused in combat; a held unlock replayed a frame after combat, and kept by a quick second pull |
-| DIAG-1 to 36 | Debug console and diagnostics | Console chrome, log lines, copy and clear, the minimize mark and fold, the diagnostics report, resizing the console and its copy window, the copy window's close-only title bar, the Diagnostics link, the report turning logging on, the library's own refusal, edge and at-enable lines; the timing section and the long-frame watch, a long report filling a step at a time; `/pm diagnostics` filling a step at a time, and the console's title bounded against its marks |
+| DIAG-1 to 37 | Debug console and diagnostics | Console chrome, log lines, copy and clear, the minimize mark and fold, the diagnostics report, resizing the console and its copy window, the copy window's close-only title bar, the Diagnostics link, the report turning logging on, the library's own refusal, edge and at-enable lines; the timing section and the long-frame watch, a long report filling a step at a time; `/pm diagnostics` filling a step at a time, the console's title bounded against its marks; why a panel is hidden and what became of its target frame |
 | LAUNCH-1 to 12 | Launcher | Minimap button, its menu and tooltip, the account-wide button state, broker rows |
 | DEGRADED-1 to 14 | Library-absent install | What still works and what explains itself without `libs/LibKa0s` |
 | LOC-1 to 5 | Non-English client | Panel names with non-ASCII letters: slugs, case folding, sort, round trip |
@@ -675,7 +675,7 @@ for ATTACH-9. Have `/pm debug` open for ATTACH-11.
   pick in progress when a pull starts ends by itself. While attached, enter combat and close/open the
   target (for example a bag) → the panel still hides and shows with it, with no taint warning.
   `/reload` → the panel is attached again with its paddings. `/pm diagnostics` → the panel's block
-  has an `attach:` line naming the target with `found=yes attached=yes`. `/pm panel <name>` → the
+  has an `attach:` line naming the target with `found=yes target shown=yes attached=yes`. `/pm panel <name>` → the
   dump lists `attachTo` and the four paddings after `y`. Result: pass (owner-marked 2026-12-16)
 - **ATTACH-12. Copy settings and disable.** On a third panel, **Copy settings from panel** A → it
   gains A's paddings but is **not** attached (the target is position, which a copy keeps). `/pm
@@ -684,7 +684,7 @@ for ATTACH-9. Have `/pm debug` open for ATTACH-11.
 - **ATTACH-13. A frame that will not take the anchor (Retail).** Try to attach to a frame that only
   accepts trusted anchors, for example an aura container from another addon, or Blizzard's
   `BuffFrame` → either it attaches, or the panel stays at its own size and position with the status
-  line *Waiting for ...* and `/pm diagnostics` shows `found=yes attached=NO`; either way no Lua error.
+  line *Waiting for ...* and `/pm diagnostics` shows `found=yes target shown=yes attached=NO`; either way no Lua error.
   Note which happened. Result: pass (owner-marked 2026-12-16)
 - **ATTACH-14. Unlocked over a hidden target, hidden again on lock.** Attach a panel to
   `CharacterFrame` (open it with C first, then type the name) and close the character window → the
@@ -1473,6 +1473,15 @@ and at least one art pack; skip those without it.
   marks, never under them. Fold the console (DIAG-32) and unfold it → the title stays where it was.
   Switch the skin on **General ▸ Skin** → the title is laid again, still clear. **Fail:** a title drawn
   over the link or a mark, clipped without an ellipsis, or off-center while the bar is wide. Result: owner reported pass (2026-12-25)
+- **DIAG-37. The log says why a panel is hidden (DC-3 to DC-5, `docs/debug-coverage/2026-12-30/`).** Make
+  two panels, attach one to a frame you can open and close, such as `PlayerSpellsFrame` or `FriendsFrame`,
+  switch the other's **Enabled** off, and `/pm debug on`. Open the frame → `[Attach] '<panel>' attached
+  to <frame>`. Close it → `[Attach] '<panel>' hidden with <frame> (later hides not logged)`. Open and
+  close it ten more times → no further `[Attach]` line. With it closed, click **Grid size** to another
+  value → the `[Canvas] rendered` line ends `; hidden: 1 switched off, 1 with its target`, and
+  `/pm diagnostics` shows `target shown=NO` on that panel's `attach:` line. Then fight a training dummy
+  for a minute → no `[Attach]` line repeats. **Fail:** a hidden panel with no reason, a line per open and
+  close, `target shown=unknown` for a frame you can see, or a Lua error in combat. Result:
 
 ## LAUNCH
 
@@ -2218,3 +2227,7 @@ their recorded results.
 Owed by PM-069 (`docs/audits/2026-12-31/`): FRAME-40, COMBAT-10 and SKIN-50, new, each with an empty
 `Result:` line. The checks they sit beside (FRAME-39, COMBAT-2, COMBAT-8, SKIN-48) keep their steps and
 their recorded results.
+
+Owed by the debug coverage fixes (`docs/debug-coverage/2026-12-30/`): DIAG-37, new, with an empty `Result:`
+line. The `attach:` line ATTACH-11 and ATTACH-13 read has one more word, `target shown=yes`; their steps and
+recorded results stand.

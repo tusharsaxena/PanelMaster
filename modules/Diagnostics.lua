@@ -242,17 +242,18 @@ local function rendererLines(out, spec, f)
     live, spec.alpha, spec.mouseoverAlpha, spec.mouseover, tracked, yesNo(alphaOk))
 end
 
--- The target frame (#13): the name it asks for, whether that frame exists now, and whether the
--- frame is attached to it. "found=yes attached=no" is the line that answers "it ignores my frame":
--- a loop, or a frame the client would not anchor to.
+-- The target frame (#13): the name it asks for, whether that frame exists and is showing now, and
+-- whether the panel is attached to it. "found=yes attached=no" is the line that answers "it ignores my
+-- frame": a loop, or a frame the client would not anchor to. "target shown=NO" answers "my panel
+-- vanished": it hides with its target. A read the client refuses, or a secret, prints "unknown".
 local function attachLine(out, rec, f)
   local name = NS.PanelAttach.TargetName(rec)
   if not name then return end
-  local found = NS.Compat.ResolveFrame(name) ~= nil
+  local target = NS.Compat.ResolveFrame(name)
   local why = NS.PanelAttach.CycleReason(rec, name)
   local l, r, t, b = NS.PanelAttach.Pads(rec)
-  out:add(TAG, "  attach: %s found=%s attached=%s pad L%s R%s T%s B%s%s", name, yesNo(found),
-    yesNo(f ~= nil and f.__attached ~= nil), l, r, t, b, why and (" refused: " .. why) or "")
+  out:add(TAG, "  attach: %s found=%s target shown=%s attached=%s pad L%s R%s T%s B%s%s", name,
+    yesNo(target ~= nil), target and yesNo(NS.PanelAttach.VisibleState(target)) or "-", yesNo(f ~= nil and f.__attached ~= nil), l, r, t, b, why and (" refused: " .. why) or "")
 end
 
 local function panelLines(out, rec)

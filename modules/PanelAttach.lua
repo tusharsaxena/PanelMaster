@@ -98,13 +98,18 @@ function A.Resolve(rec, f)
   return target
 end
 
---- Whether the target is visible. A read the client refuses, or answers with a secret, counts as
---- visible: a backdrop that stays up is a smaller surprise than one that vanishes.
-function A.Visible(target)
-  if type(target.IsVisible) ~= "function" then return true end
+--- Whether the target is visible, or nil for a read the client refuses or answers with a secret.
+function A.VisibleState(target)
+  if type(target.IsVisible) ~= "function" then return nil end
   local ok, v = pcall(target.IsVisible, target)
-  if not ok or secret(v) then return true end
+  if not ok or secret(v) then return nil end
   return v and true or false
+end
+
+--- The paint's question: an answer that cannot be read counts as visible, because a backdrop that
+--- stays up is a smaller surprise than one that vanishes.
+function A.Visible(target)
+  return A.VisibleState(target) ~= false
 end
 
 local function number(f, method)
@@ -222,6 +227,38 @@ function A.Settle()
     if not progress then break end
   end
   return attachedNow
+end
+
+-- ── The log (debug-logging-§8) ──────────────────────────────────────────────────────────────
+
+-- Why a panel that names `name` is not attached to it.
+local function waitReason(rec, name)
+  local why = A.CycleReason(rec, name)
+  if why then return why end
+  if not NS.Compat.ResolveFrame(name) then return "no such frame yet" end
+  return "the client refused the anchor"
+end
+
+--- Say what became of `rec`'s target frame, after its frame `f` was painted: attached, or waiting and
+--- why, written when that changes; and hidden with its target, once per panel and target, so a target
+--- that comes and goes all evening is one line. An unlocked panel is drawn whatever its target does,
+--- and a stood-down one is hidden for another reason, so neither says it. Nothing is read or built
+--- while logging is off. The frame's NAME is all that is logged: its size and place can be secret.
+function A.Trace(rec, f, inCombat)
+  if not (NS.State and NS.State.debug) then return end
+  local key = "attach:" .. tostring(rec.id)
+  local name = A.TargetName(rec)
+  if not name or not f then NS.DebugForget(key) return end
+  if not f.__attached then
+    NS.DebugChanged(key, "Attach", "'%s' waits for %s: %s", rec.name, name, waitReason(rec, name))
+    return
+  end
+  NS.DebugChanged(key, "Attach", "'%s' attached to %s", rec.name, name)
+  if NS.Canvas.HiddenReason(rec, f, inCombat) == NS.Canvas.HIDDEN_WITH_TARGET
+    and not NS.Unlock:IsPanelUnlocked(rec.id) then
+    NS.DebugOnce("attach hide", key .. name, "Attach", "'%s' hidden with %s (later hides not logged)",
+      rec.name, name)
+  end
 end
 
 -- ── The picker ──────────────────────────────────────────────────────────────────────────────

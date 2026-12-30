@@ -135,6 +135,8 @@ if not lib then
   NS.Debug = function() end
   NS.DebugBuild = function() end
   NS.DebugOnce = function() end
+  NS.DebugChanged = D.DebugChanged
+  NS.DebugForget = D.DebugForget
   NS.DebugAtEnable = function() end
   return
 end
@@ -269,6 +271,12 @@ function NS.DebugOnce(site, key, tag, fmt, ...)
   if not (NS.State and NS.State.debug) then return end
   return consoleOnce(NS.SafeToString(site) .. "\31" .. NS.SafeToString(key), tag, fmt, ...)
 end
+
+-- A line for a path that repeats, written only when its text differs from the last one written under
+-- `key` (`D.DebugChanged`), and the re-arming of one key (`D.DebugForget`). The console's own, bound
+-- bare. A caller that has to build its key asks the flag first (modules/PanelAttach.lua's A.Trace).
+NS.DebugChanged = NS.DebugLog.DebugChanged
+NS.DebugForget = NS.DebugLog.DebugForget
 
 -- A STATE line written while logging may be off (debug-logging-§8's "dependencies once at enable"):
 -- the console's at-enable queue (`D.DebugAtEnable`) writes it now when logging is on, and otherwise
