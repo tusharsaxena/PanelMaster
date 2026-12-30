@@ -135,7 +135,7 @@ files["core/LauncherSetup.lua"] = {
 }
 
 -- AceEvent-3.0 invokes a handler registered by NAME as `self[handler](self, event, ...)`, so the
--- three handlers registered by name from core/LifecycleSetup.lua's STAND_UP_EVENTS (NS.StandUp)
+-- handlers registered by name from core/LifecycleSetup.lua's STAND_UP_EVENTS (NS.StandUp)
 -- receive the addon object they are already defined on. The one colon method in this file that DOES
 -- read `self` -- OnInitialize, which hands it to `NS.SafeRegisterEvent` for PLAYER_LOGIN -- is why
 -- the entry is `212/self` and not a file-wide switch: it proves the code is checked here, not

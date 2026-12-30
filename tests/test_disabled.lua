@@ -187,7 +187,7 @@ test("Disabled 3: every registration the addon owns is UNREGISTERED, not gated",
   -- what a draw gate does, and a suite written against one certifies the thing it was written to
   -- catch. This reads the live registration set out of the mock.
   --
-  -- red under: drop the three UnregisterEvent calls from NS.StandDown (core/LifecycleSetup.lua), or
+  -- red under: drop the UnregisterEvent calls from NS.StandDown (core/LifecycleSetup.lua), or
   -- drop the Canvas:Disable() beside them, and this case fails naming exactly what survived.
   seed()
   -- Through the SINGLE WRITE SEAM -- the route the checkbox and `/pm disable` both take -- never by

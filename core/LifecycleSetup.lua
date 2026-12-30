@@ -32,8 +32,8 @@ local addonName, NS = ...
 --
 -- ── WHAT STANDS DOWN, AND WHAT SURVIVES ─────────────────────────────────────────
 --
--- Stands down (NS.StandDown below): the renderer's three bus subscriptions, the three game events
--- core/PanelMaster.lua registers, the shared 10Hz mouseover OnUpdate, and every panel frame -- the
+-- Stands down (NS.StandDown below): the renderer's three bus subscriptions, the game events
+-- in STAND_UP_EVENTS below, the shared 10Hz mouseover OnUpdate, and every panel frame -- the
 -- last one AT THE SOURCE, through the rung modules/Canvas.lua:Render consults, never by an
 -- imperative sweep of Hide(). A hidden frame comes back: a combat transition, a profile switch or a
 -- settings change re-renders it, and an addon that hides imperatively is visibly running again
@@ -69,8 +69,8 @@ local addonName, NS = ...
 
 local Lifecycle = LibStub and LibStub("LibKa0s-Lifecycle-1.0", true)
 
--- The three game events NS.StandUp registers, as { event, handler method } in registration order.
--- NS.StandDown unregisters the same three by name.
+-- The game events NS.StandUp registers, as { event, handler method } in registration order.
+-- NS.StandDown unregisters each of them by name.
 local STAND_UP_EVENTS = {
   { "PLAYER_ENTERING_WORLD", "OnEnterWorld" },
   { "PLAYER_REGEN_ENABLED",  "OnRegenEnabled" },
@@ -167,7 +167,7 @@ end
 
 --- Build the addon's features back, FROM CURRENT STATE and never from a snapshot taken on the way
 --- down (performance-§6). Nothing here reads a saved registration list: it registers the
---- three STAND_UP_EVENTS above (core/PanelMaster.lua's OnEnable registers none itself: it calls
+--- STAND_UP_EVENTS above (core/PanelMaster.lua's OnEnable registers none itself: it calls
 --- this function when the latch is up), re-subscribes the renderer, and repaints
 --- from the registry and the settings AS THEY ARE NOW -- so a panel created, a setting changed or a
 --- profile switched while the addon was off comes back correct rather than stale.

@@ -179,15 +179,16 @@ each run ends when its work is done.
 | `settings/PanelEditor.lua`, `E:FirstFill` | one step: the Panels page's editor, the frame after the page's first show; not held by the stand-down latch (the settings pages work while stood down) | no: a step that lands in combat (the page opened in the frame a pull starts) waits for `PLAYER_REGEN_ENABLED` (`combat = "pause"`), as the library refuses a structural render in combat |
 | `modules/Canvas.lua`, `Canvas:RenderAllSoon` | up to 8 panels and about 5 ms, above 15 panels only; held by the stand-down latch, and the stand-down's one-frame `RenderAll` cancels it | **yes** (`combat = "run"`), when the player's own act (a `/pm` verb, a replayed unlock) lands in a fight: a few frames of panel paints, then done |
 
-### `ScheduleTimer` / `ScheduleRepeatingTimer` — 3 hits, 0 repeating
+### `ScheduleTimer` / `ScheduleRepeatingTimer` — 4 sites, 0 repeating (2026-12-31)
 
 | Site | Delay | Work | Runs in combat? |
 |---|---|---|---|
 | `settings/OptionsSetup.lua`, the options descriptor's `scheduleTimer` | 50 ms, **one-shot** | the color picker's and live slider's drag throttle | no — the settings pages are combat-locked |
 | `core/SkinSetup.lua`, `NS.ArmSkinPicker` | 2 s, **one-shot**, once per session | the first-run skin picker's login start; canceled by the stand-down (`NS.HideSkinPicker`) | no — it re-checks and holds for `PLAYER_REGEN_ENABLED` in combat |
 | `core/SkinSetup.lua`, `NS.MaybeShowSkinNotice` (the `schedule` it hands `O.SkinNoticeArm`) | 5 s, **one-shot**, re-armed only while a notice ask meets combat | the one-time skin notice's combat retry, armed by the library's `O.SkinNoticeArm` (LibKa0s v1.129.0) on this addon's AceTimer: one `InCombatLockdown` read per fire; canceled by the stand-down (`NS.HideSkinPicker` -> `NS.CancelSkinNoticeRetry`) | **yes**, one cheap re-ask every 5 s, only in a fight that begins with the notice still due (once per account per notice version) |
+| `settings/PanelEditorTabs.lua`, the editor sliders' commit debounce (`arm`) | 0.3 s (`C.EDITOR_COMMIT_DELAY`), **one-shot**, re-armed only while the mouse button is held | one slider write after the gesture ends (#5), on the settings pages only | one at most, when a fight starts inside the 0.3 s; the pages are combat-locked after that |
 
-No `ScheduleRepeatingTimer` anywhere: none of the three is a repeating ticker. The notice retry is
+No `ScheduleRepeatingTimer` anywhere: none of these is a repeating ticker. The notice retry is
 the nearest to one, and it is not the re-check trigger's "repeating ticker": it does no per-panel
 work, and it ends for good once the notice is shown or recorded, which happens on the first ask out
 of combat.

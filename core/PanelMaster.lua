@@ -89,8 +89,8 @@ function addon:OnEnable()
   if NS.SunnArt and NS.SunnArt.Inject then NS.SunnArt.Inject() end
 
   -- THE LATCH, and this is where the addon's features are wired up or not wired up at all
-  -- (slash-commands-§7). Everything OnEnable used to do here -- Canvas:Enable and the three event
-  -- registrations -- moved into NS.StandUp, because a disabled addon must not register them in the
+  -- (slash-commands-§7). Everything OnEnable used to do here -- Canvas:Enable and the event
+  -- registrations (STAND_UP_EVENTS, core/LifecycleSetup.lua) -- moved into NS.StandUp, because a disabled addon must not register them in the
   -- first place. Registering and then tearing down one frame later would be the draw gate with extra
   -- steps: the addon would still have watched, however briefly.
   --
