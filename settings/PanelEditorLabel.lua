@@ -11,7 +11,7 @@ local _, NS = ...
 --
 -- The tab, top to bottom:
 --   Enable label           the master switch, unheaded (options-ui-§7), like Enable accent bar
---   -- Text --             the words, one line (a save box)
+--   -- Text --             the words, one line
 --   -- Font --             the canonical font block (options-ui-§16), composed by O.FontGroup
 --   -- Position --         the anchor point, then the X | Y offsets from it
 
@@ -19,7 +19,7 @@ NS.PanelEditor = NS.PanelEditor or {}
 local E = NS.PanelEditor
 local C = NS.Constants
 
--- k: { ctx, rec, group, O, acquire, attachTooltip, addRefresher, saveBox, editorRow, editorSpacer, ROW_GAP,
+-- k: { ctx, rec, group, O, acquire, attachTooltip, addRefresher, editorRow, editorSpacer, ROW_GAP,
 --      heading, numberField, tokenDropdown, boolField, renderBlock, retune, bind, mediaValues,
 --      SWATCH_TIP, companionTip, grayWhile, grayRows }
 function E.__labelTab(k)
@@ -38,14 +38,24 @@ function E.__labelTab(k)
   local textBox = k.acquire("EditBox")
   textBox:SetLabel("Label text")
   textBox:SetRelativeWidth(1.0)
-  -- Before the save box, which reads the disabled state for its Save button; the refresher keeps order.
   k.grayWhile(E.UNREAD.label, { textBox })
-  k.saveBox(ctx, rec, textBox, "labelText")
+  -- The same focus guard the custom artwork path uses: a MSG.PANEL from anywhere else (a drag, a
+  -- CLI set, another control on this tab) must not wipe text the player is still typing.
+  local function applyText(live)
+    local eb = textBox.editbox
+    if eb and eb.HasFocus and eb:HasFocus() then return end
+    textBox:SetText(live.labelText or "")
+  end
+  applyText(rec)
+  textBox:SetCallback("OnEnterPressed", function(_, _, text)
+    NS.Registry:Set(rec.id, "labelText", text)
+  end)
   k.attachTooltip(textBox, "Label text", E.RowTooltip("labelText",
     "The words drawn on the panel. One line: text wider than the panel is cut short with an "
-    .. "ellipsis rather than wrapped. Press Enter or click Save to apply.\n\nFrom chat, everything after the "
+    .. "ellipsis rather than wrapped. Press Enter to apply.\n\nFrom chat, everything after the "
     .. "field name is the text, so /pm panel <name> labelText Damage Meter needs no quotes."))
   textRow:AddChild(textBox)
+  k.addRefresher(ctx, rec, applyText)
 
   k.heading("Font", true)
 

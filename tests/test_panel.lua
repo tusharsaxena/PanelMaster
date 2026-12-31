@@ -446,26 +446,26 @@ test("Panel: renaming from the page rebuilds it exactly once", function()
   pctx.panel:Show()
   local n = watch()
 
-  assertTrue(actions.saveText(rec, "name", "After"))
+  actions.rename({ SetText = function() end }, rec, "After")
 
   assertEqual(n.rebuilds, 1, "the rename rebuilt the page more than once")
   assertEqual(NS.Registry:Get(rec.id).name, "After")
   unwatch()
 end)
 
-test("Panel: a rejected rename answers no and does not rebuild", function()
+test("Panel: a rejected rename puts the old name back and does not rebuild", function()
   NS.Registry:DeleteAll()
   local rec = NS.Registry:New("Taken")
   local other = NS.Registry:New("Other")
   E.__setSelectedID(other.id)
   pctx.panel:Show()
   local n = watch()
-  -- The no is what makes the save box keep the text, not saved (tests/test_save_boxes.lua).
-  assertFalse(actions.saveText(other, "name", "Taken"))
+  local restored
+  actions.rename({ SetText = function(_, t) restored = t end }, other, "Taken")
 
   assertEqual(n.rebuilds, 0, "a refused rename still tore the page down")
+  assertEqual(restored, "Other", "the rejected edit was left on screen")
   assertEqual(NS.Registry:Get(rec.id).name, "Taken")
-  assertEqual(NS.Registry:Get(other.id).name, "Other")
   unwatch()
 end)
 
@@ -477,26 +477,30 @@ test("Panel: creating from the page rebuilds once and lands on the NEW panel", f
   E.__setSelectedID(nil)
   pctx.panel:Show()
   local n = watch()
+  local cleared = false
 
-  assertTrue(actions.create(pctx, "Fresh"), "the create did not answer that it made the panel")
+  actions.create(pctx, { SetText = function(_, t) cleared = (t == "") end }, "Fresh")
 
   local fresh = NS.Registry:FindByName("Fresh")
   assertEqual(n.rebuilds, 1, "the create rebuilt the page more than once")
   assertEqual(n.selectedAtRebuild, fresh.id, "the one rebuild did not land on the new panel")
+  assertTrue(cleared, "the create box kept the name that was just used")
   assertEqual(pctx.pendingSelect, nil, "the pending selection was never consumed")
   unwatch()
 end)
 
-test("Panel: a refused create answers no and does not rebuild", function()
+test("Panel: a refused create leaves the typed name alone and does not rebuild", function()
   NS.Registry:DeleteAll()
   NS.Registry:New("Dup")
   E.__setSelectedID(nil)
   pctx.panel:Show()
   local n = watch()
+  local cleared = false
 
-  assertFalse(actions.create(pctx, "Dup"), "the box would take a refused create for a save")
+  actions.create(pctx, { SetText = function() cleared = true end }, "Dup")
 
   assertEqual(n.rebuilds, 0, "a refused create still rebuilt the page")
+  assertFalse(cleared, "the name the user must correct was wiped")
   assertEqual(pctx.pendingSelect, nil, "a failed create left a pending selection behind")
   unwatch()
 end)

@@ -40,7 +40,7 @@ local ELLIPSIS = "\226\128\166"
 -- Bound on first use rather than captured at load, for the reason settings/PanelEditor.lua gives:
 -- settings/Panel.lua loads after both editor files, and the page's own kit may load after this one.
 local attachTooltip, makePairButton, trackDropdown, BUTTON_PAIR_REL
-local editorRow, editorSpacer, addRefresher, saveBox
+local editorRow, editorSpacer, addRefresher
 local makeMediaDropdown, makeColorPair, makeEdgeChecks
 local pageAction, panelsByName
 
@@ -50,7 +50,6 @@ local function bindHelpers()
   if kit then
     editorRow,         editorSpacer,  addRefresher                   = kit.editorRow,
       kit.editorSpacer, kit.addRefresher
-    saveBox                                                          = kit.saveBox
     makeMediaDropdown, makeColorPair, makeEdgeChecks                 = kit.makeMediaDropdown,
       kit.makeColorPair, kit.makeEdgeChecks
   end
@@ -445,16 +444,19 @@ local function buildPanelEditor(ctx, parent, rec)
 
     -- Renaming changes the selector entry and every label the panel appears under, so it is
     -- structural (the frame name is NOT affected -- it is stamped at create) and R:Rename
-    -- broadcasts MSG.PANELS, which rebuilds this tab from inside the save. The library's save box
-    -- allows for that: the box the rebuild draws is the one that shows Saved.
+    -- broadcasts MSG.PANELS, which rebuilds this tab. Nothing below the rename call may touch
+    -- `widget` on the success path, because the rebuild releases it.
     local nameBox = acquire("EditBox")
     nameBox:SetLabel("Panel name")
     nameBox:SetRelativeWidth(0.5)
-    saveBox(ctx, rec, nameBox, "name")
+    nameBox:SetText(rec.name or "")
+    nameBox:SetCallback("OnEnterPressed", function(widget, _, text)
+      pageAction.rename(widget, rec, text)
+    end)
     -- The frame name lives in the TOOLTIP rather than as a second label. It is reference
     -- information you need once, when anchoring something else to this panel.
     attachTooltip(nameBox, "Panel name",
-      ("Rename this panel. Press Enter or click Save to apply. Frame name: %s\n\nOther addons and WeakAuras can anchor "
+      ("Rename this panel. Frame name: %s\n\nOther addons and WeakAuras can anchor "
        .. "to this frame by name. It is fixed when the panel is created and does not change when "
        .. "you rename the panel, so anything anchored to it keeps working.")
         :format(emphasis(NS.Registry.FrameName(rec))))
@@ -606,7 +608,7 @@ local function buildPanelEditor(ctx, parent, rec)
     -- settings/PanelEditorAttach.lua with this function's makers.
     E.__attachSection({
       ctx = ctx, rec = rec, group = group, acquire = acquire,
-      attachTooltip = attachTooltip, addRefresher = addRefresher, saveBox = saveBox,
+      attachTooltip = attachTooltip, addRefresher = addRefresher,
       editorRow = editorRow, editorSpacer = editorSpacer, ROW_GAP = EDITOR_ROW_GAP,
       heading = heading, numberField = numberField, makePairButton = makePairButton,
       grayWhile = grayWhile,
@@ -862,19 +864,31 @@ local function buildPanelEditor(ctx, parent, rec)
     local pathBox = acquire("EditBox")
     pathBox:SetLabel("Custom texture path")
     pathBox:SetRelativeWidth(BUTTON_PAIR_REL)
-    -- The disabled state tracks artTexture: a stale one would let you type into a box whose contents
-    -- nothing reads. The text, and what a write from elsewhere does to it, is the save box's.
-    local function applyArtPathOff(live) pathBox:SetDisabled(E.UNREAD.artPath(live)) end
-    applyArtPathOff(rec)
-    saveBox(ctx, rec, pathBox, "artCustomPath")
+    local function applyArtPath(live)
+      -- The disabled state is pushed unconditionally: it tracks artTexture, and a stale one would let
+      -- you type into a box whose contents nothing reads.
+      pathBox:SetDisabled(E.UNREAD.artPath(live))
+      -- The TEXT is not, while the box has focus. This is the one control in the editor holding a
+      -- half-typed value, and a MSG.PANEL from somewhere else entirely — a drag, a `/pm panel set`,
+      -- another field in this very editor — would otherwise wipe the path mid-keystroke. The rename
+      -- box solves the same problem by having no refresher at all; this one cannot, because it has a
+      -- disabled state to keep honest.
+      local eb = pathBox.editbox
+      if eb and eb.HasFocus and eb:HasFocus() then return end
+      pathBox:SetText(live.artCustomPath or "")
+    end
+    applyArtPath(rec)
+    pathBox:SetCallback("OnEnterPressed", function(_, _, text)
+      NS.Registry:Set(rec.id, "artCustomPath", text)
+    end)
     attachTooltip(pathBox, "Custom texture path", E.RowTooltip("artCustomPath",
       "A texture file of your own, given as a full path \226\128\148 either one of the game's own, "
       .. "like " .. emphasis("Interface\\DialogFrame\\UI-DialogBox-Gold-Dragon") .. ", or your own, like "
       .. emphasis("Interface\\AddOns\\MyAddon\\art\\logo.tga") .. ". Only used while Artwork is set "
-      .. "to 'Custom path\226\128\166'. Press Enter or click Save to apply.\n\nWoW loads TGA and BLP files whose width and height are "
+      .. "to 'Custom path\226\128\166'.\n\nWoW loads TGA and BLP files whose width and height are "
       .. "both powers of two. Anything else draws as a green square or as nothing, with no error."))
     artPathRow:AddChild(pathBox)
-    addRefresher(ctx, rec, applyArtPathOff)
+    addRefresher(ctx, rec, applyArtPath)
 
     -- A BUTTON rather than a checkbox, because fitting a panel to its art is something you do once,
     -- not a mode you leave running. As a stored flag it reshaped the panel on every width change and
@@ -1015,7 +1029,7 @@ local function buildPanelEditor(ctx, parent, rec)
   sections[TAB_LABEL] = function()
     E.__labelTab({
       ctx = ctx, rec = rec, group = group, O = O, acquire = acquire,
-      attachTooltip = attachTooltip, addRefresher = addRefresher, saveBox = saveBox,
+      attachTooltip = attachTooltip, addRefresher = addRefresher,
       editorRow = editorRow, editorSpacer = editorSpacer, ROW_GAP = EDITOR_ROW_GAP,
       heading = heading, numberField = numberField, tokenDropdown = tokenDropdown,
       boolField = boolField, renderBlock = renderBlock, retune = retune, bind = bind,

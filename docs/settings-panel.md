@@ -92,25 +92,25 @@ confirmation popups stay stock under every skin.
 On **Profiles**, everyone starts on the shared **Default** profile, and switching profiles redraws
 your panels immediately.
 
-On **Panels**, type a name in the box at the top and press Enter (or click **Save** inside the box), then pick any
+On **Panels**, type a name in the box at the top and press Enter (or click **Okay**), then pick any
 panel from the **Panel** picker beside it to edit it. One panel is shown at a time, so the page stays
 the same size whether you have two panels or twenty. The controls, in full:
 
 | Control | What it does |
 |---|---|
-| New panel (the band) | A **save box** (below) that is empty again once the panel is made: type a name and press Enter, or click Save. The panel starts at the size, layer and opacity set on **the General page > New panels**. |
+| New panel (the band) | Type a name and press Enter, or click Okay, to make a panel. It starts at the size, layer and opacity set on **the General page > New panels**. |
 | Enable this panel | Draw this panel at all. |
 | Unlock this panel | Give **just this panel** a drag handle, without unlocking the rest. |
 | Reset panel… | Put the panel back to how a new one starts (the **General page > New panels** defaults). Its name and frame name are kept, so anything anchored to it stays anchored. It asks first, naming the panel: *Reset the panel "<name>" to how a new panel starts? Its size, position, textures and colors are lost; its name is kept.* |
 | Delete panel… | Remove the panel. It asks first, naming the panel: *Delete the panel "<name>"? This cannot be undone.* |
-| Panel name | Rename the panel. A save box: Enter or Save applies, and a taken or empty name is refused and stays in the box. Its tooltip shows the frame name other addons can anchor to — renaming does not change it. |
+| Panel name | Rename the panel. Press Enter, or click Okay. Its tooltip shows the frame name other addons can anchor to — renaming does not change it. |
 | Copy settings from panel | Copy everything from another panel except its name and its position (anchor and offsets): size and scale, layer, visibility, opacity and fade, background, border, accent bar, artwork, label, and whether it is enabled. The *Target frame* is not copied, because it places the panel; its four paddings are. This panel stays where it is. |
 | Panel visibility | When this panel is shown: **Always**, **Only in combat** or **Only out of combat**, under the *General* tab's **Visibility** heading. It works together with **General visibility** on the General page, which still applies to every panel, so a panel shows only when both allow it. An unlocked panel shows either way. Copied by *Copy settings from panel*. |
 | Panel opacity | How visible the whole panel is: background, border, accent bars and artwork together, under the *General* tab's **Visibility** heading. Multiplies with the opacity in each color, and **Master opacity** on the General page > Master controls multiplies it in turn. |
 | Fade unless hovered | Keep the panel faded until your cursor is over it. Leads its line, because it is what makes the three rows after it do anything. |
 | Faded opacity | How visible it is the rest of the time. 0% hides it completely. Needs *Fade unless hovered*, and is gray without it. |
 | Hover fade-in duration (seconds), Hover fade-out duration (seconds) | How long the panel takes to fade in once the cursor is over it, and out once it leaves: 0 to 1, starting at 0.15 and 0.3. 0 is at once. Named *Hover* so they do not read as **Window**'s two durations, which time a panel showing and hiding altogether. Need *Fade unless hovered*. |
-| Target frame | The global name of a frame for the panel to sit behind (#13). While that frame exists the panel is pinned to its corners, follows it when it moves or resizes, and hides while it is hidden. A save box: Enter or Save applies; emptying the box and saving detaches. A frame that does not exist yet (its addon not loaded, or a typo) leaves the panel on its own size and position, and it looks again whenever an addon loads. A panel cannot be attached to itself or to a panel attached to it. Same field as `/pm panel <name> attachTo <frame>` (`none` detaches). |
+| Target frame | The global name of a frame for the panel to sit behind (#13). While that frame exists the panel is pinned to its corners, follows it when it moves or resizes, and hides while it is hidden. Enter applies; an empty box detaches. A frame that does not exist yet (its addon not loaded, or a typo) leaves the panel on its own size and position, and it looks again whenever an addon loads. A panel cannot be attached to itself or to a panel attached to it. Same field as `/pm panel <name> attachTo <frame>` (`none` detaches). |
 | Pick a frame | Starts the LibKa0s frame picker: point at a frame and left-click it; right-click or Escape cancels. It picks the nearest *named* frame. Another panel is pickable only while unlocked (a locked panel never takes the mouse). Refused in combat. Same as `/pm panel <name> pickframe`. |
 | Detach | Clears *Target frame*. Disabled while there is nothing to detach. While unlocked, an attached panel shows its outline and its name followed by its state, *(attached to <frame>)*, *(attached to <frame>, which is hidden)* or *(waiting for <frame>)*, and it cannot be dragged (a waiting panel can). One whose target is hidden shows while unlocked and hides again on lock. |
 | Left / Right / Top / Bottom padding | How far that side of the panel reaches past the target's same side, -256 to 256, in the panel's own scaled units: positive is a margin, negative pulls the side in. They preview live while dragged. |
@@ -135,12 +135,12 @@ the same size whether you have two panels or twenty. The controls, in full:
 | Edges | Which edges get a bar — Top, Bottom, Left, Right, in any combination. Left and right bars turn the texture a quarter turn, so a bar reads the same way round whichever edge it is on. |
 | Border style, Border thickness (px), Border color / Use class color, Border offset (px) (under the *Accent bar* tab's **Border** heading) | The bar's own outline, with the same four controls the panel's border has. Defaults to a 1px black hairline. |
 | Enable label | Draw a line of text inside the panel ([#2](https://github.com/tusharsaxena/PanelMaster/issues/2)). **Off** by default. It leads the *Label* tab with no heading, like *Enable accent bar*; nothing draws while the text below is empty. While it is off, everything below is gray. |
-| Label text | The words, one line. Text wider than the panel is cut short with an ellipsis rather than wrapped. A save box: Enter or Save applies. Held to 128 characters; a line break becomes a space, and spaces at either end are dropped. |
+| Label text | The words, one line. Text wider than the panel is cut short with an ellipsis rather than wrapped. Press Enter to apply. Held to 128 characters; a line break becomes a space. |
 | Font, Font size, Font color / Use class color, Font flags, Font shadow (under the *Label* tab's **Font** heading) | The canonical font block, composed by `O.FontGroup` with `fromSkin = false`: any LibSharedMedia font (a font that is no longer installed draws in the game's standard face), 6 to 48 points, the color or your class color, None / Outline / Thick outline (Outline by default), and a one-pixel black drop shadow. |
 | Label anchor point | Which of the nine points of the panel the label is pinned to. The label's own matching point goes there, and the text justifies toward that edge. |
 | Label X offset (px), Label Y offset (px) | Nudge the label from its anchor point, -512 to 512. |
 | Artwork | Which piece, under the *Artwork* tab's **Image** heading: **None** (the default), one of the bundled pieces, a Sunn theme you have installed, or **Custom path…** for your own file. While it is None, everything below on the tab is gray. |
-| Custom texture path | The texture to draw when **Custom path…** is picked. A save box, off while any other artwork is picked. Switching to a bundled piece and back keeps what you typed. |
+| Custom texture path | The texture to draw when **Custom path…** is picked. Off while any other artwork is picked. Switching to a bundled piece and back keeps what you typed. |
 | Fit to artwork | A button beside the custom texture path box that resizes the panel to the art's exact pixel size, taking scale and rotation into account: a bundled piece gives 1024×1024, or 512×512 at scale 0.5, and a three-section Sunn bar turned 90° gives 256×1536. With no artwork, or art that is not installed, it says so and changes nothing. Same as `/pm panel <name> fitart`. |
 | Fill | **Native size** draws the art at its authored pixel size; **Stretch** fills the panel exactly and ignores scale; **Fill (crop)** covers the panel and crops the overflow; **Fit (contain)**, the default, fits the whole image inside the panel; **Tile** repeats it across the panel. |
 | Artwork scale | 0.1 to 4. On **Fill (crop)** it zooms the crop; **Stretch** ignores it, so it is gray there. |
@@ -527,26 +527,11 @@ panel's editor grew past a screen at three panels and past a scrollbar's usefuln
 rebuilding all of them on every create or delete is exactly the O(N) teardown `options-ui-§11`
 exists to prevent.
 
-**The page's five text boxes are save boxes** (`options-ui-§36`, LibKa0s v1.151.0): **New panel**,
-**Panel name**, **Target frame**, **Custom texture path** and **Label text**. Each is an AceGUI EditBox
-this addon makes and hands to the library's `O.SaveBox`, which stores the text only on Enter or the
-**Save** button inside the box's right end and always shows whether it is stored: an orange edge and a
-lit **Save** while it is not, a green edge for two seconds after a save, then a check mark and **Saved**.
-Escape puts the stored text back.
-
-- **Unsaved text stays with its panel.** The four editor boxes go through `saveBox(ctx, rec, widget,
-  field)` in `settings/PanelEditor.lua`, whose draft key names the panel's id and the field. So a tab
-  click, another panel picked, a rebuild or the window closing keeps the text, and it never shows on
-  another panel. `/reload` ends it, and so does a profile switch, copy or reset (`core/Database.lua`).
-- **A write from elsewhere never wipes it.** The box's refresher hands the same opts back to the
-  library, which moves only the stored text the box compares with. Nothing here calls `SetText` on one.
-- **A refusal stays in the box, not saved.** `pageAction.saveText` and `pageAction.create` print the
-  reason and answer false. A refused rename or target used to put the old value back over the text.
-- **New panel is an add box** (`add = true`): nothing is stored to compare with, and it is empty again
-  once the panel is made.
-
-No schema row of this addon draws a text box, so the library's own text rows do not appear here.
-`tests/test_save_boxes.lua` drives all five on the built page.
+Creating a panel is committed by the EditBox's own **Okay** button, the same gesture as the rename
+box on the `General` tab. That is safe because AceGUI's EditBox does **not** commit on focus loss:
+`OnEnterPressed` is fired only by the Enter key, the Okay button and a drag-receive, and
+`OnEditFocusLost` is never registered at all. (An earlier version added a separate Create button on
+the mistaken assumption that tabbing away would create a panel.)
 
 There is deliberately **no heading naming the selected panel** above the editor: the picker in the
 band already shows which panel is selected, so a heading repeating it was a third band of chrome

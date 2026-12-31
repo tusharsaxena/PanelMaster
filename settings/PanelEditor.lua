@@ -139,27 +139,27 @@ E.__pageActions = pageAction
 -- R:New has made the record, and R:New has already broadcast by the time it returns. The NAME is
 -- known, though, so it is parked on the context and the bus handler resolves it to an id before it
 -- rebuilds.
--- Answers whether the panel was made: a refusal leaves the typed name in the box, still not saved, so
--- the player can correct it rather than retype it, and the library's add box empties itself on a yes.
-function pageAction.create(ctx, text)
+function pageAction.create(ctx, widget, text)
   ctx.pendingSelect = text
   local rec, err = NS.Registry:New(text)
   if not rec then
     ctx.pendingSelect = nil
     print("error: " .. tostring(err))
-    return false
+    return   -- leave the text in place so the user can correct it rather than retype it
   end
-  return true
+  -- Safe after the rebuild: the create box lives above the selector and is not one of the widgets a
+  -- rebuild releases.
+  widget:SetText("")
 end
 
--- Store the text of one of the editor's boxes, answering whether it was stored; a refusal is said in
--- chat and the box keeps the text, still not saved. `name` goes through R:Set to R:Rename, which is
--- structural (the name is how every list and dropdown labels the panel), so it rebuilds — but the id
--- does not change, so the selection needs no help.
-function pageAction.saveText(rec, field, text)
-  local ok, err = NS.Registry:Set(rec.id, field, text)
-  if not ok then print("error: " .. tostring(err)) end
-  return ok and true or false
+-- Rename. Structural (the name is how every list and dropdown labels the panel), so it rebuilds —
+-- but the id does not change, so the selection needs no help.
+function pageAction.rename(widget, rec, text)
+  local ok, err = NS.Registry:Rename(rec.id, text)
+  if not ok then
+    print("error: " .. tostring(err))
+    widget:SetText(rec.name)   -- put the rejected edit back rather than leaving a lie on screen
+  end
 end
 
 -- Delete and Reset are irreversible and sit side by side, so a click only ASKS (PM-R-05): it shows
@@ -272,31 +272,6 @@ local function addRefresher(ctx, rec, apply)
     local live = NS.Registry:Get(rec.id)
     if live then apply(live) end
   end
-end
-
--- One of the editor's text boxes, made the library's save box (options-ui-§36, LibKa0s v1.151.0): it
--- stores record field `field` on Enter or its Save button and never on losing focus, and it shows
--- whether its text is stored. The caller makes and labels the widget; the library sets its text and
--- its OnEnterPressed.
---
--- The draft key names the PANEL and the field, because the editor shows one panel of several and is
--- rebuilt often: unsaved text comes back for the panel it was typed for and never shows on another.
--- Panel ids are per profile, so core/Database.lua drops every draft on a profile change.
---
--- The refresher hands the same opts back, which moves the stored text the box compares with and leaves
--- unsaved text alone, so no focus guard is needed and none is written.
-local function saveBox(ctx, rec, widget, field)
-  local opts = {
-    draftKey = ("panel:%s:%s"):format(tostring(rec.id), field),
-    stored = function()
-      local live = NS.Registry:Get(rec.id)
-      return live and live[field] or ""
-    end,
-    onSave = function(text) return pageAction.saveText(rec, field, text) end,
-  }
-  local function sync() NS.Helpers.SaveBox(widget, opts) end
-  sync()
-  addRefresher(ctx, rec, sync)
 end
 
 -- The span a numeric slider covers for one record: the bounds Constants names, widened when needed
@@ -469,7 +444,6 @@ E.__controls = {
   editorRow         = editorRow,
   editorSpacer      = editorSpacer,
   addRefresher      = addRefresher,
-  saveBox           = saveBox,
   makeMediaDropdown = makeMediaDropdown,
   makeColorPair     = makeColorPair,
   makeEdgeChecks    = makeEdgeChecks,
@@ -654,11 +628,14 @@ local function drawPageHeader(ctx)
         "Which panel the tabs below are editing. A disabled panel is marked in the list, so it is "
         .. "obvious why editing it changes nothing on screen.")
       makeRow:AddChild(picker)
-      -- An ADD BOX (options-ui-§36): there is no stored text to compare with, so a typed name stays
-      -- in it, marked not saved, until Enter or the Save button inside the box makes the panel, and
-      -- the box is empty again after. Tabbing away creates nothing. The same gesture as the Panel name
-      -- box on the General tab. No draftKey: the band is built once a session and never released, so
-      -- the text lives as long as the box does.
+      -- The EditBox's own "Okay" button is the confirm, matching the rename box beside it — one
+      -- confirmation gesture for both places you type a panel name, and now on adjacent rows where
+      -- that pairing is visible rather than argued for in a comment.
+      --
+      -- Safe because AceGUI's EditBox does NOT commit on focus loss: `OnEnterPressed` is fired only
+      -- by the Enter key, the Okay button and a drag-receive. `OnEditFocusLost` is not even
+      -- registered. (An earlier version disabled the button and added a separate Create button on
+      -- the mistaken assumption that tabbing away would create a panel.)
       local newBox = acquire("EditBox")
       -- "New panel", not "New panel name". The band holds three controls that name a panel, and
       -- the reader's question at this one is which of them MAKES a panel — a label naming the
@@ -666,10 +643,12 @@ local function drawPageHeader(ctx)
       -- form for the act that makes an instance (options-ui-§21); it was "Create new panel".
       newBox:SetLabel("New panel")
       newBox:SetRelativeWidth(0.5)
-      H.SaveBox(newBox, { add = true, onSave = function(text) return pageAction.create(ctx, text) end })
+      newBox:SetCallback("OnEnterPressed", function(widget, _, text)
+        pageAction.create(ctx, widget, text)
+      end)
       -- The defaults it creates from are on another page, so the tooltip says where.
       attachTooltip(newBox, "New panel",
-        "Type a name and press Enter, or click Save, to create the panel. New panels start at the "
+        "Type a name and press Enter, or click Okay, to create the panel. New panels start at the "
         .. "size, layer and opacity set on the General page > New panels.")
       makeRow:AddChild(newBox)
 

@@ -23,10 +23,6 @@ callbacks in `core/Database.lua` therefore drive a full registry reload and a
 `Ka0s_PanelMaster_PanelsChanged` broadcast, which rebuilds every consumer, rather than any targeted
 repaint. See [data-flow.md](data-flow.md).
 
-Before any of that the handler drops the text typed into settings boxes and not saved
-(`NS.Helpers.DropSaveDrafts`, `options-ui-§36`): it was typed under the profile that is gone, and two
-profiles can use the same panel ids. A switch, a copy and a reset all do it.
-
 `NS:SweepPreviewPanels` runs on the same path: an older build's test mode wrote sample panels into
 the profile, and a profile still carrying them from an interrupted session must not resurrect them
 as real panels. The handler also refreshes an open General page in place (`options-ui-§11`), which

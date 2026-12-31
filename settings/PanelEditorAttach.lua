@@ -9,7 +9,7 @@ local _, NS = ...
 -- editor reads it at build time.
 --
 -- The block, top to bottom:
---   Target frame           the typed global name (a save box: Enter or Save applies; empty detaches)
+--   Target frame           the typed global name (Enter applies; empty detaches)
 --   Pick a frame | Detach  LibKa0s' frame picker, and the clear
 --   (status)               attached, waiting for the frame, or not attached
 --   Left | Right padding   how far each side reaches past the target's, gray while not attached
@@ -49,7 +49,7 @@ local function statusText(live)
     :format(name)
 end
 
--- k: { ctx, rec, group, acquire, attachTooltip, addRefresher, saveBox, editorRow, editorSpacer, ROW_GAP,
+-- k: { ctx, rec, group, acquire, attachTooltip, addRefresher, editorRow, editorSpacer, ROW_GAP,
 --      heading, numberField, makePairButton, grayWhile }
 function E.__attachSection(k)
   local rec, ctx = k.rec, k.ctx
@@ -61,16 +61,29 @@ function E.__attachSection(k)
   local nameBox = k.acquire("EditBox")
   nameBox:SetLabel("Target frame")
   nameBox:SetRelativeWidth(1.0)
-  -- Picking a frame or pressing Detach while a name is typed and not saved leaves the typed name in
-  -- the box, still marked not saved; Escape shows what is stored.
-  k.saveBox(ctx, rec, nameBox, "attachTo")
+  -- The focus guard the label text and the custom artwork path use: a MSG.PANEL from anywhere else
+  -- must not wipe a name the player is still typing.
+  local function applyName(live)
+    local eb = nameBox.editbox
+    if eb and eb.HasFocus and eb:HasFocus() then return end
+    nameBox:SetText(live.attachTo or "")
+  end
+  applyName(rec)
+  nameBox:SetCallback("OnEnterPressed", function(_, _, text)
+    local ok, why = NS.Registry:Set(rec.id, "attachTo", text)
+    if not ok then
+      print("error: " .. tostring(why))
+      applyName(NS.Registry:Get(rec.id) or rec)
+    end
+  end)
   k.attachTooltip(nameBox, "Target frame", E.RowTooltip("attachTo",
     "The name of a frame for this panel to sit behind, such as ChatFrame1 or another panel's "
     .. "frame name. While that frame exists, the panel is sized and placed by it, follows it when it "
-    .. "moves or resizes, and hides while it is hidden. Press Enter or click Save to apply; "
-    .. "empty the box and save to detach.\n\nUntil the frame exists (its addon not loaded yet, or a mistyped name) the panel "
+    .. "moves or resizes, and hides while it is hidden. Press Enter to apply; clear the box to "
+    .. "detach.\n\nUntil the frame exists (its addon not loaded yet, or a mistyped name) the panel "
     .. "uses its own size and position, and it looks again whenever an addon loads."))
   nameRow:AddChild(nameBox)
+  k.addRefresher(ctx, rec, applyName)
 
   k.editorSpacer(k.group, k.ROW_GAP)
   local actRow = k.editorRow(k.group)

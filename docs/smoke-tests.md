@@ -22,10 +22,10 @@ client and is run when one is available, not per release.
 | LOOK-1 to 34 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade, fading down on lock, each panel at its own speed |
 | FADE-1 to 14 | Fade | The General > Window tab (LibKa0s#98): panels and the debug console fading in and out, a reversal by a double toggle, 0 s and the switch off instant, the unlock view, a delete, a combat edge; an unlock mid fade-out turning it round, and an unlocked faded panel fading in to full; Tool window scale and a composed row's default sentence (RV-PM, LibKa0s v1.148.0); the windows Tool window scale's tooltip names (FADE-14, R2-PM, LibKa0s v1.149.0) |
 | ACCENT-1 to 14 | Accent bar | The BenikUI-style strip: edges, size, color, texture, its border, opacity |
-| LABEL-1 to 13 | Text label | A panel's own line of text (#2): the Label tab, font block, color, position, truncation, layering, click-through, the CLI, copy and delete, a missing font, non-ASCII text; the Label text save box |
-| ATTACH-1 to 18 | Attach to a frame | A panel sized and placed by a target frame with per-side padding (#13): by name and by picker, padding, following moves and resizes, hiding with the target, a missing target found later, detach, panel-to-panel and the loop guard, the drag refusal, chat, combat, reload, diagnostics, copy and disable, a frame that refuses the anchor; under the unlock view, a hidden target, the overlay name's attach state and a waiting panel's drag; a label following a resized target; the panel fading out after its target and in with it; the Target frame save box |
-| ART-1 to 31 | Artwork | The bundled catalog, fills, layers, color, custom paths, Sunn Viewport Art packs; the Custom texture path save box |
-| PANEL-1 to 56 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library, the geometry sliders' live preview and its one write per gesture; the Panels page's first open (band first, editor next frame), kept tabs on a click back, a picker change and a skin switch rebuilding them, the Artwork list after an art pack change; a General tab's first visit drawn above the fold first; the New panel and Panel name save boxes, and unsaved text through a redraw and a profile switch; units, defaults and grayed rows, the two anchor points, one panel's own visibility and its hover fade durations |
+| LABEL-1 to 12 | Text label | A panel's own line of text (#2): the Label tab, font block, color, position, truncation, layering, click-through, the CLI, copy and delete, a missing font, non-ASCII text |
+| ATTACH-1 to 17 | Attach to a frame | A panel sized and placed by a target frame with per-side padding (#13): by name and by picker, padding, following moves and resizes, hiding with the target, a missing target found later, detach, panel-to-panel and the loop guard, the drag refusal, chat, combat, reload, diagnostics, copy and disable, a frame that refuses the anchor; under the unlock view, a hidden target, the overlay name's attach state and a waiting panel's drag; a label following a resized target; the panel fading out after its target and in with it |
+| ART-1 to 30 | Artwork | The bundled catalog, fills, layers, color, custom paths, Sunn Viewport Art packs |
+| PANEL-1 to 56 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library, the geometry sliders' live preview and its one write per gesture; the Panels page's first open (band first, editor next frame), kept tabs on a click back, a picker change and a skin switch rebuilding them, the Artwork list after an art pack change; a General tab's first visit drawn above the fold first; units, defaults and grayed rows, the two anchor points, one panel's own visibility and its hover fade durations |
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
 | STATE-1 to 8 | Enable and disable | The master switch, live and refused verbs while disabled, the total stand-down, a disable during a stepped repaint |
 | COMBAT-1 to 11 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it, a settings confirmation refused in combat; a held unlock replayed a frame after combat, and kept by a quick second pull; a pull while a panel with its own visibility is unlocked |
@@ -617,13 +617,6 @@ shipped look, and a second panel for LABEL-10.
   Quadrata TT` → every letter draws, the accents and the middle dot included, with no `?` or empty
   box. Narrow the panel (**Width**) until the text no longer fits → it ends in `...`, with no broken
   or half-drawn character before it. Result: pass (owner-marked 2026-12-16)
-- **LABEL-13. Label text is a save box (SB-PM, LibKa0s v1.151.0).** Both clients. **Label** tab, tick
-  **Enable label**, save `Damage`, wait two seconds → plain edge, check mark and **Saved** in the box. Type
-  `Damage Meter` → orange edge, lit **Save**, the panel still reads `Damage`. Click elsewhere, click another
-  tab and back, close and open the window → still there, still orange. **Enter** → green edge for two
-  seconds, **Saved**, and the panel reads it. Change it and click **Save** → the same. Change it and press
-  **Escape** → the saved text is back. Empty it and save → the label goes and the button is a muted **Save**.
-  **Fail:** text stored or lost by clicking away, a state whose edge and word disagree, or a Lua error. Result:
 
 ## ATTACH
 
@@ -716,13 +709,6 @@ for ATTACH-9. Have `/pm debug` open for ATTACH-11.
   over about 0.2 s after it; press C → the panel fades in with the window. Untick **Fade windows and
   displays** → closing and opening the window take the panel at once. Tick it again afterwards.
   **Fail:** a panel left over nothing, a pop with the fade on, or a fade with it off. Result: pass (owner-marked 2026-12-17)
-- **ATTACH-18. Target frame is a save box (SB-PM, LibKa0s v1.151.0).** Both clients. **Size and position** →
-  save `ChatFrame1` in **Target frame**, then type `Minimap` → orange edge, lit **Save**, and the panel stays
-  on the chat window. Click elsewhere, close and open the window → still there, still orange. Press
-  **Escape** → `ChatFrame1` is back. Type `Minimap` again and press **Enter** → green, then **Saved**, and the panel
-  moves behind the minimap; go back to `ChatFrame1` with the **Save** button. Type the panel's own frame name
-  and save → the reason in chat, and the name stays, still orange. Empty the box and save → detached.
-  **Fail:** the panel moving before a save, a refused name replaced by the old one, or a Lua error. Result:
 
 ## ART
 
@@ -816,13 +802,6 @@ and at least one art pack; skip those without it.
 - **ART-30. Only installed packs are listed.** Count the `Sunn ->` groups against the `SunnArt*`
   folders in `Interface/AddOns` → they match. Delete or rename one pack folder, `/reload` → that
   group is gone and the rest are untouched, even if SunnArt still remembers the pack. Result: pass (owner-marked 2026-10-10)
-- **ART-31. Custom texture path is a save box (SB-PM, LibKa0s v1.151.0).** Both clients. **Artwork** → pick
-  **Custom path…**, save `Interface\DialogFrame\UI-DialogBox-Gold-Dragon`, then change the text → orange edge, lit
-  **Save**, the art unchanged. Click elsewhere, close and open the window → still there, still orange.
-  **Escape** → the saved path is back. Change it and press **Enter** → green, then **Saved**, and the art
-  changes; change it back with the **Save** button. Pick another artwork → the box and its button are
-  grayed out and a click on the button does nothing. **Fail:** the art changing before a save, a grayed box
-  that saves, or a Lua error. Result:
 
 ## PANEL
 
@@ -1108,29 +1087,6 @@ and at least one art pack; skip those without it.
   every row reads the profile's values. **Fail:** a blank strip below the first rows that never
   fills, a row drawn twice or out of order, a stale value after the profile switch, or a Lua error.
   Result: owner reported pass (2026-12-25)
-- **PANEL-49. New panel is a save box (SB-PM, LibKa0s v1.151.0).** Both clients. **Panels** → the empty box has
-  a plain edge and a muted **Save**. Type a name → orange edge, lit **Save**. Click elsewhere, click a tab,
-  close and open the window → no panel is made, the name is still there, still orange. **Escape** → empty.
-  Type a name and press **Enter** → the panel is made and picked, the box is empty with a green edge and
-  **Saved** for two seconds, then the muted **Save** again. Make another with the **Save** button. Type a name in use and
-  save → the reason in chat, and the name stays, still orange. The box replaces PANEL-18's **Okay** button.
-  **Fail:** a panel made by clicking away, a used name left in the box, or a Lua error. Result:
-- **PANEL-50. Panel name is a save box (SB-PM, LibKa0s v1.151.0).** Both clients. **General** tab: the box
-  reads the name with a check mark and **Saved**. Type another → orange edge, lit **Save**, the picker unchanged. Click
-  elsewhere, close and open the window → still there, still orange. **Escape** → the name is back. Type again
-  and press **Enter** → the picker follows, and the box shows the green edge and **Saved**, although the page is
-  drawn again. Rename it back with the **Save** button. Type another panel's name, then nothing at all, and
-  save each → the reason in chat, and what you typed stays, still orange.
-  **Fail:** the old name put back over a refused one, or a Lua error. Result:
-- **PANEL-51. Unsaved text through a redraw and a profile switch (SB-PM, LibKa0s v1.151.0).** Both clients.
-  This addon has no text row the library draws by itself, so this checks the library's text handling on the
-  Panels page. With two panels, type in **Panel name** and **Label text** of the first and save neither. Pick the
-  second panel → its own values, not orange. Pick the first → both texts back, orange. `/pm new Other`, then
-  `/pm panel <first> width 300` → both still there. Now `/pm profile` to another profile whose first panel is open on
-  the page, and back → every box reads what is stored, none is orange, and the names in
-  both profiles are unchanged. Type again without saving, then use **Profiles → Reset Profile** on a spare profile →
-  the page holds none of it. Last, type again and `/reload` → it is gone. **Fail:** text shown on another
-  panel or carried into another profile, or a Lua error. Result:
 - **PANEL-52. Moving panels and New panels state unit and default (settings review, D-5 and D-6).** Both
   clients. **General › Moving panels** → the lines read **Show names while unlocked | Unlock outline
   thickness (px)** and **Snap to grid | Grid size (px)**. Untick **Snap to grid** → **Grid size (px)** goes
@@ -2234,11 +2190,6 @@ are as they were, with a fourth below them.
 Owed by the LibKa0s v1.149.0 re-vendor (R2-PM, Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`,
 `docs/revendor/2026-12-29-v1.149.0/`): FADE-14 (the windows Tool window scale's tooltip names), new, with an
 empty `Result:` line. No signed check changed its steps or its expected result.
-
-Owed by the save box run (SB-PM-01 and SB-PM-02, Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`,
-`docs/revendor/2026-12-31-v1.151.0/`): PANEL-49, PANEL-50, PANEL-51, ATTACH-18, ART-31 and LABEL-13, new, each with
-an empty `Result:` line. PANEL-18's **Okay** button is now the **Save** button inside the box, which PANEL-49
-checks; its other steps and its recorded result stand.
 
 Owed by the settings review (`docs/settings/2026-12-30/`): PANEL-52 to PANEL-56, new, each with an empty
 `Result:` line. Labels moved on the General and Panels pages (*Labels renamed on 2026-12-31*, above), and a row
