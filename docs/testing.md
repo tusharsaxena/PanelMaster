@@ -20,7 +20,7 @@ KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto   # and sharded under the 
 gets mistaken for a clean checkout. `.luacheckrc` excludes `libs/` and `tests/_kit/` (both are
 vendored from the LibKa0s repo, which lints them as source), `_dev/`, and the frozen bundles
 under `docs/`. **The rest of `tests/` is in scope** — the suites, the mock and `run.lua` are this
-addon's code and are linted as such, which is why the figure below was 104 files as measured on 2026-12-31, not the 26 it
+addon's code and are linted as such, which is why the figure below was 102 files as measured on 2026-12-31, not the 26 it
 was before the test tree came in. Before quoting 0/0, confirm what was actually opened:
 
 ```sh
@@ -508,10 +508,10 @@ launcher's color case pins Ka0s Default, since the Forever client's default skin
 No shared stand-up helper is needed here: every suite already builds what it reads.
 
 The isolation check runs each suite alone, as the first and only suite of its shard, with N the number
-of entries in `SUITES` (65 on 2026-12-31):
+of entries in `SUITES` (64 on 2026-12-31):
 
 ```sh
-for i in $(seq 1 65); do lua tests/run.lua --shard $i/65 || echo "suite $i is not self-sufficient"; done
+for i in $(seq 1 64); do lua tests/run.lua --shard $i/64 || echo "suite $i is not self-sufficient"; done
 ```
 
 Run it under both clients (`KA0S_KIT_CLIENT=forever` for the second). A green `--jobs auto` run alone

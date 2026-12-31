@@ -66,22 +66,6 @@
       "applied": true
     },
     {
-      "id": "PM-044",
-      "asked_by": "audit",
-      "apply_in": "fixes",
-      "kind": "code",
-      "question": "Fix PM-044 (documentation-§5, a MUST graded Low; row 2 of docs/audits/2026-12-31-2/05_EXECUTION_PLAN.md): should two docs pages be brought up to date with the TOC's Interface number, the linted file count and the test suite count?",
-      "evidence": "docs/midnight-quirks.md:344 and docs/testing.md:23, :511, :514",
-      "before": "The quirks page quotes Interface 120105 (12.1.5) where the TOC says 120107 (12.1.7). The testing page says 104 linted files and 65 suites; there are 102 and 64.",
-      "after": "Both pages match the TOC and the tools. These are new places; the ones fixed under this id earlier are fine.",
-      "recommendation": "Yes, words only.",
-      "changes_files": true,
-      "blocks_release": false,
-      "answer": null,
-      "date": null,
-      "applied": false
-    },
-    {
       "id": "PM-059",
       "asked_by": "audit",
       "apply_in": "fixes",
