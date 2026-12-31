@@ -745,7 +745,7 @@ Total.
 - library lines: NS.DebugOnce keys on site and key together
 - library lines: the launcher's registration and the Sunn scan land the first time logging is on
 
-### test_debug_trace.lua (20)
+### test_debug_trace.lua (21)
 
 - trace: Reset all settings copies and compares nothing while logging is off
 - trace: a reset with no snapshot still reports itself landed
@@ -767,6 +767,7 @@ Total.
 - trace: no settings page to open, and no panel to delete, each leave a line
 - trace: the skin picker says when it is held, shown and closed
 - trace: a picker behind another addon's says it is queued
+- trace: an unlock and a lock are one line each, and a replayed hold still has its own
 
 ### test_diagnostics.lua (22)
 
@@ -1656,7 +1657,7 @@ Total.
 | test_database.lua | 25 |
 | test_debuglog.lua | 52 |
 | test_library_debug.lua | 11 |
-| test_debug_trace.lua | 20 |
+| test_debug_trace.lua | 21 |
 | test_diagnostics.lua | 22 |
 | test_schema.lua | 50 |
 | test_slash.lua | 81 |
@@ -1702,4 +1703,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1428** |
+| **Total** | **1429** |

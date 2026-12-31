@@ -480,9 +480,9 @@ function U:SetUnlocked(on)
   if on and owesEmptyLine() then print(NS.Slash.NO_PANELS_LINE) end
   if dropped > 0 then
     -- A hold that ends in a lock is never flushed, so its line has to say where it went.
+    -- The plain lock and unlock have no line here: the write seam's `[Set] state.locked` is the act's one
+    -- line (debug-logging-§10), and a replayed hold is ResumePending's.
     NS.Debug("Unlock", "panels locked, %d held unlock(s) dropped", dropped)
-  else
-    NS.Debug("Unlock", "panels %s", on and "unlocked" or "locked")
   end
   if NS.PanelEditor and NS.PanelEditor.RefreshUnlock then NS.PanelEditor:RefreshUnlock() end
   return on

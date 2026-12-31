@@ -491,3 +491,20 @@ test("trace: a picker behind another addon's says it is queued", case(function()
     assertEqual(table.concat(tagged("Skin"), "|"), "picker queued behind another addon's")
   end)
 end))
+
+-- ── One act, one line (DC-9) ─────────────────────────────────────────────────────────────────
+
+-- red under: "panels unlocked" / "panels locked" back in U:SetUnlocked beside the seam's own line.
+test("trace: an unlock and a lock are one line each, and a replayed hold still has its own", case(function()
+  logging(true)
+  NS.Slash:OnSlash("unlock")
+  NS.Slash:OnSlash("lock")
+  assertEqual(table.concat(tagged("Set"), "|"), "state.locked = false|state.locked = true")
+  assertEqual(#tagged("Unlock"), 0, table.concat(tagged("Unlock"), "|"))
+  mocks.__inCombat = true
+  NS.Slash:OnSlash("unlock")
+  mocks.__inCombat = false
+  U:ResumePending()
+  assertEqual(table.concat(tagged("Unlock"), "|"),
+    "unlock all held: in combat|combat over: flushed held unlocks (all=yes, 0 panel(s), 0 gone)")
+end))
