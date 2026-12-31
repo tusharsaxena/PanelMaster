@@ -576,6 +576,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "DEBUG:missing:modules/PanelLabel.lua:Apply",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "debug",
+      "question": "DC-1: should the log say when the game will not load a label's font and the default face is drawn instead?",
+      "evidence": "modules/PanelLabel.lua:127",
+      "before": "Nothing after the line that stores the font's name. A font that is not installed already has a line.",
+      "after": "[Canvas] font 'BadFont' refused by the client: drawn in the default face, once per name.",
+      "recommendation": "Leave it for the next debug change. It is small and rare, and a player would not notice.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "DEBUG:missing:modules/Registry.lua:refuse",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "debug",
+      "question": "DC-2: should five refusal lines in the log name the panel they are about?",
+      "evidence": "modules/Registry.lua:738",
+      "before": "[Panel] rename refused: a panel named 'Chat' already exists. A refused rename, artwork fit or target frame does not say which panel was being changed.",
+      "after": "[Panel] rename 'Bars' refused: a panel named 'Chat' already exists. No line more, and the chat text stays as it is.",
+      "recommendation": "Leave it for the next debug change. The reason is already logged; only the name is missing.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
