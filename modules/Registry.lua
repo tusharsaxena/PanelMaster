@@ -715,7 +715,12 @@ function R:DeleteAll()
   -- wholesale rather than id by id.
   clearPanelSessionState()
   -- One trace for the whole purge (debug-logging-§8): `destroy` is never called on this path.
-  if n > 0 then NS.Debug("Panel", "deleted all %s panel(s)", n); fire(MSG.PANELS) end
+  if n == 0 then
+    NS.Debug("Panel", "delete all: no panels")
+    return 0
+  end
+  NS.Debug("Panel", "deleted all %s panel(s)", n)
+  fire(MSG.PANELS)
   return n
 end
 

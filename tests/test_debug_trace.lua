@@ -378,3 +378,62 @@ test("trace: missing artwork is named once, by a repaint and never by the report
   assertEqual(table.concat(tagged("Canvas"), "|"),
     "artwork 'sunn-trace-gone' not found: drawn without it|custom artwork has no path: drawn without it")
 end))
+
+-- ── Refusals that only reached chat (DC-7) ───────────────────────────────────────────────────
+
+-- red under: usage() in settings/Slash.lua printing without its line.
+test("trace: a command of this addon typed without what it needs is one [Cmd] line", case(function()
+  R:New("Bars")
+  logging(true)
+  for _, line in ipairs({ "new", "delete", "rename Bars", "panel" }) do NS.Slash:OnSlash(line) end
+  assertEqual(table.concat(tagged("Cmd"), "|"),
+    "refused new: usage|refused delete: usage|refused rename: usage|refused panel: usage")
+end))
+
+-- red under: the drag refusal of modules/Unlock.lua's ArmDrag saying so in chat alone.
+test("trace: a drag on an attached panel logs why it did not move", case(function()
+  withTarget("PMTraceDock", function()
+    local rec = R:New("Fixed")
+    R:Set(rec.id, "attachTo", "PMTraceDock")
+    U:SetPanelUnlocked(rec.id, true)
+    local f = Canvas:FrameFor(rec.id)
+    logging(true)
+    f:GetScript("OnDragStart")(f)
+    f:GetScript("OnDragStop")(f)
+    assertEqual(table.concat(tagged("Unlock"), "|"), "drag of 'Fixed' refused: attached to PMTraceDock")
+  end)
+end))
+
+-- red under: A.Pick with no onCancel, or its false answer left to the caller's chat line.
+test("trace: a frame pick that is canceled or does not start says so", case(function()
+  local W = mocks.LibStub("LibKa0s-Widgets-1.0")
+  local rec = R:New("Picky")
+  logging(true)
+  assertTrue(NS.PanelAttach.Pick(rec.id), "the pick did not start")
+  W.__framePick.spec.onCancel()
+  W.FramePickStop()
+  assertEqual(table.concat(tagged("Attach"), "|"), "frame pick canceled")
+  local real = NS.Compat.PickFrame
+  NS.Compat.PickFrame = function() return false end
+  local ok, err = pcall(function()
+    assertEqual(NS.PanelAttach.Pick(rec.id), false)
+    mocks.__inCombat = true
+    assertEqual(NS.PanelAttach.Pick(rec.id), false)
+  end)
+  NS.Compat.PickFrame = real
+  if not ok then error(err, 0) end
+  assertEqual(tagged("Attach")[2], "frame pick not started: not available")
+  assertEqual(tagged("Attach")[3], "frame pick not started: in combat")
+end))
+
+-- red under: P:Open's or R:DeleteAll's silent return.
+test("trace: no settings page to open, and no panel to delete, each leave a line", case(function()
+  logging(true)
+  NS.Panel.__setCategoryIDForTest(nil)
+  local ok, err = pcall(NS.Panel.Open, NS.Panel)
+  NS.Panel.__setCategoryIDForTest(1)
+  if not ok then error(err, 0) end
+  assertEqual(tagged("Cfg")[1], "open refused: no settings page on this client")
+  assertEqual(R:DeleteAll(), 0)
+  assertEqual(table.concat(tagged("Panel"), "|"), "delete all: no panels")
+end))

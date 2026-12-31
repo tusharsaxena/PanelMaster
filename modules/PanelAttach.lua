@@ -277,7 +277,7 @@ end
 --- the pick started; the caller says why it did not.
 function A.Pick(id)
   local print = NS.Print
-  return NS.Compat.PickFrame({
+  local started = NS.Compat.PickFrame({
     owner = "PanelMaster",
     -- The default prefix (the owner) would refuse every panel; PickRejects lets panels through.
     rejectPrefix = {},
@@ -291,8 +291,13 @@ function A.Pick(id)
         print("error: " .. tostring(why))
       end
     end,
+    onCancel = function() NS.Debug("Attach", "frame pick canceled") end,
     onRefuse = function(words) print(words) end,
   })
+  if not started then
+    NS.Debug("Attach", "frame pick not started: %s", NS.Compat.InCombat() and "in combat" or "not available")
+  end
+  return started
 end
 
 --- Why a pick did not start, for the caller to print: nil in combat, where the picker's own

@@ -389,6 +389,7 @@ function U:ArmDrag(f)
       print(("'%s' is attached to %s and moves with it. Detach it (Panels > Size and position > Attach "
         .. "to a frame, or /pm panel <name> attachTo none) to drag it."):format(
         tostring(rec and rec.name), tostring(rec and rec.attachTo)))
+      NS.Debug("Unlock", "drag of '%s' refused: attached to %s", rec and rec.name, rec and rec.attachTo)
       return
     end
     frame:StartMoving()

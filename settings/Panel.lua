@@ -539,6 +539,7 @@ function P:Open()
   -- where a named prerequisite reads as a missing one.
   if not (Settings and Settings.OpenToCategory and registered) then
     print("settings are not available on this client, so there is no page to open")
+    NS.Debug("Cfg", "open refused: no settings page on this client")
     return
   end
   O.OpenOptionsPanel()
