@@ -19,7 +19,7 @@ client and is run when one is available, not per release.
 | INSTALL-1 to 10 | Install and load | First login, version, standalone, raw string keys, the old test-mode sweep, the `[Init]` version, a clean load with the LibKa0s v1.75.0 majors, a clean load and `/reload` on both clients |
 | SLASH-1 to 10 | Slash commands | Bare `/pm`, help and the landing list, unknown verbs, `set` clamps and refusals, `/pm list`, the `/pm panels` and `/pm panel <name>` reports in the debug console |
 | FRAME-1 to 40 | Panels | Create, drag, lock, click-through, snapping, default sizes, master scale, recovery, frame names, rename, copy, reset, delete, layering (unlock outline, popups over high panels, above-all art); many panels repainted over a few frames, few panels and the loading screen in one; the loading screen's repaint a frame after it |
-| LOOK-1 to 33 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade, fading down on lock |
+| LOOK-1 to 34 | Appearance | Colors, borders, textures, color pickers, border offset, class color, mouseover fade, fading down on lock, each panel at its own speed |
 | FADE-1 to 14 | Fade | The General > Window tab (LibKa0s#98): panels and the debug console fading in and out, a reversal by a double toggle, 0 s and the switch off instant, the unlock view, a delete, a combat edge; an unlock mid fade-out turning it round, and an unlocked faded panel fading in to full; Tool window scale and a composed row's default sentence (RV-PM, LibKa0s v1.148.0); the windows Tool window scale's tooltip names (FADE-14, R2-PM, LibKa0s v1.149.0) |
 | ACCENT-1 to 14 | Accent bar | The BenikUI-style strip: edges, size, color, texture, its border, opacity |
 | LABEL-1 to 13 | Text label | A panel's own line of text (#2): the Label tab, font block, color, position, truncation, layering, click-through, the CLI, copy and delete, a missing font, non-ASCII text; the Label text save box |
@@ -28,7 +28,7 @@ client and is run when one is available, not per release.
 | PANEL-1 to 56 | Settings panel | General tabs, Master controls and its words, resets, the Panels page band and editor, dropdowns, the tab strip, panel writes through the schema seam, both resets sweeping the session-only rows, the scroll offset kept across a re-render, the strata and level tooltips, the item 020 layout of both settings pages, the editor's headings and the Panels band drawn by the library, the geometry sliders' live preview and its one write per gesture; the Panels page's first open (band first, editor next frame), kept tabs on a click back, a picker change and a skin switch rebuilding them, the Artwork list after an art pack change; a General tab's first visit drawn above the fold first; the New panel and Panel name save boxes, and unsaved text through a redraw and a profile switch |
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
 | STATE-1 to 8 | Enable and disable | The master switch, live and refused verbs while disabled, the total stand-down, a disable during a stepped repaint |
-| COMBAT-1 to 10 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it, a settings confirmation refused in combat; a held unlock replayed a frame after combat, and kept by a quick second pull |
+| COMBAT-1 to 11 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it, a settings confirmation refused in combat; a held unlock replayed a frame after combat, and kept by a quick second pull; a pull while a panel with its own visibility is unlocked |
 | DIAG-1 to 38 | Debug console and diagnostics | Console chrome, log lines, copy and clear, the minimize mark and fold, the diagnostics report, resizing the console and its copy window, the copy window's close-only title bar, the Diagnostics link, the report turning logging on, the library's own refusal, edge and at-enable lines; the timing section and the long-frame watch, a long report filling a step at a time; `/pm diagnostics` filling a step at a time, the console's title bounded against its marks; why a panel is hidden and what became of its target frame; refusals, a canceled frame pick, the skin picker and missing artwork in the log |
 | LAUNCH-1 to 12 | Launcher | Minimap button, its menu and tooltip, the account-wide button state, broker rows |
 | DEGRADED-1 to 14 | Library-absent install | What still works and what explains itself without `libs/LibKa0s` |
@@ -443,6 +443,11 @@ client and is run when one is available, not per release.
   opacity** `0`. `/pm unlock` → it shows fully, with its outline. Move the cursor away from it, then
   `/pm lock` → it fades out over about 0.3 s, as in LOOK-30, rather than vanishing at once.
   **Fail:** it disappears in one step on lock. Result: pass (owner-marked 2026-12-16)
+- **LOOK-34. Each panel leaves the unlock view at its own speed.** Retail and WoW Forever. Two panels with
+  **Fade unless hovered** and **Faded opacity** 0%, one with **Hover fade-out duration (seconds)** 1 and one
+  with 0. `/pm unlock` → both show fully and stay up. Keep the cursor off them and `/pm lock` → the first
+  dissolves over about a second, the second goes at once. **Fail:** both leave at the same speed, or the
+  second is missing while unlocked. Result:
 
 ## FADE
 
@@ -1310,6 +1315,13 @@ and at least one art pack; skip those without it.
   and unlock after it. Set **General visibility** to `Only out of combat` and pull → panels hide when
   the fight starts and return the instant it ends. Back to `Always`. **Fail:** panels draggable in a
   fight, an unlock lost between two pulls, or panels returning late. Result:
+- **COMBAT-11. A pull while a panel with its own visibility is unlocked.** Retail and WoW Forever. Two
+  panels: **Fight** on **Panel visibility** `Only in combat`, **Calm** on `Only out of combat`, and
+  General visibility on `Always`. `/pm unlock` → both show with their outlines and names. Pull a training
+  dummy → both outlines go, Fight stays, Calm fades out, and neither can be dragged. Leave combat → both
+  show again with their outlines. `/pm lock` → Fight fades out and Calm stays. Repeat with only Fight unlocked
+  (**Unlock this panel**) → the same for it. **Fail:** Fight missing in the fight, Calm left up in it, a panel
+  that can be dragged in combat, or either one missing when the unlock comes back. Result:
 
 ## DIAG
 
@@ -2240,3 +2252,6 @@ their recorded results.
 Owed by the debug coverage fixes (`docs/debug-coverage/2026-12-30/`): DIAG-37 and DIAG-38, new, each with an
 empty `Result:` line. The `attach:` line ATTACH-11 and ATTACH-13 read has one more word, `target shown=yes`; their steps and
 recorded results stand.
+
+Owed by the test and sim mode re-look (`docs/test-sim/2026-12-31/`, TS-1 and TS-2): COMBAT-11 and LOOK-34, new,
+each with an empty `Result:` line. No signed check changed its steps or its expected result.

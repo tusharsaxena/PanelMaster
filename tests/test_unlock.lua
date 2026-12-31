@@ -355,6 +355,41 @@ test("Unlock: a lock made in combat drops the held pre-pull unlock", function()
   fresh()
 end)
 
+-- A panel's own visibility rule under the unlock view and across a pull (TS-1, docs/test-sim/2026-12-31/).
+-- The unlock outranks the rule out of combat only: in the fight the rule governs again.
+test("Unlock: a panel's own visibility gives way to the unlock, governs the fight, and applies again on lock", function()
+  -- red under: the show dropped from U:Decorate, U:LockForCombat not run at the pull, Canvas:RenderForCombat
+  -- skipping the panels' own rules, or a combat exit that does not replay the held unlock.
+  fresh()
+  local fight = R:New("Fight", { visibility = "inCombat" })
+  local calm = R:New("Calm", { visibility = "outOfCombat" })
+  local function state(rec)
+    local f = Canvas:FrameFor(rec.id)
+    return (f:IsShown() and "shown" or "hidden") .. (f:IsMouseEnabled() and ", draggable" or "")
+  end
+  assertEqual(state(fight), "hidden")
+  assertEqual(state(calm), "shown")
+  U:SetUnlocked(true)
+  assertEqual(state(fight), "shown, draggable", "its own rule beat the unlock")
+  assertEqual(state(calm), "shown, draggable")
+  -- The pull. No combat API reads true yet at PLAYER_REGEN_DISABLED, so the mock's flag stays off for it.
+  NS.addon:OnRegenDisabled()
+  assertEqual(state(fight), "shown", "the fight's panel is missing in the fight, or still draggable")
+  assertEqual(state(calm), "hidden", "the unlock kept a calm-only panel up in the fight")
+  T.mocks.__inCombat = true
+  Canvas:RenderAll()
+  assertEqual(state(fight), "shown")
+  assertEqual(state(calm), "hidden")
+  T.mocks.__inCombat = false
+  NS.addon:OnRegenEnabled()
+  assertEqual(state(fight), "shown, draggable", "the unlock did not come back over the panel's own rule")
+  assertEqual(state(calm), "shown, draggable")
+  U:SetUnlocked(false)
+  assertEqual(state(fight), "hidden", "the lock left a combat-only panel on screen")
+  assertEqual(state(calm), "shown")
+  fresh()
+end)
+
 -- ── The unlock's empty view (TS-1, docs/test-sim/2026-12-09/) ──────────────────────────────────
 -- Unlocking is this addon's preview, and a profile with no panels has nothing to draw, so the one
 -- handler says so and names the way forward, in the words `/pm panels` uses for the same state.

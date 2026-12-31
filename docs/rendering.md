@@ -30,7 +30,7 @@ guarantee a backdrop must never break. Polling reads the cursor without claiming
 While a panel is unlocked (globally or on its own) the fade is suspended and it is held at full
 alpha: a panel resting at 0 alpha would be impossible to find and drag. The driver records that held
 alpha as the alpha the fade has reached, so on lock the panel **fades down from full** over
-its own fade-out length rather than snapping to its faded alpha (`tests/test_media.lua`, LOOK-33).
+its own fade-out length rather than snapping to its faded alpha (`tests/test_media.lua`, LOOK-33, LOOK-34).
 
 #### Showing and hiding
 
@@ -54,6 +54,9 @@ library the seam is a plain `SetShown`.
   the unlock view (FADE-10). Because the resting alpha reads the unlock first, a hidden
   *Fade unless hovered* panel whose faded opacity is 0 fades in to full rather than to nothing, under
   either unlock (FADE-11).
+- **The unlock outranks a panel's own visibility out of combat only.** A pull puts the unlock away and the
+  panel's own rule decides for the fight; the unlock comes back after it, and on lock the rule applies again
+  (`tests/test_unlock.lua`, COMBAT-11).
 - **An attached panel fades after its target.** The client's frame hides or shows at once; its hook
   re-renders the panel, whose hide or show then fades like any other (ATTACH-17).
 - **A delete goes at once.** Releasing a panel's frame completes any fade under way and hides it, so

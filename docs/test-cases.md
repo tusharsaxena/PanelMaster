@@ -238,7 +238,7 @@ Total.
 - Canvas: a create among many panels is drawn by the stepped repaint
 - Canvas: a per-id render before the stepped repaint's first step creates no duplicate frame
 
-### test_unlock.lua (32)
+### test_unlock.lua (33)
 
 - Unlock.SnapPosition: snapping off just rounds
 - Unlock.SnapPosition: snaps to the configured grid
@@ -266,6 +266,7 @@ Total.
 - Unlock: an unlock made before a pull is locked at combat entry and replayed at its exit
 - Unlock: a per-panel unlock made before a pull is locked at combat entry and replayed at its exit
 - Unlock: a lock made in combat drops the held pre-pull unlock
+- Unlock: a panel's own visibility gives way to the unlock, governs the fight, and applies again on lock
 - Unlock: unlocking with no panels says how to make one
 - Unlock: a panel General visibility hides is shown while unlocked and hidden again on lock
 - Unlock: Show names off hides the overlay label, on shows the panel's name
@@ -319,7 +320,7 @@ Total.
 - the panel editor's Frame strata row reads O.StrataTooltip, and Frame level says panels interleave
 - every strata and level write in the addon reads LAYERS
 
-### test_media.lua (93)
+### test_media.lua (94)
 
 - Util.Slugify: keeps alphanumerics and collapses everything else
 - Util.Slugify: trims leading and trailing separators
@@ -405,6 +406,7 @@ Total.
 - Canvas: a render does not reset the running driver's clock
 - Canvas: a released frame forgets the alpha its fade reached
 - Canvas: locking a faded panel fades it down from full instead of snapping
+- Canvas: on lock each faded panel goes down over its own fade-out length
 - Unlock.IsPanelUnlocked: false by default
 - Unlock.SetPanelUnlocked: unlocks just that panel
 - Unlock.IsPanelUnlocked: the global unlock covers every panel
@@ -1645,10 +1647,10 @@ Total.
 | test_registry.lua | 54 |
 | test_panel_schema.lua | 21 |
 | test_canvas.lua | 44 |
-| test_unlock.lua | 32 |
+| test_unlock.lua | 33 |
 | test_fade.lua | 19 |
 | test_layers.lua | 21 |
-| test_media.lua | 93 |
+| test_media.lua | 94 |
 | test_accent.lua | 65 |
 | test_artwork.lua | 50 |
 | test_artwork_geometry.lua | 52 |
@@ -1703,4 +1705,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1429** |
+| **Total** | **1431** |

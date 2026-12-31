@@ -860,6 +860,26 @@ test("Canvas: locking a faded panel fades it down from full instead of snapping"
   assertNear(f:GetAlpha(), 0)
 end)
 
+-- The same way out for a panel with a fade-out length of its own (TS-2 of docs/test-sim/2026-12-31/).
+-- red under: stepFade reading C.MOUSEOVER_FADE_OUT for every panel, or the length left out of the spec.
+test("Canvas: on lock each faded panel goes down over its own fade-out length", function()
+  fresh()
+  local slow = R:New("Slow", { mouseover = true, mouseoverAlpha = 0, alpha = 1, mouseoverFadeOut = 1 })
+  local gone = R:New("Gone", { mouseover = true, mouseoverAlpha = 0, alpha = 1, mouseoverFadeOut = 0 })
+  local s, g = Canvas:FrameFor(slow.id), Canvas:FrameFor(gone.id)
+  T.mocks.__mouseIsOver = nil
+  NS.Unlock:SetUnlocked(true)
+  Canvas.__updateMouseover(0.05)
+  assertNear(s:GetAlpha(), 1)
+  assertNear(g:GetAlpha(), 1)   -- a length of 0 does not drop the panel while it is unlocked
+  NS.Unlock:SetUnlocked(false)
+  Canvas.__updateMouseover(0.25)
+  assertNear(s:GetAlpha(), 0.75)
+  assertNear(g:GetAlpha(), 0)
+  Canvas.__updateMouseover(0.75)
+  assertNear(s:GetAlpha(), 0)
+end)
+
 -- ── Per-panel unlock ────────────────────────────────────────────────────────────
 
 test("Unlock.IsPanelUnlocked: false by default", function()
