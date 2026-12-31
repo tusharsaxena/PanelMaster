@@ -479,7 +479,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DOCS:tests/test_surface_parity.lua:DebugLogSetup-instance",
@@ -495,7 +495,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DOCS:tests/test_envsetup.lua:Namespace-version",
@@ -511,7 +511,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DOCS:core/DebugLogSetup.lua:DebugBuild-call-sites",
@@ -527,7 +527,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "README:Tool window scale never named",

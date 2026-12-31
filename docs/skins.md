@@ -36,8 +36,8 @@ addon draws).
   HUD style reset**, so no skin and no upgrade restyles a saved layout. New panels start from the
   template, not the skin (D2), and the template's look is the player's content too (the owner's
   U-23, 2026-11-20). From LibKa0s v1.108.0 the composers add a *Use the skin's ...* companion to
-  every block unless the host opts out (ruling R-2), so the Panels editor's three composed blocks
-  (the panel's border, the accent bar's fill and its border) pass `fromSkin = false` and draw the
+  every block unless the host opts out (ruling R-2), so the Panels editor's four composed blocks
+  (the panel's border, the accent bar's fill and its border, and the label's font) pass `fromSkin = false` and draw the
   rows they drew before (`tests/test_options_groups.lua` holds it). StaticPopups, GameTooltip's frame, `ColorPickerFrame` and the
   minimap button stay stock (skinning-§7), though the lines the library writes on the button's
   tooltip follow the skin (LibKa0s v1.85.0); chat lines keep their colors (X7); the console keeps

@@ -30,7 +30,7 @@ an input rather than something read inside, which is what keeps the rule asserta
 omits it gets the out-of-combat answer, which is what every profile written before `visibility`
 existed already meant.
 
-**A fourth switch sits one level up, in `Canvas:Render` rather than in `BuildSpec`, and it is the
+**A fifth switch sits one level up, in `Canvas:Render` rather than in `BuildSpec`, and it is the
 stand-down rung** (`slash-commands-§7`): `NS.Lifecycle:IsDown()` forces `spec.shown` false whenever
 any hold is taken. It is not in `BuildSpec` because the latch is not one of that function's three
 pure inputs, and it is not an imperative sweep of `Hide()` because a hidden frame comes back — the
@@ -38,7 +38,7 @@ next combat transition or settings change re-renders it, and the addon is visibl
 while it claims to be off. It is a different question from `settings.enabled`, which answers the
 player's master switch; the latch's other hold has nothing to do with that switch. Nothing shows a
 panel frame except `Canvas:Render`, so one rung there reaches every path. Every show and hide it
-makes goes through the library's fader (`NS.Compat.FadeSetShown`, LibKa0s#98), so all four switches
+makes goes through the library's fader (`NS.Compat.FadeSetShown`, LibKa0s#98), so all five switches
 fade; [rendering.md](rendering.md) ▸ *Showing and hiding* has the detail.
 
 The other two addon-wide rows on the **Master controls** tab are honored in the same place, as
@@ -250,7 +250,7 @@ Two things are gated, in the two different shapes the standard defines:
 | Event | Handler | Why |
 |---|---|---|
 | `PLAYER_ENTERING_WORLD` | `NS.ArmSkinPicker()`, and `Canvas:RenderAll()` a frame later (`NS.NextFrame`) | Panels are drawn here, not at `OnEnable`: every panel is anchored to `UIParent`, and `UIParent`'s final size and the frame anchors are settled by this event, not that early. (Off-screen recovery is on demand only, `/pm recover`.) The first-run skin picker's login start is armed here, once per session, two seconds in (`core/SkinSetup.lua`). |
-| `PLAYER_REGEN_ENABLED` | `Canvas:RenderForCombat(false)`, then `Unlock:ResumePending()` a frame later (`NS.NextFrame`) | Replays a combat-deferred unlock, and repaints for the general-visibility rule. |
-| `PLAYER_REGEN_DISABLED` | `Unlock:LockForCombat()`, then `Canvas:RenderForCombat(true)` | Puts away an unlock made before the pull, held for the combat exit; then the entering-combat half of the same rule. |
+| `PLAYER_REGEN_ENABLED` | `Canvas:RenderForCombat(false)`, then `Unlock:ResumePending()` a frame later (`NS.NextFrame`) | Replays a combat-deferred unlock, and repaints for the visibility rules that read combat: the general one, else the panels' own. |
+| `PLAYER_REGEN_DISABLED` | `Unlock:LockForCombat()`, then `Canvas:RenderForCombat(true)` | Puts away an unlock made before the pull, held for the combat exit; then the entering-combat half of the same rules. |
 | `ADDON_LOADED` | `PanelAttach.Settle()` | A panel attached to a frame that did not exist yet ([#13](https://github.com/tusharsaxena/PanelMaster/issues/13)) looks again: the frame may belong to the addon that just loaded. Only panels already drawn are retried, so nothing paints before the first `PLAYER_ENTERING_WORLD`. |
 | `PLAYER_LOGIN` | `Panel:Register()` | A second **eager** attempt at settings-category registration, for the load order where `Settings`/AceGUI were not there yet in `OnInitialize`. `Register` is idempotent, so it is a no-op on a normal login. Not a deferral to first `/pm config` (anti-pattern #22). Subscribed from `OnInitialize`, not `OnEnable`: AceAddon runs `OnEnable` from inside its own `PLAYER_LOGIN` handler, and subscribing mid-dispatch misses that firing — the only one a non-LoD addon gets. |

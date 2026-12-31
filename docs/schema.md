@@ -241,8 +241,8 @@ anywhere — the third time that seam has paid for itself.
 `BuildArtSpec` returns `nil` for it before touching anything else.
 
 The closed lists are **not** a branch each in the field parser (`settings/PanelSchema.lua`). One generic `"enum"` kind reads
-`C.PANEL_FIELD_ENUM` — five rows now, `artFill`, `artRotation`, `artLayer`, `artBlend` and the label's
-`labelOutline` — so a further enum field later costs one row and no code; `artPoint` rides the shared `"point"` kind that
+`C.PANEL_FIELD_ENUM` — six rows now, `visibility`, `artFill`, `artRotation`, `artLayer`, `artBlend` and
+the label's `labelOutline` — so a further enum field later costs one row and no code; `artPoint` rides the shared `"point"` kind that
 the panel's own anchor already uses; and `artTexture` has its own `"artwork"` kind validated
 case-insensitively against `Artwork.List()`, mirroring how `"media"` already validates against the
 live LibSharedMedia list and refuses a typo with the real list.

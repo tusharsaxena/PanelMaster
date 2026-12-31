@@ -20,7 +20,7 @@ KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto   # and sharded under the 
 gets mistaken for a clean checkout. `.luacheckrc` excludes `libs/` and `tests/_kit/` (both are
 vendored from the LibKa0s repo, which lints them as source), `_dev/`, and the frozen bundles
 under `docs/`. **The rest of `tests/` is in scope** — the suites, the mock and `run.lua` are this
-addon's code and are linted as such, which is why the figure below was 98 files as measured on 2026-12-25, not the 26 it
+addon's code and are linted as such, which is why the figure below was 104 files as measured on 2026-12-31, not the 26 it
 was before the test tree came in. Before quoting 0/0, confirm what was actually opened:
 
 ```sh
@@ -110,7 +110,7 @@ this addon?* That is release planning, not a gate.
 |---|---|---|
 | Both empty, the pruned files aside | The vendored copies are exactly what the library ships. | Nothing. |
 | Content empty, bytes differ | A **line-ending** divergence, not a code one. Both repos are client-bound and pin `* text=auto eol=crlf` in an explicit `.gitattributes` (line-endings-§2), so the two sides should agree; if the bytes differ, one working tree has drifted from its own repo's policy — typically a file written by a tool that bypasses git's filters (see closed issue [`LIBKA0S-09`](https://github.com/tusharsaxena/PanelMaster/issues/33)). | Re-normalize whichever side drifted — `git add --renormalize .`. **Never** edit `libs/`, and note that re-vendoring will not converge it either: it just moves the wrong endings downstream. |
-| Content differs | A real **fork** in a vendored folder, which is the forbidden state. | Re-vendor: `cp -r ../LibKa0s/LibKa0s/. libs/LibKa0s/`, whole-folder, never a file at a time, **then** `lua ../LibKa0s/tools/prune-icons.lua .` to cut `media/icons/` back to the `CLAUDE.md` declaration, and delete the files `LibKa0sForever.xml` lists and that file itself, which `LibKa0s forever: no.` leaves out (`/dev-copilot:wow-revendor-libka0s` does both). Every major but Core itself and Export resolves `LibKa0s-Core-1.0` before registering and refuses against an older minor than it names, so a partial copy silently loses whole modules. If the fork was a fix, it belongs upstream in `../LibKa0s` and comes back through a re-vendor. |
+| Content differs | A real **fork** in a vendored folder, which is the forbidden state. | Re-vendor: `cp -r ../LibKa0s/LibKa0s/. libs/LibKa0s/`, whole-folder, never a file at a time, **then** `lua ../LibKa0s/tools/prune-icons.lua .` to cut `media/icons/` back to the `CLAUDE.md` declaration, and delete the files `LibKa0sForever.xml` lists and that file itself, which `LibKa0s forever: no.` leaves out (`/dev-copilot:wow-revendor-libka0s` does both). Every major but Core itself, Export, Tooltip and TooltipBlock resolves `LibKa0s-Core-1.0` before registering and refuses against an older minor than it names, so a partial copy silently loses whole modules. If the fork was a fix, it belongs upstream in `../LibKa0s` and comes back through a re-vendor. |
 
 A fifth check answers "which LibKa0s is this?" without grepping minors out of source: the
 `Bundles [LibKa0s] vX.Y.Z (MIT).` provenance line in the root **`CLAUDE.md`**, which moves with every
@@ -509,10 +509,10 @@ launcher's color case pins Ka0s Default, since the Forever client's default skin
 No shared stand-up helper is needed here: every suite already builds what it reads.
 
 The isolation check runs each suite alone, as the first and only suite of its shard, with N the number
-of entries in `SUITES` (61 on 2026-12-17):
+of entries in `SUITES` (65 on 2026-12-31):
 
 ```sh
-for i in $(seq 1 61); do lua tests/run.lua --shard $i/61 || echo "suite $i is not self-sufficient"; done
+for i in $(seq 1 65); do lua tests/run.lua --shard $i/65 || echo "suite $i is not self-sufficient"; done
 ```
 
 Run it under both clients (`KA0S_KIT_CLIENT=forever` for the second). A green `--jobs auto` run alone

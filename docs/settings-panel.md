@@ -104,8 +104,8 @@ the same size whether you have two panels or twenty. The controls, in full:
 | Reset panel… | Put the panel back to how a new one starts (the **General page > New panels** defaults). Its name and frame name are kept, so anything anchored to it stays anchored. It asks first, naming the panel: *Reset the panel "<name>" to how a new panel starts? Its size, position, textures and colors are lost; its name is kept.* |
 | Delete panel… | Remove the panel. It asks first, naming the panel: *Delete the panel "<name>"? This cannot be undone.* |
 | Panel name | Rename the panel. A save box: Enter or Save applies, and a taken or empty name is refused and stays in the box. Its tooltip shows the frame name other addons can anchor to — renaming does not change it. |
-| Copy settings from panel | Copy everything from another panel except its name and its position (anchor and offsets): size and scale, layer, opacity and fade, background, border, accent bar, artwork, label, and whether it is enabled. This panel stays where it is. |
-| Panel visibility | When this panel is shown: **Always**, **Only in combat** or **Only out of combat**, under the *General* tab's **Visibility** heading. It works together with **General visibility** on the General page, which still applies to every panel, so a panel shows only when both allow it. An unlocked panel shows either way. Copied by *Copy style from*. |
+| Copy settings from panel | Copy everything from another panel except its name and its position (anchor and offsets): size and scale, layer, visibility, opacity and fade, background, border, accent bar, artwork, label, and whether it is enabled. The *Target frame* is not copied, because it places the panel; its four paddings are. This panel stays where it is. |
+| Panel visibility | When this panel is shown: **Always**, **Only in combat** or **Only out of combat**, under the *General* tab's **Visibility** heading. It works together with **General visibility** on the General page, which still applies to every panel, so a panel shows only when both allow it. An unlocked panel shows either way. Copied by *Copy settings from panel*. |
 | Panel opacity | How visible the whole panel is: background, border, accent bars and artwork together, under the *General* tab's **Visibility** heading. Multiplies with the opacity in each color, and **Master opacity** on the General page > Master controls multiplies it in turn. |
 | Fade unless hovered | Keep the panel faded until your cursor is over it. Leads its line, because it is what makes the three rows after it do anything. |
 | Faded opacity | How visible it is the rest of the time. 0% hides it completely. Needs *Fade unless hovered*, and is gray without it. |
@@ -626,22 +626,22 @@ including an empty registry — releasing them would take the only control that 
 the screen at the moment the player needs it most. The picker is **disabled rather than removed**
 when there is nothing to pick, so it does not take its label with it and leave a hole in the band.
 
-`Registry:CopyFrom` copies every field except `id`, `name`, `frameName` and the four geometry fields
-(`point`, `relPoint`, `x`, `y`), and the *Copy settings from panel* tooltip says exactly that. Position is
+`Registry:CopyFrom` copies every field except `id`, `name`, `frameName`, the four geometry fields
+(`point`, `relPoint`, `x`, `y`) and `attachTo`, which is position too: two panels attached to one frame
+would land on top of each other. The *Copy settings from panel* tooltip names the name and the position. Position is
 excluded because the point of copying is to make a panel *match* another while staying where it is —
 copying position too would land the two exactly on top of each other. Size **is** copied: matching
 dimensions is usually what was wanted, and unlike position it cannot make a panel disappear. Values
 are deep-copied, or the two panels would share a color array and editing one would change the other.
 
-*Reset panel…* and *Delete panel…* close the `General` tab's third row, under *Enable this panel*
-and *Unlock this panel*, because the
+*Reset panel…* and *Delete panel…* are the `General` tab's last row, below the **Visibility** block, because the
 two irreversible acts belong together and because "am I done with this panel" is not a question
 about how it looks. A Delete parked at the foot of a long scrolling form is one the user only
 reaches after scrolling past everything they might have wanted to change instead — and a Delete
 under one of the five *subject* tabs is one they have to go looking for.
 `Registry:Reset` restores the whole record from the template plus the profile's
 New-Panel-Defaults — the same path `Registry:New` takes, so "reset" and "make a new one" cannot
-drift — keeping only `id` and `name`, so the frame name survives and external anchors stay attached.
+drift — keeping only `id`, `name` and `frameName`, so external anchors stay attached.
 
 The editor emits a sequence of full-width **rows** into a `List`-layout `SimpleGroup` rather than
 pouring every widget into one `Flow`. A single Flow reflows controls of differing heights into
@@ -649,8 +649,8 @@ whatever gaps it can find, so a checkbox rides up beside a slider's label and tw
 share a line — which is what made the first version look cluttered. Explicit rows and three named gap
 sizes (`EDITOR_TOP_GAP` > `EDITOR_HEADING_GAP` > `EDITOR_ROW_GAP`) mean the spacing itself carries
 the structure; `EDITOR_HEADING_GAP` is now the gap above General's unheaded acts line alone, the same
-10 px the library's `O.Section` draws above a heading. **The `General` tab is built the same way and for the same reason**: three explicit
-`Flow` rows of two, not one Flow with six children in it — the bare checkboxes and buttons would
+10 px the library's `O.Section` draws above a heading. **The `General` tab is built the same way and for the same reason**: six explicit
+`Flow` rows of two, not one Flow with twelve children in it — the bare checkboxes and buttons would
 otherwise ride up beside the labels above them. The band's single row sits in a `List` group, the
 one `O.PageHeader{ layout = "List" }` hands the builder, which re-lays it out when the canvas width
 arrives.

@@ -242,8 +242,7 @@ NS.DebugLog:WatchLongFrames(true)
 
 -- NS.Debug for a call site whose arguments are not free to produce — a scan over every panel, a
 -- formatted or concatenated string. `build(...)` is called only AFTER the gate, and whatever it
--- returns becomes the message's arguments. No library equivalent, and it is this addon's own idiom
--- at 14 call sites.
+-- returns becomes the message's arguments. No library equivalent, and it is this addon's own idiom.
 --
 -- `build` MUST be a plain function reference and its arguments MUST travel separately, exactly as
 -- they do here — never `function() return f(x) end`. A closure capturing upvalues is allocated at

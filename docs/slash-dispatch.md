@@ -147,9 +147,10 @@ is asserted in tests without capturing chat.
 
 ## The `/pm panel` fields
 
-The fields `/pm panel` accepts are `name`, `enabled`, `width`, `height`, `point`, `relPoint`,
+The fields `/pm panel` accepts are `name`, `enabled`, `visibility`, `width`, `height`, `point`, `relPoint`,
 `x`, `y`, `attachTo`, `padLeft`, `padRight`, `padTop`, `padBottom`, `strata`, `level`, `scale`, `alpha`, `bgTexture`, `bgColor`, `bgClassColor`, `borderTexture`,
 `borderSize`, `borderOffset`, `borderColor`, `borderClassColor`, `mouseover`, `mouseoverAlpha`,
+`mouseoverFadeIn`, `mouseoverFadeOut`,
 `accentEnabled`, `accentEdges`, `accentTexture`, `accentAlpha`, `accentThickness`, `accentOffset`,
 `accentColor`, `accentClassColor`, `accentBorderTexture`, `accentBorderSize`, `accentBorderOffset`,
 `accentBorderColor`, `accentBorderClassColor`, `artTexture`, `artCustomPath`, `artColor`,
@@ -181,8 +182,9 @@ at all. `artTexture` takes the id of a bundled artwork (matched however you type
 `None`, or `Custom`; `labelText` takes everything after the field name, spaces included, so a
 label needs no quoting (an empty label is set from the editor, or by turning `labelEnabled` off);
 `labelFont` takes a LibSharedMedia font name, matched however you type the capitals, and
-`labelOutline` one of `none`, `outline`, `thickoutline`. `artFill`, `artRotation`, `artLayer`,
-`artBlend` and `labelOutline` refuse anything that is not in their list, `artTexture` refuses an
+`labelOutline` one of `none`, `outline`, `thickoutline`. `visibility` takes `always`, `inCombat` or
+`outOfCombat`, and `mouseoverFadeIn` / `mouseoverFadeOut` a number of seconds from 0 to 1.
+`visibility`, `artFill`, `artRotation`, `artLayer`, `artBlend` and `labelOutline` refuse anything that is not in their list, `artTexture` refuses an
 unknown artwork id and `artPoint` an unknown point, and each prints the real list back at you.
 
 ## What the library owns, and what stays here

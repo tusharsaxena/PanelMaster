@@ -235,11 +235,11 @@ The render pipeline these drive, and the combat gating around unlock and the opt
 **The first four are registered by `NS.StandUp` and unregistered by `NS.StandDown`, not by
 `OnEnable`** — see the next section. `PLAYER_LOGIN` is the exception, because it is setup.
 
-**Every registration is pcalled through Core** (`events-frames-taint-§1`): all four go through
+**Every registration is pcalled through Core** (`events-frames-taint-§1`): all five go through
 `NS.SafeRegisterEvent` (`core/CoreSetup.lua`), so a name the client refuses is appended once to
 `NS.State.rejectedEvents` and costs only itself; the other registrations, `Canvas:Enable()` and the
 repaint still happen. The rejected list is surfaced as the `events` section of
-the `/pm diagnostics` report, the last before the library's `timing` section ([debug.md](debug.md)). `NS.StandDown` keeps its bare `UnregisterEvent` calls. The first-run skin picker's combat hold is a fifth, separate registration: a one-shot `PLAYER_REGEN_ENABLED` on a private target of `core/SkinSetup.lua`'s, also through `NS.SafeRegisterEvent`, made only while a start waits out combat and dropped by the stand-down.
+the `/pm diagnostics` report, the last before the library's `timing` section ([debug.md](debug.md)). `NS.StandDown` keeps its bare `UnregisterEvent` calls. The first-run skin picker's combat hold is a sixth, separate registration: a one-shot `PLAYER_REGEN_ENABLED` on a private target of `core/SkinSetup.lua`'s, also through `NS.SafeRegisterEvent`, made only while a start waits out combat and dropped by the stand-down.
 
 ## The disabled state is total (`slash-commands-§7`)
 
