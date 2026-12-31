@@ -1,0 +1,1455 @@
+{
+  "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/PanelMaster",
+  "addon": "PanelMaster",
+  "head": "56b4ce6bdce9a00dad4cb3cf21b5e83aa72296e7",
+  "roster": {
+    "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
+    "clients": "retail+forever",
+    "slug": "tusharsaxena/PanelMaster"
+  },
+  "branch": {
+    "current": "feat/2026-12-30-pre-release",
+    "default": "master",
+    "dirty": [],
+    "record": [],
+    "upstream": null,
+    "ahead": null,
+    "behind": null,
+    "note": "ahead/behind are as of the last fetch; the command fetches first"
+  },
+  "tag": {
+    "name": "2.2.0-release",
+    "version": "2.2.0",
+    "commit": "c9f1f2185bfd3c10a50b5746296ff7a89851594c",
+    "date": "2026-12-26",
+    "ancestor_of_head": true
+  },
+  "commits_since_tag": 64,
+  "smoke": {
+    "file": "docs/smoke-tests.md",
+    "checks": 413,
+    "since_tag": [
+      {
+        "id": "FRAME-40",
+        "line": 326,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "LOOK-34",
+        "line": 446,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "FADE-12",
+        "line": 508,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner-marked 2026-12-29)",
+            "state": "cleared",
+            "date": "2026-12-29"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "FADE-13",
+        "line": 515,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner-marked 2026-12-29)",
+            "state": "cleared",
+            "date": "2026-12-29"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "FADE-14",
+        "line": 522,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "PANEL-52",
+        "line": 1090,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "PANEL-53",
+        "line": 1099,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "PANEL-54",
+        "line": 1105,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "PANEL-55",
+        "line": 1116,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "PANEL-56",
+        "line": 1124,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "COMBAT-10",
+        "line": 1268,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "COMBAT-11",
+        "line": 1274,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "DIAG-37",
+        "line": 1444,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "DIAG-38",
+        "line": 1453,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SKIN-50",
+        "line": 1975,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SKIN-51",
+        "line": 1979,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      }
+    ],
+    "blocking": [
+      "FRAME-40",
+      "LOOK-34",
+      "FADE-14",
+      "PANEL-52",
+      "PANEL-53",
+      "PANEL-54",
+      "PANEL-55",
+      "PANEL-56",
+      "COMBAT-10",
+      "COMBAT-11",
+      "DIAG-37",
+      "DIAG-38",
+      "SKIN-50",
+      "SKIN-51"
+    ],
+    "older_open": [
+      "INSTALL-8",
+      "LOOK-10",
+      "DIAG-1",
+      "SKIN-24"
+    ],
+    "note": "States are releasing-§2's (cleared, failed, retired, blank) read from each Result line's opening words. B8 blocks on blocking (every Result line cleared or retired); W1 lists older_open. A check with no Result line is no-result-line; retired_mark says its id line marks it retired, which counts only once a `Result: retired` line records it."
+  },
+  "libka0s": {
+    "vendored": "1.152.0",
+    "line": "CLAUDE.md:62",
+    "newest": "1.152.0",
+    "current": true
+  },
+  "standard": {
+    "places": {
+      "toc_x_standard": true,
+      "readme_badge": true,
+      "claude_md": true
+    },
+    "quirks": [
+      {
+        "file": "docs/midnight-quirks.md",
+        "present": true,
+        "expected": true,
+        "stamp": "2.154.0"
+      },
+      {
+        "file": "docs/forever-quirks.md",
+        "present": true,
+        "expected": true,
+        "stamp": "2.154.0"
+      }
+    ],
+    "current": "2.154.0",
+    "stamps_current": true
+  },
+  "interface": {
+    "tocs": [
+      {
+        "file": "PanelMaster.toc",
+        "numbers": [
+          120107,
+          16001
+        ],
+        "clients": [
+          "retail",
+          "forever"
+        ]
+      }
+    ],
+    "readme_badges": [
+      {
+        "label": "Midnight",
+        "version": "12.1.7",
+        "client": "retail"
+      },
+      {
+        "label": "Forever",
+        "version": "1.60.1",
+        "client": "forever"
+      }
+    ],
+    "badges_match": true,
+    "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
+  },
+  "version": {
+    "toc": "2.2.0",
+    "at_tag": "2.2.0",
+    "readme_top": "2.2.0",
+    "readme_top_date": "2026-12-26"
+  },
+  "proposal": {
+    "base": "2.2.0",
+    "level": "minor",
+    "version": "2.3.0",
+    "set_by": [
+      {
+        "sha": "b54424be03",
+        "subject": "TS-1: check that a panel made or renamed while unlocked is outlined under its new name",
+        "level": "minor",
+        "why": "reads as something new a player can use"
+      },
+      {
+        "sha": "96108a3ac2",
+        "subject": "SETTINGS D-5, D-6: Moving panels and New panels state their unit and default",
+        "level": "minor",
+        "why": "reads as something new a player can use"
+      },
+      {
+        "sha": "3e65bbc3bb",
+        "subject": "RV-PM: re-vendor LibKa0s v1.148.0 and add Tool window scale",
+        "level": "minor",
+        "why": "adds default key(s) toolScale"
+      },
+      {
+        "sha": "742ca7e786",
+        "subject": "README: the artwork image follows the new showcase upload",
+        "level": "minor",
+        "why": "reads as something new a player can use"
+      }
+    ],
+    "commits": [
+      {
+        "sha": "56b4ce6bdc",
+        "subject": "Record automated tests 20270101-023125 for 2.3.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "436a888d7d",
+        "subject": "TEST-SIM: re-look at the unlock view after PM-075, with nothing to fix",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "0585c8f024",
+        "subject": "DEBUG: check the debug output after PM-075, with nothing new to fix",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "b97b0a660e",
+        "subject": "SETTINGS: review the settings after PM-075, with nothing to rule on",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "067e908107",
+        "subject": "PM-074: bring the Accent bar and Label tab byte ceilings down to what they use now",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "5fdf5fa01f",
+        "subject": "PM-075: stop calling the unlock outline gold, which only Ka0s Default draws",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "1bb87975f2",
+        "subject": "Pre-release: the owner's answers to the last list, 2026-12-31",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "251e7a1eab",
+        "subject": "Docs sync 2026-12-31: Interface 120107 in the quirks page, 102 linted files and 64 suites",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "b54424be03",
+        "subject": "TS-1: check that a panel made or renamed while unlocked is outlined under its new name",
+        "level": "minor",
+        "why": "reads as something new a player can use"
+      },
+      {
+        "sha": "08f4f3d9ba",
+        "subject": "DEBUG: check the debug output at LibKa0s v1.152.0, two small findings awaiting rulings",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "86f5627cab",
+        "subject": "SETTINGS: review the settings against standard v2.154.0, with nothing to rule on",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "d4849c0296",
+        "subject": "Audit 2026-12-31, second run: standard v2.154.0, minor deviations, three small findings",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "139226e359",
+        "subject": "Quirks catalogs restamped to the standard's v2.154.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "2d99d2474a",
+        "subject": "SB-SET: LibKa0s v1.152.0, and the Panels page's text boxes are plain again",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "884b9a1dc9",
+        "subject": "README: name Tool window scale, and say unlocking overrides either visibility setting",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "fe92adee15",
+        "subject": "Docs sync 2026-12-31: bring the docs up to the code and fix four stale comment citations",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "41fb4db846",
+        "subject": "TS-1 + TS-2: check the unlock view with a panel's own visibility and its own fade-out",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "0c464b5818",
+        "subject": "DEBUG: check the debug output again after the fixes, with nothing to fix",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "c2e712579a",
+        "subject": "DC-10: list the five flows left untraced on purpose, with smoke row DIAG-38",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "f7b491b6ae",
+        "subject": "DC-9: an unlock or lock of every panel is one log line",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "972eee2d91",
+        "subject": "DC-8: say when the skin picker is held, queued, shown or closed",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "e3a130561a",
+        "subject": "DC-7: log the refusals that only reached chat",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "5fc412ac40",
+        "subject": "DC-6: name artwork that is not installed any more",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "6c11270b77",
+        "subject": "DC-4 + DC-5: say what became of an attached panel's target frame",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "57a8c45f43",
+        "subject": "DC-3: say in the repaint line why panels are hidden",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "6cfa473567",
+        "subject": "DC-1 + DC-2: build nothing for a debug line while logging is off",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "83b49a5813",
+        "subject": "SETTINGS: review the settings again after the changes, with nothing to rule on",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "d9f21637fd",
+        "subject": "SETTINGS D-4, D-13: record what is fixed by design, and close the bundle of 2026-12-30",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "037a9095d2",
+        "subject": "SETTINGS D-8, D-11: the two text boxes left over state their default too",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "736cac160b",
+        "subject": "SETTINGS D-3: the hover fade's two durations are the player's to set, per panel",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "dea827b6e0",
+        "subject": "SETTINGS D-2: a panel can be shown only in combat, or only out of it",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "d9186c97c7",
+        "subject": "SETTINGS D-1, D-7 to D-12: the Panels page says its units, defaults and needs, and grays what does nothing",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "96108a3ac2",
+        "subject": "SETTINGS D-5, D-6: Moving panels and New panels state their unit and default",
+        "level": "minor",
+        "why": "reads as something new a player can use"
+      },
+      {
+        "sha": "4dc5d6be9e",
+        "subject": "SETTINGS: record the thirteen rulings and the final layout",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "e2f87bba17",
+        "subject": "PM-059: cite the unlock's empty line by function name",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "59640873d5",
+        "subject": "PM-071: name the pre-release record store and call the settings-rework store history",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "2f46ff64d8",
+        "subject": "PM-044: list the fourth timer, and name the event list instead of a count",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "f699e925a3",
+        "subject": "PM-070: peel the mouseover fade and the /pm profile suite, track the other large files",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "fda3c1a38c",
+        "subject": "PM-069: start the world-entry and combat-exit work a frame later",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "e1be9cd0e7",
+        "subject": "PM-072: the disabled-state test fires every registered event",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "813d34e13f",
+        "subject": "Audit 2026-12-31: standard v2.153.1, minor deviations, one new (PM-073, perf ceiling)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "dfaf584f28",
+        "subject": "SB-PM-02: the Panels page's text boxes store on Enter or Save and show whether they did",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "38a6c55eff",
+        "subject": "SB-PM-01: re-vendor LibKa0s v1.151.0",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "2007c9b7db",
+        "subject": "Pre-release: LibKa0s findings filed upstream",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "5372fb52d9",
+        "subject": "Pre-release: the owner's answers of 2026-12-31",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "0d93c9b38f",
+        "subject": "Record release checklist 2026-12-31",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "7449ab6c21",
+        "subject": "README check 2026-12-30: one question, Tool window scale is not named",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "0aad1b74cc",
+        "subject": "Docs sync 2026-12-30: counts, color fields, vendoring and debug lines match the code",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "c9a5ea0d5e",
+        "subject": "Test and sim re-look 2026-12-30: the unlock view is current, nothing to fix",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "424717088f",
+        "subject": "docs(debug): debug coverage bundle, 2026-12-30, ten findings awaiting rulings",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "dd54b76991",
+        "subject": "Settings review 2026-12-30: 13 decisions, awaiting rulings",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "18f5a4c40b",
+        "subject": "Audit 2026-12-30: standard v2.153.1, minor deviations, six questions",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "a80d23b5ae",
+        "subject": "Re-vendor LibKa0s v1.150.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "18ef991347",
+        "subject": "Docs: quirks catalog at standard v2.153.1, with the right AbbreviateNumbers call",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "a3a96c4ae4",
+        "subject": "R2-PM: re-vendor LibKa0s v1.149.0 and name this addon's own tool windows",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "bccc3bfd81",
+        "subject": "Smoke: the owner passed the 2 checks of the 2026-12-28 issue batch",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "3e65bbc3bb",
+        "subject": "RV-PM: re-vendor LibKa0s v1.148.0 and add Tool window scale",
+        "level": "minor",
+        "why": "adds default key(s) toolScale"
+      },
+      {
+        "sha": "37c1c7984a",
+        "subject": "Link the README's License, Standard and Tests badges (LibKa0s#174)",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "9d8400fde0",
+        "subject": "Re-vendor LibKa0s v1.145.0: no change in game",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "57d4b5007f",
+        "subject": "Re-vendor LibKa0s v1.144.0: WebP is binary, no change in game",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "742ca7e786",
+        "subject": "README: the artwork image follows the new showcase upload",
+        "level": "minor",
+        "why": "reads as something new a player can use"
+      },
+      {
+        "sha": "0a275116dd",
+        "subject": "Showcase: publish to CurseForge",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "2a40575fad",
+        "subject": "Showcase: render the deck",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "f15e5af244",
+        "subject": "Re-vendor LibKa0s v1.143.0: no visible change",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      }
+    ],
+    "flags": [],
+    "note": "a heuristic over commit words and defaults diffs; the command reads the diffs and may raise or lower it with a reason (releasing-§3)"
+  },
+  "hot_paths": {
+    "newest_bundle": null,
+    "base": {
+      "kind": "tag",
+      "ref": "2.2.0-release"
+    },
+    "files": [
+      {
+        "path": "core/Compat.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/Constants.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/Database.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/DebugLogSetup.lua",
+        "vendored": false,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "core/LifecycleSetup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [
+          "OnUpdate"
+        ],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "core/PanelMaster.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/SkinSetup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "defaults/Profile.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/CalloutSettings.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Charts.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/ChartsHeatmap.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/ChartsRender.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/DebugLog.lua",
+        "vendored": true,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/DebugLogWindow.lua",
+        "vendored": true,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/ExportWindow.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/IconBrowser.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Options.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsAppearance.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsCompose.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsComposeMaster.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsDefaultLine.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsSkinPicker.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/OptionsWidgets.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsWindowTab.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/PerfPanel.lua",
+        "vendored": true,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/SimPanel.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/SimPanelRender.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/StepperIndex.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/TooltipBlockRoles.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Verdict.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictCollect.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictConstants.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictFacts.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictScore.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictSettings.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WaypointArrowSettings.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsCopyWindow.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsMarker.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsSaveBox.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsToolScale.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Artwork.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Canvas.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [
+          "OnUpdate"
+        ],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "modules/CanvasMouseover.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [
+          "OnUpdate"
+        ],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "modules/Diagnostics.lua",
+        "vendored": false,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "modules/PanelAttach.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Registry.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Unlock.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/OptionsSetup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/Panel.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/PanelEditor.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/PanelEditorAttach.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/PanelEditorLabel.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/PanelEditorTabs.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/PanelEditorWords.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/Schema.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/Slash.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      }
+    ],
+    "note": "files changed since base, vendored libraries (libs/, shipped in the package) flagged vendored, files named for a debug or diagnostic mode flagged debug_named; whether a change touches a hot path is judged from the diff, and a handler that runs only while a debug or diagnostic mode is on is not one (releasing-§2.B11)"
+  },
+  "schema": {
+    "changed": null,
+    "head": {
+      "value": "3",
+      "at": "core/Namespace.lua:17",
+      "file": "core/Namespace.lua"
+    },
+    "at_tag": {
+      "value": "3",
+      "at": "core/Namespace.lua:17",
+      "file": "core/Namespace.lua"
+    },
+    "files_changed": [
+      "core/Database.lua"
+    ],
+    "evidence": [],
+    "note": "changed=null means migration or database files changed with no clear step; the command reads the diff (releasing-§2.B10)"
+  },
+  "screenshots": {
+    "last_commit_date": "2026-12-27",
+    "visual_candidates": [
+      {
+        "sha": "5fdf5fa01f",
+        "date": "2026-12-31",
+        "subject": "PM-075: stop calling the unlock outline gold, which only Ka0s Default draws"
+      },
+      {
+        "sha": "b54424be03",
+        "date": "2026-12-31",
+        "subject": "TS-1: check that a panel made or renamed while unlocked is outlined under its new name"
+      },
+      {
+        "sha": "2d99d2474a",
+        "date": "2026-12-31",
+        "subject": "SB-SET: LibKa0s v1.152.0, and the Panels page's text boxes are plain again"
+      },
+      {
+        "sha": "884b9a1dc9",
+        "date": "2026-12-31",
+        "subject": "README: name Tool window scale, and say unlocking overrides either visibility setting"
+      },
+      {
+        "sha": "fe92adee15",
+        "date": "2026-12-31",
+        "subject": "Docs sync 2026-12-31: bring the docs up to the code and fix four stale comment citations"
+      },
+      {
+        "sha": "41fb4db846",
+        "date": "2026-12-31",
+        "subject": "TS-1 + TS-2: check the unlock view with a panel's own visibility and its own fade-out"
+      },
+      {
+        "sha": "f7b491b6ae",
+        "date": "2026-12-31",
+        "subject": "DC-9: an unlock or lock of every panel is one log line"
+      },
+      {
+        "sha": "972eee2d91",
+        "date": "2026-12-31",
+        "subject": "DC-8: say when the skin picker is held, queued, shown or closed"
+      },
+      {
+        "sha": "e3a130561a",
+        "date": "2026-12-31",
+        "subject": "DC-7: log the refusals that only reached chat"
+      },
+      {
+        "sha": "5fc412ac40",
+        "date": "2026-12-31",
+        "subject": "DC-6: name artwork that is not installed any more"
+      },
+      {
+        "sha": "6c11270b77",
+        "date": "2026-12-31",
+        "subject": "DC-4 + DC-5: say what became of an attached panel's target frame"
+      },
+      {
+        "sha": "57a8c45f43",
+        "date": "2026-12-31",
+        "subject": "DC-3: say in the repaint line why panels are hidden"
+      },
+      {
+        "sha": "6cfa473567",
+        "date": "2026-12-31",
+        "subject": "DC-1 + DC-2: build nothing for a debug line while logging is off"
+      },
+      {
+        "sha": "037a9095d2",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-8, D-11: the two text boxes left over state their default too"
+      },
+      {
+        "sha": "736cac160b",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-3: the hover fade's two durations are the player's to set, per panel"
+      },
+      {
+        "sha": "dea827b6e0",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-2: a panel can be shown only in combat, or only out of it"
+      },
+      {
+        "sha": "d9186c97c7",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-1, D-7 to D-12: the Panels page says its units, defaults and needs, and grays what does nothing"
+      },
+      {
+        "sha": "96108a3ac2",
+        "date": "2026-12-31",
+        "subject": "SETTINGS D-5, D-6: Moving panels and New panels state their unit and default"
+      },
+      {
+        "sha": "2f46ff64d8",
+        "date": "2026-12-31",
+        "subject": "PM-044: list the fourth timer, and name the event list instead of a count"
+      },
+      {
+        "sha": "f699e925a3",
+        "date": "2026-12-31",
+        "subject": "PM-070: peel the mouseover fade and the /pm profile suite, track the other large files"
+      },
+      {
+        "sha": "fda3c1a38c",
+        "date": "2026-12-31",
+        "subject": "PM-069: start the world-entry and combat-exit work a frame later"
+      },
+      {
+        "sha": "dfaf584f28",
+        "date": "2026-12-31",
+        "subject": "SB-PM-02: the Panels page's text boxes store on Enter or Save and show whether they did"
+      },
+      {
+        "sha": "38a6c55eff",
+        "date": "2026-12-31",
+        "subject": "SB-PM-01: re-vendor LibKa0s v1.151.0"
+      },
+      {
+        "sha": "a3a96c4ae4",
+        "date": "2026-12-29",
+        "subject": "R2-PM: re-vendor LibKa0s v1.149.0 and name this addon's own tool windows"
+      },
+      {
+        "sha": "3e65bbc3bb",
+        "date": "2026-12-28",
+        "subject": "RV-PM: re-vendor LibKa0s v1.148.0 and add Tool window scale"
+      },
+      {
+        "sha": "37c1c7984a",
+        "date": "2026-12-28",
+        "subject": "Link the README's License, Standard and Tests badges (LibKa0s#174)"
+      }
+    ],
+    "note": "player-file commits newer than the newest screenshot commit; which change what a player sees is judged by the command (releasing-§2.W3)"
+  },
+  "pkgmeta": {
+    "ignore": [
+      ".luacheckrc",
+      ".gitignore",
+      ".gitattributes",
+      ".pkgmeta",
+      "docs",
+      "tests",
+      "tools",
+      "_dev",
+      "*.bak",
+      "CLAUDE.md",
+      "DEPENDENCIES.md",
+      "media/screenshots",
+      "media/logos/*.png",
+      "media/logos/*.jpg",
+      "media/artwork/raw",
+      "media/poster"
+    ],
+    "player_files_changed": [
+      "PanelMaster.toc",
+      "README.md",
+      "core/Compat.lua",
+      "core/Constants.lua",
+      "core/Database.lua",
+      "core/DebugLogSetup.lua",
+      "core/LifecycleSetup.lua",
+      "core/PanelMaster.lua",
+      "core/SkinSetup.lua",
+      "defaults/Profile.lua",
+      "libs/LibKa0s/CalloutSettings.lua",
+      "libs/LibKa0s/Charts.lua",
+      "libs/LibKa0s/ChartsHeatmap.lua",
+      "libs/LibKa0s/ChartsRender.lua",
+      "libs/LibKa0s/DebugLog.lua",
+      "libs/LibKa0s/DebugLogWindow.lua",
+      "libs/LibKa0s/ExportWindow.lua",
+      "libs/LibKa0s/IconBrowser.lua",
+      "libs/LibKa0s/LibKa0s.xml",
+      "libs/LibKa0s/Options.lua",
+      "libs/LibKa0s/OptionsAppearance.lua",
+      "libs/LibKa0s/OptionsCompose.lua",
+      "libs/LibKa0s/OptionsComposeMaster.lua",
+      "libs/LibKa0s/OptionsDefaultLine.lua",
+      "libs/LibKa0s/OptionsSkinPicker.lua",
+      "libs/LibKa0s/OptionsWidgets.lua",
+      "libs/LibKa0s/OptionsWindowTab.lua",
+      "libs/LibKa0s/PerfPanel.lua",
+      "libs/LibKa0s/SimPanel.lua",
+      "libs/LibKa0s/SimPanelRender.lua",
+      "libs/LibKa0s/StepperIndex.lua",
+      "libs/LibKa0s/TooltipBlockRoles.lua",
+      "libs/LibKa0s/Verdict.lua",
+      "libs/LibKa0s/VerdictCollect.lua",
+      "libs/LibKa0s/VerdictConstants.lua",
+      "libs/LibKa0s/VerdictFacts.lua",
+      "libs/LibKa0s/VerdictScore.lua",
+      "libs/LibKa0s/VerdictSettings.lua",
+      "libs/LibKa0s/WaypointArrowSettings.lua",
+      "libs/LibKa0s/WidgetsCopyWindow.lua",
+      "libs/LibKa0s/WidgetsMarker.lua",
+      "libs/LibKa0s/WidgetsSaveBox.lua",
+      "libs/LibKa0s/WidgetsToolScale.lua",
+      "modules/Artwork.lua",
+      "modules/Canvas.lua",
+      "modules/CanvasMouseover.lua",
+      "modules/Diagnostics.lua",
+      "modules/PanelAttach.lua",
+      "modules/Registry.lua",
+      "modules/Unlock.lua",
+      "settings/OptionsSetup.lua",
+      "settings/Panel.lua",
+      "settings/PanelEditor.lua",
+      "settings/PanelEditorAttach.lua",
+      "settings/PanelEditorLabel.lua",
+      "settings/PanelEditorTabs.lua",
+      "settings/PanelEditorWords.lua",
+      "settings/Schema.lua",
+      "settings/Slash.lua"
+    ],
+    "nothing_for_players": false
+  },
+  "curseforge": {
+    "project_ids": {
+      "PanelMaster.toc": "1642836"
+    },
+    "comments": {
+      "PanelMaster.toc": null
+    },
+    "published": true,
+    "note": "published = a TOC carries ## X-Curse-Project-ID (toc-file-§1); not published: releasing-§2.B14 is n/a, citing the TOC's comment"
+  },
+  "audit": {
+    "bundle": "docs/audits/2026-12-31-2",
+    "commit": "d4849c0296de966eaaab48e9f64502edfb52f7ff",
+    "standard_version": "2.154.0",
+    "claimed": [
+      {
+        "id": "PM-075",
+        "commit": "5fdf5fa01f",
+        "subject": "PM-075: stop calling the unlock outline gold, which only Ka0s Default draws"
+      },
+      {
+        "id": "PM-074",
+        "commit": "067e908107",
+        "subject": "PM-074: bring the Accent bar and Label tab byte ceilings down to what they use now"
+      }
+    ],
+    "note": "claimed = a commit after the audit starts with the id. That alone never closes a deviation: read its cited lines at HEAD and find the rule met (releasing-§2.B17)"
+  },
+  "attempt": {
+    "file": "docs/pre-release-checklist/attempt.json",
+    "version": null,
+    "interface": null,
+    "waivers": [],
+    "open_questions": []
+  }
+}
