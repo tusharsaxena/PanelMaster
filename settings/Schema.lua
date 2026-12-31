@@ -96,7 +96,7 @@ S.Schema = {
     min = C.MIN_UNLOCK_OUTLINE, max = C.MAX_UNLOCK_OUTLINE, step = 1,
     fmt = "%d px",
     group = "Moving panels", label = "Unlock outline thickness (px)",
-    tooltip = "How thick the gold outline around an unlocked panel is, in pixels. Raise it if "
+    tooltip = "How thick the outline around an unlocked panel is, in pixels. Raise it if "
       .. "you are hunting for a small panel on a busy screen. " .. MOVING_NOTE .. " Default: 2 px.",
     validate = function(v)
       return type(v) == "number" and v >= C.MIN_UNLOCK_OUTLINE and v <= C.MAX_UNLOCK_OUTLINE

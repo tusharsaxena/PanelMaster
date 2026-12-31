@@ -54,7 +54,7 @@ Supports Retail and WoW Forever.
 A fresh install draws nothing, because you have no panels yet. Once you make some, they stay
 locked: they ignore the mouse, and clicks go straight through to whatever is on top. `/pm unlock`
 makes them draggable and `/pm lock` locks them again, as does **Lock frame** on General > Master
-controls. Unlocking is the addon's test mode: every panel shows at full opacity with a gold outline
+controls. Unlocking is the addon's test mode: every panel shows at full opacity with an outline
 and its name, even one you switched off or one a visibility setting is hiding, and locking puts each
 back the way it was. If you pull while unlocked, the panels lock for the fight and unlock again when
 it ends. Panels, and the debug console, fade in when they show and out when they hide; General >
@@ -146,7 +146,7 @@ so give them different levels.
 
 A locked panel never takes your mouse, whatever its layer, and that holds with **Fade unless
 hovered** on too: the panel watches the cursor without claiming the click. While panels are
-unlocked, the gold outline and name draw above the action bars even for a panel behind them, and a
+unlocked, the outline and name draw above the action bars even for a panel behind them, and a
 panel at `DIALOG` or above stops taking the mouse while one of Panel Master's confirmation popups is
 open, so the popup's buttons always get your click.
 

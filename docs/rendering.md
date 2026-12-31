@@ -126,7 +126,7 @@ calls it for `spec.label`; `PanelLabel.Apply` paints it last in `applySpec`, and
   bargain as the accent bar's border, and a label whose text is empty draws nothing even when it is
   switched on.
 - **Its own child frame, on its own rung** (`C.LAYERS.LEVEL.LABEL`, `+9`): above the artwork, so a
-  label is never hidden under its own panel's art, and under the unlock overlay, whose gold name draws
+  label is never hidden under its own panel's art, and under the unlock overlay, whose name draws
   over it while unlocked because that is temporary chrome. A child of the panel, so it inherits the
   strata and the alpha and fades with the mouseover fade; there is no separate label opacity.
 - **One line, truncated.** The FontString does not wrap, and its box is the panel's width less the

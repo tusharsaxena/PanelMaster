@@ -659,7 +659,8 @@ end)
 -- docs/settings/2026-12-30, D-5 and D-6. The sentence is the library's own reading of the row, so a
 -- default that moves without its words is red here.
 -- red under: any of the eight losing its default sentence or its unit; a default changed in the row and
--- not in the tooltip; Default opacity drawn as 0 to 1; Grid size live while Snap to grid is off.
+-- not in the tooltip; Default opacity drawn as 0 to 1; Grid size live while Snap to grid is off; the
+-- unlock outline's tooltip naming a color, which is the skin's to choose (PM-075).
 test("Layout: the Moving panels and New panels rows state their unit and their default", function()
   local LABELS = {
     ["settings.showLabels"] = "Show names while unlocked",
@@ -680,6 +681,8 @@ test("Layout: the Moving panels and New panels rows state their unit and their d
     assertTrue(endsWith(row.tooltip, want), ("%s does not end on '%s': %s"):format(path, want, row.tooltip))
     assertTrue(row.tooltip:find("UI units", 1, true) == nil, path .. " still counts in UI units")
   end
+  assertTrue(NS.Schema:FindRow("settings.unlockOutlineSize").tooltip:lower():find("gold", 1, true) == nil,
+    "the unlock outline is called gold, and only Ka0s Default draws it gold")
   assertEqual(NS.Schema:FindRow("settings.defaultAlpha").isPercent, true, "Default opacity is not a percent")
   local grid = NS.Schema:FindRow("settings.gridSize")
   local s = NS.db.profile.settings

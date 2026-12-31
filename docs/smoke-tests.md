@@ -1976,6 +1976,9 @@ above: a fresh client start, a few styled panels, the Skin tab at `/pm config` �
   picker opens, leave it open and `/reload`. Start a fight with a training dummy within two seconds of
   the load screen → no picker during the fight. Leave combat → the skin picker shows once; close it.
   **Fail:** the picker in combat, none after it, or two. Result:
+- **SKIN-51. The outline tooltip names no color (PM-075).** Both clients. `/pm config` → **General › Moving
+  panels**, hover **Unlock outline thickness (px)** → the tooltip opens "How thick the outline around an
+  unlocked panel is, in pixels." **Fail:** the tooltip says the outline is gold. Result:
 
 ## WoW Forever
 
@@ -2199,6 +2202,9 @@ their recorded results.
 Owed by PM-069 (`docs/audits/2026-12-31/`): FRAME-40, COMBAT-10 and SKIN-50, new, each with an empty
 `Result:` line. The checks they sit beside (FRAME-39, COMBAT-2, COMBAT-8, SKIN-48) keep their steps and
 their recorded results.
+
+Owed by PM-075 (`docs/audits/2026-12-31-2/`): SKIN-51, new, with an empty `Result:` line. No signed check
+changed its steps or its expected result.
 
 Owed by the debug coverage fixes (`docs/debug-coverage/2026-12-30/`): DIAG-37 and DIAG-38, new, each with an
 empty `Result:` line. The `attach:` line ATTACH-11 and ATTACH-13 read has one more word, `target shown=yes`; their steps and

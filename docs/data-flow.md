@@ -103,7 +103,7 @@ the panel itself takes the drag and keeps its own strata.
 The unlock overlay is on the ladder at all because of this change. It used to be textures on the
 panel frame itself, kept above the panel's art by *draw layer*; that works only while the art is
 also a region of `f`. Once the fill became a child frame, frame level took precedence over draw
-layer and the fill drew straight over the outline — so on every unlock, the gold
+layer and the fill drew straight over the outline — so on every unlock, the
 outline and the panel name vanished under the panel's own 85%-opaque background. It now has its own
 frame above every other rung, which is what its job requires: nothing may cover the thing that makes
 an invisible panel findable.

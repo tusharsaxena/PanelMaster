@@ -47,7 +47,7 @@ game's own Settings ▸ AddOns list.
 | Master controls | Reset position | A button under the tab rather than a setting: puts every panel back in the middle of the screen. Sizes, colors and artwork are left alone. Its tooltip is the composer's `resetPositionTooltip`: *"Move every panel back to the middle of the screen."* |
 | Master controls | Reset all settings | The other button: resets this profile to the addon's defaults — settings **and** panels. It asks first. The same thing `/pm resetall`, the header **Defaults** button and **Profiles → Reset Profile** do, and its tooltip says so: *"Reset the current profile to its defaults — the same thing Profiles -> Reset Profile does. Your other profiles are not affected."* |
 | Moving panels | Show names while unlocked | Print each panel's name across it while unlocked. Beside it on the same line, because both set how an unlocked panel looks. |
-| Moving panels | Unlock outline thickness (px) | How thick the gold outline around an unlocked panel is, in pixels. Raise it if you are hunting for a small panel on a busy screen. |
+| Moving panels | Unlock outline thickness (px) | How thick the outline around an unlocked panel is, in pixels. Raise it if you are hunting for a small panel on a busy screen. |
 | Moving panels | Snap to grid | Round a dragged panel's position to the grid size beside it. |
 | Moving panels | Grid size (px) | The grid a dragged panel snaps to, in pixels. Grayed while **Snap to grid** is off. |
 | New panels | Default width (px), Default height (px) | The size new panels start at. Existing panels are not touched. |
@@ -280,7 +280,7 @@ stored value behind it, so the sense change is not a migration; the negation is 
 directions in `tests/test_schema.lua`.
 
 **There is no Test mode row.** Unlocking already shows every panel, disabled ones included, with
-its gold outline and name, so the unlocked view *is* this addon's test mode. `options-ui-§15`
+its outline and name, so the unlocked view *is* this addon's test mode. `options-ui-§15`
 (standard v2.49.0) exempts an addon like that from a second switch: *Lock frame* is the switch, and
 `/pm unlock` / `/pm lock` are its verbs. `settings/Schema.lua` therefore hands the composer no
 `testModePath`, and passes `lockIsPreview = true` instead, so *Lock frame* carries the library's one
