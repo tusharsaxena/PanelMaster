@@ -55,7 +55,7 @@ A fresh install draws nothing, because you have no panels yet. Once you make som
 locked: they ignore the mouse, and clicks go straight through to whatever is on top. `/pm unlock`
 makes them draggable and `/pm lock` locks them again, as does **Lock frame** on General > Master
 controls. Unlocking is the addon's test mode: every panel shows at full opacity with a gold outline
-and its name, even one you switched off or one General visibility is hiding, and locking puts each
+and its name, even one you switched off or one a visibility setting is hiding, and locking puts each
 back the way it was. If you pull while unlocked, the panels lock for the fight and unlock again when
 it ends. Panels, and the debug console, fade in when they show and out when they hide; General >
 Window sets how long each way takes, or turns the fade off.
@@ -109,7 +109,8 @@ only out of combat, or never), a **Master scale** and **Master opacity** that mu
 own, **Lock frame**, the minimap button, **Recover panels**, and **Reset position**, which puts every
 panel back in the middle of the screen. Moving panels sets the grid, the unlock outline's thickness
 and whether names show while unlocked. New panels sets the size, strata and opacity a new panel
-starts with: 240 by 120, `LOW` and fully opaque.
+starts with: 240 by 120, `LOW` and fully opaque. **Tool window scale**, under Window, makes the debug
+console, its copy window and the skin picker larger or smaller, and leaves your panels alone.
 
 Every character shares one set of panels unless you give one its own profile on the Profiles page;
 `/pm profile Raid` switches to a profile called Raid, and `/pm profile` on its own lists them. The
