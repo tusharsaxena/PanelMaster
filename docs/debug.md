@@ -272,12 +272,25 @@ Every other tag below is this addon's own.
 line (`NS.DebugOnce`). The other repeats are driven by the player or by edges: a General-page slider writes one `[Set]` line per drag, on release (the library's commit), followed by the `[Canvas]` rebuild it caused, and a panel editor slider also writes one `[Set]` line per gesture, on release or a moment after a wheel nudge (#5); a combat edge or a loading screen writes its edge line and one rebuild. None of them logs
 when nothing happened.
 
-**Not logged here, on purpose.** A `/pm set` the dispatcher refuses and a feature verb refused
+**Already logged by the library.** A `/pm set` the dispatcher refuses and a feature verb refused
 while the addon is disabled are the library's `[Cmd]` lines, so this addon adds none: the host puts
 no wrapper in front of either seam (`settings/Slash.lua`). The disabled state itself is in the log
 as the `[Lifecycle] stood down: added disabled (holds: disabled)` line, and in the report's `state`
 section. The client state edges this addon does not react to (group roster, spec, addon
 restriction) have no line: an edge the addon ignores needs none.
+
+## Not traced on purpose
+
+The owner's rulings (`debug-logging-§8`, `docs/debug-coverage/2026-12-30/`, DC-10). Each of these flows
+has no line because a line would not help, and none is a gap to raise again.
+
+| Flow | Why it has no line | Ruled |
+|---|---|---|
+| The mouseover fade, in and out (`modules/CanvasMouseover.lua`) | It moves with the cursor all day. The report gives each panel's live and wanted opacity | 2026-12-31 |
+| A repaint of one panel (`Canvas:Render`) | The `[Set]` line that caused it stands right before it. What became of its target frame has its own line | 2026-12-31 |
+| The live preview while a slider in the panel editor is dragged (`Canvas:Preview`) | It stores nothing. The write on release has its line | 2026-12-31 |
+| A target frame that changes size (`A.TargetChanged`) | The client moves the panel by itself | 2026-12-31 |
+| A confirmation the player declines | Nothing happened, and the accepted one has its line | 2026-12-31 |
 
 ## `NS.DebugBuild` — the gated sink for expensive arguments
 

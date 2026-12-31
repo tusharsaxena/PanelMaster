@@ -463,7 +463,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DOCS:tests/test_lintconfig.lua:OptionsSetup-212-filter",

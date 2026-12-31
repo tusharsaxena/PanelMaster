@@ -29,7 +29,7 @@ client and is run when one is available, not per release.
 | PROFILE-1 to 18 | Profiles | The shared Default, the Profiles page, session state across a switch, the `/pm profile` verb |
 | STATE-1 to 8 | Enable and disable | The master switch, live and refused verbs while disabled, the total stand-down, a disable during a stepped repaint |
 | COMBAT-1 to 10 | Combat | Queued unlocks, a stand-down dropping them, the settings lockout, General visibility, an unlock made before the pull put away for it, a settings confirmation refused in combat; a held unlock replayed a frame after combat, and kept by a quick second pull |
-| DIAG-1 to 37 | Debug console and diagnostics | Console chrome, log lines, copy and clear, the minimize mark and fold, the diagnostics report, resizing the console and its copy window, the copy window's close-only title bar, the Diagnostics link, the report turning logging on, the library's own refusal, edge and at-enable lines; the timing section and the long-frame watch, a long report filling a step at a time; `/pm diagnostics` filling a step at a time, the console's title bounded against its marks; why a panel is hidden and what became of its target frame |
+| DIAG-1 to 38 | Debug console and diagnostics | Console chrome, log lines, copy and clear, the minimize mark and fold, the diagnostics report, resizing the console and its copy window, the copy window's close-only title bar, the Diagnostics link, the report turning logging on, the library's own refusal, edge and at-enable lines; the timing section and the long-frame watch, a long report filling a step at a time; `/pm diagnostics` filling a step at a time, the console's title bounded against its marks; why a panel is hidden and what became of its target frame; refusals, a canceled frame pick, the skin picker and missing artwork in the log |
 | LAUNCH-1 to 12 | Launcher | Minimap button, its menu and tooltip, the account-wide button state, broker rows |
 | DEGRADED-1 to 14 | Library-absent install | What still works and what explains itself without `libs/LibKa0s` |
 | LOC-1 to 5 | Non-English client | Panel names with non-ASCII letters: slugs, case folding, sort, round trip |
@@ -1482,6 +1482,15 @@ and at least one art pack; skip those without it.
   `/pm diagnostics` shows `target shown=NO` on that panel's `attach:` line. Then fight a training dummy
   for a minute → no `[Attach]` line repeats. **Fail:** a hidden panel with no reason, a line per open and
   close, `target shown=unknown` for a frame you can see, or a Lua error in combat. Result:
+- **DIAG-38. The log carries what only chat said (DC-6 to DC-9, `docs/debug-coverage/2026-12-30/`).** With
+  `/pm debug on` and one panel attached to a visible frame: `/pm new` with no name, `/pm unlock` and drag
+  the attached panel, **Pick a frame** and cancel it with Escape, `/pm lock` → one line each: `[Cmd]
+  refused new: usage`, `[Set] state.locked = false`, `[Unlock] drag of '<panel>' refused: attached to
+  <frame>`, `[Attach] frame pick canceled`, `[Set] state.locked = true`, and no `[Unlock] panels unlocked`
+  or `panels locked`. Then `/pm skin` and close the picker → `[Skin] picker shown (/pm skin)`, once, and
+  `[Skin] picker closed`. With Sunn - Viewport Art installed, give a panel one of its bars, disable that
+  addon, `/reload`, `/pm debug on` and change **Grid size** → `[Canvas] artwork '<id>' not found: drawn
+  without it`, once. **Fail:** a line missing, or any of them twice for one act. Result:
 
 ## LAUNCH
 
@@ -2228,6 +2237,6 @@ Owed by PM-069 (`docs/audits/2026-12-31/`): FRAME-40, COMBAT-10 and SKIN-50, new
 `Result:` line. The checks they sit beside (FRAME-39, COMBAT-2, COMBAT-8, SKIN-48) keep their steps and
 their recorded results.
 
-Owed by the debug coverage fixes (`docs/debug-coverage/2026-12-30/`): DIAG-37, new, with an empty `Result:`
-line. The `attach:` line ATTACH-11 and ATTACH-13 read has one more word, `target shown=yes`; their steps and
+Owed by the debug coverage fixes (`docs/debug-coverage/2026-12-30/`): DIAG-37 and DIAG-38, new, each with an
+empty `Result:` line. The `attach:` line ATTACH-11 and ATTACH-13 read has one more word, `target shown=yes`; their steps and
 recorded results stand.
