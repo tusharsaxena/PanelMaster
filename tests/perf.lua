@@ -97,6 +97,9 @@ end
 -- 2026-12-31, D-3 of the same review: the two hover fade durations are a new line on the General tab, two
 -- sliders and their spacers. Every row that draws the tab gains 4 widgets and about 40 KB;
 -- tabBackgroundandborder moves with the longer widget list its setup builds. hoverFade10 is new.
+-- 2026-12-31, PM-074: the same review (D-7 to D-12) made two tabs cheaper on their first visit, and their
+-- ceilings come down to match: tabAccentbar 478676 bytes, from 688302 (ceiling 699600 -> 488300);
+-- tabLabel 723596, from 851372 (865600 -> 738100).
 local CEIL = {
   panelsPageFirstOpen    = { bytes = 247900, api = 18, widgets = 8, frames = 11 },
   panelsPageFirstFill    = { bytes = 355600, api = 11, widgets = 28, frames = 0 },
@@ -105,9 +108,9 @@ local CEIL = {
   -- RV-PM (LibKa0s v1.148.0, 2026-12-28): each composed row carries the default sentence's stamp and
   -- each block its panel defaults (294710 -> 301118 bytes; API calls and widgets unchanged).
   tabBackgroundandborder = { bytes = 368800, api = 4, widgets = 24, frames = 0 },
-  tabAccentbar           = { bytes = 699600, api = 4, widgets = 40, frames = 0 },
+  tabAccentbar           = { bytes = 488300, api = 4, widgets = 40, frames = 0 },
   tabArtwork             = { bytes = 597100, api = 4, widgets = 48, frames = 0 },
-  tabLabel               = { bytes = 865600, api = 4, widgets = 34, frames = 0 },
+  tabLabel               = { bytes = 738100, api = 4, widgets = 34, frames = 0 },
   tabGeneralBack             = { bytes = 74200, api = 4, widgets = 0, frames = 0 },
   tabSizeandpositionBack     = { bytes = 70000, api = 4, widgets = 0, frames = 0 },
   tabBackgroundandborderBack = { bytes = 72400, api = 4, widgets = 0, frames = 0 },
