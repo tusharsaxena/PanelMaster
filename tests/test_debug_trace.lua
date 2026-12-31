@@ -437,3 +437,57 @@ test("trace: no settings page to open, and no panel to delete, each leave a line
   assertEqual(R:DeleteAll(), 0)
   assertEqual(table.concat(tagged("Panel"), "|"), "delete all: no panels")
 end))
+
+-- ── The skin picker's edges (DC-8) ───────────────────────────────────────────────────────────
+
+--- `fn()` with this profile's picker due and the account's one-time notice already seen (it would show
+--- the same picker first), put back whatever it raised.
+local function pickerDue(fn)
+  local S, O, lib = NS.Schema, NS.Helpers, mocks.LibStub("LibKa0s-Options-1.0")
+  local real, g = O.SkinPicker, NS.db.global
+  local seen, claimed = g.skinNotice, lib.__noticeClaimed
+  g.skinNotice = lib.SKIN_NOTICE_VERSION
+  NS.HideSkinPicker()
+  local was = S:Get("skin.pickerSeen")
+  S:Set("skin.pickerSeen", false)
+  local ok, err = pcall(fn, O)
+  O.SkinPicker = real
+  g.skinNotice, lib.__noticeClaimed = seen, claimed
+  mocks.__inCombat = false
+  NS.HideSkinPicker()
+  S:Set("skin.pickerSeen", was)
+  if not ok then error(err, 0) end
+end
+
+-- red under: no line at the hold, the showing or the close; or the showing told twice, by the
+-- preview's enter and by the answered frame.
+test("trace: the skin picker says when it is held, shown and closed", case(function()
+  pickerDue(function(O)
+    logging(true)
+    mocks.__inCombat = true
+    NS.MaybeShowSkinPicker()
+    NS.MaybeShowSkinPicker()
+    assertEqual(table.concat(tagged("Skin"), "|"), "picker held: in combat")
+    mocks.__inCombat = false
+    mocks.__fireEvent("PLAYER_REGEN_ENABLED")
+    mocks.__fireTimers()
+    assertEqual(tagged("Skin")[2], "picker shown (first run)")
+    O.HideSkinPicker()
+    assertEqual(table.concat(tagged("Skin"), "|"),
+      "picker held: in combat|picker shown (first run)|picker closed")
+    logging(true)
+    NS.RunSkinVerb()
+    O.HideSkinPicker()
+    assertEqual(table.concat(tagged("Skin"), "|"), "picker shown (/pm skin)|picker closed")
+  end)
+end))
+
+-- red under: the "queued" answer dropped, or a showing told for a picker that is only queued.
+test("trace: a picker behind another addon's says it is queued", case(function()
+  pickerDue(function(O)
+    O.SkinPicker = function() return nil, "queued" end
+    logging(true)
+    NS.MaybeShowSkinPicker()
+    assertEqual(table.concat(tagged("Skin"), "|"), "picker queued behind another addon's")
+  end)
+end))
