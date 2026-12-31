@@ -773,6 +773,12 @@ function Canvas:Render(id, inCombat, rebuilding)
   return f
 end
 
+-- The log's word on artwork a panel names and is drawn without. Asked only while logging is on.
+local function traceArtwork(rec, spec)
+  if spec.art or not (NS.State.debug and NS.Artwork) then return end
+  NS.Artwork.TraceMissing(rec)
+end
+
 -- The body of a render, for a record that has already been looked up. Split out of Canvas:Render
 -- so Canvas:Preview can paint a record that is not the stored one through the very same path: the
 -- show ladder, the stand-down rung, the frame-name check and the unlock overlay all apply to a
@@ -834,6 +840,7 @@ function paint(rec, inCombat)
   -- leaves an attached panel's size and anchors to it.
   if NS.PanelAttach then NS.PanelAttach.Prepare(f, spec, rec) end
   applySpec(f, spec)
+  traceArtwork(rec, spec)
   if down then
     if NS.Unlock and NS.Unlock.StripOverlay then NS.Unlock:StripOverlay(f) end
   elseif NS.Unlock and NS.Unlock.Decorate then

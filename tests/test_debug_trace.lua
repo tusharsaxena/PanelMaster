@@ -359,3 +359,22 @@ test("trace: the report says whether an attached panel's target is showing", cas
     assertEqual(line, "attach: PMTraceTold found=yes target shown=unknown attached=yes pad L0 R0 T0 B0")
   end)
 end))
+
+-- ── Artwork that is not there (DC-6) ─────────────────────────────────────────────────────────
+
+-- red under: no line for a missing id, a line per repaint, or the line written by the resolve, which
+-- the diagnostics report runs as well.
+test("trace: missing artwork is named once, by a repaint and never by the report", case(function()
+  local gone, blank, fine = R:New("Gone"), R:New("Blank"), R:New("Fine")
+  gone.artTexture = "sunn-trace-gone"
+  blank.artTexture, blank.artCustomPath = NS.Constants.ARTWORK_CUSTOM, "  "
+  fine.artTexture = NS.Artwork.Catalog[1].id
+  logging(true)
+  D:BuildDiagnostics()
+  assertEqual(#tagged("Canvas"), 0, "the report wrote a trace line")
+  for _ = 1, 10 do
+    for _, rec in ipairs({ gone, blank, fine }) do Canvas:Render(rec.id) end
+  end
+  assertEqual(table.concat(tagged("Canvas"), "|"),
+    "artwork 'sunn-trace-gone' not found: drawn without it|custom artwork has no path: drawn without it")
+end))
