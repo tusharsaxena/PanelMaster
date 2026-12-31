@@ -476,6 +476,23 @@ test("Unlock: Show names off hides the overlay label, on shows the panel's name"
   fresh()
 end)
 
+test("Unlock: a panel made or renamed while everything is unlocked is outlined under its new name", function()
+  -- red under: a repaint for MSG.PANELS that leaves U:Decorate out, or one that writes the name only
+  -- when the overlay is first built; either leaves a new panel bare or a renamed one under its old name.
+  fresh()
+  U:SetUnlocked(true)
+  local rec = R:New("Before")
+  local f = Canvas:FrameFor(rec.id)
+  assertTrue(f.overlay ~= nil, "a panel made while unlocked has no edit chrome")
+  assertTrue(f.overlay.edges.TOP:IsShown(), "a panel made while unlocked is not outlined")
+  assertTrue(f:IsMouseEnabled(), "a panel made while unlocked cannot be dragged")
+  assertEqual(f.overlay.label:GetText(), "Before")
+  assertTrue(R:Rename(rec.id, "After"))
+  assertEqual(f.overlay.label:GetText(), "After", "the unlocked panel still shows its old name")
+  U:SetUnlocked(false)
+  fresh()
+end)
+
 -- LibKa0s#138 (kit revision 75): unlocking IS this addon's test mode, and what it draws is the
 -- player's own panels by the names the player typed, never the character. The guard puts a sentinel
 -- name and realm behind every name reader the mocks have and records what the overlay is told to

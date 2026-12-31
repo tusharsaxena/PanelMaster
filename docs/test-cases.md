@@ -238,7 +238,7 @@ Total.
 - Canvas: a create among many panels is drawn by the stepped repaint
 - Canvas: a per-id render before the stepped repaint's first step creates no duplicate frame
 
-### test_unlock.lua (33)
+### test_unlock.lua (34)
 
 - Unlock.SnapPosition: snapping off just rounds
 - Unlock.SnapPosition: snaps to the configured grid
@@ -270,6 +270,7 @@ Total.
 - Unlock: unlocking with no panels says how to make one
 - Unlock: a panel General visibility hides is shown while unlocked and hidden again on lock
 - Unlock: Show names off hides the overlay label, on shows the panel's name
+- Unlock: a panel made or renamed while everything is unlocked is outlined under its new name
 - Unlock: test mode (unlocked) never shows the player's real name
 - Unlock among many panels: no outline in the caller's frame, every panel outlined and draggable after the steps
 - Unlock among many panels: a lock, combat start or stand-down one step into the run leaves no panel outlined or draggable
@@ -1608,7 +1609,7 @@ Total.
 | test_registry.lua | 54 |
 | test_panel_schema.lua | 21 |
 | test_canvas.lua | 44 |
-| test_unlock.lua | 33 |
+| test_unlock.lua | 34 |
 | test_fade.lua | 19 |
 | test_layers.lua | 21 |
 | test_media.lua | 94 |
@@ -1665,4 +1666,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1395** |
+| **Total** | **1396** |
