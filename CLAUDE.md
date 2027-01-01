@@ -63,7 +63,7 @@ Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.152.0 (MIT).
 LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, expand, eye, info, minimise, move, reset, settings, volume-high.
 LibKa0s forever: no.
 
-The first of those two lines is the **provenance line**, and it is an input rather than a note:
+The first of those three lines is the **provenance line**, and it is an input rather than a note:
 `tests/test_vendor_sync.lua` greps this file for it and compares both vendored payloads —
 `libs/LibKa0s/` and `tests/_kit/` — against that tag in the sibling checkout. So it moves in the
 **same commit** as the vendored bytes; a line and a payload that disagree is the drift the gate
