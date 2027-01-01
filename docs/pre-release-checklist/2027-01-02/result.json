@@ -2,9 +2,9 @@
   "schema": 1,
   "addon": "PanelMaster",
   "date": "2027-01-02",
-  "moment": "check",
+  "moment": "after-bump",
   "verdict": "ready",
-  "evaluated_head": "0435998b4ec9fa40481fa360a06271549e24ead3",
+  "evaluated_head": "6890250390b3f218a134f0b7a70e212dd317de5f",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -25,9 +25,9 @@
     "B9": "pass",
     "B10": "n/a",
     "B11": "block",
-    "B12": "owed",
+    "B12": "pass",
     "B13": "pass",
-    "B14": "owed",
+    "B14": "pass",
     "B15": "pass",
     "B16": "pass",
     "B17": "pass",
@@ -674,12 +674,24 @@
   ],
   "steps": [
     {
-      "id": "docs",
+      "id": "bump",
       "status": "done",
-      "head": "0435998b4ec9fa40481fa360a06271549e24ead3",
+      "head": "f578131ca17878e18514b46b1d80ddb4ece1d8b1",
       "commits": [
-        "0435998b4ec9fa40481fa360a06271549e24ead3"
+        "f578131ca17878e18514b46b1d80ddb4ece1d8b1"
       ]
+    },
+    {
+      "id": "publish",
+      "status": "done",
+      "head": "6890250390b3f218a134f0b7a70e212dd317de5f",
+      "commits": []
+    },
+    {
+      "id": "curseforge",
+      "status": "done",
+      "head": "6890250390b3f218a134f0b7a70e212dd317de5f",
+      "commits": []
     }
   ]
 }

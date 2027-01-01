@@ -1,181 +1,39 @@
 # PanelMaster: release checklist, 2027-01-02
 
-Last release: 2.2.0-release (2026-12-26), 79 commits since, merges included. HEAD 0435998b on feat/2026-12-30-pre-release. Moment: check. Standard v2.154.0.
+HEAD 68902503 on master. Moment: after-bump. Standard v2.154.0. Carried rows speak of the commit they were read at, and their lists are in the ready record: `git show f578131c^:docs/pre-release-checklist/2027-01-02/01_CHECKLIST.md`.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
-| releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty; after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0; on feat/2026-12-30-pre-release |
-| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:62 names v1.152.0 = the newest remote tag; tests/test_vendor_sync.lua, byte identity with that tag, is green in B4's gate |
-| releasing-§2.B3 | Standard reference current | pass | three places present; both quirks files stamped v2.154.0 = current |
-| releasing-§2.B4 | Four-suite battery | pass | The gate at HEAD 0435998b, in a clone of that commit: Total: 0 warnings / 0 errors in 102 files; Retail 1396 passed, 0 failed, 1 skipped, 1397 total (4 shards); Forever 1396 passed, 0 failed, 1 skipped, 1397 total (4 shards). The battery, docs/automated-tests/20270101-023125 for 2.3.0, still covers the tree (`holds --step tests` prints `holds`): only documents changed since |
-| releasing-§2.B5 | Interface numbers current | pass | PanelMaster.toc `120107, 16001`, the shape for Retail · Forever; Retail 120107 is the Live number the chain passed (`retail=120107`, worked out by a command, not the owner); Forever 16001 (`forever=16001`) = clients-§1; README badges match |
-| releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md present, both v2.154.0 |
-| releasing-§2.B7 | Loads clean on each client | pass | docs/smoke-tests.md:117 INSTALL-10, result at :122: `Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)`, both after the tag (2026-12-26) |
-| releasing-§2.B8 | No smoke debt since the last release | pass | 16 checks new since the tag, all cleared (`smoke.blocking` is empty); 14 of them by 886b978, on the owner's word of 2027-01-01 |
-| releasing-§2.B9 | No open critical or high bug | pass | `gh issue list --repo tusharsaxena/PanelMaster --state open --label bug` with severity:critical, then severity:high: both list nothing |
-| releasing-§2.B10 | Changed schema has an upgrade test | n/a | `NS.SCHEMA_VERSION` is 3 at the tag and at HEAD (core/Namespace.lua:17). core/Database.lua changed, so its diff was read: three debug calls and the reset snapshot around them; no migration step added |
-| releasing-§2.B11 | Changed hot paths have a fresh capture | block (waived by the owner 2027-01-01: "skip perf") | 736cac1 changes `stepFade` (modules/CanvasMouseover.lua:67), which the shared mouseover `OnUpdate` runs in normal play; there is no docs/perf-analysis/ bundle. The waiver is in the attempt file (5a0cad5). The reading is below |
-| releasing-§2.B12 | Version named everywhere | owed | after the bump |
-| releasing-§2.B13 | No doc drift outside the README | pass | The sync-docs analysis was run over the whole addon again on 2027-01-02. What it found wrong in the live docs is fixed in the commits named below the table |
-| releasing-§2.B14 | CurseForge page matches the repo | owed | docs/curseforge.json present at HEAD; the page is read after the bump (`/dev-copilot:wow-update-curseforge-project apply`) |
-| releasing-§2.B15 | Test and sim data re-looked at | pass | docs/automated-tests/20270101-023125/ANALYSIS.md, *Preview and simulation data*: Refreshed (41fb4db, b54424b). docs/test-sim/2026-12-31-3/03_FIX_LIST.md: "Nothing to fix.", no P1 row |
-| releasing-§2.B16 | README passes wow-readme check | pass | No finding. README.md has not changed since the last record. 288 lines, Usage 998 words (cap 1500), no sub-section over 300 |
-| releasing-§2.B17 | No open MUST deviation at Medium or above | pass | docs/audits/2026-12-31-2/ (standard v2.154.0): 3 findings, all graded Low |
-| releasing-§2.B18 | The log can explain a bug, no unsafe line | pass | docs/debug-coverage/2026-12-31-3/ (`holds --step debug` prints "holds"): no blocking row |
-| releasing-§2.W1 | Older smoke debt | warn | 4 older checks not cleared, a known number; the ids are in facts.json (`smoke.older_open`) |
-| releasing-§2.W2 | Open lesser bugs and enhancements | warn | bugs: medium 0, low 0; enhancements: 2 (#10, #11) |
-| releasing-§2.W3 | Screenshots older than the look | warn | newest media/screenshots commit 2026-12-27; later commits change the settings pages: 3e65bbc (Tool window scale), 96108a3, d9186c9, 037a909 (labels, percents, second anchor row), dea827b (Panel visibility), 736cac1 (two fade sliders). How a panel is drawn by default did not change. Showcase: captured at 89a8c47c (2026-12-12), 48 UI commits since. Re-run /dev-copilot:wow-screenshot-showcase to refresh the screenshots. |
-| releasing-§2.W4 | Nothing for players changed | pass | `pkgmeta.nothing_for_players` is false: core/, defaults/, modules/, settings/, libs/ and README.md changed |
-| releasing-§2.W5 | Seed lists checked against the current build | n/a | no docs/validate-seeds.md |
-| releasing-§2.W6 | Open MUST deviations graded Low | warn | 1 by the letter of the test, PM-044, and nothing in it is left to fix; the reading of all three is below |
-| releasing-§2.W7 | Noisy debug output, small gaps | warn | 2 open gaps, DC-1 and DC-2, both answered "leave" by the owner on 2026-12-31; no noise row |
+| releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty; on master; HEAD and origin/master are both 68902503 after `git fetch` |
+| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | carried from the ready record of 2027-01-02: CLAUDE.md:62 names v1.152.0 = the newest remote tag; tests/test_vendor_sync.lua, byte identity with that tag, is green in B4's gate |
+| releasing-§2.B3 | Standard reference current | pass | carried from the ready record of 2027-01-02: three places present; both quirks files stamped v2.154.0 = current |
+| releasing-§2.B4 | Four-suite battery | pass | The gate on this tree, in a clone (f578131c, the same tree as HEAD): Total: 0 warnings / 0 errors in 102 files; 1396 passed, 0 failed, 1 skipped, 1397 total (4 shards); 1396 passed, 0 failed, 1 skipped, 1397 total (4 shards). The battery docs/automated-tests/20270101-023125 for 2.3.0 still covers it (`holds --step tests` prints `holds`) |
+| releasing-§2.B5 | Interface numbers current | pass | carried from the ready record of 2027-01-02: PanelMaster.toc `120107, 16001`, the shape for Retail · Forever; Retail 120107 is the Live number the chain passed (`retail=120107`, worked out by a command, not the owner); Forever 16001 (`forever=16001`) = clients-§1; README badges match |
+| releasing-§2.B6 | Quirks catalogs current | pass | carried from the ready record of 2027-01-02: docs/midnight-quirks.md and docs/forever-quirks.md present, both v2.154.0 |
+| releasing-§2.B7 | Loads clean on each client | pass | carried from the ready record of 2027-01-02: docs/smoke-tests.md:117 INSTALL-10, result at :122: `Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)`, both after the tag (2026-12-26) |
+| releasing-§2.B8 | No smoke debt since the last release | pass | carried from the ready record of 2027-01-02: 16 checks new since the tag, all cleared (`smoke.blocking` is empty); 14 of them by 886b978, on the owner's word of 2027-01-01 |
+| releasing-§2.B9 | No open critical or high bug | pass | `gh issue list --repo tusharsaxena/PanelMaster --state open --label bug` with `severity:critical`, then `severity:high`: both list nothing |
+| releasing-§2.B10 | Changed schema has an upgrade test | n/a | carried from the ready record of 2027-01-02: `NS.SCHEMA_VERSION` is 3 at the tag and at HEAD (core/Namespace.lua:17). core/Database.lua changed, so its diff was read: three debug calls and the reset snapshot around them; no migration step added |
+| releasing-§2.B11 | Changed hot paths have a fresh capture | block (waived by the owner 2027-01-01: "skip perf") | carried from the ready record of 2027-01-02: 736cac1 changes `stepFade` (modules/CanvasMouseover.lua:67), which the shared mouseover `OnUpdate` runs in normal play; there is no docs/perf-analysis/ bundle. The waiver is in the attempt file (5a0cad5). The reading is below |
+| releasing-§2.B12 | Version named everywhere | pass | `PanelMaster.toc` and the README Version History top row (2027-01-02) say 2.3.0, and so does `core/Namespace.lua:7` |
+| releasing-§2.B13 | No doc drift outside the README | pass | Only the files changed since the ready record were looked at, 5 of them: each change is the version number (and its release date), the README row. None misstates the code |
+| releasing-§2.B14 | CurseForge page matches the repo | pass | The live project, read on authors.curseforge.com after the last save, against master at 68902503: all 19 fields `same` (`preview` false) |
+| releasing-§2.B15 | Test and sim data re-looked at | pass | carried from the ready record of 2027-01-02: docs/automated-tests/20270101-023125/ANALYSIS.md, *Preview and simulation data*: Refreshed (41fb4db, b54424b). docs/test-sim/2026-12-31-3/03_FIX_LIST.md: "Nothing to fix.", no P1 row |
+| releasing-§2.B16 | README passes wow-readme check | pass | carried from the ready record of 2027-01-02: No finding. README.md has not changed since the last record. 288 lines, Usage 998 words (cap 1500), no sub-section over 300 |
+| releasing-§2.B17 | No open MUST deviation at Medium or above | pass | carried from the ready record of 2027-01-02: docs/audits/2026-12-31-2/ (standard v2.154.0): 3 findings, all graded Low |
+| releasing-§2.B18 | The log can explain a bug, no unsafe line | pass | carried from the ready record of 2027-01-02: docs/debug-coverage/2026-12-31-3/ (`holds --step debug` prints "holds"): no blocking row |
+| releasing-§2.W1 | Older smoke debt | warn | carried from the ready record of 2027-01-02: 4 older checks not cleared, a known number; the ids are in facts.json (`smoke.older_open`) |
+| releasing-§2.W2 | Open lesser bugs and enhancements | warn | carried from the ready record of 2027-01-02: bugs: medium 0, low 0; enhancements: 2 (#10, #11) |
+| releasing-§2.W3 | Screenshots older than the look | warn | carried from the ready record of 2027-01-02: newest media/screenshots commit 2026-12-27; later commits change the settings pages: 3e65bbc (Tool window scale), 96108a3, d9186c9, 037a909 (labels, percents, second anchor row), dea827b (Panel visibility), 736cac1 (two fade sliders). How a panel is drawn by default did not change. Showcase: captured at 89a8c47c (2026-12-12), 48 UI commits since. Re-run /dev-copilot:wow-screenshot-showcase to refresh the screenshots. |
+| releasing-§2.W4 | Nothing for players changed | pass | carried from the ready record of 2027-01-02: `pkgmeta.nothing_for_players` is false: core/, defaults/, modules/, settings/, libs/ and README.md changed |
+| releasing-§2.W5 | Seed lists checked against the current build | n/a | carried from the ready record of 2027-01-02: no docs/validate-seeds.md |
+| releasing-§2.W6 | Open MUST deviations graded Low | warn | carried from the ready record of 2027-01-02: 1 by the letter of the test, PM-044, and nothing in it is left to fix; the reading of all three is below |
+| releasing-§2.W7 | Noisy debug output, small gaps | warn | carried from the ready record of 2027-01-02: 2 open gaps, DC-1 and DC-2, both answered "leave" by the owner on 2026-12-31; no noise row |
 
-## What changed since the last record (2027-01-01, at a1feb677)
+## B13: the files changed since the ready record
 
-Only documents. Every row but B1, B4, B13 and B16 is carried, and the facts behind them were read again for this record.
-
-- 0435998 Docs: last sync before 2.3.0 (three vendor lines, not two)
-
-## The last docs sync
-
-- CLAUDE.md said "the first of those two lines" of a block of three.
-- Note, not a finding, as on 2027-01-01: defaults/Profile.lua:51 calls the unlock outline gold.
-
-# The lists of the last record, carried
-
-Where these name a count, a line or a HEAD, they speak of a1feb677.
-
-## B7 and B8: cleared on 2027-01-01, after the day's first run
-
-INSTALL-10 on both clients, then FRAME-40, LOOK-34, FADE-14, PANEL-52 to PANEL-56, COMBAT-10, COMBAT-11, DIAG-37, DIAG-38,
-SKIN-50 and SKIN-51. All carry the owner's word of 2027-01-01.
-
-## B11: the changes since 2.2.0-release, read for hot paths
-
-- **modules/CanvasMouseover.lua, changed.** f699e92 moved the mouseover fade here from modules/Canvas.lua without changing
-  it. 736cac1 then changed `stepFade` (:67): the fade length is read from the panel's own settings instead of a constant,
-  and a length of 0 settles in one step. `updateMouseover` (:85) calls it for each panel with Fade unless hovered on, from
-  the shared `OnUpdate` (`mouseoverTick`, :118). The work per visit is the same two API calls. What can grow is how long the
-  every-frame phase lasts: up to 1 second after the cursor crosses a panel, where it was 0.3.
-- Not a hot path by releasing-§2.B11: the combat transitions (core/PanelMaster.lua, `OnRegenEnabled`;
-  modules/Canvas.lua, `RenderForCombat`) run once when a fight starts or ends, not through it. The perf suite holds them
-  (`combatEdge40`, `combatEdgeOwn40`), and COMBAT-10, COMBAT-11 and PANEL-55 cover them in game.
-- Not a hot path: the new debug lines (`PanelAttach.Trace`, `renderCounts`) build nothing while logging is off
-  (modules/PanelAttach.lua, `if not (NS.State and NS.State.debug) then return end`).
-- libs/LibKa0s: no changed line sets an `OnUpdate`, registers an event or fills a tooltip on a surface this addon
-  draws. OptionsSkinPicker.lua holds an `OnUpdate`, but the change is to where the window is placed. TooltipBlockRoles.lua
-  changes a tooltip block of a major this addon never calls; the same is true of Charts, Verdict, Export, SimPanel, Callout
-  and WaypointArrow. WidgetsSaveBox.lua is new, and nothing here calls it.
-- The offline suite cannot stand in for the capture. `hoverFade10` passes there.
-- A capture by performance-§7 cannot be taken as the addon stands: docs/ARCHITECTURE.md ratifies having no `/pm perf`
-  (performance-§1). The owner waived B11 for this release on 2027-01-01, in the words "skip perf".
-
-## B13: what was read
-
-- The docs step last ran at 251e7a1 and found nothing else. Files changed since, outside dated bundles:
-  docs/data-flow.md, docs/rendering.md, docs/settings-panel.md, docs/smoke-tests.md, docs/automated-tests/RESULTS.md,
-  settings/Schema.lua, tests/perf.lua, tests/test_settings_layout.lua and README.md. Each diff was read against the code.
-- Counts: docs/test-cases.md equals a fresh `lua tests/run.lua --list`; 102 linted files (docs/testing.md:23) match.
-- Every file in docs/ has a row in the documentation map, every relative link in the live docs resolves, and no comment
-  names a line past the end of its file. No function was added since 251e7a1, so there is no new dead export.
-- Read and not drift: docs/automated-tests/RESULTS.md links a `perf.json` the runner never wrote. The file is generated and
-  the words are the kit's, so the fix belongs in LibKa0s.
-- Read and not drift: the comment at defaults/Profile.lua:51 still says "gold outline". It names no path,
-  line or symbol, so the citation check does not cover it, and no player reads it. Worth one word when the file is next open.
-
-## B16: the Usage counter
-
-(lead) 0; Getting started 269; The Panels page 240; Target frames 120; The General page and profiles 193; Skins 151;
-configuration line 25 (README.md:132); total 998. No table lines, no numbered list, no angle-bracket placeholder; the Tests
-badge (1396/1396) equals docs/test-cases.md; every slash verb named is a row of `NS.COMMANDS`.
-
-## W2: open enhancements
-
-- #11 Let players supply their own artwork via a companion addon folder
-- #10 Ship bundled artwork as optional download packs to cut download size
-
-## W6: the audit's three findings, read at HEAD
-
-- PM-074: closed by 067e908. tests/perf.lua holds `tabAccentbar` at 488300 bytes (478676 measured) and `tabLabel` at 738100
-  (723596 measured), about 2% each.
-- PM-075: closed by 5fdf5fa. settings/Schema.lua:99 names no color.
-- PM-044: fixed by 251e7a1 (docs/midnight-quirks.md:344 and :347, docs/testing.md:23 and :511). That commit's subject does
-  not open with the id, so the test of releasing-§2.B17 cannot call it closed. Nothing is left to do.
-
-## W7: small gaps left open
-
-- DC-1 (modules/PanelLabel.lua:127): a label font the client refuses leaves no line. Left by the owner, 2026-12-31.
-- DC-2 (modules/Registry.lua:731, :738, :843, :845, :879): five refusals do not name the panel. Left by the owner, 2026-12-31.
-
-Counts of that bundle, measured headless: 157 lines in a normal session, 0 in a steady state of 100 passes, 62 in the report.
-
-## Commits since 2.2.0-release
-
-- a1feb67 Record release checklist 2027-01-01
-- 886b978 Smoke tests: the open release checks passed, the owner's word 2027-01-01
-- 5a0cad5 Pre-release: the owner waives the in-game capture for this release, 2027-01-01
-- afe2593 Record release checklist 2027-01-01
-- 56b4ce6 Record automated tests 20270101-023125 for 2.3.0
-- 436a888 TEST-SIM: re-look at the unlock view after PM-075, with nothing to fix
-- 0585c8f DEBUG: check the debug output after PM-075, with nothing new to fix
-- b97b0a6 SETTINGS: review the settings after PM-075, with nothing to rule on
-- 067e908 PM-074: bring the Accent bar and Label tab byte ceilings down to what they use now
-- 5fdf5fa PM-075: stop calling the unlock outline gold, which only Ka0s Default draws
-- 1bb8797 Pre-release: the owner's answers to the last list, 2026-12-31
-- 251e7a1 Docs sync 2026-12-31: Interface 120107 in the quirks page, 102 linted files and 64 suites
-- b54424b TS-1: check that a panel made or renamed while unlocked is outlined under its new name
-- 08f4f3d DEBUG: check the debug output at LibKa0s v1.152.0, two small findings awaiting rulings
-- 86f5627 SETTINGS: review the settings against standard v2.154.0, with nothing to rule on
-- d4849c0 Audit 2026-12-31, second run: standard v2.154.0, minor deviations, three small findings
-- 139226e Quirks catalogs restamped to the standard's v2.154.0
-- 2d99d24 SB-SET: LibKa0s v1.152.0, and the Panels page's text boxes are plain again
-- 884b9a1 README: name Tool window scale, and say unlocking overrides either visibility setting
-- fe92ade Docs sync 2026-12-31: bring the docs up to the code and fix four stale comment citations
-- 41fb4db TS-1 + TS-2: check the unlock view with a panel's own visibility and its own fade-out
-- 0c464b5 DEBUG: check the debug output again after the fixes, with nothing to fix
-- c2e7125 DC-10: list the five flows left untraced on purpose, with smoke row DIAG-38
-- f7b491b DC-9: an unlock or lock of every panel is one log line
-- 972eee2 DC-8: say when the skin picker is held, queued, shown or closed
-- e3a1305 DC-7: log the refusals that only reached chat
-- 5fc412a DC-6: name artwork that is not installed any more
-- 6c11270 DC-4 + DC-5: say what became of an attached panel's target frame
-- 57a8c45 DC-3: say in the repaint line why panels are hidden
-- 6cfa473 DC-1 + DC-2: build nothing for a debug line while logging is off
-- 83b49a5 SETTINGS: review the settings again after the changes, with nothing to rule on
-- d9f2163 SETTINGS D-4, D-13: record what is fixed by design, and close the bundle of 2026-12-30
-- 037a909 SETTINGS D-8, D-11: the two text boxes left over state their default too
-- 736cac1 SETTINGS D-3: the hover fade's two durations are the player's to set, per panel
-- dea827b SETTINGS D-2: a panel can be shown only in combat, or only out of it
-- d9186c9 SETTINGS D-1, D-7 to D-12: the Panels page says its units, defaults and needs, and grays what does nothing
-- 96108a3 SETTINGS D-5, D-6: Moving panels and New panels state their unit and default
-- 4dc5d6b SETTINGS: record the thirteen rulings and the final layout
-- e2f87bb PM-059: cite the unlock's empty line by function name
-- 5964087 PM-071: name the pre-release record store and call the settings-rework store history
-- 2f46ff6 PM-044: list the fourth timer, and name the event list instead of a count
-- f699e92 PM-070: peel the mouseover fade and the /pm profile suite, track the other large files
-- fda3c1a PM-069: start the world-entry and combat-exit work a frame later
-- e1be9cd PM-072: the disabled-state test fires every registered event
-- 813d34e Audit 2026-12-31: standard v2.153.1, minor deviations, one new (PM-073, perf ceiling)
-- dfaf584 SB-PM-02: the Panels page's text boxes store on Enter or Save and show whether they did
-- 38a6c55 SB-PM-01: re-vendor LibKa0s v1.151.0
-- 2007c9b Pre-release: LibKa0s findings filed upstream
-- 5372fb5 Pre-release: the owner's answers of 2026-12-31
-- 0d93c9b Record release checklist 2026-12-31
-- 7449ab6 README check 2026-12-30: one question, Tool window scale is not named
-- 0aad1b7 Docs sync 2026-12-30: counts, color fields, vendoring and debug lines match the code
-- c9a5ea0 Test and sim re-look 2026-12-30: the unlock view is current, nothing to fix
-- 4247170 docs(debug): debug coverage bundle, 2026-12-30, ten findings awaiting rulings
-- dd54b76 Settings review 2026-12-30: 13 decisions, awaiting rulings
-- 18f5a4c Audit 2026-12-30: standard v2.153.1, minor deviations, six questions
-- a80d23b Re-vendor LibKa0s v1.150.0
-- 18ef991 Docs: quirks catalog at standard v2.153.1, with the right AbbreviateNumbers call
-- a3a96c4 R2-PM: re-vendor LibKa0s v1.149.0 and name this addon's own tool windows
-- bccc3bf Smoke: the owner passed the 2 checks of the 2026-12-28 issue batch
-- 3e65bbc RV-PM: re-vendor LibKa0s v1.148.0 and add Tool window scale
-- 37c1c79 Link the README's License, Standard and Tests badges (LibKa0s#174)
-- 9d8400f Re-vendor LibKa0s v1.145.0: no change in game
-- 57d4b50 Re-vendor LibKa0s v1.144.0: WebP is binary, no change in game
-- 742ca7e README: the artwork image follows the new showcase upload
-- 0a27511 Showcase: publish to CurseForge
-- 2a40575 Showcase: render the deck
-- f15e5af Re-vendor LibKa0s v1.143.0: no visible change
+- `PanelMaster.toc`
+- `README.md`
+- `core/Database.lua`
+- `core/Namespace.lua`
+- `docs/smoke-tests.md`

@@ -1,20 +1,20 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/PanelMaster",
   "addon": "PanelMaster",
-  "head": "0435998b4ec9fa40481fa360a06271549e24ead3",
+  "head": "6890250390b3f218a134f0b7a70e212dd317de5f",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
     "slug": "tusharsaxena/PanelMaster"
   },
   "branch": {
-    "current": "feat/2026-12-30-pre-release",
+    "current": "master",
     "default": "master",
     "dirty": [],
     "record": [],
-    "upstream": null,
-    "ahead": null,
-    "behind": null,
+    "upstream": "origin/master",
+    "ahead": 0,
+    "behind": 0,
     "note": "ahead/behind are as of the last fetch; the command fetches first"
   },
   "tag": {
@@ -24,11 +24,25 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 70,
+  "commits_since_tag": 72,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 413,
     "since_tag": [
+      {
+        "id": "INSTALL-2",
+        "line": 83,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner-marked 2026-10-10)",
+            "state": "cleared",
+            "date": "2026-10-10"
+          }
+        ],
+        "why": "id line changed since tag"
+      },
       {
         "id": "FRAME-40",
         "line": 326,
@@ -252,6 +266,20 @@
           }
         ],
         "why": "new since tag"
+      },
+      {
+        "id": "FOREVER-2",
+        "line": 1994,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "passed (owner, 2026-11-08)",
+            "state": "cleared",
+            "date": "2026-11-08"
+          }
+        ],
+        "why": "id line changed since tag"
       }
     ],
     "blocking": [],
@@ -322,10 +350,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.2.0",
+    "toc": "2.3.0",
     "at_tag": "2.2.0",
-    "readme_top": "2.2.0",
-    "readme_top_date": "2026-12-26"
+    "readme_top": "2.3.0",
+    "readme_top_date": "2027-01-02"
   },
   "proposal": {
     "base": "2.2.0",
@@ -358,6 +386,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "f578131ca1",
+        "subject": "Release 2.3.0",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "22461fe29c",
+        "subject": "Record release checklist 2027-01-02",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "0435998b4e",
         "subject": "Docs: last sync before 2.3.0 (three vendor lines, not two)",
@@ -831,6 +871,13 @@
         ]
       },
       {
+        "path": "core/Namespace.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
         "path": "core/PanelMaster.lua",
         "vendored": false,
         "debug_named": false,
@@ -1215,7 +1262,8 @@
       "file": "core/Namespace.lua"
     },
     "files_changed": [
-      "core/Database.lua"
+      "core/Database.lua",
+      "core/Namespace.lua"
     ],
     "evidence": [],
     "note": "changed=null means migration or database files changed with no clear step; the command reads the diff (releasing-§2.B10)"
@@ -1223,6 +1271,11 @@
   "screenshots": {
     "last_commit_date": "2026-12-27",
     "visual_candidates": [
+      {
+        "sha": "f578131ca1",
+        "date": "2027-01-02",
+        "subject": "Release 2.3.0"
+      },
       {
         "sha": "5fdf5fa01f",
         "date": "2026-12-31",
@@ -1383,6 +1436,7 @@
       "core/Database.lua",
       "core/DebugLogSetup.lua",
       "core/LifecycleSetup.lua",
+      "core/Namespace.lua",
       "core/PanelMaster.lua",
       "core/SkinSetup.lua",
       "defaults/Profile.lua",
