@@ -37,14 +37,21 @@ local function announce(what)
   if NS.bus then NS.bus:SendMessage(S.MSG.SETTINGS, what) end
 end
 
--- The sentence every Moving panels tooltip ends on (options-ui-§21: a location string reads
+-- The sentence every Moving panels tooltip closes its words with, before its default sentence
+-- (options-ui-§32) and any "Needs ..." tail (options-ui-§21: a location string reads
 -- "<Page> > <Tab>", ASCII " > ", and "the General page" because the Panels page has a General tab).
 local MOVING_NOTE = "These only matter while panels are unlocked: untick Lock frame on the General "
   .. "page > Master controls, or tick Unlock this panel on Panels > General."
 
--- The sentence every New panels tooltip ends on: the other half of the create box's pointer
--- (settings/PanelEditor.lua), because the defaults and the act that uses them are on two pages.
+-- The sentence every New panels tooltip closes its words with: the other half of the create box's
+-- pointer (settings/PanelEditor.lua), because the defaults and the act that uses them are on two pages.
 local MADE_NOTE = "Panels are made on the Panels page."
+
+-- Default frame strata's own sentences and its default, apart, because S:InstallStrataTooltip puts the
+-- library's strata text between the two (options-ui-§32 wants the default after what the row does).
+local STRATA_WORDS = "A newly created panel starts in this layer; existing panels are not touched. "
+  .. MADE_NOTE
+local STRATA_DEFAULT = " Default: LOW."
 
 S.Schema = {
   -- ── Moving panels ──
@@ -62,7 +69,7 @@ S.Schema = {
   -- "Unlock panels" used to lead this tab. It is `Lock frame` on the Master controls tab now
   -- (options-ui-§15), un-inverted: the canonical row says LOCKED and this addon's state says
   -- UNLOCKED, and one of the two had to give. The four rows below still only mean anything while
-  -- the panels are unlocked, which is why each tooltip ends on MOVING_NOTE: the switch is a fixed
+  -- the panels are unlocked, which is why each tooltip carries MOVING_NOTE: the switch is a fixed
   -- element of another tab, so the cross-reference is what bridges the split.
   --
   -- "Recover panels" is not on this tab any more. It is the Master controls tab's `leadButton`
@@ -72,7 +79,7 @@ S.Schema = {
   { path = "settings.showLabels", default = true, type = "bool",
     group = "Moving panels", label = "Show names while unlocked",
     tooltip = "Print each panel's name across the middle of it while panels are unlocked. "
-      .. MOVING_NOTE,
+      .. MOVING_NOTE .. " Default: on.",
     onChange = function() announce("showLabels") end },
 
   -- Promoted from the hardcoded C.UNLOCK_OUTLINE_PX, which was 2 and still is: the default IS the
@@ -88,9 +95,9 @@ S.Schema = {
   { path = "settings.unlockOutlineSize", default = 2, type = "number",
     min = C.MIN_UNLOCK_OUTLINE, max = C.MAX_UNLOCK_OUTLINE, step = 1,
     fmt = "%d px",
-    group = "Moving panels", label = "Unlock outline thickness",
-    tooltip = "How thick the gold outline around an unlocked panel is, in UI units. Raise it if "
-      .. "you are hunting for a small panel on a busy screen. " .. MOVING_NOTE,
+    group = "Moving panels", label = "Unlock outline thickness (px)",
+    tooltip = "How thick the outline around an unlocked panel is, in pixels. Raise it if "
+      .. "you are hunting for a small panel on a busy screen. " .. MOVING_NOTE .. " Default: 2 px.",
     validate = function(v)
       return type(v) == "number" and v >= C.MIN_UNLOCK_OUTLINE and v <= C.MAX_UNLOCK_OUTLINE
     end,
@@ -102,16 +109,19 @@ S.Schema = {
   -- keeps its announce because U:Decorate reads it, and Decorate only ever runs from a render.
   { path = "settings.snapToGrid", default = true, type = "bool",
     group = "Moving panels", label = "Snap to grid",
-    tooltip = "Round a dragged panel's position to the grid size beside this. " .. MOVING_NOTE },
+    tooltip = "Round a dragged panel's position to the grid size beside this. " .. MOVING_NOTE
+      .. " Default: on." },
 
   -- Declared immediately after the switch that modes it, so the flow engine puts the two on ONE
   -- line and the reader sets the mode and its size without moving down a row.
   { path = "settings.gridSize", default = 4, type = "number",
     min = C.MIN_GRID, max = C.MAX_GRID, step = 1,
     fmt = "%d px",   -- grid → "4 px" in the slash list/get output (slash-commands-§5)
-    group = "Moving panels", label = "Grid size",
-    tooltip = "The grid a dragged panel snaps to, in UI units. Ignored when snapping is off. "
-      .. MOVING_NOTE,
+    group = "Moving panels", label = "Grid size (px)",
+    tooltip = "The grid a dragged panel snaps to, in pixels. " .. MOVING_NOTE
+      .. " Default: 4 px. Needs Snap to grid.",
+    -- Grayed while the switch beside it is off (options-ui-§32): nothing reads the grid then.
+    disabledIf = function() return NS.db.profile.settings.snapToGrid == false end,
     validate = function(v) return type(v) == "number" and v >= C.MIN_GRID and v <= C.MAX_GRID end },
 
   -- ── New panels ──
@@ -127,31 +137,30 @@ S.Schema = {
   { path = "settings.defaultWidth", default = 240, type = "number",
     min = C.MIN_SIZE, max = C.MAX_SIZE, step = 1,
     fmt = "%d px",
-    group = "New panels", label = "Default width",
+    group = "New panels", label = "Default width (px)",
     tooltip = "How wide a newly created panel starts. Existing panels are not touched. "
-      .. MADE_NOTE,
+      .. MADE_NOTE .. " Default: 240 px.",
     validate = function(v) return type(v) == "number" and v >= C.MIN_SIZE and v <= C.MAX_SIZE end },
 
   { path = "settings.defaultHeight", default = 120, type = "number",
     min = C.MIN_SIZE, max = C.MAX_SIZE, step = 1,
     fmt = "%d px",
-    group = "New panels", label = "Default height",
+    group = "New panels", label = "Default height (px)",
     tooltip = "How tall a newly created panel starts. Existing panels are not touched. "
-      .. MADE_NOTE,
+      .. MADE_NOTE .. " Default: 120 px.",
     validate = function(v) return type(v) == "number" and v >= C.MIN_SIZE and v <= C.MAX_SIZE end },
 
   { path = "settings.defaultStrata", default = "LOW", type = "string",
     group = "New panels", label = "Default frame strata", values = C.STRATA_OPTIONS,
-    -- The row-specific sentence only. S:InstallStrataTooltip appends the library's one strata
-    -- tooltip (O.StrataTooltip, frame-layering-§1), which states the tiers for the collection.
-    tooltip = "A newly created panel starts in this layer; existing panels are not touched. "
-      .. MADE_NOTE,
+    -- The row's own words only. S:InstallStrataTooltip puts the library's one strata tooltip
+    -- (O.StrataTooltip, frame-layering-§1), which states the tiers for the collection, before the default.
+    tooltip = STRATA_WORDS .. STRATA_DEFAULT,
     validate = function(v) return NS.Util.IsStrata(v) end },
 
   { path = "settings.defaultAlpha", default = 1.0, type = "number", min = 0, max = 1, step = 0.05,
-    fmt = "%.2f",
+    fmt = "%.2f", isPercent = true,   -- the slider reads a percent; `/pm get` keeps the stored 0 to 1
     group = "New panels", label = "Default opacity",
-    tooltip = "The opacity a newly created panel starts at. " .. MADE_NOTE,
+    tooltip = "The opacity a newly created panel starts at. " .. MADE_NOTE .. " Default: 100%.",
     validate = function(v) return type(v) == "number" and v >= 0 and v <= 1 end },
 
   -- ── Skin ──
@@ -668,8 +677,7 @@ function S:InstallStrataTooltip(H)
   if type(tip) ~= "string" or tip == "" then return false end
   for _, row in ipairs(S.Schema) do
     if row.path == "settings.defaultStrata" then
-      row.__ownTooltip = row.__ownTooltip or row.tooltip
-      row.tooltip = row.__ownTooltip .. " " .. tip
+      row.tooltip = STRATA_WORDS .. " " .. tip .. STRATA_DEFAULT
       return true
     end
   end
@@ -937,8 +945,8 @@ function S:ReadPath(root, path) return SchemaLib.Read(root, path) end
 S.BulkBegin, S.BulkEnd = R.BulkBegin, R.BulkEnd
 
 -- A profile reset's row count. AceDB fires OnProfileReset AFTER it has replaced the profile, so the
--- rows it changed can only be counted against a picture taken before: Sl:DoResetAll takes one, and
--- the handler compares. The Profiles page's own Reset Profile takes none, and its line carries no
+-- rows it changed can only be counted against a picture taken before: Sl:DoResetAll takes one while
+-- logging is on, and the handler compares. The Profiles page's own Reset Profile takes none, and its line carries no
 -- count (debug-logging-§10: the count MAY be omitted where it is not cheap). Session-only rows live
 -- in NS.State, which AceDB never sees, so the profile reset changes none of them and the count
 -- skips them; the OnProfileReset handler sweeps them afterwards, inside a bracket, which keeps them

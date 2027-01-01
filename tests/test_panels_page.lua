@@ -55,7 +55,7 @@ test("Panels page: only the active tab's controls are built", function()
   local ctx = freshPanelsCtx()
 
   local position = labelsOfTab(ctx, "Size and position")
-  assertTrue(position["Width"], "the Size and position tab did not build Width")
+  assertTrue(position["Width (px)"], "the Size and position tab did not build Width")
   assertTrue(position["Panel scale"], "the Size and position tab did not build Panel scale")
   -- #15: the level was CLI-only; the slider sits under Frame strata so the two layer controls read
   -- together.
@@ -208,19 +208,13 @@ test("Panels page: the create box is labeled for the act, not for its contents",
   NS.Registry:DeleteAll()
 end)
 
--- The Visibility block's LAYOUT on General, not just its contents. The two sliders are
--- the same question asked twice -- how visible, and how visible while the cursor
--- is elsewhere -- both 0..1, and they belong side by side where a reader can
--- compare them. The switch that decides whether the second one applies at all
--- goes underneath, on its own line.
+-- The Visibility block's LAYOUT on General, not just its contents. The switch leads the row it governs
+-- (docs/settings/2026-12-30, D-7): Fade unless hovered, then Faded opacity, on one line. Panel opacity
+-- applies either way and sits on the line above. The two opacities used to share a line with the switch
+-- under them, so the switch came after a row that did nothing until it was ticked.
 --
--- It was the other arrangement: Panel opacity alone on the first row, then Faded
--- opacity paired with the checkbox. That put the two numbers on different lines
--- and gave the checkbox a slider to look like a companion to.
---
--- red under: pairing either slider with the checkbox again, or splitting the two
--- sliders across rows.
-test("Panels page: the two opacity sliders share a row, and the switch is below", function()
+-- red under: Faded opacity back beside Panel opacity, or before its switch.
+test("Panels page: Fade unless hovered leads Faded opacity on its line, below Panel opacity", function()
   NS.Registry:DeleteAll()
   local rec = NS.Registry:New("Faded")
   E.__setSelectedID(rec.id)
@@ -250,8 +244,9 @@ test("Panels page: the two opacity sliders share a row, and the switch is below"
   assertTrue(fadedRow ~= nil, "the tab did not build Faded opacity")
   assertTrue(switchRow ~= nil, "the tab lost the mouseover switch")
 
-  assertTrue(panelRow == fadedRow, "the two opacity sliders must share one row")
-  assertFalse(switchRow == panelRow, "the switch must not sit beside a slider")
+  assertTrue(switchRow == fadedRow, "the faded opacity must sit beside the switch it needs")
+  assertEqual(switchRow.children[1].labelText, "Fade unless hovered", "the switch must lead its line")
+  assertFalse(panelRow == switchRow, "Panel opacity applies with the fade off, so it is not on its line")
 
   NS.Registry:DeleteAll()
   E.__setSelectedID(nil)
@@ -534,7 +529,7 @@ test("Panels page: the strip is drawn with ZERO panels, and the empty state is c
   -- Asked of a control the FIRST tab draws, which is what an editor built against no record would
   -- have produced. It used to ask about "Panel name", and that question stopped being able to fail
   -- when the name box moved into the band: no tab render draws it at all now.
-  assertFalse(labels["Width"] == true, "an editor was built for a registry with no panels")
+  assertFalse(labels["Width (px)"] == true, "an editor was built for a registry with no panels")
 
   -- The acts are TAB CONTENT now, so with no panel they are absent rather than disabled: there is
   -- no record for them to act on, and the empty state is what the tab draws in their place. What
@@ -823,7 +818,7 @@ end)
 -- of docs/test-sim/2026-12-14/). The set-membership case above cannot see that path.
 -- red under: A.Prepare / A.Pads reading the stored record (NS.Registry:Get(rec.id)) in place of the
 -- record it is handed, which would leave the frame where the stored padding put it until release.
-test("Panels page: dragging Left padding re-anchors an attached panel live and writes once, on release",
+test("Panels page: dragging Left padding (px) re-anchors an attached panel live and writes once, on release",
   function()
   local dock = T.mocks.CreateFrame("Frame", "PMTestPadDock")
   dock:SetSize(300, 120)
@@ -834,7 +829,7 @@ test("Panels page: dragging Left padding re-anchors an attached panel live and w
     NS.Registry:Set(rec.id, "attachTo", "PMTestPadDock")
     local f = assert(NS.Canvas:FrameFor(rec.id), "the panel has no frame to preview on")
     assertTrue(f.__attached == dock, "the panel did not attach to its target")
-    local left = slider("Left padding")
+    local left = slider("Left padding (px)")
     local sets, msgs = countWrites(function()
       for _, v in ipairs({ 4, 9, 15 }) do
         left:__fire("OnValueChanged", v)
@@ -868,7 +863,7 @@ test("Panels page: a live preview of an unlocked panel keeps its outline and its
   local movable
   rawset(f, "SetMovable", function(_, on) movable = on end)
   local ok, err = pcall(function()
-    slider("Width"):__fire("OnValueChanged", stored + 40)
+    slider("Width (px)"):__fire("OnValueChanged", stored + 40)
     assertEqual(f.__spec.width, stored + 40, "the preview did not paint the new width")
     for side, tex in pairs(f.overlay.edges) do
       assertTrue(tex:IsShown(), "the preview hid the outline's " .. side .. " edge")
@@ -888,7 +883,7 @@ end)
 
 test("Panels page: dragging Width paints the frame live and writes once, on release", function()
   local rec, _, slider = positionTab("Drag preview")
-  local width = slider("Width")
+  local width = slider("Width (px)")
   local stored = NS.Registry:Get(rec.id).width
   local f = assert(NS.Canvas:FrameFor(rec.id), "the panel has no frame to preview on")
 
@@ -933,7 +928,7 @@ end)
 test("Panels page: the debounce waits while the button is held, and a repaint does not snap the slider",
   function()
   local rec, _, slider = positionTab("Held drag")
-  local height = slider("Height")
+  local height = slider("Height (px)")
   local stored = NS.Registry:Get(rec.id).height
   local held = true
   local realDown = rawget(_G, "IsMouseButtonDown")
@@ -1036,7 +1031,7 @@ test("Panels page: a re-shown body re-reads every value it shows", function()
   local click = stripClick(ctx)
   local width
   for _, w in ipairs(T.mocks.LibStub("AceGUI-3.0", true).__created) do
-    if w.labelText == "Width" then width = w end
+    if w.labelText == "Width (px)" then width = w end
   end
   assertTrue(width ~= nil, "Size and position drew no Width slider")
   click("General")

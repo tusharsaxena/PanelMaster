@@ -32,8 +32,8 @@ local addonName, NS = ...
 --
 -- ── WHAT STANDS DOWN, AND WHAT SURVIVES ─────────────────────────────────────────
 --
--- Stands down (NS.StandDown below): the renderer's three bus subscriptions, the three game events
--- core/PanelMaster.lua registers, the shared 10Hz mouseover OnUpdate, and every panel frame -- the
+-- Stands down (NS.StandDown below): the renderer's three bus subscriptions, the game events
+-- in STAND_UP_EVENTS below, the shared 10Hz mouseover OnUpdate, and every panel frame -- the
 -- last one AT THE SOURCE, through the rung modules/Canvas.lua:Render consults, never by an
 -- imperative sweep of Hide(). A hidden frame comes back: a combat transition, a profile switch or a
 -- settings change re-renders it, and an addon that hides imperatively is visibly running again
@@ -69,8 +69,8 @@ local addonName, NS = ...
 
 local Lifecycle = LibStub and LibStub("LibKa0s-Lifecycle-1.0", true)
 
--- The three game events NS.StandUp registers, as { event, handler method } in registration order.
--- NS.StandDown unregisters the same three by name.
+-- The game events NS.StandUp registers, as { event, handler method } in registration order.
+-- NS.StandDown unregisters each of them by name.
 local STAND_UP_EVENTS = {
   { "PLAYER_ENTERING_WORLD", "OnEnterWorld" },
   { "PLAYER_REGEN_ENABLED",  "OnRegenEnabled" },
@@ -94,6 +94,36 @@ function NS.IsAddonEnabled()
   return NS.Schema:Get(NS.Schema.ENABLED_PATH) ~= false
 end
 
+-- ── Work owed to the frame after an event (performance-§13) ─────────────────────
+-- The frames of PLAYER_ENTERING_WORLD and PLAYER_REGEN_ENABLED already carry every addon's own work,
+-- so what this addon owes at those edges starts a frame later: the loading screen's repaint and the
+-- held unlock (core/PanelMaster.lua), and the first-run skin picker held by a fight
+-- (core/SkinSetup.lua). Each start is a handle kept here by key, so asking twice in a frame starts
+-- once, and NS.StandDown cancels whatever is still owed (slash-commands-§7: no bare C_Timer.After).
+local nextFrame = {}
+
+--- Cancel the start owed under `key`, or every one of them without a key.
+function NS.CancelNextFrame(key)
+  for k, handle in pairs(nextFrame) do
+    if key == nil or k == key then
+      handle:Cancel()
+      nextFrame[k] = nil
+    end
+  end
+end
+
+--- Run `fn` on the next frame, in place of a start still owed under the same `key`. A stood-down
+--- addon owes nothing, so it arms nothing. Without C_Timer.NewTimer, `fn` runs at once.
+function NS.NextFrame(key, fn)
+  NS.CancelNextFrame(key)
+  if NS.Lifecycle and NS.Lifecycle:IsDown() then return end
+  if not (C_Timer and C_Timer.NewTimer) then fn() return end
+  nextFrame[key] = C_Timer.NewTimer(0, function()
+    nextFrame[key] = nil
+    fn()
+  end)
+end
+
 --- Tear the addon's FEATURES down. Called by the latch on the empty -> non-empty edge, and never
 --- directly: a caller that reaches past the latch is the bare stand-up/stand-down the latch exists
 --- to make unreachable.
@@ -104,6 +134,8 @@ end
 --- does the bus subscription go, because a RenderAll after the teardown would be a render nothing
 --- asked for.
 function NS.StandDown()
+  -- First, so no start owed to the next frame can run after the teardown.
+  NS.CancelNextFrame()
   if NS.Canvas then
     NS.Canvas:RenderAll()
     NS.Canvas:Disable()
@@ -135,7 +167,7 @@ end
 
 --- Build the addon's features back, FROM CURRENT STATE and never from a snapshot taken on the way
 --- down (performance-§6). Nothing here reads a saved registration list: it registers the
---- three STAND_UP_EVENTS above (core/PanelMaster.lua's OnEnable registers none itself: it calls
+--- STAND_UP_EVENTS above (core/PanelMaster.lua's OnEnable registers none itself: it calls
 --- this function when the latch is up), re-subscribes the renderer, and repaints
 --- from the registry and the settings AS THEY ARE NOW -- so a panel created, a setting changed or a
 --- profile switched while the addon was off comes back correct rather than stale.

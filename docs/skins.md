@@ -36,8 +36,8 @@ addon draws).
   HUD style reset**, so no skin and no upgrade restyles a saved layout. New panels start from the
   template, not the skin (D2), and the template's look is the player's content too (the owner's
   U-23, 2026-11-20). From LibKa0s v1.108.0 the composers add a *Use the skin's ...* companion to
-  every block unless the host opts out (ruling R-2), so the Panels editor's three composed blocks
-  (the panel's border, the accent bar's fill and its border) pass `fromSkin = false` and draw the
+  every block unless the host opts out (ruling R-2), so the Panels editor's four composed blocks
+  (the panel's border, the accent bar's fill and its border, and the label's font) pass `fromSkin = false` and draw the
   rows they drew before (`tests/test_options_groups.lua` holds it). StaticPopups, GameTooltip's frame, `ColorPickerFrame` and the
   minimap button stay stock (skinning-§7), though the lines the library writes on the button's
   tooltip follow the skin (LibKa0s v1.85.0); chat lines keep their colors (X7); the console keeps
@@ -46,7 +46,7 @@ addon draws).
 - **The first-run skin picker.** `NS.MaybeShowSkinPicker` shows the library's `O.SkinPicker` while
   the profile's `skin.pickerSeen` is false and the latch is up: once per session two seconds after
   the first `PLAYER_ENTERING_WORLD`, and after every profile event; in combat it waits for
-  `PLAYER_REGEN_ENABLED`. It is titled *Choose a skin*, with this addon's label (`NS.BRAND`, from
+  `PLAYER_REGEN_ENABLED` and shows a frame later. It is titled *Choose a skin*, with this addon's label (`NS.BRAND`, from
   `RegisterOwner`) on its own line above the dropdown (the library's `frame.ownerLabel`). Its eye is the **unlock
   mode** (`spec.preview`, LibKa0s OptionsSkinPicker 11, R6-PV of Ka0sAddonsCommonTasks
   `docs/2026-11-03-SMOKE_ROUND6/`, which overturned the no-eye ruling X6): the addon has no window

@@ -650,6 +650,21 @@ end
 -- the way settings/PanelEditor.lua publishes E.__pageActions for its peeled tabs.
 Artwork.__resolve = resolve
 
+--- Name the artwork a panel asks for and is drawn without, once per name (debug-logging-§8): a pack
+--- that was removed, or Custom with no path. Called by the paint for a panel with no art spec
+--- (modules/Canvas.lua), never by the resolve, which the diagnostics report runs too.
+function Artwork.TraceMissing(rec)
+  local id = rec.artTexture
+  if type(id) ~= "string" or id == "" or id == C.ARTWORK_NONE then return end
+  if id == C.ARTWORK_CUSTOM then
+    -- A path that is there and drew nothing is the panel's size, not the artwork.
+    if resolve(rec) then return end
+    NS.DebugOnce("artwork", id, "Canvas", "custom artwork has no path: drawn without it")
+  elseif not Artwork.Entry(id) then
+    NS.DebugOnce("artwork", id, "Canvas", "artwork '%s' not found: drawn without it", id)
+  end
+end
+
 -- ── Dropdown list ───────────────────────────────────────────────────────────────
 
 -- The ordered option list: "None" first, the catalog in category-then-label order, "Custom" last.

@@ -280,7 +280,7 @@ function Compat.FetchFont(name)
   local path = type(name) == "string" and LSM:Fetch("font", name, true)
   if path then return path end
   if NS.DebugOnce then
-    NS.DebugOnce("font", name, "Canvas", "font '%s' not found: drawn as %s", tostring(name),
+    NS.DebugOnce("font", name, "Canvas", "font '%s' not found: drawn as %s", name,
       C.MEDIA_FALLBACK.font)
   end
   return LSM:Fetch("font", C.MEDIA_FALLBACK.font, true) or C.FONT_FALLBACK

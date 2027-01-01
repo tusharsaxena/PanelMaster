@@ -135,6 +135,8 @@ if not lib then
   NS.Debug = function() end
   NS.DebugBuild = function() end
   NS.DebugOnce = function() end
+  NS.DebugChanged = D.DebugChanged
+  NS.DebugForget = D.DebugForget
   NS.DebugAtEnable = function() end
   return
 end
@@ -240,8 +242,7 @@ NS.DebugLog:WatchLongFrames(true)
 
 -- NS.Debug for a call site whose arguments are not free to produce — a scan over every panel, a
 -- formatted or concatenated string. `build(...)` is called only AFTER the gate, and whatever it
--- returns becomes the message's arguments. No library equivalent, and it is this addon's own idiom
--- at 14 call sites.
+-- returns becomes the message's arguments. No library equivalent, and it is this addon's own idiom.
 --
 -- `build` MUST be a plain function reference and its arguments MUST travel separately, exactly as
 -- they do here — never `function() return f(x) end`. A closure capturing upvalues is allocated at
@@ -269,6 +270,12 @@ function NS.DebugOnce(site, key, tag, fmt, ...)
   if not (NS.State and NS.State.debug) then return end
   return consoleOnce(NS.SafeToString(site) .. "\31" .. NS.SafeToString(key), tag, fmt, ...)
 end
+
+-- A line for a path that repeats, written only when its text differs from the last one written under
+-- `key` (`D.DebugChanged`), and the re-arming of one key (`D.DebugForget`). The console's own, bound
+-- bare. A caller that has to build its key asks the flag first (modules/PanelAttach.lua's A.Trace).
+NS.DebugChanged = NS.DebugLog.DebugChanged
+NS.DebugForget = NS.DebugLog.DebugForget
 
 -- A STATE line written while logging may be off (debug-logging-§8's "dependencies once at enable"):
 -- the console's at-enable queue (`D.DebugAtEnable`) writes it now when logging is on, and otherwise

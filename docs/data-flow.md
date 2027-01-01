@@ -21,15 +21,16 @@ The canvas repaints that one panel and the open editor refreshes in place. `Reco
 `Canvas.BuildSpec(record, settings, inCombat)` is **pure**: record + settings + the combat state →
 exactly what the frame should look like, with every value already validated and clamped. All of
 "what does this panel render as" is therefore unit-testable headlessly, and `applySpec` is a thin,
-uninteresting application of the result. `spec.shown` folds **three** independent switches into one
+uninteresting application of the result. `spec.shown` folds **four** independent switches into one
 answer so no call site has to remember them: the addon-wide master (`settings.enabled`), the
 addon-wide general-visibility rule (`settings.visibility`, decided by the separately published and
-equally pure `Canvas.VisibilityShows(mode, inCombat)`), and the panel's own `enabled`. `inCombat` is
+equally pure `Canvas.VisibilityShows(mode, inCombat)`), the panel's own `enabled`, and the panel's own `visibility`,
+decided by the same function. The two rules combine, so a panel shows only when both say yes. `inCombat` is
 an input rather than something read inside, which is what keeps the rule assertable; a caller that
 omits it gets the out-of-combat answer, which is what every profile written before `visibility`
 existed already meant.
 
-**A fourth switch sits one level up, in `Canvas:Render` rather than in `BuildSpec`, and it is the
+**A fifth switch sits one level up, in `Canvas:Render` rather than in `BuildSpec`, and it is the
 stand-down rung** (`slash-commands-§7`): `NS.Lifecycle:IsDown()` forces `spec.shown` false whenever
 any hold is taken. It is not in `BuildSpec` because the latch is not one of that function's three
 pure inputs, and it is not an imperative sweep of `Hide()` because a hidden frame comes back — the
@@ -37,7 +38,7 @@ next combat transition or settings change re-renders it, and the addon is visibl
 while it claims to be off. It is a different question from `settings.enabled`, which answers the
 player's master switch; the latch's other hold has nothing to do with that switch. Nothing shows a
 panel frame except `Canvas:Render`, so one rung there reaches every path. Every show and hide it
-makes goes through the library's fader (`NS.Compat.FadeSetShown`, LibKa0s#98), so all four switches
+makes goes through the library's fader (`NS.Compat.FadeSetShown`, LibKa0s#98), so all five switches
 fade; [rendering.md](rendering.md) ▸ *Showing and hiding* has the detail.
 
 The other two addon-wide rows on the **Master controls** tab are honored in the same place, as
@@ -102,7 +103,7 @@ the panel itself takes the drag and keeps its own strata.
 The unlock overlay is on the ladder at all because of this change. It used to be textures on the
 panel frame itself, kept above the panel's art by *draw layer*; that works only while the art is
 also a region of `f`. Once the fill became a child frame, frame level took precedence over draw
-layer and the fill drew straight over the outline — so on every unlock, the gold
+layer and the fill drew straight over the outline — so on every unlock, the
 outline and the panel name vanished under the panel's own 85%-opaque background. It now has its own
 frame above every other rung, which is what its job requires: nothing may cover the thing that makes
 an invisible panel findable.
@@ -213,8 +214,9 @@ Panels are **non-secure** frames, so the render path is not combat-gated at all:
 recoloring and hiding a plain backdrop frame is legal in combat, and gating it would mean a panel
 that visibly failed to follow a settings change mid-pull. That is also what lets the combat
 transition itself drive a repaint — `Canvas:RenderForCombat` runs on both regen events and repaints
-**only** when `settings.visibility` is `inCombat` or `outOfCombat`, since `Always` and `Never`
-answer the same thing either side of a pull and the common case is meant to cost one table read.
+**only** when a rule reads combat, since `Always` and `Never` answer the same thing either side of a
+pull: every panel when `settings.visibility` is `inCombat` or `outOfCombat`, else only the panels whose
+own `visibility` is. The common case is meant to cost one table read per panel and paint nothing.
 Each handler passes the transition's own truth (`true` entering, `false` leaving) rather than letting
 the render re-ask: `PLAYER_REGEN_DISABLED` fires before lockdown begins, so a render that asked then
 drew the out-of-combat look for the whole fight. Every other render reads `Compat.InCombat()`, which
@@ -223,8 +225,8 @@ prefers the combat flag `UnitAffectingCombat("player")` over `InCombatLockdown` 
 Two things are gated, in the two different shapes the standard defines:
 
 - **Unlock defers** (`events-frames-taint-§2`). Unlocking hands the user draggable frames, which is a
-  bad thing to do mid-pull. `/pm unlock` in combat queues, prints a gray notice, and is replayed from
-  `PLAYER_REGEN_ENABLED`. **Locking is never deferred** — it only makes the UI quieter, so refusing
+  bad thing to do mid-pull. `/pm unlock` in combat queues, prints a gray notice, and is replayed a
+  frame after `PLAYER_REGEN_ENABLED` (a new pull in between keeps it queued). **Locking is never deferred** — it only makes the UI quieter, so refusing
   it would be the one case where the gate made things worse. An explicit lock also clears a queued
   unlock, or the queue would undo the user's own decision the moment combat ended. Per-panel unlocks
   queue and replay the same way, and a panel deleted mid-combat is dropped from the queue rather
@@ -247,8 +249,8 @@ Two things are gated, in the two different shapes the standard defines:
 
 | Event | Handler | Why |
 |---|---|---|
-| `PLAYER_ENTERING_WORLD` | `Canvas:RenderAll()`, then `NS.ArmSkinPicker()` | Panels are drawn here, not at `OnEnable`: every panel is anchored to `UIParent`, and `UIParent`'s final size and the frame anchors are settled by this event, not that early. (Off-screen recovery is on demand only, `/pm recover`.) The first-run skin picker's login start is armed here, once per session, two seconds in (`core/SkinSetup.lua`). |
-| `PLAYER_REGEN_ENABLED` | `Unlock:ResumePending()`, then `Canvas:RenderForCombat(false)` | Replays a combat-deferred unlock, and repaints for the general-visibility rule. |
-| `PLAYER_REGEN_DISABLED` | `Unlock:LockForCombat()`, then `Canvas:RenderForCombat(true)` | Puts away an unlock made before the pull, held for the combat exit; then the entering-combat half of the same rule. |
+| `PLAYER_ENTERING_WORLD` | `NS.ArmSkinPicker()`, and `Canvas:RenderAll()` a frame later (`NS.NextFrame`) | Panels are drawn here, not at `OnEnable`: every panel is anchored to `UIParent`, and `UIParent`'s final size and the frame anchors are settled by this event, not that early. (Off-screen recovery is on demand only, `/pm recover`.) The first-run skin picker's login start is armed here, once per session, two seconds in (`core/SkinSetup.lua`). |
+| `PLAYER_REGEN_ENABLED` | `Canvas:RenderForCombat(false)`, then `Unlock:ResumePending()` a frame later (`NS.NextFrame`) | Replays a combat-deferred unlock, and repaints for the visibility rules that read combat: the general one, else the panels' own. |
+| `PLAYER_REGEN_DISABLED` | `Unlock:LockForCombat()`, then `Canvas:RenderForCombat(true)` | Puts away an unlock made before the pull, held for the combat exit; then the entering-combat half of the same rules. |
 | `ADDON_LOADED` | `PanelAttach.Settle()` | A panel attached to a frame that did not exist yet ([#13](https://github.com/tusharsaxena/PanelMaster/issues/13)) looks again: the frame may belong to the addon that just loaded. Only panels already drawn are retried, so nothing paints before the first `PLAYER_ENTERING_WORLD`. |
 | `PLAYER_LOGIN` | `Panel:Register()` | A second **eager** attempt at settings-category registration, for the load order where `Settings`/AceGUI were not there yet in `OnInitialize`. `Register` is idempotent, so it is a no-op on a normal login. Not a deferral to first `/pm config` (anti-pattern #22). Subscribed from `OnInitialize`, not `OnEnable`: AceAddon runs `OnEnable` from inside its own `PLAYER_LOGIN` handler, and subscribing mid-dispatch misses that firing — the only one a non-LoD addon gets. |

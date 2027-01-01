@@ -10,7 +10,7 @@ local NS, mocks = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 
 -- Stand a RECORDING TOC reader up for the duration of `fn`, answering a third version: not the
--- addon's constant ("1.0.0", core/Namespace.lua:7) and not the fixture's TOC ("1.2.3-toc",
+-- addon's constant (NS.version, core/Namespace.lua) and not the fixture's TOC ("1.2.3-toc",
 -- tests/wow_mock.lua). Two of the three would do to tell "read the TOC" from "fell back to the
 -- constant" -- the fixture now supplies that on its own, and used to answer "1.0.0" too, which is
 -- why these cases could not once tell them apart. The third exists so the cases can also see that

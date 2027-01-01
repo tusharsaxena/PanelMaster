@@ -450,12 +450,10 @@ test("Schema: no color row is ever disabled by its class-color companion", funct
   -- defect, which is exactly when nobody would think to look.
   local rows = S.ProfileRows()   -- the drawn rows; panel colors are the Panels page's swatches
   for i, row in ipairs(rows) do
-    -- The Window tab's two sliders are the exception, and not a color row: the library grays them
-    -- while the fade is off (O.FadeRows), which is true, since nothing reads them then.
-    if row.group ~= "Window" then
-      assertEqual(row.disabledIf, nil, row.path .. " carries disabledIf")
-    end
+    -- Only a color row is held: a slider under a switch that is off (the Window tab's two, Grid size)
+    -- is read by nothing then, and options-ui-§32 wants it gray.
     if row.type == "color" then
+      assertEqual(row.disabledIf, nil, row.path .. " carries disabledIf")
       local companion = rows[i + 1]
       assertTrue(companion ~= nil and companion.type == "bool"
         and companion.label == "Use class color",
@@ -463,16 +461,16 @@ test("Schema: no color row is ever disabled by its class-color companion", funct
     end
   end
 
-  -- And the surface this addon actually has: nothing in settings/ ASSIGNS a disabledIf, which is
-  -- where the record-backed color pairs are drawn. An assignment rather than a mention, so the
-  -- comment in settings/PanelEditor.lua that records why the picker is never grayed does not read
-  -- as the defect it is warning about.
+  -- And the surface this addon actually has: nothing in settings/ grays a control BY a class-color
+  -- flag, which is where the record-backed color pairs are drawn. A tab's own master switch may gray
+  -- its swatches (Enable accent bar, Enable label), because nothing on the tab is read then.
   for _, path in ipairs({ "settings/Schema.lua", "settings/PanelEditor.lua",
                           "settings/PanelEditorTabs.lua", "settings/Panel.lua" }) do
     local f = assert(io.open(path, "r"))
     local body = f:read("*a")
     f:close()
-    assertEqual(body:find("disabledIf%s*="), nil, path .. " disables a control by condition")
+    assertEqual(body:find("disabledIf%s*=[^\n]*[cC]lassColor"), nil,
+      path .. " disables a control by its class-color companion")
   end
 end)
 

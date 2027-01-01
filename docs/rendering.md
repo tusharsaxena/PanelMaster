@@ -12,16 +12,16 @@ polls the cursor at 10Hz.
 The fade is **animated** ([#8](https://github.com/tusharsaxena/PanelMaster/issues/8)). Each panel
 carries the alpha its fade has reached (`f.__fadeAlpha`), and each visit moves it toward the target
 at a fixed rate: the whole way between **Faded opacity** and the panel's opacity takes
-`C.MOUSEOVER_FADE_IN` (0.15 s) rising and `C.MOUSEOVER_FADE_OUT` (0.3 s) falling, a fast reveal and
-a slower hide. A visit steps from where the fade already is, so a cursor that leaves halfway
+the panel's own `mouseoverFadeIn` rising and `mouseoverFadeOut` falling. They default to
+`C.MOUSEOVER_FADE_IN` (0.15 s) and `C.MOUSEOVER_FADE_OUT` (0.3 s), a fast reveal and a slower hide; the
+player sets either from 0 to 1 s, and 0 goes the whole way in one visit. A visit steps from where the fade already is, so a cursor that leaves halfway
 through a fade-in turns it round from there, with no restart and no jump. While any panel is
 between its two alphas the driver visits every frame with that frame's delta; once all have
 settled it drops back to the 10Hz poll. A poll that finds a new hover state steps by the one
 frame's delta, not the 0.1 s it waited, so a fade never opens with a jump. There is no second
 timer, and the step allocates nothing. A re-render (entering combat, a zone change, a settings
 drag) keeps the alpha the fade had reached, pulled into the panel's new range
-(`Canvas.RenderAlpha`), so a panel under a still cursor does not flash out and fade back in. The
-fade length is fixed rather than a per-panel setting.
+(`Canvas.RenderAlpha`), so a panel under a still cursor does not flash out and fade back in.
 
 It **polls** `MouseIsOver` rather than using `OnEnter`/`OnLeave`, because those require the frame to
 take mouse input — and a panel that takes the mouse stops being click-through, which is the one
@@ -30,7 +30,7 @@ guarantee a backdrop must never break. Polling reads the cursor without claiming
 While a panel is unlocked (globally or on its own) the fade is suspended and it is held at full
 alpha: a panel resting at 0 alpha would be impossible to find and drag. The driver records that held
 alpha as the alpha the fade has reached, so on lock the panel **fades down from full** over
-`C.MOUSEOVER_FADE_OUT` rather than snapping to its faded alpha (`tests/test_media.lua`, LOOK-33).
+its own fade-out length rather than snapping to its faded alpha (`tests/test_media.lua`, LOOK-33, LOOK-34).
 
 #### Showing and hiding
 
@@ -38,7 +38,7 @@ Every show and hide of a panel goes through the library's fader (LibKa0s#98, `NS
 in `core/Compat.lua`), timed by the General page's **Window** tab: a show fades in from 0, a hide
 fades out and then hides, a show during a fade-out turns it round from the alpha reached, and 0 s or
 the switch off is instant. `applySpec` (`modules/Canvas.lua`) routes `spec.shown` through it, so the
-enabled flag, the visibility rules (combat, group, the attach hide with its target) and the
+enabled flag, the visibility rules (combat, the attach hide with its target) and the
 addon's stand-down all fade; a new frame is built hidden, so its first show fades in too. Without the
 library the seam is a plain `SetShown`.
 
@@ -54,6 +54,9 @@ library the seam is a plain `SetShown`.
   the unlock view (FADE-10). Because the resting alpha reads the unlock first, a hidden
   *Fade unless hovered* panel whose faded opacity is 0 fades in to full rather than to nothing, under
   either unlock (FADE-11).
+- **The unlock outranks a panel's own visibility out of combat only.** A pull puts the unlock away and the
+  panel's own rule decides for the fight; the unlock comes back after it, and on lock the rule applies again
+  (`tests/test_unlock.lua`, COMBAT-11).
 - **An attached panel fades after its target.** The client's frame hides or shows at once; its hook
   re-renders the panel, whose hide or show then fades like any other (ATTACH-17).
 - **A delete goes at once.** Releasing a panel's frame completes any fade under way and hides it, so
@@ -108,7 +111,8 @@ bars.
 Each bar is a **frame**, not a bare texture, because it can carry a border of its own: a backdrop
 needs a frame to live on. The fill is a texture filling that frame, and the bar's border gets a
 further child frame so it can be offset — the same shape as the panel's border, built **lazily**
-since it ships at size 0 and most panels never use it. Without that laziness every panel would carry
+the first time a bar is painted with a border. It ships at size 1, so most panels do build it; a player
+who sets the size to 0 never does. Without that laziness every panel would carry
 four more frames created for nothing.
 
 #### Text label
@@ -122,7 +126,7 @@ calls it for `spec.label`; `PanelLabel.Apply` paints it last in `applySpec`, and
   bargain as the accent bar's border, and a label whose text is empty draws nothing even when it is
   switched on.
 - **Its own child frame, on its own rung** (`C.LAYERS.LEVEL.LABEL`, `+9`): above the artwork, so a
-  label is never hidden under its own panel's art, and under the unlock overlay, whose gold name draws
+  label is never hidden under its own panel's art, and under the unlock overlay, whose name draws
   over it while unlocked because that is temporary chrome. A child of the panel, so it inherits the
   strata and the alpha and fades with the mouseover fade; there is no separate label opacity.
 - **One line, truncated.** The FontString does not wrap, and its box is the panel's width less the
@@ -191,7 +195,7 @@ against resize in the headless harness instead of by launching the client and sq
 A catalog row is `{ id, category, label, file, w, h }`, and **every row is
 generated** by `tools/artwork/update_catalog.py` from what is actually in `media/artwork/`. That
 script's scan is also imported and reused by `tools/artwork/make_poster.py`, so the catalog and the
-README's contact sheet are two renderings of one list and cannot disagree about what shipped:
+contact sheet it draws are two renderings of one list and cannot disagree about what shipped:
 
 - `id` is the **stored** value and part of the saved-variables contract. It is never renamed —
   renaming one degrades every panel using it to "no artwork" on the next load, silently.

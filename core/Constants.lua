@@ -157,11 +157,18 @@ C.EDITOR_COMMIT_DELAY = 0.3
 C.RENDER_STEP_ABOVE = 15
 C.RENDER_STEP_MAX = 8
 -- How long the mouseover fade takes to cross the whole way between a panel's faded and hover
--- opacity, in seconds (#8). A fast reveal and a slower hide: the panel is there the moment you
+-- opacity, in seconds (#8), for a panel that has not set its own (`mouseoverFadeIn` and
+-- `mouseoverFadeOut`, docs/settings/2026-12-30, D-3). A fast reveal and a slower hide: the panel is there the moment you
 -- look for it, and leaving it does not make it blink out. A partial crossing (a reversal halfway)
 -- takes the matching share of the time, because the fade moves at a fixed rate, not a fixed length.
 C.MOUSEOVER_FADE_IN  = 0.15
 C.MOUSEOVER_FADE_OUT = 0.3
+-- The two rows' bounds and step, the ones the library's own fade durations have (General > Window).
+-- 0 is "at once". The ceiling also bounds how long the driver may stay on every frame after the cursor
+-- crosses a panel (docs/performance.md).
+C.MIN_MOUSEOVER_FADE  = 0
+C.MAX_MOUSEOVER_FADE  = 1
+C.MOUSEOVER_FADE_STEP = 0.05
 
 -- ── Artwork ─────────────────────────────────────────────────────────────────────
 -- There is deliberately no fixed category list here any more.
@@ -257,6 +264,14 @@ C.ART_LAYER_SET, C.ART_LAYER_OPTIONS = enumTables(C.ART_LAYER, {
 -- name for BLEND and is avoided here because standard alpha blending is not opaque at all.
 C.ART_BLEND_SET, C.ART_BLEND_OPTIONS = enumTables(C.ART_BLEND, {
   "Normal", "Glow",
+})
+
+-- When ONE panel is shown (docs/settings/2026-12-30, D-2), in General visibility's own stored words and
+-- its order, so `/pm` reads the same in both places. No `never`: *Enable this panel* answers that
+-- (options-ui-§21). Canvas.VisibilityShows reads both.
+C.PANEL_VISIBILITY = { "always", "inCombat", "outOfCombat" }
+C.PANEL_VISIBILITY_SET, C.PANEL_VISIBILITY_OPTIONS = enumTables(C.PANEL_VISIBILITY, {
+  "Always", "Only in combat", "Only out of combat",
 })
 
 -- Artwork scale bounds. The floor is not 0: a zero-scale image is invisible, which is what
@@ -385,6 +400,8 @@ C.MAX_PANEL_LEVEL = 100
 C.PANEL_TEMPLATE = {
   name        = "Panel",
   enabled     = true,
+  -- "always", so a panel that predates the field is shown exactly when it was.
+  visibility  = "always",
   width       = 240,
   height      = 120,
   -- CENTER at 0,0 — a new panel appears in the middle of the screen, where it is impossible to miss.
@@ -428,6 +445,8 @@ C.PANEL_TEMPLATE = {
   -- choice, not something to surprise a new user with.
   mouseover      = false,
   mouseoverAlpha = 0.0,
+  mouseoverFadeIn  = C.MOUSEOVER_FADE_IN,
+  mouseoverFadeOut = C.MOUSEOVER_FADE_OUT,
 
   -- ── Accent bar ──
   -- A thin detached strip along one or more of the panel's edges, in the style of BenikUI's panels.
@@ -620,7 +639,7 @@ C.COLOR_CLASS_SOURCE = {
 -- Derived from the template's own values where the type is unambiguous; colors and media names are
 -- called out because a Lua array is a `table` and a media name is a free string with a live list.
 C.PANEL_FIELD_TYPE = {
-  name = "string", enabled = "boolean",
+  name = "string", enabled = "boolean", visibility = "enum",
   width = "number", height = "number", x = "number", y = "number",
   point = "point", relPoint = "point",
   strata = "strata", level = "number", scale = "number",
@@ -629,6 +648,7 @@ C.PANEL_FIELD_TYPE = {
   bgTexture = "media", borderTexture = "media",
   bgClassColor = "boolean", borderClassColor = "boolean",
   mouseover = "boolean", mouseoverAlpha = "number",
+  mouseoverFadeIn = "number", mouseoverFadeOut = "number",
   accentEnabled = "boolean", accentEdges = "edges", accentTexture = "media",
   accentThickness = "number", accentOffset = "number",
   accentColor = "color", accentClassColor = "boolean", accentAlpha = "number",
@@ -670,6 +690,7 @@ C.PANEL_FIELD_TYPE = {
 -- rather than five near-identical branches in Registry:Set, so the next closed-list field costs a
 -- row here and nothing else. The array order is also the order the rejection message lists.
 C.PANEL_FIELD_ENUM = {
+  visibility  = C.PANEL_VISIBILITY,
   artFill     = C.ART_FILL,
   artRotation = C.ART_ROTATION,
   artLayer    = C.ART_LAYER,
@@ -690,12 +711,12 @@ C.PANEL_FIELD_MEDIA = {
 -- Ordered field list for `/pm panel <name>`, so the dump reads in a stable, sensible order rather
 -- than pairs() order (which is arbitrary and changes between runs).
 C.PANEL_FIELD_ORDER = {
-  "name", "enabled", "width", "height", "point", "relPoint", "x", "y",
+  "name", "enabled", "visibility", "width", "height", "point", "relPoint", "x", "y",
   "attachTo", "padLeft", "padRight", "padTop", "padBottom",
   "strata", "level", "scale", "alpha",
   "bgTexture", "bgColor", "bgClassColor",
   "borderTexture", "borderSize", "borderOffset", "borderColor", "borderClassColor",
-  "mouseover", "mouseoverAlpha",
+  "mouseover", "mouseoverAlpha", "mouseoverFadeIn", "mouseoverFadeOut",
   "accentEnabled", "accentEdges", "accentTexture", "accentAlpha",
   "accentThickness", "accentOffset",
   "accentColor", "accentClassColor",

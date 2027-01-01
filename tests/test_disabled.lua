@@ -69,6 +69,16 @@ local function featureRegistrations()
   return out
 end
 
+--- The game events among them, by name: R_on's half that the client dispatches.
+local function featureEvents()
+  local out = {}
+  for _, entry in ipairs(featureRegistrations()) do
+    local event = entry:match("^event|(.+)$")
+    if event then out[#out + 1] = event end
+  end
+  return out
+end
+
 local function survivorRegistrations()
   local out = {}
   for _, r in ipairs(mocks.__registrations()) do
@@ -177,7 +187,7 @@ test("Disabled 3: every registration the addon owns is UNREGISTERED, not gated",
   -- what a draw gate does, and a suite written against one certifies the thing it was written to
   -- catch. This reads the live registration set out of the mock.
   --
-  -- red under: drop the three UnregisterEvent calls from NS.StandDown (core/LifecycleSetup.lua), or
+  -- red under: drop the UnregisterEvent calls from NS.StandDown (core/LifecycleSetup.lua), or
   -- drop the Canvas:Disable() beside them, and this case fails naming exactly what survived.
   seed()
   -- Through the SINGLE WRITE SEAM -- the route the checkbox and `/pm disable` both take -- never by
@@ -309,6 +319,9 @@ test("Disabled 6: firing the events anyway writes nothing, prints nothing, shows
   -- what stops this case asserting on its own silence: an empty registry dispatches nothing whether
   -- the addon stood down or the harness lost the ability to dispatch at all.
   --
+  -- The events are READ FROM THE BASELINE, never listed here (§7 step 6: "every event in R_on"), so
+  -- one added to STAND_UP_EVENTS (core/LifecycleSetup.lua) is fired below without an edit to this case.
+  --
   -- red under: put the registrations back in NS.StandUp's list but not in NS.StandDown's, so the
   -- events stay live -- __fire then reaches a handler and the counts below stop being zero; or
   -- leave the renderer subscribed, so (b)'s registry read finds its target; or drop the master
@@ -316,6 +329,11 @@ test("Disabled 6: firing the events anyway writes nothing, prints nothing, shows
   seed()
   local canvasEv = NS.Canvas.__ev
   assertTrue(canvasEv ~= nil, "the renderer was never subscribed, so there is nothing to lose")
+  local events, namesCombatEntry = featureEvents(), false
+  for _, event in ipairs(events) do
+    if event == COMBAT_ENTRY then namesCombatEntry = true end
+  end
+  assertTrue(namesCombatEntry, "the baseline holds no " .. COMBAT_ENTRY .. ", so nothing below fires combat entry")
   S:Set(ENABLED, false)
 
   local before = svFingerprint()
@@ -323,7 +341,7 @@ test("Disabled 6: firing the events anyway writes nothing, prints nothing, shows
 
   -- (a) through the live registration set, which is what the client walks.
   local fired = 0
-  for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", COMBAT_ENTRY }) do
+  for _, event in ipairs(events) do
     fired = fired + mocks.__fire(event)
   end
   assertEqual(fired, 0, "a game event still reached a handler on a disabled addon")
@@ -344,7 +362,7 @@ test("Disabled 6: firing the events anyway writes nothing, prints nothing, shows
   -- to the method each one was last registered under (kit revision 39 keeps that handler after
   -- unregister). Each must REACH its handler -- a count of 1 -- so the no-effect assertions below
   -- are about the addon's guard and not about a harness that dispatched nothing.
-  for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", COMBAT_ENTRY }) do
+  for _, event in ipairs(events) do
     assertEqual(mocks.__fireUnconditional(NS.addon, event), 1,
       "__fireUnconditional did not reach the handler registered for " .. event)
   end
@@ -361,6 +379,101 @@ test("Disabled 6: firing the events anyway writes nothing, prints nothing, shows
   assertEqual(#chatSince(chatAt), 0, "a disabled addon printed a line from a game event")
   assertEqual(#shownPanels(), 0, "a game event showed a frame on a disabled addon")
   cleanup()
+end)
+
+-- ── the next-frame starts (performance-§13) ───────────────────────────────────
+-- The loading screen's repaint, the unlock held by a fight and the skin picker held by a fight each
+-- start a frame after the event that owes them (NS.NextFrame, core/LifecycleSetup.lua). The mock has
+-- no C_Timer.NewTimer, where a start runs at once; these cases lend it one that queues, so one
+-- mocks.__fireTimers() is one frame.
+local function withFrames(fn)
+  local CT = mocks.C_Timer
+  local real = CT.NewTimer
+  CT.NewTimer = function(delay, cb)
+    local t = { fn = cb, delay = delay }
+    t.Cancel = function()
+      local q = mocks.__timers
+      for i = #q, 1, -1 do if q[i] == t then table.remove(q, i) end end
+    end
+    mocks.__timers[#mocks.__timers + 1] = t
+    return t
+  end
+  mocks.__fireTimers()
+  local ok, err = pcall(fn)
+  CT.NewTimer = real
+  mocks.__inCombat = false
+  S:Set(ENABLED, true)
+  NS.Unlock:SetUnlocked(false)
+  mocks.__fireTimers()
+  cleanup()
+  if not ok then error(err, 0) end
+end
+
+local function rendersIn(fn)
+  local real, n = NS.Canvas.RenderAll, 0
+  NS.Canvas.RenderAll = function(...) n = n + 1; return real(...) end
+  local ok, err = pcall(fn)
+  NS.Canvas.RenderAll = real
+  if not ok then error(err, 0) end
+  return n
+end
+
+test("Next frame: the loading screen's repaint runs once, a frame after the event", function()
+  -- red under: a RenderAll called straight from addon:OnEnterWorld (core/PanelMaster.lua).
+  seed()
+  withFrames(function()
+    assertEqual(rendersIn(function()
+      mocks.__fire("PLAYER_ENTERING_WORLD")
+      mocks.__fire("PLAYER_ENTERING_WORLD")
+    end), 0, "the world-entry frame repainted the panels")
+    assertEqual(rendersIn(function() mocks.__fireTimers() end), 1, "two edges in a frame owe ONE repaint")
+  end)
+end)
+
+test("Next frame: a held unlock is replayed a frame after combat ends, and waits out a second pull", function()
+  -- red under: a ResumePending called straight from addon:OnRegenEnabled, or a start that does not
+  -- ask the lockdown again when it fires.
+  seed()
+  withFrames(function()
+    mocks.__inCombat = true
+    NS.Unlock:SetUnlocked(true)
+    mocks.__inCombat = false
+    mocks.__fire("PLAYER_REGEN_ENABLED")
+    assertFalse(NS.State.unlocked, "the unlock was replayed in the combat-end frame")
+    mocks.__inCombat = true
+    mocks.__fireTimers()
+    assertFalse(NS.State.unlocked, "a second pull got draggable panels")
+    assertTrue(NS.Unlock.__hasPending(), "the second pull dropped the held unlock")
+    mocks.__inCombat = false
+    mocks.__fire("PLAYER_REGEN_ENABLED")
+    mocks.__fireTimers()
+    assertTrue(NS.State.unlocked, "the held unlock was never replayed")
+  end)
+end)
+
+test("Next frame: the visibility repaint stays in the combat-end frame", function()
+  seed()
+  withFrames(function()
+    S:Set("settings.visibility", "outOfCombat")
+    mocks.__fireTimers()
+    local n = rendersIn(function() mocks.__fire("PLAYER_REGEN_ENABLED") end)
+    S:Set("settings.visibility", "always")
+    assertEqual(n, 1, "the visibility the player asked for waited past the edge")
+  end)
+end)
+
+test("Next frame: the stand-down cancels every start still owed", function()
+  -- red under: an NS.StandDown that does not call NS.CancelNextFrame.
+  seed()
+  withFrames(function()
+    mocks.__fire("PLAYER_ENTERING_WORLD")
+    mocks.__fire("PLAYER_REGEN_ENABLED")
+    S:Set(ENABLED, false)
+    assertEqual(#mocks.__timers(), 0, "a next-frame start outlived the stand-down")
+    assertEqual(rendersIn(function() mocks.__fireTimers() end), 0, "a canceled start repainted")
+    NS.NextFrame("late", function() error("ran on a stood-down addon") end)
+    assertEqual(#mocks.__timers(), 0, "a stood-down addon armed a start")
+  end)
 end)
 
 -- ── 7. the slash surface ───────────────────────────────────────────────────────

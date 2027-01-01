@@ -4,7 +4,7 @@
 cost?"* gets an answer whether or not a harness is wired.
 
 **The answer is: the one in-combat path is two API calls per tracked panel at 10Hz, or every frame
-for the 0.3 s at most that a mouseover fade is running, the panel count is set by the player and
+for the 1 s at most that a mouseover fade is running, the panel count is set by the player and
 defaults to none, and wiring a harness to bracket that is a cost the
 measurement could not repay. That is a ratified deviation from `performance-§1`, decided
 2026-08-25 — not a `performance-§12` exemption, which this addon does not qualify for.**
@@ -51,7 +51,7 @@ The no-combat-path exemption is the narrow, recorded exit from the wiring MUST. 
 criterion **(a)** — *no `OnUpdate` handler, no repeating ticker, and no event handler doing more
 than occasional work while the player is in combat* — proven by a committed whole-repo sweep.
 
-**This addon has an `OnUpdate` handler, and it runs in combat.** `modules/Canvas.lua`'s `mouseoverTick` is the
+**This addon has an `OnUpdate` handler, and it runs in combat.** `modules/CanvasMouseover.lua`'s `mouseoverTick` is the
 tick and `ensureMouseoverDriver` installs it on a single shared driver, the first time any panel is tracked for
 mouseover:
 
@@ -72,7 +72,9 @@ stepping its alpha toward the target and setting it. Since the fade was animated
 ([#8](https://github.com/tusharsaxena/PanelMaster/issues/8), 2026-12-13) it reports whether any panel
 is still between its two alphas; while one is, the tick skips the 10Hz gate and visits every frame,
 and the first visit after every panel has settled puts it back on the poll. A full fade takes
-`C.MOUSEOVER_FADE_IN` (0.15 s) rising and `C.MOUSEOVER_FADE_OUT` (0.3 s) falling. There is no `InCombatLockdown` gate and none is wanted — the whole point of the fade
+the panel's own `mouseoverFadeIn` rising and `mouseoverFadeOut` falling: 0.15 s and 0.3 s by default
+(`C.MOUSEOVER_FADE_IN`, `C.MOUSEOVER_FADE_OUT`), and at most `C.MAX_MOUSEOVER_FADE` (1 s) since the player
+can set them (2026-12-31, `docs/settings/2026-12-30/` D-3). There is no `InCombatLockdown` gate and none is wanted — the whole point of the fade
 is that it keeps working while the player is busy.
 
 The driver exists only once a panel has **Fade unless hovered** ticked (`mouseover` defaults to
@@ -102,9 +104,11 @@ The reason is the shape of the one path, not a claim that the path does not exis
   the tracked set. There is no per-record work, no allocation, no string building, and no scan that
   grows with saved data.
 - **The rate is 10Hz except while a fade runs.** The animated fade (#8, re-argued 2026-12-13)
-  visits every frame, but only until every tracked panel has reached its target: at most 0.3 s
-  after the cursor last crosses a faded panel. Moving the cursor is the only thing that starts it,
-  so a fight with the cursor parked costs exactly what the 10Hz poll did before.
+  visits every frame, but only until every tracked panel has reached its target: at most 1 s
+  after the cursor last crosses a faded panel, and 0.3 s at the default lengths. Moving the cursor is the only thing that starts it,
+  so a fight with the cursor parked costs exactly what the 10Hz poll did before. `hoverFade10` in
+  `tests/perf.lua` holds one such frame, ten panels fading, to one API call a panel; the
+  960 bytes it counts are the mock's, which makes a closure for each `SetAlpha` it is asked for.
 - **The set is bounded by a number the player sets.** A panel joins it only with *Fade unless
   hovered* ticked, and `mouseover` defaults to `false` (`C.PANEL_TEMPLATE`, `core/Constants.lua`). With none ticked
   `ensureMouseoverDriver` is never called and the frame does not exist. Emptied afterwards, the frame
@@ -145,24 +149,29 @@ grep -rn "ScheduleRepeatingTimer\|ScheduleTimer" core modules settings
 
 | Site | Per-tick work | Runs in combat? |
 |---|---|---|
-| `modules/Canvas.lua`, `mouseoverTick` | 10Hz gate (skipped while a fade runs, at most 0.3 s), then `updateMouseover`: one `MouseIsOver` + an alpha step + `SetAlpha` per mouseover-tracked panel | **yes**, whenever any panel has *Fade unless hovered* ticked |
+| `modules/CanvasMouseover.lua`, `mouseoverTick` | 10Hz gate (skipped while a fade runs, at most 1 s), then `updateMouseover`: one `MouseIsOver` + an alpha step + `SetAlpha` per mouseover-tracked panel | **yes**, whenever any panel has *Fade unless hovered* ticked |
 
 The sweep reads this addon's own code. The vendored `libs/LibKa0s/OptionsSkinPickerRows.lua` also sets a throttled `OnUpdate`, from v1.83.0, only while the skin picker's rows are drawn locked; it removes itself once the lock clears, and it does no per-panel work.
 
-### `RegisterEvent` — 5 hits
+### `RegisterEvent` — 6 registrations
 
 | Site | Event | Work | Runs in combat? |
 |---|---|---|---|
 | `core/PanelMaster.lua`, `addon:OnInitialize` | `PLAYER_LOGIN` | `NS.Panel:Register()` — builds the settings category | no — once |
-| `core/LifecycleSetup.lua` (handler `addon:OnEnterWorld`, `core/PanelMaster.lua`) | `PLAYER_ENTERING_WORLD` | `NS.Canvas:RenderAll()` | login and each zone change; not a combat path |
-| `core/LifecycleSetup.lua` (handler `addon:OnRegenEnabled`, `core/PanelMaster.lua`) | `PLAYER_REGEN_ENABLED` | `NS.Unlock:ResumePending()`, then `NS.Canvas:RenderForCombat(false)` | fires on **leaving** combat, by definition |
-| `core/SkinSetup.lua`, `NS.MaybeShowSkinPicker` | `PLAYER_REGEN_ENABLED` | the first-run skin picker's combat hold: one-shot, on a private target, made only while a start waits out combat | fires on **leaving** combat, by definition |
-| `core/LifecycleSetup.lua` (handler `addon:OnRegenDisabled`, `core/PanelMaster.lua`) | `PLAYER_REGEN_DISABLED` | `NS.Unlock:LockForCombat()` — returns at once unless an unlock is up, else a `RenderAll` that puts it away — then `NS.Canvas:RenderForCombat(true)` — one table read, and a `RenderAll` only when `settings.visibility` is `inCombat` or `outOfCombat` | fires on **entering** combat; it is the pull itself, not work during the fight |
+| `core/LifecycleSetup.lua` (handler `addon:OnEnterWorld`, `core/PanelMaster.lua`) | `PLAYER_ENTERING_WORLD` | `NS.Canvas:RenderAll()`, a frame later (`NS.NextFrame`) | login and each zone change; not a combat path |
+| `core/LifecycleSetup.lua` (handler `addon:OnRegenEnabled`, `core/PanelMaster.lua`) | `PLAYER_REGEN_ENABLED` | `NS.Canvas:RenderForCombat(false)`, then `NS.Unlock:ResumePending()` a frame later (`NS.NextFrame`) | fires on **leaving** combat, by definition |
+| `core/SkinSetup.lua`, `NS.MaybeShowSkinPicker` | `PLAYER_REGEN_ENABLED` | the first-run skin picker's combat hold: one-shot, on a private target, made only while a start waits out combat; the picker shows a frame later (`NS.NextFrame`) | fires on **leaving** combat, by definition |
+| `core/LifecycleSetup.lua` (handler `addon:OnRegenDisabled`, `core/PanelMaster.lua`) | `PLAYER_REGEN_DISABLED` | `NS.Unlock:LockForCombat()` — returns at once unless an unlock is up, else a `RenderAll` that puts it away — then `NS.Canvas:RenderForCombat(true)` — a `RenderAll` when `settings.visibility` is `inCombat` or `outOfCombat`, else one table read per panel and a render of only the panels whose own `visibility` is (none by default; `combatEdge40` and `combatEdgeOwn40` in `tests/perf.lua`) | fires on **entering** combat; it is the pull itself, not work during the fight |
+| `core/LifecycleSetup.lua` (handler `addon:OnAddonLoaded`, `core/PanelMaster.lua`) | `ADDON_LOADED` | `NS.PanelAttach.Settle()`: panels waiting for a target frame look for it again (#13) | when an addon loads on demand, rarely in a fight |
 
-### `C_Timer` — 0 hits
+### `C_Timer` — 1 site
 
-None. Every delay goes through the addon's AceTimer embed, so each one has a handle that can be
-canceled.
+| Site | Delay | Work | Runs in combat? |
+|---|---|---|---|
+| `core/LifecycleSetup.lua`, `NS.NextFrame` | one frame, **one-shot**, one per key | what the world-entry and combat-exit events owe: the loading screen's repaint, the held unlock, the skin picker a fight held; every handle is canceled by the stand-down (`NS.CancelNextFrame`) | no: the unlock and the picker ask the lockdown again and wait for the next combat exit |
+
+The command's other hits are comments. Every longer delay goes through the addon's AceTimer embed, so
+each one has a handle that can be canceled too.
 
 ### Steppers (`LibKa0s-Stepper-1.0`, `core/StepperSetup.lua`) — 2
 
@@ -174,15 +183,16 @@ each run ends when its work is done.
 | `settings/PanelEditor.lua`, `E:FirstFill` | one step: the Panels page's editor, the frame after the page's first show; not held by the stand-down latch (the settings pages work while stood down) | no: a step that lands in combat (the page opened in the frame a pull starts) waits for `PLAYER_REGEN_ENABLED` (`combat = "pause"`), as the library refuses a structural render in combat |
 | `modules/Canvas.lua`, `Canvas:RenderAllSoon` | up to 8 panels and about 5 ms, above 15 panels only; held by the stand-down latch, and the stand-down's one-frame `RenderAll` cancels it | **yes** (`combat = "run"`), when the player's own act (a `/pm` verb, a replayed unlock) lands in a fight: a few frames of panel paints, then done |
 
-### `ScheduleTimer` / `ScheduleRepeatingTimer` — 3 hits, 0 repeating
+### `ScheduleTimer` / `ScheduleRepeatingTimer` — 4 sites, 0 repeating (2026-12-31)
 
 | Site | Delay | Work | Runs in combat? |
 |---|---|---|---|
 | `settings/OptionsSetup.lua`, the options descriptor's `scheduleTimer` | 50 ms, **one-shot** | the color picker's and live slider's drag throttle | no — the settings pages are combat-locked |
 | `core/SkinSetup.lua`, `NS.ArmSkinPicker` | 2 s, **one-shot**, once per session | the first-run skin picker's login start; canceled by the stand-down (`NS.HideSkinPicker`) | no — it re-checks and holds for `PLAYER_REGEN_ENABLED` in combat |
 | `core/SkinSetup.lua`, `NS.MaybeShowSkinNotice` (the `schedule` it hands `O.SkinNoticeArm`) | 5 s, **one-shot**, re-armed only while a notice ask meets combat | the one-time skin notice's combat retry, armed by the library's `O.SkinNoticeArm` (LibKa0s v1.129.0) on this addon's AceTimer: one `InCombatLockdown` read per fire; canceled by the stand-down (`NS.HideSkinPicker` -> `NS.CancelSkinNoticeRetry`) | **yes**, one cheap re-ask every 5 s, only in a fight that begins with the notice still due (once per account per notice version) |
+| `settings/PanelEditorTabs.lua`, the editor sliders' commit debounce (`arm`) | 0.3 s (`C.EDITOR_COMMIT_DELAY`), **one-shot**, re-armed only while the mouse button is held | one slider write after the gesture ends (#5), on the settings pages only | one at most, when a fight starts inside the 0.3 s; the pages are combat-locked after that |
 
-No `ScheduleRepeatingTimer` anywhere: none of the three is a repeating ticker. The notice retry is
+No `ScheduleRepeatingTimer` anywhere: none of these is a repeating ticker. The notice retry is
 the nearest to one, and it is not the re-check trigger's "repeating ticker": it does no per-panel
 work, and it ends for good once the notice is shown or recorded, which happens on the first ask out
 of combat.
@@ -215,8 +225,8 @@ one `mocks.__fireTimers()` is one frame of stepped work.
 |---|---|
 | Panels page | first open (band and strip); the first fill (the editor, a frame later); each of the six editor tabs on a first visit and on a click back (`...Back`, a kept body); a picker change; the structural repaint (`MSG.PANELS`); the scalar refresh (`MSG.PANEL`); `Artwork.List` |
 | General page | first open; the re-render after a hidden refresh |
-| HUD, at 1, 10 and 40 panels | `RenderAll`; the first unlock (one overlay per panel); a later unlock; a profile switch with the Panels page shown; at 40 panels the stepped runs of the first unlock and the switch (`...Steps40`) |
-| Report verbs | `/pm panels` and `/pm diagnostics` at 40 panels, each into an emptied console; `/pm panels` at 120 panels, the stepped fill (`stepReports`): the caller's frame queues 121 lines (exact) and the fill writes them in exactly 3 steps (`reportPanels120`, `reportPanelsSteps120`); `/pm diagnostics` at 40 panels through the same fill since LibKa0s#154 (v1.138.0): the verb's frame gathers the sections, writes the head and queues the other 326 lines (`reportDiagnostics`, `queued`), and the fill writes them in 7 steps of at most 50 lines (`reportDiagnosticsSteps40`) |
+| HUD, at 1, 10 and 40 panels | `RenderAll`; the first unlock (one overlay per panel); a later unlock; a profile switch with the Panels page shown; at 40 panels the stepped runs of the first unlock and the switch (`...Steps40`), the pull with every panel on Always (`combatEdge40`) and with three on their own combat visibility (`combatEdgeOwn40`), and one hover-fade frame with ten panels fading (`hoverFade10`) |
+| Report verbs | `/pm panels` and `/pm diagnostics` at 40 panels, each into an emptied console; `/pm panels` at 120 panels, the stepped fill (`stepReports`): the caller's frame queues 121 lines (exact) and the fill writes them in exactly 3 steps (`reportPanels120`, `reportPanelsSteps120`); `/pm diagnostics` at 40 panels through the same fill since LibKa0s#154 (v1.138.0): the verb's frame gathers the sections, writes the head and queues the other 327 lines (`reportDiagnostics`, `queued`), and the fill writes them in 7 steps of at most 50 lines (`reportDiagnosticsSteps40`) |
 
 The addon has no standalone window of its own (the skin picker, the debug console and the launcher
 menu belong to LibKa0s). Unlock is its preview, so there is no test or sim start to measure.
@@ -240,11 +250,13 @@ on the mock:
 | — | `[TIMING]` lines (`D:OpenTimer`): `Panels page`, `Panels page fill`, `Panels tab: <name>` (`kept` or `built`), `Panels picker`; the Stepper's own run lines; the long-frame watch while logging is on; a `timing` section in `/pm diagnostics` | the owner reads the in-client cost in game |
 
 **What stays one frame, on purpose.** The loading screen's `RenderAll` (`PLAYER_ENTERING_WORLD`,
-under the loading screen, the panels' own display), the stand-up and stand-down repaints (the
+under the loading screen, the panels' own display; one frame after the event), the stand-up and stand-down repaints (the
 latch's edge must leave nothing running), and the combat edges (`RenderForCombat` and
 `Unlock:LockForCombat`: the visibility the player asked for, at the moment the fight starts or
 ends). Nothing else runs in the login, loading-screen or regen frames: `PLAYER_LOGIN` registers the
-settings category, and `PLAYER_REGEN_ENABLED`'s replayed unlock goes through the stepped repaint above 15 panels.
+settings category, and the loading screen's repaint, the replayed unlock and a skin picker held by
+combat each start a frame after their event (`NS.NextFrame`, `core/LifecycleSetup.lua`, PM-069). The
+replayed unlock goes through the stepped repaint above 15 panels.
 No login timer walks SavedVariables.
 
 **Not fixed, with the reason (deviations of this run).**

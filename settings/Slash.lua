@@ -38,8 +38,9 @@ Sl.RESET_ALL_TEXT = "this profile reset to defaults"
 ---
 --- It is logged ONCE, by that same handler: `[Set] reset profile 'X' to defaults (N rows)`
 --- (debug-logging-§10). The snapshot taken here is what lets the handler count the rows the reset
---- CHANGED, and the bracket, reporting `profileReset`, keeps anything the reset runs from adding a
---- line of its own. The handler consumes the snapshot when it logs, so a consumed snapshot means the
+--- CHANGED, and it is taken only while logging is on, because the count is for that line alone
+--- (debug-logging-§4). The bracket, reporting `profileReset`, keeps anything the reset runs from adding
+--- a line of its own. The handler clears `resetPending` as it logs, so a cleared mark means the
 --- reset landed and was logged: anything that raises after that (the reload, the sweep) marks the
 --- bracket and reaches the caller without a second line. A reset that raised before the handler
 --- never logged, so the bracket logs instead.
@@ -47,10 +48,11 @@ function Sl:DoResetAll()
   local db, S = NS.db, NS.Schema
   if db and db.ResetProfile then
     S.BulkBegin("reset", "all")
-    S.resetSnapshot = S:SnapshotPersisted()
+    S.resetPending = true
+    S.resetSnapshot = NS.State.debug and S:SnapshotPersisted() or nil
     local ok, err = pcall(db.ResetProfile, db)
-    local logged = S.resetSnapshot == nil   -- the handler consumes it as it logs the reset
-    S.resetSnapshot = nil
+    local logged = S.resetPending == nil   -- the handler clears it as it logs the reset
+    S.resetPending, S.resetSnapshot = nil, nil
     S.BulkEnd("reset", "all", nil, err, { profileReset = logged })
     if not ok then error(err, 0) end
   end
@@ -190,9 +192,16 @@ end
 -- one `key = value` formatter: `Sl.FormatKV` below is the library's, so a panel field and a setting
 -- read identically wherever either is printed.
 
+-- A command typed without what it needs: its usage in chat, and the refusal in the log, in the words the
+-- library's dispatcher writes for its own verbs (debug-logging-§8). A pasted log carries no chat.
+local function usage(verb, text)
+  print("Usage: " .. text)
+  NS.Debug("Cmd", "refused %s: usage", verb)
+end
+
 function Sl:CliNew(arg)
   local name = NS.Util.CleanName(arg)
-  if not name then print("Usage: /pm new <name>"); return end
+  if not name then return usage("new", "/pm new <name>") end
   local rec, err = NS.Registry:New(name)
   if not rec then print("error: " .. tostring(err)); return end
   print(("created panel '%s' (id %d). Use |cffffff00/pm unlock|r to place it.")
@@ -201,7 +210,7 @@ end
 
 function Sl:CliDelete(arg)
   local name = NS.Util.CleanName(arg)
-  if not name then print("Usage: /pm delete <name>"); return end
+  if not name then return usage("delete", "/pm delete <name>") end
   local ok, result = NS.Registry:Delete(name)
   if not ok then print("error: " .. tostring(result)); return end
   print(("deleted panel '%s'"):format(tostring(result)))
@@ -216,7 +225,7 @@ end
 -- still reachable from the CLI (PM-064).
 function Sl:CliRename(arg)
   local old, new = tostring(arg or ""):match("^(%S+)%s+(.+)$")
-  if not old then print("Usage: /pm rename <old> <new>"); return end
+  if not old then return usage("rename", "/pm rename <old> <new>") end
   local ok, result = NS.Registry:Rename(old, new)
   if not ok then print("error: " .. tostring(result)); return end
   print(("renamed '%s' to '%s'"):format(tostring(result), NS.Util.CleanName(new)))
@@ -330,8 +339,7 @@ function Sl:CliPanel(arg)
   local rest = tostring(arg or "")
   local key, tail = rest:match("^(%S+)%s*(.-)$")
   if not key then
-    print("Usage: /pm panel <name> [field] [value]  (try /pm panels)")
-    return
+    return usage("panel", "/pm panel <name> [field] [value]  (try /pm panels)")
   end
 
   -- The panel wins the name. `deleteall` is only the verb when nothing answers to it, so a user who

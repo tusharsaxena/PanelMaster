@@ -95,7 +95,7 @@ line of the report carries the `[Diag]` tag.
 | `renderer: frame=… shown=… want=… live WxH record WxH match=…` | The renderer against the record. `frame=NO` means the record has no frame. A panel attached to a frame prints `renderer: frame=yes shown=… want=… attached (size follows the target)` and no `alpha:` line, because its size is the target's and can read secret on Retail |
 | `alpha: live=… target=… floor=… mouseover=… tracked=… match=…` | The live alpha against the alpha the panel should hold, or its mouseover floor |
 | `position: record … live … offscreen=…` | The record's anchor, the frame's live anchor, and whether `/pm recover` would move it. `offscreen` is recover's own test (`R.IsOffScreen`), asked without recovering anything. An attached panel's live anchor reads `attached` |
-| `attach: <frame> found=… attached=… pad L… R… T… B…` | Only for a panel with a target frame ([#13](https://github.com/tusharsaxena/PanelMaster/issues/13)): the frame it asks for, whether that frame exists now, whether the panel is attached to it, and the four paddings. `found=yes attached=no` is the shape of "it ignores my frame", and a loop the guard refused adds ` refused: <why>` |
+| `attach: <frame> found=… target shown=… attached=… pad L… R… T… B…` | Only for a panel with a target frame ([#13](https://github.com/tusharsaxena/PanelMaster/issues/13)): the frame it asks for, whether that frame exists now, whether it is showing (`NO` is why a panel hidden with it reads `shown=false want=true`; `unknown` when the client refuses the read, `-` when there is no such frame), whether the panel is attached to it, and the four paddings. `found=yes attached=no` is the shape of "it ignores my frame", and a loop the guard refused adds ` refused: <why>` |
 | `media:` | Each of the four media fields with how it resolved: `ok`, `none`, `missing -> Solid` or `no LSM -> Solid` |
 | `art:` | `none`; a custom path **verbatim** and whether it resolved; or a catalog id, whether the catalog still has it, the path and the quad count |
 
@@ -175,7 +175,7 @@ older build left on the record, which the reset drops). The two position verbs c
 the `point` / `relPoint` / `x` / `y` fields they rewrote, across every panel (`R:Recover` only ever
 clamps `x` and `y`); they still return the panels moved, which is what their callers print. For
 `resetall` N is the persisted schema rows that read back differently from the snapshot
-`Sl:DoResetAll` takes before `db:ResetProfile()`. The Profiles page's own Reset Profile takes no
+`Sl:DoResetAll` takes before `db:ResetProfile()`, which it takes only while logging is on. The Profiles page's own Reset Profile takes no
 snapshot, so its line carries no count, which the rule permits.
 
 **The reset-all count covers settings rows only, not panels.** The reset takes the profile's panel
@@ -226,7 +226,8 @@ written after the `[Init]` summary the first time it is turned on, once per sess
 logs its own refusals and edges through the gated sink the addon passes as the descriptor's `debug`
 (Slash, Lifecycle, Options and Launcher all take it). The tags the library writes are `Debug`,
 `Init`, `Diag`, `Cmd`, `Lifecycle`, `Cfg` and `Launcher`, plus the schema seam's per-write `Set`
-line; this addon writes none of those lines itself, so each refusal or edge is one line, not two.
+line; this addon writes none of those lines itself, so each refusal or edge is one line, not two. It
+adds two of its own under `Cmd` and `Cfg`, for refusals its own code decides (the table says which).
 Every other tag below is this addon's own.
 
 | Tag | Emitted by | When |
@@ -241,35 +242,55 @@ Every other tag below is this addon's own.
 | `Preview` | `core/Database.lua` | `swept N orphaned preview panel(s)`, at load, only when there were some |
 | `Lifecycle` | the library (Lifecycle), through `core/LifecycleSetup.lua`'s `debug` | `stood down: added <key> (holds: <set>)` and `stood up: released <key> (holds: none)`, one line per stand-down or stand-up edge, before the callback runs. A call that fires no edge writes nothing. `NS.StandDown` and `NS.StandUp` write no line of their own |
 | `Cmd` | the library (Slash), through `settings/Slash.lua`'s `debug` | `refused <verb>[ <arg>]: <guard>` after the chat line, for every refusal the dispatcher decides: `disabled` (a feature verb while the addon is off), `unknown verb`, `usage`, `not found`, `parse`, `write refused`, `no default`, and the profile verb's `unavailable`, `already current`, `in combat` and `unknown profile` |
+| `Cmd` | `settings/Slash.lua` (`usage`) | `refused new: usage`, and the same for `delete`, `rename` and `panel`: one of this addon's own commands typed without what it needs |
 | `Events` | `core/LifecycleSetup.lua` | `rejected <name>`, an event name the client refused at a stand-up |
-| `Panel` | `modules/Registry.lua` | Every structural panel mutation: created, deleted, deleted all, renamed. A field write is the seam's `[Set]` line, never a second `[Panel]` one |
+| `Panel` | `modules/Registry.lua` | Every structural panel mutation: created, deleted, deleted all, renamed; and `delete all: no panels` when there was nothing to delete. A field write is the seam's `[Set]` line, never a second `[Panel]` one |
 | `Panel` | `modules/Registry.lua` (`refuse`) | `<verb> refused: <reason>` for create, delete, reset, copy, rename, fit, set and move, and `set '<panel>'.<field> refused: <reason>` for a value the field's coercer rejected. The reason is the one the caller prints |
 | `Panel` | `modules/Registry.lua` (`R:Recover`, through `refuse`) | `recover refused: cannot measure the screen`, when the client reports no screen size and `/pm recover` moves nothing. The slash prints the same reason rather than "every panel is already on screen" |
 | `Panel` | `settings/Slash.lua` (`Sl:CliPanel`, through `R.Refuse`) | `panel refused: no panel called '<name>'` and `panel refused: unknown field '<field>'`, the two `/pm panel` refusals made before any Registry verb runs |
 | `Panel` | `settings/Panel.lua` (`safeRun`) | `<closure> failed: <error>`, a settings-page closure that raised, once per closure and distinct error per logging session |
-| `Canvas` | `modules/Canvas.lua` | `rendered N panels, M shown`, once per full rebuild. M is how many the show ladder left visible, so a hidden panel reads differently from a missing one |
-| `Canvas` | `modules/Canvas.lua` (`RenderForCombat`) | `combat entered` / `combat left: repainting for visibility '<mode>'`, only when the visibility setting depends on combat. Under `Always` or `Never` the renderer ignores the edge, so it writes nothing |
+| `Canvas` | `modules/Canvas.lua` | `rendered N panels, M shown`, once per full rebuild. M is how many the show ladder left visible, so a hidden panel reads differently from a missing one. When something is hidden the line goes on with why: `; hidden: 1 switched off, 1 by visibility 'inCombat', 1 with its target`. The reasons are `stood down`, `by the master switch`, `switched off` (the panel's own switch), `by visibility '<mode>'` (**General visibility**), `by its own visibility` (**Panel visibility**) and `with its target` (the frame it is attached to), each panel under the first that applies. A stepped repaint ends its line `(stepped)` |
+| `Canvas` | `modules/Canvas.lua` (`RenderForCombat`) | `combat entered` / `combat left: repainting for visibility '<mode>'`, only when the visibility setting depends on combat; or `combat entered` / `combat left: repainted <n> panel(s) with their own visibility`, only when a panel's own **Panel visibility** does. Under `Always` or `Never` the renderer ignores the edge, so it writes nothing |
 | `Canvas` | `core/PanelMaster.lua` (`OnEnterWorld`) | `entered world: repainting`, on every loading screen, ahead of the rebuild it causes |
-| `Canvas` | `core/Compat.lua` | `MouseIsOver failed: <error>`, once per distinct error the mouseover tick's `pcall` swallows; `<type> texture '<name>' not found: drawn as Solid`, once per media type and name |
-| `Unlock` | `modules/Unlock.lua` | `panels unlocked` / `panels locked` (with `, N held unlock(s) dropped` when a lock discarded combat-held requests), and `'<panel>' unlocked` / `locked` per panel |
-| `Unlock` | `modules/Unlock.lua` | The combat hold: `unlock all held: in combat`, `'<panel>' unlock held: in combat`. The flush: `combat over: flushed held unlocks (all=yes/no, N panel(s), M gone)`, only when something was held. A drop: `dropped N held panel unlock(s): profile changed`, or `dropped N held unlock(s): stood down` when the stand-down discards the queue |
+| `Canvas` | `core/Compat.lua` | `MouseIsOver failed: <error>`, once per distinct error the mouseover tick's `pcall` swallows; `<type> texture '<name>' not found: drawn as Solid`, once per media type and name; and for a label's face, `font '<name>' not found: drawn as <fallback>`, once per name |
+| `Canvas` | `modules/Artwork.lua` (`TraceMissing`) | `artwork '<id>' not found: drawn without it`, a picture whose pack is gone, and `custom artwork has no path: drawn without it`, each once per name and written by a repaint, never by the report |
+| `Unlock` | `modules/Unlock.lua` | `panels locked, N held unlock(s) dropped`, when a lock discarded combat-held requests, and `'<panel>' unlocked` / `locked` per panel. A plain unlock or lock of everything is the `[Set] state.locked` line alone |
+| `Unlock` | `modules/Unlock.lua` | The combat hold: `unlock all held: in combat`, `'<panel>' unlock held: in combat`, and `combat started: N unlock(s) locked and held` when a pull locks panels that were unlocked. The skin picker's own unlock preview (`core/SkinSetup.lua`) writes `skin picker preview (<why>) refused: in combat`. The flush: `combat over: flushed held unlocks (all=yes/no, N panel(s), M gone)`, only when something was held. A drop: `dropped N held panel unlock(s): profile changed`, or `dropped N held unlock(s): stood down` when the stand-down discards the queue |
+| `Unlock` | `modules/Unlock.lua` (`ArmDrag`) | `drag of '<panel>' refused: attached to <frame>`, a drag started on a panel its target frame places |
 | `Unlock` | `modules/Unlock.lua` (`PopupShown` / `PopupHidden`) | `popup shown: N covering panels yield the mouse` when one of the four confirmation popups opens over unlocked panels at `DIALOG` or above, and `popup closed: N covering panels re-armed` when the last one closes. Silent when no unlocked panel covers the popup |
+| `Attach` | `modules/PanelAttach.lua` (`A.Trace`) | What became of a panel's target frame, read after its repaint and, in a full one, after every panel is drawn: `'<panel>' attached to <frame>`, or `'<panel>' waits for <frame>: <reason>` (`no such frame yet`, `the client refused the anchor`, or the loop guard's sentence), written when it changes; and `'<panel>' hidden with <frame> (later hides not logged)`, once per panel and target. Its name is logged, never its size or place, which can be secret on Retail |
+| `Attach` | `modules/PanelAttach.lua` (`A.Pick`) | The frame picker: `frame pick canceled`, and `frame pick not started: in combat` or `not available`. A pick that lands is the `[Set] panel.attachTo` line |
+| `Skin` | `core/SkinSetup.lua` | The skin picker's edges: `picker held: in combat`, `picker queued behind another addon's`, `picker shown (first run)` (or `(skin notice)`, or `(/pm skin)`), and `picker closed`, whoever closed it: the player's close is followed by the `[Set] skin.pickerSeen = true` line, this addon's own is not. The unlock and lock beside them are the picker's preview |
 | `Artwork` | `modules/SunnArt.lua` | `Sunn adapter: N themes, M rows`, found at OnEnable and written through the at-enable queue, so it lands the first time logging is turned on |
 | `Cfg` | the library (Options), through `settings/OptionsSetup.lua`'s `debug` | `register parked (in combat)` and `register flushed (combat ended)`, `open refused (in combat)`, `opened`, and the combat lock's `<what> refused (in combat)` for a write, a Defaults, a button, a tab, a rail or banner click, an id-list change or a page shown under the lock, once per text per combat |
+| `Cfg` | `settings/Panel.lua` (`P:Open`) | `open refused: no settings page on this client`, when the settings page could not be registered |
 | `Launcher` | the library (Launcher), through `core/LauncherSetup.lua`'s `debug` and `debugAtEnable` | Its state lines (`registered`, a broker library absent, no minimap table) through the at-enable queue; its events (`shown`, `hidden`, a menu refusal, a raise) as they happen |
 | `TIMING` | the library (`D:OpenTimer`, the Stepper's sink), through `settings/Panel.lua`, `settings/PanelEditor.lua` and `core/StepperSetup.lua` | One line per timed open or transition: `Panels page[ (first)]: <ms> ms (band <ms>, fill <ms>) heap <+MB> MB`, `Panels page fill`, `Panels tab: <name>` ending `kept` or `built`, and `Panels picker`, each saying `(over the <N> ms budget)` past 50 ms (an open) or 16 ms (a transition). A stepped run writes one `<name>: <n> steps, <ms> ms of steps in all, largest step <ms> ms` line (`PanelMaster repaint`, `PanelMaster Panels first fill`) and one per step over twice its 5 ms budget. While logging is on, the long-frame watch writes `long frame: <ms> ms (last work: ...)` for a frame over 100 ms. `/pm diagnostics` ends with a `timing` section of the counts (PL-R-PanelMaster) |
 
 **Repeating paths.** The only steady-state repeating path is the shared 10Hz mouseover `OnUpdate`
-(`modules/Canvas.lua`), which runs every frame for the moment a fade takes. It writes nothing per tick, and the one error it can swallow is a single
-line (`NS.DebugOnce`). The other repeats are driven by the player or by edges: a General-page slider drag writes one `[Set]` line per applied step, each with its new value, followed by the `[Canvas]` rebuild it caused, while a panel editor slider writes one `[Set]` line per gesture, on release or a moment after a wheel nudge (#5); a combat edge or a loading screen writes its edge line and one rebuild. None of them logs
+(`modules/CanvasMouseover.lua`), which runs every frame while a fade runs, a second at most. It writes nothing per tick, and the one error it can swallow is a single
+line (`NS.DebugOnce`). The other repeats are driven by the player or by edges: a General-page slider writes one `[Set]` line per drag, on release (the library's commit), followed by the `[Canvas]` rebuild it caused, and a panel editor slider also writes one `[Set]` line per gesture, on release or a moment after a wheel nudge (#5); a combat edge or a loading screen writes its edge line and one rebuild. None of them logs
 when nothing happened.
 
-**Not logged here, on purpose.** A `/pm set` the dispatcher refuses and a feature verb refused
+**Already logged by the library.** A `/pm set` the dispatcher refuses and a feature verb refused
 while the addon is disabled are the library's `[Cmd]` lines, so this addon adds none: the host puts
 no wrapper in front of either seam (`settings/Slash.lua`). The disabled state itself is in the log
 as the `[Lifecycle] stood down: added disabled (holds: disabled)` line, and in the report's `state`
 section. The client state edges this addon does not react to (group roster, spec, addon
 restriction) have no line: an edge the addon ignores needs none.
+
+## Not traced on purpose
+
+The owner's rulings (`debug-logging-§8`, `docs/debug-coverage/2026-12-30/`, DC-10). Each of these flows
+has no line because a line would not help, and none is a gap to raise again.
+
+| Flow | Why it has no line | Ruled |
+|---|---|---|
+| The mouseover fade, in and out (`modules/CanvasMouseover.lua`) | It moves with the cursor all day. The report gives each panel's live and wanted opacity | 2026-12-31 |
+| A repaint of one panel (`Canvas:Render`) | The `[Set]` line that caused it stands right before it. What became of its target frame has its own line | 2026-12-31 |
+| The live preview while a slider in the panel editor is dragged (`Canvas:Preview`) | It stores nothing. The write on release has its line | 2026-12-31 |
+| A target frame that changes size (`A.TargetChanged`) | The client moves the panel by itself | 2026-12-31 |
+| A confirmation the player declines | Nothing happened, and the accepted one has its line | 2026-12-31 |
 
 ## `NS.DebugBuild` — the gated sink for expensive arguments
 
@@ -293,6 +314,7 @@ LibKa0s v1.65.0), which remembers nothing while logging is off, so a key met the
 first time logging is on. The console re-arms it on every logging enable **and on Clear**, so the
 support sequence of turning logging on (or clearing), reproducing and copying shows an error that
 still recurs, even if an earlier session already logged it. This addon kept a seen-set of its own
-until then, which a Clear could not reach; it was deleted with the adoption. `site` and `key` are
+until then, which a Clear could not reach; it was deleted with the adoption. `NS.DebugChanged(key, tag, fmt, ...)` and `NS.DebugForget(key)` are the console's own beside it: a line
+written only when it differs from the last one under its key, and the re-arming of one key. `site` and `key` are
 separate arguments so that a site erroring on every pass builds no string while logging is off:
 they are joined into the gate's one key only past the flag test.

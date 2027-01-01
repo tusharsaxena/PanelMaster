@@ -296,7 +296,7 @@ return function()
 
   -- TOC metadata, so Sl:Version() resolves the packaged version rather than the in-code fallback.
   --
-  -- The version this answers is DELIBERATELY NOT core/Namespace.lua:7's "1.0.0" fallback constant.
+  -- The version this answers is DELIBERATELY NOT core/Namespace.lua's NS.version fallback constant.
   -- While the two agreed, every case that claims to prove a version surface reads the manifest --
   -- test_slash.lua's "prefers the TOC metadata over the in-code fallback", test_envsetup.lua's
   -- NS.Version cases, test_database.lua's [Init] summary -- asserted a string that BOTH the seam

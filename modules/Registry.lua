@@ -73,6 +73,13 @@ local function writeRecord(rec, entries, opts)
   return done, err, why
 end
 
+-- The name a bulk act's one `[Set]` line gives its scope, or nil while logging is off: nothing else
+-- reads it, so nothing builds it then (debug-logging-§4).
+local function actScope(fmt, ...)
+  if not (NS.State and NS.State.debug) then return nil end
+  return fmt:format(...)
+end
+
 -- Depth of the multi-record sweeps in flight (Recover, ResetPositions). While one runs, the
 -- per-record announce is held back, and the sweep sends ONE PanelsChanged at the end: a repaint per
 -- record before the repaint of all of them would be a storm for one button press.
@@ -123,21 +130,19 @@ end
 --
 -- The coercion is chosen from the list's OWN element type rather than declared per field, because
 -- the two cases already in play need different ones: artRotation stores numbers (`90`, so that
--- `artRotation / 90` is arithmetic rather than a parse) and the rest store upper-case tokens. A CLI
+-- `artRotation / 90` is arithmetic rather than a parse) and the rest store tokens, matched in any case
+-- (`visibility` stores General visibility's `inCombat`, the others upper-case words). A CLI
 -- argument is always a string, so without this a typed `90` could never equal the stored 90.
 local function enumMatch(field, value)
   local list = C.PANEL_FIELD_ENUM[field]
   if not list then return nil, nil end
 
+  local tokens = type(list[1]) ~= "number"
   local wanted
-  if type(list[1]) == "number" then
-    wanted = tonumber(value)
-  else
-    wanted = tostring(value):upper()
-  end
+  if tokens then wanted = tostring(value):upper() else wanted = tonumber(value) end
 
   for _, candidate in ipairs(list) do
-    if candidate == wanted then return candidate, list end
+    if (tokens and candidate:upper() or candidate) == wanted then return candidate, list end
   end
   return nil, list
 end
@@ -172,6 +177,8 @@ local CLAMPED = {
   { "borderOffset",       C.MIN_BORDER_OFFSET,    C.MAX_BORDER_OFFSET },
   { "alpha",              0,                      1 },
   { "mouseoverAlpha",     0,                      1 },
+  { "mouseoverFadeIn",    C.MIN_MOUSEOVER_FADE,   C.MAX_MOUSEOVER_FADE },
+  { "mouseoverFadeOut",   C.MIN_MOUSEOVER_FADE,   C.MAX_MOUSEOVER_FADE },
   { "accentAlpha",        0,                      1 },
   { "accentThickness",    C.MIN_ACCENT_THICKNESS, C.MAX_ACCENT_THICKNESS },
   { "accentOffset",       C.MIN_ACCENT_OFFSET,    C.MAX_ACCENT_OFFSET },
@@ -230,7 +237,7 @@ local POINT_FIELDS = { "point", "relPoint", "artPoint", "labelPoint" }
 -- enumMatch also normalizes case, so a lower-case token typed straight into the file is repaired
 -- rather than discarded. artBlend is one of them: BuildArtSpec also guards it, but the stored value
 -- must be a member too, or CopyFrom carries the junk on to the next panel.
-local ENUM_FIELDS = { "artFill", "artRotation", "artLayer", "artBlend", "labelOutline" }
+local ENUM_FIELDS = { "visibility", "artFill", "artRotation", "artLayer", "artBlend", "labelOutline" }
 
 -- Flags coerced to a real boolean. `enabled` is NOT one of them — nil means enabled there, which is
 -- the opposite default and is written out as REPAIR.enabled below.
@@ -594,7 +601,7 @@ function R:Reset(key)
   -- template does not declare, left by an older build -- count into the same N. The announce is a
   -- field-level one, not a structural one: the SET of panels is unchanged, so the targeted repaint is
   -- the honest message, and the settings editor refreshes its stale widgets itself.
-  seam().BulkRun("reset", ("'%s'"):format(rec.name), function()
+  seam().BulkRun("reset", actScope("'%s'", rec.name), function()
     seam().BulkAdd(stripUndeclared(rec))
     writeRecord(rec, entries)
   end)
@@ -640,7 +647,7 @@ function R:CopyFrom(targetKey, sourceKey)
   -- A bulk copy: ONE [Set] line, N the fields it changed (debug-logging-§10). The seam copies each
   -- value on the way in, so the two panels never share a color array.
   writeRecord(target, entries,
-    { act = "copy", scope = ("from '%s' to '%s'"):format(source.name, target.name) })
+    { act = "copy", scope = actScope("from '%s' to '%s'", source.name, target.name) })
   return true, source.name
 end
 
@@ -708,7 +715,12 @@ function R:DeleteAll()
   -- wholesale rather than id by id.
   clearPanelSessionState()
   -- One trace for the whole purge (debug-logging-§8): `destroy` is never called on this path.
-  if n > 0 then NS.Debug("Panel", "deleted all %s panel(s)", n); fire(MSG.PANELS) end
+  if n == 0 then
+    NS.Debug("Panel", "delete all: no panels")
+    return 0
+  end
+  NS.Debug("Panel", "deleted all %s panel(s)", n)
+  fire(MSG.PANELS)
   return n
 end
 
@@ -872,7 +884,7 @@ function R:Set(key, field, value)
   local ok, err, why = seam().Set("panel." .. field, value, rec.id)
   if not ok then
     why = why or err
-    NS.Debug("Panel", "set '%s'.%s refused: %s", rec.name, field, tostring(why))
+    NS.Debug("Panel", "set '%s'.%s refused: %s", rec.name, field, why)
     return false, why
   end
   return true

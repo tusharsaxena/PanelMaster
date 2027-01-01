@@ -128,7 +128,7 @@ function NS:RegisterProfileCallbacks()
   -- AceDB passes (event, db, key) to OnProfileChanged and OnProfileCopied, where for a copy the key is
   -- the SOURCE profile, and (event, db) alone to OnProfileReset. No handler here reads the reset's.
   NS.db.RegisterCallback(NS, "OnProfileCopied", function(_, _, source)
-    NS.Debug("Set", "copied profile '%s' \226\134\146 '%s'", tostring(source), current())
+    NS.Debug("Set", "copied profile '%s' \226\134\146 '%s'", source, current())
     reload()
   end)
   -- THE SESSION-ONLY ROWS (options-ui-§12). AceDB never stores `state.locked` or
@@ -157,12 +157,17 @@ function NS:RegisterProfileCallbacks()
     S.BulkEnd("reset", "session", nil, err, { profileReset = true })
     if not ok then error(err, 0) end
   end
+  -- The counted line's values, built only past the debug gate (NS.DebugBuild): the count compares
+  -- every setting.
+  local function resetCounts(S, snap) return current(), S:CountChangedSince(snap) end
   NS.db.RegisterCallback(NS, "OnProfileReset", function()
     local S = NS.Schema
+    -- `resetSnapshot` is there only while logging is on; `resetPending` always, and clearing it is
+    -- what tells Sl:DoResetAll that the reset landed here.
     local snap = S and S.resetSnapshot
+    if S then S.resetSnapshot, S.resetPending = nil, nil end
     if snap then
-      S.resetSnapshot = nil
-      NS.Debug("Set", "reset profile '%s' to defaults (%d rows)", current(), S:CountChangedSince(snap))
+      NS.DebugBuild("Set", "reset profile '%s' to defaults (%d rows)", resetCounts, S, snap)
     else
       NS.Debug("Set", "reset profile '%s' to defaults", current())
     end
@@ -256,7 +261,7 @@ function NS:RunMigrations()
   if from < 3 then rows = rows + retireFontsEveryProfile(NS.db) end
 
   g.schemaVersion = NS.SCHEMA_VERSION
-  NS.Debug("Migrate", "%s", NS.MigrationSummary(from, NS.SCHEMA_VERSION, rows))
+  NS.DebugBuild("Migrate", "%s", NS.MigrationSummary, from, NS.SCHEMA_VERSION, rows)
 end
 
 -- Pure migration summary for the [Migrate] debug line.
@@ -266,7 +271,7 @@ end
 
 -- Pure [Init] session summary for the SetEnabled seam (debug-logging-§5/§8): addon name + version,
 -- schema version, active profile, and panel count — e.g.
--- "PanelMaster v2.2.0, schema v3, profile 'Mock - Realm', 3 panels, LSM yes, LibDBIcon yes,
+-- "PanelMaster v2.3.0, schema v3, profile 'Mock - Realm', 3 panels, LSM yes, LibDBIcon yes,
 -- Sunn themes 0" (the last three from NS.DependencySummary below).
 -- Guarded so it can't error before the DB is ready. All values are plain constants, counts or the
 -- addon's own manifest strings, so a raw tostring is secret-safe here.

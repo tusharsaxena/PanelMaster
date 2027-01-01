@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-1358%2F1358_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-1396%2F1396_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Panel Master: Plain backdrop panels behind your UI](https://media.forgecdn.net/attachments/2505/262/panelmaster-showcase-webp.webp)
 
@@ -54,8 +54,8 @@ Supports Retail and WoW Forever.
 A fresh install draws nothing, because you have no panels yet. Once you make some, they stay
 locked: they ignore the mouse, and clicks go straight through to whatever is on top. `/pm unlock`
 makes them draggable and `/pm lock` locks them again, as does **Lock frame** on General > Master
-controls. Unlocking is the addon's test mode: every panel shows at full opacity with a gold outline
-and its name, even one you switched off or one General visibility is hiding, and locking puts each
+controls. Unlocking is the addon's test mode: every panel shows at full opacity with an outline
+and its name, even one you switched off or one a visibility setting is hiding, and locking puts each
 back the way it was. If you pull while unlocked, the panels lock for the fight and unlock again when
 it ends. Panels, and the debug console, fade in when they show and out when they hide; General >
 Window sets how long each way takes, or turns the fade off.
@@ -77,8 +77,8 @@ The Panels page edits one panel at a time, under six tabs. Size and position tak
 the frame strata and the frame level, while Background and border and Accent bar cover the look. The
 Label tab writes a line of text on the panel, such as "Damage Meter", once you tick **Enable
 label**, in the font, size, outline and color you choose, pinned to any corner, edge or the middle.
-Opacity, and a fade that keeps the panel dim until you hover it, sit on the General tab under
-Visibility. Any of the colors can follow your class color. Small changes are quicker from chat: `/pm
+Opacity, a fade that keeps the panel dim until you hover it, and the choice to show the panel only
+in combat or only out of it sit on the General tab under Visibility. Any of the colors can follow your class color. Small changes are quicker from chat: `/pm
 panel ChatBG width 420`, or `/pm panel ChatBG labelEnabled true` and then `/pm panel ChatBG
 labelText Damage Meter` for a label.
 
@@ -109,7 +109,8 @@ only out of combat, or never), a **Master scale** and **Master opacity** that mu
 own, **Lock frame**, the minimap button, **Recover panels**, and **Reset position**, which puts every
 panel back in the middle of the screen. Moving panels sets the grid, the unlock outline's thickness
 and whether names show while unlocked. New panels sets the size, strata and opacity a new panel
-starts with: 240 by 120, `LOW` and fully opaque.
+starts with: 240 by 120, `LOW` and fully opaque. **Tool window scale**, under Window, makes the debug
+console, its copy window and the skin picker larger or smaller, and leaves your panels alone.
 
 Every character shares one set of panels unless you give one its own profile on the Profiles page;
 `/pm profile Raid` switches to a profile called Raid, and `/pm profile` on its own lists them. The
@@ -145,7 +146,7 @@ so give them different levels.
 
 A locked panel never takes your mouse, whatever its layer, and that holds with **Fade unless
 hovered** on too: the panel watches the cursor without claiming the click. While panels are
-unlocked, the gold outline and name draw above the action bars even for a panel behind them, and a
+unlocked, the outline and name draw above the action bars even for a panel behind them, and a
 panel at `DIALOG` or above stops taking the mouse while one of Panel Master's confirmation popups is
 open, so the popup's buttons always get your click.
 
@@ -244,7 +245,7 @@ Blizzard art.
 | The addon will not let me create a panel with a name | Two panels cannot share a frame name, and the frame name ignores punctuation and spacing, so "Chat BG" and "Chat-BG" clash. A name can also look free: a panel *created* as "Alpha" and later renamed still holds `PanelMaster_Panel_Alpha`, and the message names the panel holding it. Only creating is refused for this, never renaming. |
 | I renamed a panel and want to know its frame name | It still reflects the name the panel was *created* with. Hover the **Panel name** box in the settings window to see it. |
 | I cannot address a panel whose name has spaces | `/pm panel` and `/pm rename` read only the first word as the name. Use the id `/pm panels` prints beside each name instead: `/pm panel 3 alpha 0.5`. |
-| I dragged a panel and it jumped somewhere slightly different | Snap to grid is on. Untick **Snap to grid**, or lower **Grid size**, on the General page > Moving panels. |
+| I dragged a panel and it jumped somewhere slightly different | Snap to grid is on. Untick **Snap to grid**, or lower **Grid size (px)**, on the General page > Moving panels. |
 | Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |
 
 ## Reporting a bug
@@ -266,6 +267,7 @@ list lives. If it looks like a bug, follow [Reporting a bug](#reporting-a-bug) a
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| 2.3.0 | 2027-01-02 | - Added **Panel visibility** on Panels > General: show a panel always, only in combat or only out of combat<br>- With **Fade unless hovered** on, you can now set how long each panel takes to fade in and to fade out, up to 1 second each way<br>- Added a second anchor dropdown on Panels > Size and position, so you pick both the point of the panel and the point of the screen it is pinned to. The old **Screen anchor point** dropdown really changed the panel's own point<br>- Tooltips on the General and Panels pages now tell you each setting's default, and settings that would do nothing are grayed out<br>- Added **Tool window scale** on General > **Window**. It makes the debug console, its copy window and the skin picker larger or smaller, and leaves your panels alone |
 | 2.2.0 | 2026-12-26 | - With more than 15 panels, a profile switch, a new or deleted panel, a General page change or unlocking repaints them a few at a time over several frames, so a big layout no longer stutters<br>- The Panels page opens faster: the band draws first and the editor a frame later, and an editor tab you leave stays built for when you click back<br>- Fonts and the skin picker now load a few seconds after login while you're out of combat, instead of the first time you open a settings page<br>- `/pm diagnostics` and other long reports fill the debug console a step per frame instead of all at once |
 | 2.1.0 | 2026-12-17 | - Added a label to panels: one line of text such as "Damage Meter", in the font, size, outline and color you choose, pinned to any corner, edge or the middle, from the new **Label** tab or `/pm panel name labelText`<br>- A panel can sit behind another frame. Name it in **Target frame** or press **Pick a frame**, and the panel takes that frame's size and place, follows it when it moves or resizes, and hides when it hides, with a padding for each side<br>- The **Fade unless hovered** option now fades over a fraction of a second instead of snapping, and panels fade in when they show and out when they hide, timed (or turned off) on the new General > **Window** tab<br>- Dragging the Width, Height, Panel scale and offset sliders moves the panel as you drag, and a mouse-wheel nudge on them is now saved<br>- Checked with lint, the unit tests and the complexity scan. Panel Master has no offline performance scenarios, so performance was not measured for this release |
 | 2.0.0 | 2026-12-13 | - Added support for WoW Forever alongside Retail, and updated for game patch 12.1.7<br>- Added skins: a skin picker on your first login, `/pm skin` to open it again, and a **Skin** tab on the General page. Pick a Ka0s skin or take the look from EllesmereUI. The skin colors the unlock outlines, the debug console and, if you want, the settings pages, but never your panels<br>- Regrouped the settings pages and renamed several options. The Panels page has five tabs, and opacity and fade moved onto its **General** tab under **Visibility**<br>- While unlocked, outlines and names now draw above your action bars. Panels you unlocked before a pull lock for the fight and unlock again when it ends, and Delete, Reset and Defaults won't run in combat<br>- `/pm panels` lists each panel with its id, so `/pm panel 3 alpha 0.5` reaches a panel whose name has spaces<br>- Checked with lint, the unit tests and the complexity scan. Panel Master has no offline performance scenarios, so performance was not measured for this release |

@@ -51,10 +51,6 @@ local pool = {}      -- globalName → a released frame, ready to be reused unde
 local active = {}    -- panel id → the frame currently on screen for it
 Canvas.__pool, Canvas.__active = pool, active
 
--- Panels currently running the mouseover fade, so one shared ticker drives all of them.
-local mouseoverPanels = {}
-local mouseoverDriver
-
 -- ── The render spec ─────────────────────────────────────────────────────────────
 -- PURE: record + settings → exactly what the frame should look like. No frames touched, so the whole
 -- of "what does this panel render as" is unit-testable headlessly, and the frame code below becomes
@@ -140,6 +136,11 @@ local function addAppearance(spec, rec, settings)
   spec.mouseoverAlpha =
     mouseover and math.min(Util.Clamp(rec.mouseoverAlpha, 0, 1, 0) * masterAlpha(settings), alpha)
       or alpha
+  -- Seconds for the whole way up and down, 0 for at once.
+  spec.mouseoverFadeIn = Util.Clamp(rec.mouseoverFadeIn, C.MIN_MOUSEOVER_FADE, C.MAX_MOUSEOVER_FADE,
+    C.MOUSEOVER_FADE_IN)
+  spec.mouseoverFadeOut = Util.Clamp(rec.mouseoverFadeOut, C.MIN_MOUSEOVER_FADE, C.MAX_MOUSEOVER_FADE,
+    C.MOUSEOVER_FADE_OUT)
 end
 
 -- The accent bar's own opacity multiplied into its resolved color's alpha. A separate step rather
@@ -196,11 +197,13 @@ function Canvas.BuildSpec(rec, settings, inCombat)
     -- made a rename swap frames. NS.Registry owns the fallback for a record that predates the stored
     -- field, so this stays the one reader rather than a second copy of the rule.
     frameName = NS.Registry.FrameName(rec),
-    -- Three independent switches folded into one answer: the addon-wide master, the addon-wide
-    -- visibility rule (options-ui-§15) and the panel's own.
+    -- Four independent switches folded into one answer: the addon-wide master, the addon-wide
+    -- visibility rule (options-ui-§15), the panel's own enable and its own visibility rule. The two
+    -- rules combine: a panel shown only in combat stays hidden under General visibility's Never.
     shown     = (settings.enabled ~= false)
                 and Canvas.VisibilityShows(settings.visibility, inCombat)
-                and (rec.enabled ~= false),
+                and (rec.enabled ~= false)
+                and Canvas.VisibilityShows(rec.visibility, inCombat),
   }
   addGeometry(spec, rec, settings)
   addAppearance(spec, rec, settings)
@@ -651,154 +654,8 @@ local function applySpec(f, spec)
   NS.Compat.FadeSetShown(f, spec.shown)
 end
 
--- The alpha a fade-in ends at, and the alpha a finished fade-out leaves on the hidden frame: the
--- full alpha while the panel is unlocked (Unlock:Decorate's override: you cannot place a panel you
--- cannot see), else the alpha the mouseover fade has reached, else the spec's own. nil for a frame
--- with no spec (a pooled one), which the fader reads as its own remembered alpha.
-function Canvas.RestingAlpha(f)
-  local spec = f and f.__spec
-  if not spec then return nil end
-  if NS.Unlock:IsPanelUnlocked(f.panelID) then return spec.alpha end
-  if spec.mouseover and f.__fadeAlpha then return f.__fadeAlpha end
-  return spec.alpha
-end
-
--- ── Mouseover fade ──────────────────────────────────────────────────────────────
--- One shared OnUpdate drives every mouseover panel, rather than one script per panel: the work is a
--- MouseIsOver call per tracked panel and a shared ticker keeps that a single scheduled callback no
--- matter how many panels the user has.
---
--- Deliberately polled rather than driven by OnEnter/OnLeave, because those require the frame to take
--- mouse input — and a panel that takes the mouse stops being click-through, which is the one
--- guarantee a backdrop must never break. Polling reads the cursor without claiming it.
-local MOUSEOVER_INTERVAL = 0.1   -- 10Hz; well under a frame budget and imperceptible as a delay
-
--- The fade is animated (#8), and it is done by the same driver, not a second timer. Each panel
--- carries the alpha the fade has reached (`f.__fadeAlpha`), and every visit moves it toward the
--- target at a fixed rate: the whole way between the faded and the hover alpha takes
--- C.MOUSEOVER_FADE_IN rising and C.MOUSEOVER_FADE_OUT falling. Because a visit only ever steps from
--- the alpha already reached, a cursor that leaves halfway through a fade-in turns it round from
--- where it is: no restart, no jump. While any panel is between its two alphas the driver visits
--- every frame, so the fade is smooth; once all have settled it drops back to the 10Hz hover poll.
-
--- The alpha a render leaves the panel at. A panel without the fade rests at its alpha. A fading
--- panel keeps the alpha its fade had reached, pulled into its (possibly new) range: a re-render
--- while the cursor sits on it -- entering combat, a zone change, a settings drag -- would otherwise
--- drop it to the faded alpha and fade it back in. A panel that is not drawn starts over from rest.
-function Canvas.RenderAlpha(f, spec)
-  if not spec.mouseover then
-    f.__fadeAlpha = nil
-    return spec.alpha
-  end
-  local cur = spec.shown and f.__fadeAlpha or nil
-  if cur == nil or cur < spec.mouseoverAlpha then
-    cur = spec.mouseoverAlpha
-  elseif cur > spec.alpha then
-    cur = spec.alpha
-  end
-  f.__fadeAlpha = cur
-  return cur
-end
-
--- One visit of one panel: step its alpha toward the target and report whether it is still moving.
--- A nil `dt` settles at once (the headless seam, which has no frame clock). Allocation-free.
-local function stepFade(f, spec, hovered, dt)
-  local target = hovered and spec.alpha or spec.mouseoverAlpha
-  local cur = f.__fadeAlpha or target
-  if dt == nil then
-    cur = target
-  elseif cur < target then
-    cur = math.min(target, cur + (spec.alpha - spec.mouseoverAlpha) * dt / C.MOUSEOVER_FADE_IN)
-  elseif cur > target then
-    cur = math.max(target, cur - (spec.alpha - spec.mouseoverAlpha) * dt / C.MOUSEOVER_FADE_OUT)
-  end
-  f.__fadeAlpha = cur
-  f:SetAlpha(cur)
-  return cur ~= target
-end
-
--- Visit every tracked panel once, `dt` seconds after the last visit. Returns true while any panel
--- is still between its two alphas, which is what keeps the driver on every frame.
-local function updateMouseover(dt)
-  local unlocked = NS.State.unlocked
-  local moving = false
-  for id, f in pairs(mouseoverPanels) do
-    local spec = f.__spec
-    -- A panel showing or hiding through the fader (LibKa0s#98) is skipped: the alpha is the fader's
-    -- until it ends, on Canvas.RestingAlpha, which reads the alpha this fade had reached. Picked up
-    -- on the next visit after it ends.
-    if not spec then
-      mouseoverPanels[id] = nil
-    elseif not NS.Compat.FadeIsFading(f) then
-      if unlocked or NS.Unlock:IsPanelUnlocked(id) then
-        -- Editing this panel: hold it fully visible so it can be found and dragged. On lock it
-        -- fades down from here rather than snapping.
-        f.__fadeAlpha = spec.alpha
-        f:SetAlpha(spec.alpha)
-      elseif stepFade(f, spec, NS.Compat.MouseIsOver(f), dt) then
-        moving = true
-      end
-    end
-  end
-  return moving
-end
-Canvas.__updateMouseover = updateMouseover   -- test seam: the headless build has no OnUpdate
-
--- The tick itself, built once at file scope rather than per install: SetMouseoverTracked takes the
--- script off again when the tracked set empties, so this is assigned more than once per session.
--- Settled, it polls at 10Hz; while a fade runs, it visits every frame with that frame's delta. A
--- poll that finds a new hover state also steps by the one frame's delta, not the 0.1 s it waited,
--- so a fade never opens with a jump.
-local mouseoverElapsed = 0
-local mouseoverFading = false
-local mouseoverRunning = false
-local function mouseoverTick(_, delta)
-  delta = delta or 0
-  if not mouseoverFading then
-    mouseoverElapsed = mouseoverElapsed + delta
-    if mouseoverElapsed < MOUSEOVER_INTERVAL then return end
-    mouseoverElapsed = 0
-  end
-  mouseoverFading = updateMouseover(delta)
-end
-
-local function ensureMouseoverDriver()
-  if not mouseoverDriver then
-    mouseoverDriver = CreateFrame("Frame")
-    Canvas.__mouseoverDriver = mouseoverDriver   -- test seam: created once, so never stale
-  end
-  -- Installed whenever it is not running, not only on creation: the frame outlives the tracked set
-  -- but its script does not, so a driver that already exists may well be sitting there scriptless.
-  -- It is NOT re-installed while it runs: every render calls this, and resetting the clock on each
-  -- one would stall a fade that a settings drag happens to be re-rendering through.
-  if not mouseoverRunning then
-    mouseoverElapsed, mouseoverFading, mouseoverRunning = 0, false, true
-    mouseoverDriver:SetScript("OnUpdate", mouseoverTick)
-  end
-  return mouseoverDriver
-end
-
--- Add or drop a panel from the mouseover ticker, and start the ticker on first use.
---
--- The frame is never destroyed once created — it is one frame, and re-creating it would leak the old
--- one. Its script is another matter: an OnUpdate over an empty tracked set is not free, it runs every
--- frame to add a delta it will do nothing with, and it would outlive by the whole session the one
--- panel that installed it. So the script comes off when the set empties, and ensureMouseoverDriver
--- puts it back.
-function Canvas.SetMouseoverTracked(id, frame, tracked)
-  if tracked then
-    mouseoverPanels[id] = frame
-    ensureMouseoverDriver()
-  else
-    mouseoverPanels[id] = nil
-    if mouseoverDriver and next(mouseoverPanels) == nil then
-      mouseoverDriver:SetScript("OnUpdate", nil)
-      mouseoverRunning, mouseoverFading = false, false
-    end
-  end
-end
-
-Canvas.__mouseoverPanels = mouseoverPanels   -- test seam
+-- The resting alpha (Canvas.RestingAlpha, Canvas.RenderAlpha) and the mouseover fade's shared driver
+-- (Canvas.SetMouseoverTracked) are in modules/CanvasMouseover.lua.
 
 -- ── Pool ────────────────────────────────────────────────────────────────────────
 
@@ -900,7 +757,10 @@ local paint   -- defined below Canvas:Render, which is its first caller
 --
 -- `inCombat` is optional. A combat transition passes the truth its event carries (see
 -- RenderForCombat); every other caller omits it and the state is read through NS.Compat.InCombat.
-function Canvas:Render(id, inCombat)
+--
+-- `rebuilding` is a full rebuild's own call: it holds back the log's word on the panel's target
+-- frame, which the rebuild gives for every panel at once when it is done (traceAttached below).
+function Canvas:Render(id, inCombat, rebuilding)
   local rec = NS.Registry:Get(id)
   if not rec then
     -- The record is gone: retire its frame rather than leaving it on screen. This is what makes a
@@ -908,7 +768,15 @@ function Canvas:Render(id, inCombat)
     if active[id] then release(active[id]); active[id] = nil end
     return nil
   end
-  return paint(rec, inCombat)
+  local f = paint(rec, inCombat)
+  if not rebuilding and NS.PanelAttach then NS.PanelAttach.Trace(rec, f, inCombat) end
+  return f
+end
+
+-- The log's word on artwork a panel names and is drawn without. Asked only while logging is on.
+local function traceArtwork(rec, spec)
+  if spec.art or not (NS.State.debug and NS.Artwork) then return end
+  NS.Artwork.TraceMissing(rec)
 end
 
 -- The body of a render, for a record that has already been looked up. Split out of Canvas:Render
@@ -972,6 +840,7 @@ function paint(rec, inCombat)
   -- leaves an attached panel's size and anchors to it.
   if NS.PanelAttach then NS.PanelAttach.Prepare(f, spec, rec) end
   applySpec(f, spec)
+  traceArtwork(rec, spec)
   if down then
     if NS.Unlock and NS.Unlock.StripOverlay then NS.Unlock:StripOverlay(f) end
   elseif NS.Unlock and NS.Unlock.Decorate then
@@ -1029,16 +898,60 @@ local function fillWant(records)
   for _, rec in ipairs(records) do want[rec.id] = NS.Registry.FrameName(rec) end
 end
 
--- The render summary's second figure, built only once NS.DebugBuild is past the gate: how many of
--- the rendered panels the show ladder left visible. A plain function reference, never a closure
--- (see NS.DebugBuild). "rendered 4 panels, 0 shown" is the line that answers "my panels vanished"
--- -- visibility, the master switch or the stand-down rung hid them -- without a diagnostics run.
-local function renderCounts()
+--- Why the panel frame `f` draws for `rec` is hidden, in the words of the debug log, or nil when it is
+--- shown. The show decision's switches (BuildSpec, the stand-down rung, PanelAttach.Prepare) asked again,
+--- the panel's own first, because with that one off no other could show it. The paint never calls
+--- this: only a line past the debug gate does. `inCombat` as in Canvas:Render.
+function Canvas.HiddenReason(rec, f, inCombat)
+  if not (f.__spec and f.__spec.shown == false) then return nil end
+  if inCombat == nil then inCombat = NS.Compat.InCombat() end
+  local settings = currentSettings()
+  if NS.Lifecycle and NS.Lifecycle:IsDown() then return "stood down" end
+  if settings.enabled == false then return "by the master switch" end
+  if rec.enabled == false then return "switched off" end
+  if not Canvas.VisibilityShows(settings.visibility, inCombat) then
+    return ("by visibility '%s'"):format(tostring(settings.visibility))
+  end
+  if not Canvas.VisibilityShows(rec.visibility, inCombat) then return "by its own visibility" end
+  if f.__attached then return Canvas.HIDDEN_WITH_TARGET end
+  return "for another reason"
+end
+Canvas.HIDDEN_WITH_TARGET = "with its target"
+
+-- The end of the render summary: "; hidden: 1 switched off, 1 with its target", each reason once with
+-- its count, in the order the panels are listed. Empty when every panel is shown.
+local function hiddenWords(inCombat)
+  local counts, order = {}, {}
+  for _, rec in ipairs(NS.Registry:All()) do
+    local f = active[rec.id]
+    local why = f and Canvas.HiddenReason(rec, f, inCombat)
+    if why then
+      if not counts[why] then order[#order + 1] = why end
+      counts[why] = (counts[why] or 0) + 1
+    end
+  end
+  if #order == 0 then return "" end
+  for i, why in ipairs(order) do order[i] = counts[why] .. " " .. why end
+  return "; hidden: " .. table.concat(order, ", ")
+end
+
+-- The render summary's figures, built only once NS.DebugBuild is past the gate: how many of the
+-- rendered panels the show ladder left visible, and why the others are hidden. A plain function
+-- reference, never a closure (see NS.DebugBuild). "rendered 4 panels, 1 shown; hidden: 3 with its
+-- target" is the line that answers "my panels vanished" without a diagnostics run.
+local function renderCounts(inCombat)
   local shown = 0
   for _, f in pairs(active) do
     if f.__spec and f.__spec.shown then shown = shown + 1 end
   end
-  return NS.Registry:Count(), shown
+  return NS.Registry:Count(), shown, hiddenWords(inCombat)
+end
+
+-- The log's word on every attached panel, after a full rebuild has settled: a panel drawn before the
+-- one it is attached to finds no frame on its own turn, and that is not worth a line.
+local function traceAttached(inCombat)
+  if not (NS.PanelAttach and NS.State.debug) then return end
+  for _, rec in ipairs(NS.Registry:All()) do NS.PanelAttach.Trace(rec, active[rec.id], inCombat) end
 end
 
 -- The stepped repaint's run (Canvas:RenderAllSoon below): its stepper, made on first use, and the
@@ -1053,11 +966,12 @@ function Canvas:RenderAll(inCombat)
   local records = NS.Registry:All()
   fillWant(records)
   releaseMismatched()
-  for _, rec in ipairs(records) do Canvas:Render(rec.id, inCombat) end
+  for _, rec in ipairs(records) do Canvas:Render(rec.id, inCombat, true) end
   -- A panel attached to another panel drawn after it found no frame on its own turn (#13): one
   -- more look, for those panels alone, now that every frame exists.
   if NS.PanelAttach then NS.PanelAttach.Settle() end
-  NS.DebugBuild("Canvas", "rendered %s panels, %s shown", renderCounts)
+  NS.DebugBuild("Canvas", "rendered %s panels, %s shown%s", renderCounts, inCombat)
+  traceAttached(inCombat)
 end
 
 -- The stepped repaint (performance-§13: no frame the addon causes over 16 ms; 01_AUDIT, PanelMaster
@@ -1099,7 +1013,7 @@ local function renderStep(budget)
   local done = 0
   while queued < #queue do
     queued = queued + 1
-    Canvas:Render(queue[queued])
+    Canvas:Render(queue[queued], nil, true)
     done = done + 1
     if done >= C.RENDER_STEP_MAX then break end
     if t0 and clock() - t0 >= budget then break end
@@ -1107,7 +1021,8 @@ local function renderStep(budget)
   if queued < #queue then return false end
   queued = nil
   if NS.PanelAttach then NS.PanelAttach.Settle() end
-  NS.DebugBuild("Canvas", "rendered %s panels, %s shown (stepped)", renderCounts)
+  NS.DebugBuild("Canvas", "rendered %s panels, %s shown%s (stepped)", renderCounts)
+  traceAttached()
   return true
 end
 
@@ -1132,9 +1047,27 @@ end
 -- Published for tests/perf.lua, which measures one step at a time.
 Canvas.__renderStep = renderStep
 
--- Repaint on a combat transition, and ONLY when the general-visibility setting is one of the two
--- that depend on it (options-ui-§15). `Always` and `Never` answer the same thing in and out of
--- combat, so the common case costs one table read per pull instead of a full RenderAll.
+-- Whether a visibility rule answers differently in and out of combat.
+local function readsCombat(mode) return mode == "inCombat" or mode == "outOfCombat" end
+
+-- Repaint the drawn panels whose OWN visibility depends on combat (docs/settings/2026-12-30, D-2), and
+-- answer how many. One pass over the record list and one read each; with none choosing it, nothing is
+-- painted. A disabled panel is skipped, since it stays hidden either way.
+local function renderOwnForCombat(inCombat)
+  local n = 0
+  for _, rec in ipairs(NS.Registry:All()) do
+    if readsCombat(rec.visibility) and rec.enabled ~= false and active[rec.id] then
+      Canvas:Render(rec.id, inCombat)
+      n = n + 1
+    end
+  end
+  return n
+end
+
+-- Repaint on a combat transition, and ONLY when a visibility rule depends on it: every panel when the
+-- general-visibility setting does (options-ui-§15), else only the panels whose own rule does. `Always`
+-- and `Never` answer the same thing in and out of combat, so the common case costs one read per panel
+-- per pull instead of a full RenderAll, and under `Never` no panel's own rule can show it.
 --
 -- Returns whether it repainted, which is the part a headless test can see: the alternative is a
 -- case that asserts on frame state and passes for the wrong reason when nothing was drawn at all.
@@ -1143,7 +1076,15 @@ Canvas.__renderStep = renderStep
 -- at PLAYER_REGEN_DISABLED no combat API reliably reads true yet, so the event is the answer.
 function Canvas:RenderForCombat(inCombat)
   local mode = currentSettings().visibility
-  if mode ~= "inCombat" and mode ~= "outOfCombat" then return false end
+  if mode == "never" then return false end
+  if not readsCombat(mode) then
+    local n = renderOwnForCombat(inCombat)
+    if n > 0 then
+      NS.Debug("Canvas", "combat %s: repainted %s panel(s) with their own visibility",
+        inCombat and "entered" or "left", n)
+    end
+    return n > 0
+  end
   -- The combat edge, logged only when the renderer acts on it (debug-logging-§8: an edge the addon
   -- does not react to needs no line), so "Always" stays silent across a whole dungeon of pulls.
   NS.Debug("Canvas", "combat %s: repainting for visibility '%s'", inCombat and "entered" or "left", mode)

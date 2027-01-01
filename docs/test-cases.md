@@ -191,7 +191,7 @@ Total.
 - Panel rows: R:Reset drops a key the template does not declare, as the wipe did
 - Panel rows: a library-less Schema load drives the same panel writes
 
-### test_canvas.lua (41)
+### test_canvas.lua (44)
 
 - Canvas.BuildSpec: carries the record's geometry through
 - Canvas.BuildSpec: repairs invalid values rather than passing them to a frame
@@ -225,6 +225,9 @@ Total.
 - Canvas: one level apart is enough to separate two panels completely
 - Canvas.VisibilityShows: the two combat modes are the answers a boolean could not give
 - Canvas.BuildSpec: general visibility gates the panel alongside the two enables
+- Canvas.BuildSpec: a panel's own visibility combines with General visibility
+- Canvas.RenderForCombat: repaints only the panels whose own visibility depends on combat
+- Registry: visibility takes its three words in any case, refuses never, and is copied
 - Canvas.BuildSpec: master scale MULTIPLIES the panel's own rather than replacing it
 - Canvas.BuildSpec: master alpha fades the panel AND its mouseover floor
 - Canvas.RenderForCombat: repaints only for the two settings that depend on combat
@@ -235,7 +238,7 @@ Total.
 - Canvas: a create among many panels is drawn by the stepped repaint
 - Canvas: a per-id render before the stepped repaint's first step creates no duplicate frame
 
-### test_unlock.lua (32)
+### test_unlock.lua (34)
 
 - Unlock.SnapPosition: snapping off just rounds
 - Unlock.SnapPosition: snaps to the configured grid
@@ -263,9 +266,11 @@ Total.
 - Unlock: an unlock made before a pull is locked at combat entry and replayed at its exit
 - Unlock: a per-panel unlock made before a pull is locked at combat entry and replayed at its exit
 - Unlock: a lock made in combat drops the held pre-pull unlock
+- Unlock: a panel's own visibility gives way to the unlock, governs the fight, and applies again on lock
 - Unlock: unlocking with no panels says how to make one
 - Unlock: a panel General visibility hides is shown while unlocked and hidden again on lock
 - Unlock: Show names off hides the overlay label, on shows the panel's name
+- Unlock: a panel made or renamed while everything is unlocked is outlined under its new name
 - Unlock: test mode (unlocked) never shows the player's real name
 - Unlock among many panels: no outline in the caller's frame, every panel outlined and draggable after the steps
 - Unlock among many panels: a lock, combat start or stand-down one step into the run leaves no panel outlined or draggable
@@ -316,7 +321,7 @@ Total.
 - the panel editor's Frame strata row reads O.StrataTooltip, and Frame level says panels interleave
 - every strata and level write in the addon reads LAYERS
 
-### test_media.lua (92)
+### test_media.lua (94)
 
 - Util.Slugify: keeps alphanumerics and collapses everything else
 - Util.Slugify: trims leading and trailing separators
@@ -395,12 +400,14 @@ Total.
 - Canvas: a panel unlocked ON ITS OWN also suspends the fade
 - Canvas: the fade rises over C.MOUSEOVER_FADE_IN instead of snapping
 - Canvas: the fade falls over C.MOUSEOVER_FADE_OUT, slower than it rises
+- Canvas: a panel fades over its own two lengths, and 0 is at once
 - Canvas: a reversal mid-fade turns round from where it is, with no jump
 - Canvas: the driver polls at 10Hz when settled and runs every frame while fading
 - Canvas: a re-render under the cursor keeps the alpha the fade had reached
 - Canvas: a render does not reset the running driver's clock
 - Canvas: a released frame forgets the alpha its fade reached
 - Canvas: locking a faded panel fades it down from full instead of snapping
+- Canvas: on lock each faded panel goes down over its own fade-out length
 - Unlock.IsPanelUnlocked: false by default
 - Unlock.SetPanelUnlocked: unlocks just that panel
 - Unlock.IsPanelUnlocked: the global unlock covers every panel
@@ -741,6 +748,30 @@ Total.
 - library lines: NS.DebugOnce keys on site and key together
 - library lines: the launcher's registration and the Sunn scan land the first time logging is on
 
+### test_debug_trace.lua (21)
+
+- trace: Reset all settings copies and compares nothing while logging is off
+- trace: a reset with no snapshot still reports itself landed
+- trace: a copy and a reset name their act only while logging is on
+- trace: a migration writes its summary only while logging is on
+- trace: no debug call turns a value to text before the gate
+- trace: the repaint line says why each hidden panel is hidden
+- trace: a stood-down repaint says so once
+- trace: a panel says whether it is attached to its target, or why it waits
+- trace: a rebuild speaks after it has settled, not on each panel's turn
+- trace: a panel hidden with its target says so once, however often the target comes and goes
+- trace: a target's hide is not blamed for a panel off by its own switch, or unlocked
+- trace: with logging off an attached panel's trace reads and builds nothing
+- trace: the report says whether an attached panel's target is showing
+- trace: missing artwork is named once, by a repaint and never by the report
+- trace: a command of this addon typed without what it needs is one [Cmd] line
+- trace: a drag on an attached panel logs why it did not move
+- trace: a frame pick that is canceled or does not start says so
+- trace: no settings page to open, and no panel to delete, each leave a line
+- trace: the skin picker says when it is held, shown and closed
+- trace: a picker behind another addon's says it is queued
+- trace: an unlock and a lock are one line each, and a replayed hold still has its own
+
 ### test_diagnostics.lua (22)
 
 - Diagnostics: the report carries the brand and this addon's sections, in order
@@ -819,7 +850,7 @@ Total.
 - Schema seam: the live seam is the library's instance, and NS.Schema's names answer it
 - Schema: the grid-size slider and the write seam share one maximum
 
-### test_slash.lua (89)
+### test_slash.lua (81)
 
 - Slash.Register: registers both the short verb and the full-name alias
 - Slash.Version: prefers the TOC metadata over the in-code fallback
@@ -902,6 +933,9 @@ Total.
 - Disabled: the live verbs are never refused (slash-commands-§2)
 - Disabled: the gate is the VERB TABLE's, so the live set is the standard's own
 - Disabled: the refusal is the COLLECTION'S line, built by the library (slash-commands-§7)
+
+### test_slash_profile.lua (8)
+
 - COMMANDS: `profile` sits beside the settings verbs, described through NS.L
 - COMMANDS: the verb order is pinned, twenty-two verbs
 - Profile verb: bare `/pm profile` lists the profiles, current marked, then the hint
@@ -974,7 +1008,7 @@ Total.
 - Panels page: the band's block is shown even when AceGUI hands it back from the pool
 - Panels page: a size change re-lays the band's row out
 - Panels page: the create box is labeled for the act, not for its contents
-- Panels page: the two opacity sliders share a row, and the switch is below
+- Panels page: Fade unless hovered leads Faded opacity on its line, below Panel opacity
 - Panels page: an unknown active tab heals to the first one rather than drawing nothing
 - Panels page: creating and picking a panel are ABOVE the strip, in the chrome band
 - Panels page: the panel-wide acts are on the General FIRST tab, and the band keeps the picker
@@ -988,7 +1022,7 @@ Total.
 - Panels page: every color declares WHOSE class it means, and all five are the player's
 - Panels page: the per-panel Unlock tick tracks global, per-panel and deferred unlocks
 - Panels page: the geometry sliders are the preview set, and only they
-- Panels page: dragging Left padding re-anchors an attached panel live and writes once, on release
+- Panels page: dragging Left padding (px) re-anchors an attached panel live and writes once, on release
 - Panels page: a live preview of an unlocked panel keeps its outline and its drag
 - Panels page: dragging Width paints the frame live and writes once, on release
 - Panels page: a change with no release (the wheel) commits after the debounce
@@ -1094,13 +1128,14 @@ Total.
 - Skin unlock: the repaint touches unlocked panels only, and never the panel's own colors
 - Skin unlock: the label takes the skin's accent text role once, at creation
 
-### test_skin_picker.lua (30)
+### test_skin_picker.lua (31)
 
 - Skin picker: the spec names this owner, its seams, the General page's Skin tab, the unlock eye
 - Skin picker: an unseen profile shows it; a seen one does not
 - Skin picker: it shows once after login, two seconds in, from OnEnterWorld
 - Skin picker: the stand-down cancels an unfired login start and gives it back
 - Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once
+- Skin picker: a start held by combat shows a frame after it ends, never in its frame
 - Skin picker: a held start is dropped by the stand-down's HideSkinPicker
 - Skin picker: never while the addon is switched off
 - Skin picker: a new profile and a reset profile show it again
@@ -1201,7 +1236,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_disabled.lua (23)
+### test_disabled.lua (27)
 
 - Disabled 1: enabled, the addon registers, draws and arms its ticker
 - Disabled 3: every registration the addon owns is UNREGISTERED, not gated
@@ -1209,6 +1244,10 @@ Total.
 - Disabled 5: every frame that was shown is hidden, and stays hidden
 - Disabled 5b: an unlocked panel is hidden, stripped and undraggable while stood down (routes A, B, C)
 - Disabled 6: firing the events anyway writes nothing, prints nothing, shows nothing
+- Next frame: the loading screen's repaint runs once, a frame after the event
+- Next frame: a held unlock is replayed a frame after combat ends, and waits out a second pull
+- Next frame: the visibility repaint stays in the combat-end frame
+- Next frame: the stand-down cancels every start still owed
 - Disabled 7: every reserved verb answers, and only FEATURE verbs are refused
 - Disabled 7b: a reserved verb this addon never registered answers the SAME in both states
 - Disabled 7c: both diagnostics forms reach RunDiagnostics, each once, with no refusal
@@ -1450,7 +1489,7 @@ Total.
 - Settings guard: every stored profile path keeps its default, type and range
 - Settings guard: every panel record field keeps its template default
 
-### test_settings_layout.lua (14)
+### test_settings_layout.lua (19)
 
 - Layout: the Panels page's tabs draw their designed lines and headings
 - Layout: every editor heading is the library's Section, drawn into the editor, never the page scroll
@@ -1460,7 +1499,12 @@ Total.
 - Layout: the General tab's reworded labels and tooltips
 - Layout: the copy tooltip's exclusions are exactly what Registry.CopyFrom skips
 - Layout: the Size and position, Accent bar, Artwork and Visibility tooltips
+- Layout: every hand-drawn Panels row states its default, and what it needs last
+- Layout: a Panels row that does nothing right now is gray, and comes back with what it needs
+- Layout: the paddings are gray while not attached, the size and position rows while attached
+- Layout: the two anchor rows write one point each, and the panel hangs from both
 - Layout: Moving panels pairs each switch with what it governs
+- Layout: the Moving panels and New panels rows state their unit and their default
 - Layout: each New panels default says where panels are made
 - Layout: Master controls carries the composer's words, this addon's only as notes
 - Layout: Lock frame shows the exact options-ui-§15 lockIsPreview tooltip
@@ -1564,11 +1608,11 @@ Total.
 | test_envsetup.lua | 4 |
 | test_registry.lua | 54 |
 | test_panel_schema.lua | 21 |
-| test_canvas.lua | 41 |
-| test_unlock.lua | 32 |
+| test_canvas.lua | 44 |
+| test_unlock.lua | 34 |
 | test_fade.lua | 19 |
 | test_layers.lua | 21 |
-| test_media.lua | 92 |
+| test_media.lua | 94 |
 | test_accent.lua | 65 |
 | test_artwork.lua | 50 |
 | test_artwork_geometry.lua | 52 |
@@ -1577,9 +1621,11 @@ Total.
 | test_database.lua | 25 |
 | test_debuglog.lua | 52 |
 | test_library_debug.lua | 11 |
+| test_debug_trace.lua | 21 |
 | test_diagnostics.lua | 22 |
 | test_schema.lua | 50 |
-| test_slash.lua | 89 |
+| test_slash.lua | 81 |
+| test_slash_profile.lua | 8 |
 | test_panel.lua | 53 |
 | test_panels_page.lua | 33 |
 | test_confirm_combat.lua | 6 |
@@ -1588,14 +1634,14 @@ Total.
 | test_skin_outline.lua | 11 |
 | test_skin_literals.lua | 9 |
 | test_skin_unlock.lua | 5 |
-| test_skin_picker.lua | 30 |
+| test_skin_picker.lua | 31 |
 | test_skin_notice.lua | 4 |
 | test_skin_verb.lua | 6 |
 | test_skin_settings.lua | 7 |
 | test_glyphs.lua | 1 |
 | test_launcher.lua | 37 |
 | test_launcher_skin_entry.lua | 1 |
-| test_disabled.lua | 23 |
+| test_disabled.lua | 27 |
 | test_sunnart.lua | 53 |
 | test_libka0s.lua | 45 |
 | test_libka0s_degraded.lua | 17 |
@@ -1606,7 +1652,7 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_options_groups.lua | 17 |
 | test_settings_guard.lua | 2 |
-| test_settings_layout.lua | 14 |
+| test_settings_layout.lua | 19 |
 | test_register.lua | 1 |
 | test_docs.lua | 1 |
 | test_lintconfig.lua | 4 |
@@ -1620,4 +1666,4 @@ Total.
 | test_foreverdb_loads.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1358** |
+| **Total** | **1396** |

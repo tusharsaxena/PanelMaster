@@ -315,7 +315,7 @@ local function makeMediaDropdown(ctx, row, rec, field, label, tooltip)
   dd:SetCallback("OnValueChanged", function(_, _, value)
     NS.Registry:Set(rec.id, field, value)
   end)
-  attachTooltip(dd, label, tooltip)
+  attachTooltip(dd, label, E.RowTooltip(field, tooltip))
   row:AddChild(dd)
   addRefresher(ctx, rec, function(live) dd:SetValue(live[field]) end)
   return dd
@@ -339,6 +339,8 @@ end
 -- still decides how solid the result is, and the picker is the only control that sets it — so
 -- graying it would tell the player something untrue. The tooltip says so in the collection's words;
 -- the label carries no `(opacity)` suffix, like the composed swatches (owner's decision 2026-09-12).
+-- A tab may still gray the pair by its OWN switch, when nothing on the tab is read at all, which is
+-- what the answer is for: the swatch, then its companion (nil for a color with no class-color flag).
 local function makeColorPair(ctx, row, rec, field, label)
   local flag = C.COLOR_FIELDS[field]
   local usingClass = flag and rec[flag] and true or false
@@ -373,9 +375,9 @@ local function makeColorPair(ctx, row, rec, field, label)
   picker:SetCallback("OnValueConfirmed", store)
   -- The note is the LIBRARY's string, not a paraphrase: options-ui-§17 fixes what a swatch says
   -- about its companion, and nine addons saying it nine ways is the drift the constant ends.
-  attachTooltip(picker, label,
+  attachTooltip(picker, label, E.RowTooltip(field,
     "Sets the color and its opacity. "
-    .. ((NS.Helpers and NS.Helpers.CLASS_COLOR_NOTE) or ""))
+    .. ((NS.Helpers and NS.Helpers.CLASS_COLOR_NOTE) or "")))
   row:AddChild(picker)
 
   -- SetColor, NEVER SetValue: SetColor updates the swatch without firing a callback, whereas
@@ -387,7 +389,7 @@ local function makeColorPair(ctx, row, rec, field, label)
     if classCheck then classCheck:SetValue(live[flag] and true or false) end
   end)
 
-  if not flag then return end
+  if not flag then return picker end
 
   local cb = acquire("CheckBox")
   classCheck = cb
@@ -398,10 +400,11 @@ local function makeColorPair(ctx, row, rec, field, label)
   cb:SetCallback("OnValueChanged", function(_, _, v)
     NS.Registry:Set(rec.id, flag, v and true or false)
   end)
-  attachTooltip(cb, "Use class color",
+  attachTooltip(cb, "Use class color", E.RowTooltip(flag,
     "Use your class color for " .. label:lower() .. ". The opacity from the color picker still "
-    .. "applies \226\128\148 a class color at low opacity looks just as washed out as any other.")
+    .. "applies \226\128\148 a class color at low opacity looks just as washed out as any other."))
   row:AddChild(cb)
+  return picker, cb
 end
 
 -- The four edge checkboxes for the accent bar, as one quarter-width row.
@@ -409,8 +412,9 @@ end
 -- A set of independent booleans rather than a dropdown, because the edges are not exclusive — "top
 -- and left" is an ordinary choice, and a dropdown would have to enumerate all fifteen combinations
 -- to offer it. Each tick writes the WHOLE set through Registry:Set, so the single write seam still
--- sees one complete value rather than four partial ones.
+-- sees one complete value rather than four partial ones. Answers the four, for the tab to gray.
 local function makeEdgeChecks(ctx, row, rec)
+  local checks = {}
   for _, edge in ipairs(C.EDGES) do
     local cb = acquire("CheckBox")
     cb:SetLabel(C.EDGE_LABEL[edge])
@@ -422,12 +426,15 @@ local function makeEdgeChecks(ctx, row, rec)
       NS.Registry:Set(rec.id, "accentEdges", edges)
     end)
     attachTooltip(cb, C.EDGE_LABEL[edge],
-      ("Draw an accent bar along the %s edge."):format(C.EDGE_LABEL[edge]:lower()))
+      E.RowTooltip("accentEdges", ("Draw an accent bar along the %s edge."):format(C.EDGE_LABEL[edge]:lower()),
+        C.PANEL_TEMPLATE.accentEdges[edge] == true))
     row:AddChild(cb)
+    checks[#checks + 1] = cb
     addRefresher(ctx, rec, function(live)
       cb:SetValue(NS.Util.EdgeSet(live.accentEdges)[edge] and true or false)
     end)
   end
+  return checks
 end
 
 -- The control kit, published for settings/PanelEditorTabs.lua, which draws every tab with it. One

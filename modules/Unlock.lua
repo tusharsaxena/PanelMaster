@@ -143,7 +143,7 @@ end
 -- Default's is the {1, 0.82, 0, 0.9} gold the outline was typed as; every other skin draws its own
 -- accent at 0.9. Raw SetColorTexture from a token read, which the facade does not record, so a skin
 -- switch repaints it through U:Reskin below. Read here, on a decorate, and never on the 10Hz
--- mouseover path (modules/Canvas.lua).
+-- mouseover path (modules/CanvasMouseover.lua).
 local function paintOutline(o)
   local r, g, b, a = NS.Skin.Color("list.dropLine")
   for _, tex in pairs(o.edges) do tex:SetColorTexture(r, g, b, a) end
@@ -386,9 +386,10 @@ function U:ArmDrag(f)
   f:SetScript("OnDragStart", function(frame)
     if frame.__attached then
       local rec = NS.Registry:Get(frame.panelID)
-      print(("'%s' is attached to %s and moves with it. Detach it (Size and position > Attach to "
-        .. "a frame, or /pm panel <name> attachTo none) to drag it."):format(
+      print(("'%s' is attached to %s and moves with it. Detach it (Panels > Size and position > Attach "
+        .. "to a frame, or /pm panel <name> attachTo none) to drag it."):format(
         tostring(rec and rec.name), tostring(rec and rec.attachTo)))
+      NS.Debug("Unlock", "drag of '%s' refused: attached to %s", rec and rec.name, rec and rec.attachTo)
       return
     end
     frame:StartMoving()
@@ -479,9 +480,9 @@ function U:SetUnlocked(on)
   if on and owesEmptyLine() then print(NS.Slash.NO_PANELS_LINE) end
   if dropped > 0 then
     -- A hold that ends in a lock is never flushed, so its line has to say where it went.
+    -- The plain lock and unlock have no line here: the write seam's `[Set] state.locked` is the act's one
+    -- line (debug-logging-§10), and a replayed hold is ResumePending's.
     NS.Debug("Unlock", "panels locked, %d held unlock(s) dropped", dropped)
-  else
-    NS.Debug("Unlock", "panels %s", on and "unlocked" or "locked")
   end
   if NS.PanelEditor and NS.PanelEditor.RefreshUnlock then NS.PanelEditor:RefreshUnlock() end
   return on
@@ -532,7 +533,7 @@ end
 function U:DropPending(reason)
   local n = dropHeld()
   -- A hold discarded rather than flushed: the line says where it went (debug-logging-§8).
-  if n > 0 then NS.Debug("Unlock", "dropped %d held unlock(s): %s", n, tostring(reason)) end
+  if n > 0 then NS.Debug("Unlock", "dropped %d held unlock(s): %s", n, reason) end
   return n
 end
 

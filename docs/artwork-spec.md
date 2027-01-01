@@ -17,7 +17,7 @@ category. Name things the way you want them to appear.
 the artwork dropdown, and none of the below applies to them — nothing is converted, committed,
 added to the catalog or licensed by us, because nothing is redistributed. `modules/SunnArt.lua`
 reads what is already on the player's disk and synthesizes catalog rows at runtime. See
-[`ARCHITECTURE.md`](ARCHITECTURE.md) ▸ *Composites, and the Sunn adapter*.
+[`rendering.md`](rendering.md) ▸ *Composites, and the Sunn adapter*.
 
 ---
 
@@ -27,8 +27,10 @@ reads what is already on the player's disk and synthesizes catalog rows at runti
 `update_catalog.py` and `make_poster.py` do not.
 
 ```bash
-pip install --user Pillow numpy
+sudo apt install -y python3 python3-pil python3-numpy
 ```
+
+That is the Ubuntu line; [`../DEPENDENCIES.md`](../DEPENDENCIES.md) has the details.
 
 The upscaler is already vendored at `tools/artwork/bin/` — nothing to download.
 

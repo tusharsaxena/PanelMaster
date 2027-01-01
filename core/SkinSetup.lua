@@ -235,7 +235,8 @@ end
 -- stands up registers), after OnInitialize applied the stored skin; and again after every profile
 -- event (core/Database.lua), because a new, copied or reset profile carries its own `pickerSeen`.
 -- Never while the addon stands down, and never in combat: a start in combat is held for the
--- PLAYER_REGEN_ENABLED edge on a one-shot private target, one at most (LootHistory's idiom). The
+-- PLAYER_REGEN_ENABLED edge on a one-shot private target, one at most (LootHistory's idiom), and
+-- shows a frame after it (NS.NextFrame). The
 -- library's queue waits out combat before it shows the NEXT owner's picker, but a first call with
 -- nothing up shows at once, whatever the lockdown, so this addon's own start is held here.
 --
@@ -283,6 +284,28 @@ local pickerTarget       -- the one-shot PLAYER_REGEN_ENABLED target, while a st
 local quietClose = false -- true while NS.HideSkinPicker takes the picker down
 local notice             -- the one-time notice's armed retry (O.SkinNoticeArm), built on the first ask
 
+-- The picker's edges in the log (debug-logging-§8): held, queued, shown and why, closed. The library
+-- shows it on its own too, from the queue and from the notice's retry, so the showing is told from
+-- whichever of the preview's enter and the answered frame comes first, once per showing.
+local pickerWhy          -- what asked for it last: the first run, the one-time notice or `/pm skin`
+local pickerUp = false   -- told as shown and not closed since
+
+local function tracePickerShown()
+  if pickerUp then return end
+  pickerUp = true
+  NS.Debug("Skin", "picker shown (%s)", pickerWhy)
+end
+
+--- Tell what `O.SkinPicker` answered, and hand it on.
+local function tracePicker(frame, why)
+  if frame then
+    tracePickerShown()
+  elseif why == "queued" then
+    NS.Debug("Skin", "picker queued behind another addon's")
+  end
+  return frame, why
+end
+
 --- The player's close: the picker seen, and nothing else. The library's put-back already wears the
 --- stored choice, so the skin is not this callback's to move. On every close, the quiet one too, the
 --- preview's per-panel list goes: the library's restore (which runs first) has used it, or owed
@@ -290,6 +313,8 @@ local notice             -- the one-time notice's armed retry (O.SkinNoticeArm),
 --- would be put back by a later picker's eye lock, unlocking panels the player had locked since.
 local function pickerClosed()
   NS.State.previewPanels = nil
+  pickerUp = false
+  NS.Debug("Skin", "picker closed")
   if quietClose then return end
   local S = NS.Schema
   if not (NS.db and S and S.Set) then return end
@@ -307,11 +332,12 @@ end
 
 --- The preview's unlock: refused in combat (false, no write), otherwise the lock row's write.
 local function previewEnter(why)
+  if why == "picker" then tracePickerShown() end
   if previewUnlocked() then return nil end
   if type(InCombatLockdown) == "function" and InCombatLockdown()
     and not (NS.Lifecycle and NS.Lifecycle:IsDown()) then
     NS.Print("|cff808080no skin preview in combat \226\128\148 the panels stay locked|r")
-    NS.Debug("Unlock", "skin picker preview (%s) refused: in combat", tostring(why))
+    NS.Debug("Unlock", "skin picker preview (%s) refused: in combat", why)
     return false
   end
   local found = {}
@@ -391,6 +417,7 @@ end
 function NS.HideSkinPicker()
   dropPickerDeferral()
   dropPickerTimer()
+  NS.CancelNextFrame("picker")
   NS.CancelSkinNoticeRetry()
   local O = NS.Helpers
   if not (O and type(O.HideSkinPicker) == "function") then return end
@@ -415,11 +442,15 @@ function NS.MaybeShowSkinPicker()
     if not pickerTarget then return nil end
     NS.SafeRegisterEvent(pickerTarget, "PLAYER_REGEN_ENABLED", function()
       dropPickerDeferral()
-      NS.MaybeShowSkinPicker()
+      -- A frame after combat ends, never in its frame (performance-§13); the call asks the
+      -- lockdown again, so a pull in between holds the start once more.
+      NS.NextFrame("picker", NS.MaybeShowSkinPicker)
     end, NS.State and NS.State.rejectedEvents)
+    NS.Debug("Skin", "picker held: in combat")
     return nil
   end
-  return O.SkinPicker(NS.SkinPickerSpec())
+  pickerWhy = "first run"
+  return tracePicker(O.SkinPicker(NS.SkinPickerSpec()))
 end
 
 -- ── the one-time skin notice (LibKa0s OptionsSkinPicker minor 9, SG-L3) ────────────────────────
@@ -461,10 +492,13 @@ end
 function NS.MaybeShowSkinNotice()
     local O = NS.Helpers
     if not (O and type(O.SkinNoticeArm) == "function" and noticeGlobal()) then return nil, "unavailable" end
-    notice = notice or O.SkinNoticeArm(function() return NS.SkinPickerSpec() end, noticeStore, {
+    notice = notice or O.SkinNoticeArm(function()
+        pickerWhy = "skin notice"
+        return NS.SkinPickerSpec()
+    end, noticeStore, {
         isStoodDown = noticeStoodDown, schedule = noticeSchedule, cancel = noticeCancel,
     })
-    return notice.Ask()
+    return tracePicker(notice.Ask())
 end
 
 local pickerFirstRun = NS.MaybeShowSkinPicker
@@ -484,7 +518,8 @@ function NS.RunSkinVerb()
   local O = NS.Helpers
   local win, why
   if O and type(O.SkinVerb) == "function" then
-    win, why = O.SkinVerb(NS.SkinPickerSpec())
+    pickerWhy = "/pm skin"
+    win, why = tracePicker(O.SkinVerb(NS.SkinPickerSpec()))
   else
     why = "absent"
   end

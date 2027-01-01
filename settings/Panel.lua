@@ -214,7 +214,7 @@ end
 local function safeRun(fn, tag)
   local ok, err = pcall(fn)
   if not ok then
-    NS.DebugOnce(tag, err, "Panel", "%s failed: %s", tostring(tag), tostring(err))
+    NS.DebugOnce(tag, err, "Panel", "%s failed: %s", tag, err)
   end
 end
 
@@ -539,6 +539,7 @@ function P:Open()
   -- where a named prerequisite reads as a missing one.
   if not (Settings and Settings.OpenToCategory and registered) then
     print("settings are not available on this client, so there is no page to open")
+    NS.Debug("Cfg", "open refused: no settings page on this client")
     return
   end
   O.OpenOptionsPanel()

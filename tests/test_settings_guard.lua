@@ -184,6 +184,12 @@ local PANEL_PIN = {
   level = "0",
   mouseover = "false",
   mouseoverAlpha = "0",
+  -- Added 2026-12-31 by the settings review (D-2). A profile without it is filled with "always", which is
+  -- what every panel did before the field existed.
+  visibility = '"always"',
+  -- D-3, the same day: the lengths every hover fade had before they were fields.
+  mouseoverFadeIn = "0.14999999999999999",
+  mouseoverFadeOut = "0.29999999999999999",
   name = "\"Panel\"",
   padBottom = "0",
   padLeft = "0",

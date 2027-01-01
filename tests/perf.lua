@@ -20,7 +20,7 @@
 -- structural repaint and the scalar refresh. The General page (schema-composed) gets its first draw
 -- and a dirty re-render. Then the HUD work a player action causes in one frame, at 1, 10 and 40
 -- panels: RenderAll, the first unlock (one overlay per panel), a later unlock, and a profile switch
--- with the Panels page shown. The two report verbs that walk SavedVariables (`/pm panels`,
+-- with the Panels page shown. At 40 panels, the combat edge and one frame of the hover fade. The two report verbs that walk SavedVariables (`/pm panels`,
 -- `/pm diagnostics`) and `Artwork.List`. Unlock is the addon's preview (preview-mode's unlock
 -- exception), so there is no separate test or sim start. Stepped work has its own `step` rows: the
 -- Panels page's first fill, the repaint at 40 panels (`...Steps40`), a long `/pm panels` report
@@ -87,25 +87,38 @@ end
 -- is the verb's frame alone now (53 API calls, from 383: the 326 lines it queues are no longer
 -- written there; bytes 842162, from about 930000), and reportDiagnosticsSteps40 holds the fill:
 -- 7 steps of at most 50 lines (REPORT_STEP_LINES), 680 API calls in all.
+-- 2026-12-31, the settings review (docs/settings/2026-12-30): tabArtwork's bytes, from 581800. Every row
+-- under Artwork now carries a default sentence and is held for graying, so the tab allocates about 9 KB
+-- more on its first visit; it makes no more widgets, and a click back is unchanged.
+-- 2026-12-31, the settings review, D-2: Panel visibility is one more row on the General tab. It takes the
+-- slot a spacer label held, so the widget counts are unchanged, and every row that draws that tab moves by
+-- about 7 KB; tabSizeandposition moves with the longer widget list its setup builds. combatEdge40 and
+-- combatEdgeOwn40 are new: the pull with no panel on its own visibility paints nothing.
+-- 2026-12-31, D-3 of the same review: the two hover fade durations are a new line on the General tab, two
+-- sliders and their spacers. Every row that draws the tab gains 4 widgets and about 40 KB;
+-- tabBackgroundandborder moves with the longer widget list its setup builds. hoverFade10 is new.
+-- 2026-12-31, PM-074: the same review (D-7 to D-12) made two tabs cheaper on their first visit, and their
+-- ceilings come down to match: tabAccentbar 478676 bytes, from 688302 (ceiling 699600 -> 488300);
+-- tabLabel 723596, from 851372 (865600 -> 738100).
 local CEIL = {
   panelsPageFirstOpen    = { bytes = 247900, api = 18, widgets = 8, frames = 11 },
-  panelsPageFirstFill    = { bytes = 299700, api = 11, widgets = 24, frames = 0 },
-  tabGeneral             = { bytes = 349500, api = 4, widgets = 24, frames = 0 },
-  tabSizeandposition     = { bytes = 617500, api = 4, widgets = 46, frames = 0 },
+  panelsPageFirstFill    = { bytes = 355600, api = 11, widgets = 28, frames = 0 },
+  tabGeneral             = { bytes = 394200, api = 4, widgets = 28, frames = 0 },
+  tabSizeandposition     = { bytes = 636300, api = 4, widgets = 46, frames = 0 },
   -- RV-PM (LibKa0s v1.148.0, 2026-12-28): each composed row carries the default sentence's stamp and
   -- each block its panel defaults (294710 -> 301118 bytes; API calls and widgets unchanged).
-  tabBackgroundandborder = { bytes = 307200, api = 4, widgets = 24, frames = 0 },
-  tabAccentbar           = { bytes = 699600, api = 4, widgets = 40, frames = 0 },
-  tabArtwork             = { bytes = 581800, api = 4, widgets = 48, frames = 0 },
-  tabLabel               = { bytes = 865600, api = 4, widgets = 34, frames = 0 },
+  tabBackgroundandborder = { bytes = 368800, api = 4, widgets = 24, frames = 0 },
+  tabAccentbar           = { bytes = 488300, api = 4, widgets = 40, frames = 0 },
+  tabArtwork             = { bytes = 597100, api = 4, widgets = 48, frames = 0 },
+  tabLabel               = { bytes = 738100, api = 4, widgets = 34, frames = 0 },
   tabGeneralBack             = { bytes = 74200, api = 4, widgets = 0, frames = 0 },
   tabSizeandpositionBack     = { bytes = 70000, api = 4, widgets = 0, frames = 0 },
   tabBackgroundandborderBack = { bytes = 72400, api = 4, widgets = 0, frames = 0 },
   tabAccentbarBack           = { bytes = 74400, api = 4, widgets = 0, frames = 0 },
   tabArtworkBack             = { bytes = 70400, api = 4, widgets = 0, frames = 0 },
   tabLabelBack               = { bytes = 72600, api = 4, widgets = 0, frames = 0 },
-  pickerChange           = { bytes = 290200, api = 0, widgets = 24, frames = 0 },
-  panelsStructural       = { bytes = 323400, api = 2, widgets = 24, frames = 0 },
+  pickerChange           = { bytes = 343300, api = 0, widgets = 28, frames = 0 },
+  panelsStructural       = { bytes = 376500, api = 2, widgets = 28, frames = 0 },
   panelsScalar           = { bytes = 200, api = 0, widgets = 0, frames = 0 },
   artworkList            = { bytes = 0, api = 0, widgets = 0, frames = 0, rows = 106 },
   generalPageFirstOpen   = { bytes = 377300, api = 9, widgets = 25, frames = 7 },
@@ -113,15 +126,18 @@ local CEIL = {
   renderAll1             = { bytes = 12500, api = 2, widgets = 0, frames = 0 },
   unlockFirst1           = { bytes = 59300, api = 6, widgets = 0, frames = 2 },
   unlockAgain1           = { bytes = 20900, api = 5, widgets = 0, frames = 0 },
-  profileSwitch1         = { bytes = 307200, api = 3, widgets = 24, frames = 0 },
+  profileSwitch1         = { bytes = 360400, api = 3, widgets = 28, frames = 0 },
   renderAll10            = { bytes = 125200, api = 11, widgets = 0, frames = 0 },
   unlockFirst10          = { bytes = 260500, api = 41, widgets = 0, frames = 10 },
   unlockAgain10          = { bytes = 201100, api = 32, widgets = 0, frames = 0 },
-  profileSwitch10        = { bytes = 433200, api = 12, widgets = 24, frames = 0 },
+  profileSwitch10        = { bytes = 486400, api = 12, widgets = 28, frames = 0 },
   renderAll40            = { bytes = 505400, api = 41, widgets = 0, frames = 0 },
   unlockFirst40          = { bytes = 1000, api = 2, widgets = 0, frames = 0 },
   unlockAgain40          = { bytes = 1000, api = 2, widgets = 0, frames = 0 },
-  profileSwitch40        = { bytes = 333300, api = 2, widgets = 24, frames = 0 },
+  combatEdge40           = { bytes = 200, api = 0, widgets = 0, frames = 0 },
+  hoverFade10            = { bytes = 1000, api = 10, widgets = 0, frames = 0 },
+  combatEdgeOwn40        = { bytes = 40600, api = 0, widgets = 0, frames = 0 },
+  profileSwitch40        = { bytes = 386400, api = 2, widgets = 28, frames = 0 },
   unlockFirstSteps40     = { bytes = 1002900, api = 210, widgets = 0, frames = 31, steps = 6 },
   profileSwitchSteps40   = { bytes = 533200, api = 97, widgets = 0, frames = 0, steps = 6 },
   reportPanels           = { bytes = 198700, api = 102, widgets = 0, frames = 18, lines = 42 },
@@ -276,6 +292,38 @@ for _, n in ipairs({ 1, 10, 40 }) do
   U:SetUnlocked(false); drain()
   seed(n); drain()
   local stepped = n > NS.Constants.RENDER_STEP_ABOVE
+  -- The pull (Canvas:RenderForCombat, PLAYER_REGEN_DISABLED's frame) at 40 panels: first with every panel
+  -- shown Always, which paints nothing, then with three panels whose own Panel visibility reads combat.
+  if stepped then
+    B:frame("combatEdge40", function() NS.Canvas:RenderForCombat(true) end,
+      { iters = 10, ceilings = CEIL.combatEdge40 })
+    local own = R:All()
+    for i = 1, 3 do R:Set(own[i].id, "visibility", "inCombat") end
+    local fighting = false
+    B:frame("combatEdgeOwn40", function()
+      fighting = not fighting
+      NS.Canvas:RenderForCombat(fighting)
+    end, { iters = 10, setup = drain, ceilings = CEIL.combatEdgeOwn40 })
+    for i = 1, 3 do R:Set(own[i].id, "visibility", "always") end
+    drain()
+    -- One frame of the hover fade (the shared OnUpdate) with ten panels mid-fade, the cursor on one of
+    -- them: the addon's one in-combat path (docs/performance.md). The step allocates nothing; the bytes are
+    -- the mock's own, a closure for each SetAlpha it looks up. The fades are
+    -- set to 1 s, the longest a player can ask for, so all twenty frames measured are fading ones.
+    for i = 1, 10 do
+      R:Set(own[i].id, "mouseover", true)
+      R:Set(own[i].id, "mouseoverFadeIn", NS.Constants.MAX_MOUSEOVER_FADE)
+    end
+    drain()
+    mocks.__mouseIsOver = NS.Canvas:FrameFor(own[1].id)
+    local driver = NS.Canvas.__mouseoverDriver
+    local tick = driver:GetScript("OnUpdate")
+    tick(driver, 0.1)   -- the 10 Hz poll that notices the cursor, and starts the fade
+    B:frame("hoverFade10", function() tick(driver, 0.01) end, { iters = 20, ceilings = CEIL.hoverFade10 })
+    mocks.__mouseIsOver = nil
+    for i = 1, 10 do R:Set(own[i].id, "mouseover", false) end
+    drain()
+  end
   B:frame(("renderAll%d"):format(n), function() NS.Canvas:RenderAll() end, { ceilings = CEIL["renderAll" .. n] })
   B:frame(("unlockFirst%d"):format(n), function() U:SetUnlocked(true) end, { ceilings = CEIL["unlockFirst" .. n] })
   if stepped then

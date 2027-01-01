@@ -89,8 +89,8 @@ function addon:OnEnable()
   if NS.SunnArt and NS.SunnArt.Inject then NS.SunnArt.Inject() end
 
   -- THE LATCH, and this is where the addon's features are wired up or not wired up at all
-  -- (slash-commands-§7). Everything OnEnable used to do here -- Canvas:Enable and the three event
-  -- registrations -- moved into NS.StandUp, because a disabled addon must not register them in the
+  -- (slash-commands-§7). Everything OnEnable used to do here -- Canvas:Enable and the event
+  -- registrations (STAND_UP_EVENTS, core/LifecycleSetup.lua) -- moved into NS.StandUp, because a disabled addon must not register them in the
   -- first place. Registering and then tearing down one frame later would be the draw gate with extra
   -- steps: the addon would still have watched, however briefly.
   --
@@ -117,11 +117,18 @@ end
 --
 -- Registered by NS.StandUp and unregistered by NS.StandDown, so a disabled addon does not watch for
 -- it at all (slash-commands-§7).
+--
+-- The repaint itself starts a frame later (NS.NextFrame, core/LifecycleSetup.lua): it is one
+-- RenderAll, never stepped, but the event's own frame is every addon's (performance-§13).
+local function repaintWorld()
+  if NS.Canvas and NS.Canvas.RenderAll then NS.Canvas:RenderAll() end
+end
+
 function addon:OnEnterWorld()
   -- The loading-screen edge (debug-logging-§8): the renderer's own "rendered" line follows it, so a
   -- pasted log says WHY a repaint ran, not only that it did.
   NS.Debug("Canvas", "entered world: repainting")
-  if NS.Canvas and NS.Canvas.RenderAll then NS.Canvas:RenderAll() end
+  NS.NextFrame("enterWorld", repaintWorld)
   -- The first-run skin picker (core/SkinSetup.lua), once per session, on a profile that has not
   -- closed it: two seconds in, off the login spike, on a timer the stand-down cancels. The stored
   -- skin was applied in OnInitialize; in combat the start holds for PLAYER_REGEN_ENABLED.
@@ -144,17 +151,24 @@ end
 -- pull starts is put away at PLAYER_REGEN_DISABLED onto the same queue (U:LockForCombat), so it is
 -- replayed here too.
 --
--- The pending unlock is resumed FIRST, then the combat repaint runs with `false` passed explicitly:
--- the event is the truth of the transition, so the render does not re-ask a combat API about it.
-function addon:OnRegenEnabled()
+-- The combat repaint runs here, in the event's frame, with `false` passed explicitly: the event is
+-- the truth of the transition, so the render does not re-ask a combat API about it. The held unlock is
+-- replayed a frame later (NS.NextFrame, performance-§13), and it asks the lockdown again first: a pull
+-- in between keeps the queue for the next combat exit.
+local function resumeUnlock()
+  if InCombatLockdown and InCombatLockdown() then return end
   if NS.Unlock and NS.Unlock.ResumePending then NS.Unlock:ResumePending() end
+end
+
+function addon:OnRegenEnabled()
   if NS.Canvas and NS.Canvas.RenderForCombat then NS.Canvas:RenderForCombat(false) end
+  NS.NextFrame("resume", resumeUnlock)
 end
 
 -- Leaving combat has a second job above, and entering it the mirror of that one (below). Both go through
--- RenderForCombat, which repaints only when the general-visibility setting is one of the two that
--- actually depend on the combat state — so the overwhelmingly common "Always" costs one table read
--- per pull rather than a repaint of every panel.
+-- RenderForCombat, which repaints only when a visibility rule actually depends on the combat state:
+-- every panel for the general setting, else only the panels whose own Panel visibility does. So the
+-- overwhelmingly common "Always" costs one read per panel per pull rather than a repaint of them all.
 --
 -- `true` is passed EXPLICITLY because PLAYER_REGEN_DISABLED fires before lockdown begins and before
 -- the combat flag can be relied on, so a render that re-read the state here drew the out-of-combat

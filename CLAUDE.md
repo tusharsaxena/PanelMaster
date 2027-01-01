@@ -44,7 +44,7 @@ two with `--jobs auto` (every suite stands on its own; `docs/testing.md` → *Su
 never bump the version without an explicit instruction.
 
 This addon vendors **[LibKa0s](https://github.com/tusharsaxena/LibKa0s)** — the Ka0s shared library
-— into `libs/LibKa0s/`, and its test kit into `tests/_kit/`. Fourteen of the thirty-two majors in the vendored v1.149.0 payload are adopted
+— into `libs/LibKa0s/`, and its test kit into `tests/_kit/`. Fourteen of the thirty-two majors in the vendored v1.152.0 payload are adopted
 (`Core`, `Env`, `Media`, `DebugLog`, `Slash`, `Options`, `Launcher`, `Lifecycle`, `Schema`, `Skin`,
 `Bus` for its `Catalog` alone, `Compat` for its `IsSecret` guard alone, `Widgets` for its frame picker, #13, its fader, LibKa0s#98, and its loading state, and `Stepper` for the Panels page's first fill and the stepped repaint, PL-R-PanelMaster); `Perf` is declined, and `Pool`, `Item`, `Glow`,
 `Sim`, `Toast`, `Charts`, `IconBrowser`, `Role`, `Callout`, `WaypointArrow`, `Tooltip`, `TooltipBlock`, `Feed`, `Verdict` and `Export` are vendored but not consumed (the two Forever-only majors, `ForeverDB` and `Recipes`, are pruned under `LibKa0s forever: no.`). **The look is the skin's** (`skinning`,
@@ -59,11 +59,11 @@ order they pin, and its `## Declined adoptions` table for every adoption this ad
 the date, the reason and the issue or `docs/revendor/` bundle that holds the reasoning. A re-vendor
 that declines a candidate appends a row there; it files no issue.
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.149.0 (MIT).
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.152.0 (MIT).
 LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, expand, eye, info, minimise, move, reset, settings, volume-high.
 LibKa0s forever: no.
 
-The first of those two lines is the **provenance line**, and it is an input rather than a note:
+The first of those three lines is the **provenance line**, and it is an input rather than a note:
 `tests/test_vendor_sync.lua` greps this file for it and compares both vendored payloads —
 `libs/LibKa0s/` and `tests/_kit/` — against that tag in the sibling checkout. So it moves in the
 **same commit** as the vendored bytes; a line and a payload that disagree is the drift the gate
@@ -86,7 +86,7 @@ The `Perf` decline is **ratified**, as of 2026-08-25. It carries a row in `docs/
 [#31](https://github.com/tusharsaxena/PanelMaster/issues/31) and
 [#44](https://github.com/tusharsaxena/PanelMaster/issues/44). It is a deviation from `§1` itself and
 **not** a `performance-§12` exemption — `§12` is neither claimed nor claimable here, because its
-no-combat-path criterion (a) fails: `modules/Canvas.lua`'s `mouseoverTick` runs a shared `OnUpdate`, a 10Hz poll that goes per-frame
+no-combat-path criterion (a) fails: `modules/CanvasMouseover.lua`'s `mouseoverTick` runs a shared `OnUpdate`, a 10Hz poll that goes per-frame
 only while an animated mouseover fade is running (#8).
 `docs/performance.md` carries the sweep and the cost argument.
 
