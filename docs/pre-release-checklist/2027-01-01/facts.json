@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/PanelMaster",
   "addon": "PanelMaster",
-  "head": "886b978dbf514c97067348218238911f1ce1245d",
+  "head": "a1feb6770e52bd8b59f45ce23498126db969517a",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 67,
+  "commits_since_tag": 68,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 413,
@@ -358,6 +358,12 @@
       }
     ],
     "commits": [
+      {
+        "sha": "a1feb6770e",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "886b978dbf",
         "subject": "Smoke tests: the open release checks passed, the owner's word 2027-01-01",

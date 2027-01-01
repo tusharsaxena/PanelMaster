@@ -6,8 +6,7 @@ Nothing is owed in game for this release: every row of B7 and B8 is cleared, and
 
 - **The version**, 2.3.0, and its notes (03_VERSION.md).
 - **Warnings to read.** None stops the release:
-  - W1: 4 older smoke checks. INSTALL-8 (docs/smoke-tests.md:102), DIAG-1 (:1284) and SKIN-24 (:1778) still read "not run";
-    LOOK-10 (:366) is retired and only lacks a `Result: retired` line.
+  - W1: 4 older smoke checks not cleared.
   - W2: 2 enhancements (#10, #11).
   - W3: the settings pages changed after the last screenshots.
   - W6: PM-044, already fixed.
@@ -18,9 +17,6 @@ Nothing is owed in game for this release: every row of B7 and B8 is cleared, and
 
 ## A command
 
-- **B4, the commit gate at HEAD.** This run was told to run no suite, so the gate is unmeasured since docs/smoke-tests.md
-  changed. `/dev-copilot:wow-pre-release PanelMaster` runs it and this checklist again. The battery for 2.3.0 still holds and
-  is not owed.
 - W3: `/dev-copilot:wow-screenshot-showcase`.
 
 ## The bump

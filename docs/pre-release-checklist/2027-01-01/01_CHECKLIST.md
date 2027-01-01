@@ -1,17 +1,18 @@
 # PanelMaster: release checklist, 2027-01-01
 
-Standard v2.154.0, fetched from its default branch (e0d5927). Moment: check. HEAD 886b978 on feat/2026-12-30-pre-release.
-Last release 2.2.0-release (2026-12-26), 67 commits since.
+Standard v2.154.0, fetched from its default branch (e0d5927). Moment: check. HEAD a1feb67 on feat/2026-12-30-pre-release.
+Last release 2.2.0-release (2026-12-26), 68 commits since.
 
-Second run of the day. It was told to run no suite. Since the first run (at 56b4ce6) only docs/smoke-tests.md, the attempt file
-and this record changed, and the smoke file changed in its `Result:` text alone (886b978).
+Third run of the day, made to run the commit gate. Since the second run (at 886b978) only this record changed. Since the first
+(at 56b4ce6) also docs/smoke-tests.md, in its `Result:` text alone (886b978), and the attempt file. A row whose inputs did not
+change keeps the earlier run's reading and says so; B1, B2, B3, B5 to B9 and W2 were read again.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty (record left out); after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0 |
-| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:62 names v1.152.0 = the newest remote tag; libs/ and tests/_kit/ are unchanged since 56b4ce6, where the gate proved byte identity |
+| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:62 names v1.152.0 = the newest remote tag; tests/test_vendor_sync.lua, byte identity with that tag, is green in B4's gate |
 | releasing-§2.B3 | Standard reference current | pass | three places present; both quirks files stamped v2.154.0 = current |
-| releasing-§2.B4 | Four-suite battery | not evaluated | The battery half holds: docs/automated-tests/20270101-023125/manifest.json, release 2.3.0, lint, tests, perf and complexity pass, tests.failed 0, complexity warnings 0, blindFiles 0, crashedFiles 0; its ANALYSIS.md records the Forever pass at 0 failed; `holds --step tests --version 2.3.0` prints "holds". The other half, the commit gate at HEAD, was not run: this run was told to run no suite. It was last green at 56b4ce6 (1396 passed, 0 failed, 1 skipped of 1397, on both clients; luacheck 0/0 in 102 files), before 886b978 changed docs/smoke-tests.md, which the suite reads (tests/test_docs.lua:32) |
+| releasing-§2.B4 | Four-suite battery | pass | The commit gate at HEAD a1feb67, as CLAUDE.md lists it: `lua tests/run.lua`, and the same with `KA0S_KIT_CLIENT=forever`: each 1396 passed, 0 failed, 1 skipped, 1397 total; both again with `--jobs 4` (CLAUDE.md says `auto`; capped because other repos ran at the same time): the same totals; `ka0s-bounded luacheck .`: 0 warnings / 0 errors in 102 files. All five exit 0. The battery: docs/automated-tests/20270101-023125/manifest.json, release 2.3.0, lint, tests, perf and complexity pass, tests.failed 0, complexity warnings 0, blindFiles 0, crashedFiles 0; its ANALYSIS.md records the Forever pass at 0 failed; `holds --step tests --version 2.3.0` prints "holds" |
 | releasing-§2.B5 | Interface numbers current | pass | PanelMaster.toc `120107, 16001`, the shape for Retail · Forever; Retail 120107 is the Live number the chain passed (`retail=120107`, worked out by a command, not the owner); Forever 16001 (`forever=16001`) = clients-§1; README badges match |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md present, both v2.154.0 |
 | releasing-§2.B7 | Loads clean on each client | pass | docs/smoke-tests.md:117 INSTALL-10, result at :122: `Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)`, both after the tag (2026-12-26) |
@@ -26,7 +27,7 @@ and this record changed, and the smoke file changed in its `Result:` text alone 
 | releasing-§2.B16 | README passes wow-readme check | pass | no finding in the first run; README.md and the standard (e0d5927) are unchanged since, so the answer stands. 288 lines; the Usage counter's rows are below |
 | releasing-§2.B17 | No open MUST deviation at Medium or above | pass | docs/audits/2026-12-31-2/ (standard v2.154.0): 3 findings, all graded Low |
 | releasing-§2.B18 | The log can explain a bug, no unsafe line | pass | docs/debug-coverage/2026-12-31-3/ (`holds --step debug` prints "holds"): no blocking row |
-| releasing-§2.W1 | Older smoke debt | warn | 4 older checks not cleared, below |
+| releasing-§2.W1 | Older smoke debt | warn | 4 older checks not cleared, a known number; the ids are in facts.json (`smoke.older_open`) |
 | releasing-§2.W2 | Open lesser bugs and enhancements | warn | bugs: medium 0, low 0; enhancements: 2 (#10, #11) |
 | releasing-§2.W3 | Screenshots older than the look | warn | newest media/screenshots commit 2026-12-27; later commits change the settings pages: 3e65bbc (Tool window scale), 96108a3, d9186c9, 037a909 (labels, percents, second anchor row), dea827b (Panel visibility), 736cac1 (two fade sliders). How a panel is drawn by default did not change. Showcase: captured at 89a8c47c (2026-12-12), 48 UI commits since. Re-run /dev-copilot:wow-screenshot-showcase to refresh the screenshots. |
 | releasing-§2.W4 | Nothing for players changed | pass | `pkgmeta.nothing_for_players` is false: core/, defaults/, modules/, settings/, libs/ and README.md changed |
@@ -34,7 +35,7 @@ and this record changed, and the smoke file changed in its `Result:` text alone 
 | releasing-§2.W6 | Open MUST deviations graded Low | warn | 1 by the letter of the test, PM-044, and nothing in it is left to fix; the reading of all three is below |
 | releasing-§2.W7 | Noisy debug output, small gaps | warn | 2 open gaps, DC-1 and DC-2, both answered "leave" by the owner on 2026-12-31; no noise row |
 
-## B7 and B8: cleared since the first run
+## B7 and B8: cleared on 2027-01-01, after the day's first run
 
 INSTALL-10 on both clients, then FRAME-40, LOOK-34, FADE-14, PANEL-52 to PANEL-56, COMBAT-10, COMBAT-11, DIAG-37, DIAG-38,
 SKIN-50 and SKIN-51. All carry the owner's word of 2027-01-01.
@@ -78,13 +79,6 @@ SKIN-50 and SKIN-51. All carry the owner's word of 2027-01-01.
 configuration line 25 (README.md:132); total 998. No table lines, no numbered list, no angle-bracket placeholder; the Tests
 badge (1396/1396) equals docs/test-cases.md; every slash verb named is a row of `NS.COMMANDS`.
 
-## W1: older smoke checks not cleared
-
-- INSTALL-8 (docs/smoke-tests.md:102): `not run (re-opened by R3-FRIZ: schema v3)`.
-- SKIN-24 (docs/smoke-tests.md:1778): `not run (re-opened by R3-FRIZ)`.
-- DIAG-1 (docs/smoke-tests.md:1284): `not run (re-opened by R4-SEP)`.
-- LOOK-10 (docs/smoke-tests.md:366): no Result line; its id line says it is retired, and a `Result: retired` line would clear it.
-
 ## W2: open enhancements
 
 - #11 Let players supply their own artwork via a companion addon folder
@@ -107,6 +101,7 @@ Counts of that bundle, measured headless: 157 lines in a normal session, 0 in a 
 
 ## Commits since 2.2.0-release
 
+- a1feb67 Record release checklist 2027-01-01
 - 886b978 Smoke tests: the open release checks passed, the owner's word 2027-01-01
 - 5a0cad5 Pre-release: the owner waives the in-game capture for this release, 2027-01-01
 - afe2593 Record release checklist 2027-01-01
