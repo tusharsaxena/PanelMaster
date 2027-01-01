@@ -1,26 +1,29 @@
 # PanelMaster: release checklist, 2027-01-01
 
-Standard v2.154.0, fetched from its default branch (e0d5927). Moment: check. HEAD 56b4ce6 on feat/2026-12-30-pre-release.
-Last release 2.2.0-release (2026-12-26), 64 commits since.
+Standard v2.154.0, fetched from its default branch (e0d5927). Moment: check. HEAD 886b978 on feat/2026-12-30-pre-release.
+Last release 2.2.0-release (2026-12-26), 67 commits since.
+
+Second run of the day. It was told to run no suite. Since the first run (at 56b4ce6) only docs/smoke-tests.md, the attempt file
+and this record changed, and the smoke file changed in its `Result:` text alone (886b978).
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty (record left out); after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0 |
-| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:62 names v1.152.0 = the newest remote tag; byte identity is part of the green commit gate (B4) |
+| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:62 names v1.152.0 = the newest remote tag; libs/ and tests/_kit/ are unchanged since 56b4ce6, where the gate proved byte identity |
 | releasing-§2.B3 | Standard reference current | pass | three places present; both quirks files stamped v2.154.0 = current |
-| releasing-§2.B4 | Four-suite battery | pass | Commit gate at HEAD, green: `lua tests/run.lua` 1396 passed, 0 failed, 1 skipped of 1397; the same under `KA0S_KIT_CLIENT=forever`; the same two in parallel, with `--jobs 4` where CLAUDE.md writes `--jobs auto`, to keep the machine free; `luacheck .` 0/0 in 102 files. Battery docs/automated-tests/20270101-023125/manifest.json, release 2.3.0: lint, tests, perf and complexity pass, tests.failed 0, complexity warnings 0, blindFiles 0, crashedFiles 0; its ANALYSIS.md records the Forever pass at 0 failed; `holds --step tests --version 2.3.0` prints "holds" |
+| releasing-§2.B4 | Four-suite battery | not evaluated | The battery half holds: docs/automated-tests/20270101-023125/manifest.json, release 2.3.0, lint, tests, perf and complexity pass, tests.failed 0, complexity warnings 0, blindFiles 0, crashedFiles 0; its ANALYSIS.md records the Forever pass at 0 failed; `holds --step tests --version 2.3.0` prints "holds". The other half, the commit gate at HEAD, was not run: this run was told to run no suite. It was last green at 56b4ce6 (1396 passed, 0 failed, 1 skipped of 1397, on both clients; luacheck 0/0 in 102 files), before 886b978 changed docs/smoke-tests.md, which the suite reads (tests/test_docs.lua:32) |
 | releasing-§2.B5 | Interface numbers current | pass | PanelMaster.toc `120107, 16001`, the shape for Retail · Forever; Retail 120107 is the Live number the chain passed (`retail=120107`, worked out by a command, not the owner); Forever 16001 (`forever=16001`) = clients-§1; README badges match |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md present, both v2.154.0 |
-| releasing-§2.B7 | Loads clean on each client | block | docs/smoke-tests.md:117 INSTALL-10, result at :122: `Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)`. Both cleared, both one day older than the tag (2026-12-26) |
-| releasing-§2.B8 | No smoke debt since the last release | block | 16 checks new since the tag: FADE-12 and FADE-13 are cleared, 14 are blank (list below) |
+| releasing-§2.B7 | Loads clean on each client | pass | docs/smoke-tests.md:117 INSTALL-10, result at :122: `Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)`, both after the tag (2026-12-26) |
+| releasing-§2.B8 | No smoke debt since the last release | pass | 16 checks new since the tag, all cleared (`smoke.blocking` is empty); 14 of them by 886b978, on the owner's word of 2027-01-01 |
 | releasing-§2.B9 | No open critical or high bug | pass | `gh issue list --repo tusharsaxena/PanelMaster --state open --label bug` with severity:critical, then severity:high: both list nothing |
 | releasing-§2.B10 | Changed schema has an upgrade test | n/a | `NS.SCHEMA_VERSION` is 3 at the tag and at HEAD (core/Namespace.lua:17). core/Database.lua changed, so its diff was read: three debug calls and the reset snapshot around them; no migration step added |
-| releasing-§2.B11 | Changed hot paths have a fresh capture | block | 736cac1 changes `stepFade` (modules/CanvasMouseover.lua:67), which the shared mouseover `OnUpdate` runs in normal play; there is no docs/perf-analysis/ bundle, and the addon holds a performance-§1 deviation, not the performance-§12 exemption. Not waived. The reading is below |
+| releasing-§2.B11 | Changed hot paths have a fresh capture | block (waived by the owner 2027-01-01: "skip perf") | 736cac1 changes `stepFade` (modules/CanvasMouseover.lua:67), which the shared mouseover `OnUpdate` runs in normal play; there is no docs/perf-analysis/ bundle. The waiver is in the attempt file (5a0cad5). The reading is below |
 | releasing-§2.B12 | Version named everywhere | owed | after the bump |
-| releasing-§2.B13 | No doc drift outside the README | pass | the sync-docs analysis, report-only, finds nothing to change; what was read is below |
+| releasing-§2.B13 | No doc drift outside the README | pass | the first run's sync-docs analysis found nothing to change; the only document changed since is docs/smoke-tests.md, in its results alone, read in full. What was read is below |
 | releasing-§2.B14 | CurseForge page matches the repo | owed | docs/curseforge.json present at HEAD; the page is read after the bump (`/dev-copilot:wow-update-curseforge-project apply`) |
 | releasing-§2.B15 | Test and sim data re-looked at | pass | docs/automated-tests/20270101-023125/ANALYSIS.md, *Preview and simulation data*: Refreshed (41fb4db, b54424b). docs/test-sim/2026-12-31-3/03_FIX_LIST.md: "Nothing to fix.", no P1 row |
-| releasing-§2.B16 | README passes wow-readme check | pass | no finding; README.md is 288 lines and the Usage counter prints the rows below |
+| releasing-§2.B16 | README passes wow-readme check | pass | no finding in the first run; README.md and the standard (e0d5927) are unchanged since, so the answer stands. 288 lines; the Usage counter's rows are below |
 | releasing-§2.B17 | No open MUST deviation at Medium or above | pass | docs/audits/2026-12-31-2/ (standard v2.154.0): 3 findings, all graded Low |
 | releasing-§2.B18 | The log can explain a bug, no unsafe line | pass | docs/debug-coverage/2026-12-31-3/ (`holds --step debug` prints "holds"): no blocking row |
 | releasing-§2.W1 | Older smoke debt | warn | 4 older checks not cleared, below |
@@ -31,25 +34,10 @@ Last release 2.2.0-release (2026-12-26), 64 commits since.
 | releasing-§2.W6 | Open MUST deviations graded Low | warn | 1 by the letter of the test, PM-044, and nothing in it is left to fix; the reading of all three is below |
 | releasing-§2.W7 | Noisy debug output, small gaps | warn | 2 open gaps, DC-1 and DC-2, both answered "leave" by the owner on 2026-12-31; no noise row |
 
-## B7 and B8: smoke rows that block
+## B7 and B8: cleared since the first run
 
-| Id | Where | State | Why it counts |
-|---|---|---|---|
-| INSTALL-10 | docs/smoke-tests.md:117 | cleared on 2026-12-25 for both clients | B7: the load check has to be dated on or after 2026-12-26 for each client |
-| FRAME-40 | docs/smoke-tests.md:326 | blank | new since tag |
-| LOOK-34 | docs/smoke-tests.md:446 | blank | new since tag |
-| FADE-14 | docs/smoke-tests.md:522 | blank | new since tag |
-| PANEL-52 | docs/smoke-tests.md:1090 | blank | new since tag |
-| PANEL-53 | docs/smoke-tests.md:1099 | blank | new since tag |
-| PANEL-54 | docs/smoke-tests.md:1105 | blank | new since tag |
-| PANEL-55 | docs/smoke-tests.md:1116 | blank | new since tag |
-| PANEL-56 | docs/smoke-tests.md:1124 | blank | new since tag |
-| COMBAT-10 | docs/smoke-tests.md:1268 | blank | new since tag |
-| COMBAT-11 | docs/smoke-tests.md:1274 | blank | new since tag |
-| DIAG-37 | docs/smoke-tests.md:1444 | blank | new since tag |
-| DIAG-38 | docs/smoke-tests.md:1453 | blank | new since tag |
-| SKIN-50 | docs/smoke-tests.md:1975 | blank | new since tag |
-| SKIN-51 | docs/smoke-tests.md:1979 | blank | new since tag |
+INSTALL-10 on both clients, then FRAME-40, LOOK-34, FADE-14, PANEL-52 to PANEL-56, COMBAT-10, COMBAT-11, DIAG-37, DIAG-38,
+SKIN-50 and SKIN-51. All carry the owner's word of 2027-01-01.
 
 ## B11: the changes since 2.2.0-release, read for hot paths
 
@@ -68,8 +56,8 @@ Last release 2.2.0-release (2026-12-26), 64 commits since.
   changes a tooltip block of a major this addon never calls; the same is true of Charts, Verdict, Export, SimPanel, Callout
   and WaypointArrow. WidgetsSaveBox.lua is new, and nothing here calls it.
 - The offline suite cannot stand in for the capture. `hoverFade10` passes there.
-- **A capture by performance-§7 cannot be taken as the addon stands.** docs/ARCHITECTURE.md ratifies having no `/pm perf`
-  (performance-§1). So the owner's waiver is the practical way to clear this row; B11 was waived for 2.2.0 too.
+- A capture by performance-§7 cannot be taken as the addon stands: docs/ARCHITECTURE.md ratifies having no `/pm perf`
+  (performance-§1). The owner waived B11 for this release on 2027-01-01, in the words "skip perf".
 
 ## B13: what was read
 
@@ -119,6 +107,9 @@ Counts of that bundle, measured headless: 157 lines in a normal session, 0 in a 
 
 ## Commits since 2.2.0-release
 
+- 886b978 Smoke tests: the open release checks passed, the owner's word 2027-01-01
+- 5a0cad5 Pre-release: the owner waives the in-game capture for this release, 2027-01-01
+- afe2593 Record release checklist 2027-01-01
 - 56b4ce6 Record automated tests 20270101-023125 for 2.3.0
 - 436a888 TEST-SIM: re-look at the unlock view after PM-075, with nothing to fix
 - 0585c8f DEBUG: check the debug output after PM-075, with nothing new to fix
