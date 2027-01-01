@@ -119,7 +119,7 @@ client and is run when one is available, not per release.
   or after the reload, and `/pm version` answers. Repeat on **WoW Forever**: log in, then `/reload` →
   no Lua error at either point, and `/pm version` answers. **Fail:** any Lua error on either client,
   at login or after the reload, naming a PanelMaster or LibKa0s file.
-  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
+  Result: Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)
 
 ## SLASH
 
@@ -327,7 +327,7 @@ client and is run when one is available, not per release.
   them faded unless hovered, log in, `/reload`, then zone through a loading screen → every panel is in
   place when the screen lifts, none blank or popping in. Then `/pm disable`, zone again → no panel;
   `/pm enable` → they all come back at once. **Fail:** a panel missing or appearing late, or one drawn
-  while the addon is disabled. Result:
+  while the addon is disabled. Result: pass (the owner's word, 2027-01-01)
 
 ## LOOK
 
@@ -447,7 +447,7 @@ client and is run when one is available, not per release.
   **Fade unless hovered** and **Faded opacity** 0%, one with **Hover fade-out duration (seconds)** 1 and one
   with 0. `/pm unlock` → both show fully and stay up. Keep the cursor off them and `/pm lock` → the first
   dissolves over about a second, the second goes at once. **Fail:** both leave at the same speed, or the
-  second is missing while unlocked. Result:
+  second is missing while unlocked. Result: pass (the owner's word, 2027-01-01)
 
 ## FADE
 
@@ -523,7 +523,7 @@ unlock view through the fader (`docs/rendering.md`, *Showing and hiding*).
   **Window** → hover **Tool window scale** → "Scales this addon's debug console, copy and skin picker windows.
   Separate from Master scale.", then "Default: 1." Open each: `/pm debug`, the console's Copy and `/pm skin`.
   **Fail:** an export, simulator, performance or icon window named, one of the three missing, or a Lua
-  error. Result:
+  error. Result: pass (the owner's word, 2027-01-01)
 
 ## ACCENT
 
@@ -1095,13 +1095,13 @@ and at least one art pack; skip those without it.
   width (px)**, **Default height (px)**, **Default frame strata**, **Default opacity**, the last read as a
   percent; each tooltip says its default (240 px, 120 px, LOW, 100%). Set the opacity to 50% and make a
   panel → it is half see-through, and `/pm get settings.defaultAlpha` says 0.50. **Fail:** a slider still
-  live under its switch, a missing default, or a Lua error. Result:
+  live under its switch, a missing default, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **PANEL-53. The two anchor points (settings review, D-1).** Both clients. **Panels › Size and position ›
   Position** on a new panel → **Anchor point | Screen anchor point**, both CENTER, above **X offset | Y
   offset**. Set both to TOPLEFT, X offset 20 and Y offset -20 → the panel sits just inside the top left corner
   of the screen. Put **Anchor point** back to CENTER → the panel's middle is on that spot, and Screen anchor
   point still reads TOPLEFT. `/reload` → the panel is where you left it. A panel made before this change is
-  where it was. **Fail:** one row moving the other, a panel that jumped on the update, or a Lua error. Result:
+  where it was. **Fail:** one row moving the other, a panel that jumped on the update, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **PANEL-54. Gray rows and default sentences on the Panels page (settings review, D-7 to D-12).** Both
   clients. **General** → **Fade unless hovered** leads its line; **Faded opacity** beside it is gray until you
   tick it. **Size and position** → the four paddings are gray; attach the panel to `ChatFrame1` → they come
@@ -1112,7 +1112,7 @@ and at least one art pack; skip those without it.
   gray; Tile → the scale is live again; Fit → all of it. **Label** → gray below **Enable label** until it
   is ticked. Hover a few rows on each tab → each says *"Default: …"*, and a row that needs another says so last
   (*"Needs Enable accent bar."*). Every opacity reads as a percent. **Fail:** a gray row that stays gray, a
-  live row that does nothing, a missing default, or a Lua error. Result:
+  live row that does nothing, a missing default, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **PANEL-55. One panel shown only in combat (settings review, D-2).** Both clients. Two panels, **Fight** and
   **Calm**, beside a third left alone. **General › Visibility › Panel visibility** → **Only in combat** on
   Fight (it goes at once), **Only out of combat** on Calm. Pull a training dummy → Fight fades in, Calm fades
@@ -1120,14 +1120,14 @@ and at least one art pack; skip those without it.
   with its outline and name; `/pm lock` → it goes. On the General page set **General visibility** to
   **Never** → all three are hidden, in combat too; back to **Always**. `/reload` → both choices kept.
   `/pm panel Fight visibility always` → it stays up. **Fail:** a panel that misses the pull or stays after
-  it, a flicker on the third panel, or a Lua error. Result:
+  it, a flicker on the third panel, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **PANEL-56. How fast the hover fade runs (settings review, D-3).** Both clients. A panel with **Fade unless
   hovered** and **Faded opacity** 0% → **Hover fade-in duration (seconds)** 0.15 and **Hover fade-out
   duration (seconds)** 0.3, and hovering looks as in LOOK-30. Set both to 1 → a slow, smooth dissolve each way,
   and leaving halfway turns round with no jump. Set both to 0 → the panel appears and goes at once. Untick
   **Fade unless hovered** → **Faded opacity** and both durations go gray and keep their values. A second fading
   panel left at the defaults keeps its own speed throughout. `/reload` → kept. **Fail:** a stutter, a panel
-  stuck halfway, one panel's speed changing another's, or a Lua error. Result:
+  stuck halfway, one panel's speed changing another's, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## PROFILE
 
@@ -1270,14 +1270,14 @@ and at least one art pack; skip those without it.
   COMBAT-8. Repeat, and pull again as soon as combat ends → the panels are locked for the second fight
   and unlock after it. Set **General visibility** to `Only out of combat` and pull → panels hide when
   the fight starts and return the instant it ends. Back to `Always`. **Fail:** panels draggable in a
-  fight, an unlock lost between two pulls, or panels returning late. Result:
+  fight, an unlock lost between two pulls, or panels returning late. Result: pass (the owner's word, 2027-01-01)
 - **COMBAT-11. A pull while a panel with its own visibility is unlocked.** Retail and WoW Forever. Two
   panels: **Fight** on **Panel visibility** `Only in combat`, **Calm** on `Only out of combat`, and
   General visibility on `Always`. `/pm unlock` → both show with their outlines and names. Pull a training
   dummy → both outlines go, Fight stays, Calm fades out, and neither can be dragged. Leave combat → both
   show again with their outlines. `/pm lock` → Fight fades out and Calm stays. Repeat with only Fight unlocked
   (**Unlock this panel**) → the same for it. **Fail:** Fight missing in the fight, Calm left up in it, a panel
-  that can be dragged in combat, or either one missing when the unlock comes back. Result:
+  that can be dragged in combat, or either one missing when the unlock comes back. Result: pass (the owner's word, 2027-01-01)
 
 ## DIAG
 
@@ -1449,7 +1449,7 @@ and at least one art pack; skip those without it.
   value → the `[Canvas] rendered` line ends `; hidden: 1 switched off, 1 with its target`, and
   `/pm diagnostics` shows `target shown=NO` on that panel's `attach:` line. Then fight a training dummy
   for a minute → no `[Attach]` line repeats. **Fail:** a hidden panel with no reason, a line per open and
-  close, `target shown=unknown` for a frame you can see, or a Lua error in combat. Result:
+  close, `target shown=unknown` for a frame you can see, or a Lua error in combat. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-38. The log carries what only chat said (DC-6 to DC-9, `docs/debug-coverage/2026-12-30/`).** With
   `/pm debug on` and one panel attached to a visible frame: `/pm new` with no name, `/pm unlock` and drag
   the attached panel, **Pick a frame** and cancel it with Escape, `/pm lock` → one line each: `[Cmd]
@@ -1458,7 +1458,7 @@ and at least one art pack; skip those without it.
   or `panels locked`. Then `/pm skin` and close the picker → `[Skin] picker shown (/pm skin)`, once, and
   `[Skin] picker closed`. With Sunn - Viewport Art installed, give a panel one of its bars, disable that
   addon, `/reload`, `/pm debug on` and change **Grid size** → `[Canvas] artwork '<id>' not found: drawn
-  without it`, once. **Fail:** a line missing, or any of them twice for one act. Result:
+  without it`, once. **Fail:** a line missing, or any of them twice for one act. Result: pass (the owner's word, 2027-01-01)
 
 ## LAUNCH
 
@@ -1975,10 +1975,10 @@ above: a fresh client start, a few styled panels, the Skin tab at `/pm config` �
 - **SKIN-50. A first-run picker held by combat (PM-069).** `/pm profile` to a fresh name; when the skin
   picker opens, leave it open and `/reload`. Start a fight with a training dummy within two seconds of
   the load screen → no picker during the fight. Leave combat → the skin picker shows once; close it.
-  **Fail:** the picker in combat, none after it, or two. Result:
+  **Fail:** the picker in combat, none after it, or two. Result: pass (the owner's word, 2027-01-01)
 - **SKIN-51. The outline tooltip names no color (PM-075).** Both clients. `/pm config` → **General › Moving
   panels**, hover **Unlock outline thickness (px)** → the tooltip opens "How thick the outline around an
-  unlocked panel is, in pixels." **Fail:** the tooltip says the outline is gold. Result:
+  unlocked panel is, in pixels." **Fail:** the tooltip says the outline is gold. Result: pass (the owner's word, 2027-01-01)
 
 ## WoW Forever
 
